@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.bharose.app",
+      "sha256_cert_fingerprints": [
+        "8E:C1:C6:7B:36:B2:59:40:10:BB:A3:07:19:D3:A1:1A:A2:25:CB:BF:5A:8D:4E:CB:34:78:25:87:8F:71:89:81"
+      ]
+    }
+  }
+]
