@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Bharose AI Store Box</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="A phone app where a pharmacy owner asks for things and gives jobs to four AI helpers, then sees the results. Home shows round shortcuts scattered across a dark forest green screen (Data Bank, Tasks, Files, Results). One box at the bottom asks one question at a time with tap choices, typing, a mic and a plus for files. Data Bank holds Ban Check and Low-Cost Generic on the real medicine list with checked prices, sources and dates. Tapped icons fly into place. Telugu and English. Also called a work box, task board or store box.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+Telugu:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg1:#144737;--bg2:#09291f;--bg3:#051812;--panel:#12382c;--glass:rgba(18,56,44,.74);--line:#366250;--acc:#72f0ac;--aqua:#5fe3f2;--coral:#ff8f7a;--violet:#b69cff;--ink:#f4faff;--sub:#cfe9dc;--red:#ff8b98;--blur:14px;--kb:0px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,"Noto Sans Telugu",system-ui,sans-serif;background:var(--bg3) radial-gradient(120% 70% at 15% 0%,var(--bg1),var(--bg2) 55%,var(--bg3)) fixed;overflow-x:clip}
+body.lite{--blur:4px;--glass:rgba(18,56,44,.95)}
+#app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative}
+.g{background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(var(--blur)) saturate(130%);backdrop-filter:blur(var(--blur)) saturate(130%)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.g{background:rgba(18,56,44,.95)}}
+header{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:6px;padding:max(10px,env(safe-area-inset-top)) 10px 6px;background:linear-gradient(rgba(9,41,31,.95),rgba(9,41,31,.55) 80%,transparent)}
+header .t{flex:1;text-align:center;font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;border:0;background:none;color:var(--ink);cursor:pointer;flex:none;padding:0}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lp{min-height:48px;padding:0 12px;font:inherit;font-size:14px;font-weight:700;border-radius:99px;border:1px solid var(--line);background:rgba(18,56,44,.7);color:var(--ink);cursor:pointer;flex:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{flex:1;display:flex;flex-direction:column;padding:0 14px 160px;position:relative}
+/* home constellation */
+.hello{text-align:center;margin:6px 0 0;font-size:21px;font-weight:700;line-height:1.3}
+.role{display:block;width:max-content;margin:8px auto 0;font-size:13px;font-weight:700;padding:3px 12px;border-radius:99px;background:rgba(114,240,172,.14);color:var(--acc);border:1px solid rgba(114,240,172,.35)}
+.sky{position:relative;flex:1;min-height:360px}
+.star{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:none;border:0;cursor:pointer;padding:0;transform:translate(-50%,-50%);text-align:center;line-height:1.2}
+.star i{display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.18),rgba(18,56,44,.9) 60%);border:1.5px solid currentColor;box-shadow:0 0 22px -4px currentColor}
+.star i svg{width:42%;height:42%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.star span{color:var(--ink)}
+.s1{left:30%;top:22%;color:var(--acc)}.s1 i{width:88px;height:88px}
+.s2{left:74%;top:38%;color:var(--aqua)}.s2 i{width:70px;height:70px}
+.s3{left:24%;top:62%;color:var(--violet)}.s3 i{width:66px;height:66px}
+.s4{left:68%;top:80%;color:var(--coral)}.s4 i{width:60px;height:60px}
+.dot{position:absolute;border-radius:50%;pointer-events:none;opacity:.55}
+/* module canvas */
+.focus{display:flex;align-items:center;gap:12px;min-height:56px;margin:2px 0 8px}
+.focus i{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--panel);border:1.5px solid currentColor;flex:none;box-shadow:0 0 20px -6px currentColor}
+.focus svg,.fly svg,.row svg,.chip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.focus b{font-size:19px;color:var(--ink)}
+.focus .cnt{margin-inline-start:auto;font-size:14px;color:var(--sub);font-weight:600}
+.decor{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.decor svg{position:absolute;fill:none;stroke-width:1.5;opacity:.35}
+.canvas{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px}
+.fly{position:fixed;z-index:20;margin:0;pointer-events:none}
+.fly i{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--panel);border:1.5px solid var(--acc);color:var(--acc);box-shadow:0 0 18px rgba(114,240,172,.35)}
+/* the one bottom box */
+.dock{position:fixed;left:0;right:0;bottom:var(--kb);z-index:8;padding:6px 10px max(10px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(5,24,18,.92) 28%)}
+.comp{max-width:500px;margin:0 auto;border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.handle{display:flex;justify-content:center;align-items:center;min-height:30px;border:0;background:none;color:var(--sub);cursor:pointer;width:100%;padding:0}
+.handle::before{content:"";width:40px;height:4px;border-radius:4px;background:rgba(255,255,255,.35)}
+.pnl{padding:0 14px 8px;max-height:calc((100dvh - var(--kb)) * .5);overflow-y:auto;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
+.pnl.shut{display:none}
+.qq{font-size:16px;font-weight:700;line-height:1.35}
+.qs{font-size:14px;color:var(--sub)}
+.in{display:flex;align-items:flex-end;gap:4px;padding:6px}
+.in textarea{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;resize:none;max-height:120px;padding:12px 4px;line-height:1.4}
+::placeholder{color:var(--sub);opacity:1}
+.send{width:48px;height:48px;border-radius:50%;border:0;background:var(--acc);color:#05261a;display:grid;place-items:center;cursor:pointer;flex:none}
+.send svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.on{background:var(--red)!important;color:#2a0508!important}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:48px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:rgba(18,56,44,.8);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip svg{width:18px;height:18px;color:var(--acc)}
+.chip[aria-pressed=true]{background:var(--acc);color:#05261a;border-color:var(--acc)}
+.chip[aria-pressed=true] svg{color:#05261a}
+.chip.go{background:var(--acc);color:#05261a;border-color:var(--acc)}
+.chip.warn{border-color:var(--red);color:#ffd2d8}
+.row{display:flex;align-items:center;gap:12px;min-height:48px;font:inherit;font-size:16px;font-weight:500;width:100%;background:none;border:0;color:var(--ink);text-align:start;cursor:pointer;padding:0}
+.row svg{color:var(--acc);flex:none}
+.row span{flex:1}
+.att{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:4px 4px 4px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(5,24,18,.5);color:var(--ink);text-decoration:none;max-width:100%}
+.att span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att button{min-width:48px;min-height:48px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:var(--ink);font:inherit;cursor:pointer}
+.files{display:flex;gap:6px;flex-wrap:wrap}
+/* cards on the canvas */
+.card{border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;text-align:start;color:var(--ink);font:inherit;text-decoration:none}
+button.card{cursor:pointer;width:100%}
+.h{display:flex;gap:8px;align-items:flex-start;font-size:16px;font-weight:700;line-height:1.35}
+.h span:first-child{flex:1}
+.fact{font-size:14px;color:var(--sub);font-weight:500}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub);flex-wrap:wrap}
+.meta b{color:var(--acc)}
+.st{font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.waiting{background:rgba(182,156,255,.22);color:#e3d9ff}.working,.ret{background:rgba(95,227,242,.2);color:#c9f6fc}.done,.accepted,.ok,.ver{background:rgba(114,240,172,.22);color:#b8f7d4}
+.bad{background:rgba(255,139,152,.25);color:#ffd2d8}.doubt{background:rgba(255,143,122,.24);color:#ffd0c6}.nr{background:rgba(255,255,255,.12);color:#e6f2ec}
+.banner{border-radius:14px;padding:8px 12px;font-size:15px;font-weight:700;background:rgba(95,227,242,.16);color:#d7f7fb;border:1px solid rgba(95,227,242,.35)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:14px;margin:4px 0}
+.kv dt{color:var(--sub)}.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.asg{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.asg .r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px;font-weight:700}
+.price{font-size:18px;font-weight:700}
+.save{color:var(--acc);font-weight:700}
+.alt{border-top:1px solid var(--line);padding-top:8px;margin-top:6px;display:flex;flex-direction:column;gap:2px}
+.lab{font-size:14px;font-weight:700;color:var(--acc)}
+.ans{white-space:pre-wrap;font-size:17px;line-height:1.55}
+.msg{color:var(--sub);font-size:15px;margin:0}
+.bm{align-self:flex-start;min-height:48px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--sub);font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.bm svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.bm[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
+.bm[aria-pressed=true] svg{fill:currentColor}
+a{color:var(--acc)}
+.hide{display:none!important}
+.note{min-height:1.4em;font-size:14px;color:#ffd0c6;margin:0}
+@media(max-width:340px){.s1 i{width:76px;height:76px}.star{font-size:13px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <button id="menuBtn" class="ib" type="button" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+ <button id="back" class="ib hide" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <div class="t" id="title">Bharose Store Box</div>
+ <button id="lang" class="lp" type="button">తెలుగు</button>
+ <button id="setBtn" class="ib" type="button" aria-label="Me"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+</header>
+<main id="main"></main>
+</div>
+<div class="dock" id="dock"><div class="comp g">
+ <button id="handle" class="handle hide" type="button" aria-expanded="true" aria-controls="pnl"></button>
+ <div id="pnl" class="pnl hide" aria-live="polite"></div>
+ <div class="in">
+  <button id="plus" class="ib" type="button" aria-label="Add photo or document"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <textarea id="ask" rows="1" aria-label="Ask anything" placeholder="Ask anything"></textarea>
+  <button id="askMic" class="ib hide" type="button" aria-label="Speak"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+  <button id="askGo" class="send" type="button" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+ </div>
+</div></div>
+<input type="file" id="fileIn" class="hide" multiple accept="image/*,application/pdf,.csv,.txt,.xlsx,.docx">
+<input type="file" id="camIn" class="hide" accept="image/*" capture="environment">
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const okUrl=u=>typeof u==="string"&&/^https:\/\/[^\s]+$/.test(u)&&u.length<=2000;
+const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const rs=n=>n==null?"":"₹"+(Math.round(n*100)/100).toLocaleString("en-IN",{maximumFractionDigits:2});
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return""}};
+let lang="te";try{lang=localStorage.getItem("sb-lang")||"te"}catch(e){}
+const T={
+ title:["Bharose Store Box","భరోసే స్టోర్ బాక్స్"],hello:["How can I help today?","ఈరోజు మీకు ఏం కావాలి?"],owner:["Owner","యజమాని"],
+ ask:["Ask anything","ఏదైనా అడగండి"],nt:["New task","కొత్త పని"],tasks:["Tasks","పనులు"],files:["Files","ఫైళ్లు"],res:["Results","ఫలితాలు"],dbank:["Data Bank","డేటా బ్యాంక్"],
+ ban:["Ban Check","నిషేధ తనిఖీ"],gen:["Low-Cost Generic","తక్కువ ధర జెనెరిక్"],saved:["Saved items","సేవ్ చేసినవి"],help:["Rules & help","నియమాలు, సహాయం"],me:["Me","నేను"],menu:["Menu","మెను"],
+ all:["All","అన్నీ"],waiting:["Waiting","వేచి ఉంది"],working:["Working","జరుగుతోంది"],done:["Returned","ఫలితాలు వచ్చాయి"],accepted:["Accepted","ఆమోదించారు"],trash:["Hidden","దాచినవి"],
+ photos:["Photos","ఫోటోలు"],docs:["Documents","పత్రాలు"],srch:["Search name or ID","పేరు లేదా ID వెతకండి"],find:["Medicine name?","మందు పేరు?"],
+ nojobs:["No jobs","పనులు లేవు"],nofiles:["No files","ఫైళ్లు లేవు"],nores:["No results","ఫలితాలు లేవు"],nosaved:["Nothing saved yet","ఇంకా ఏమీ సేవ్ చేయలేదు"],alljobs:["All jobs","అన్ని పనులు"],
+ nomatch:["No match","దొరకలేదు"],more:["More","మరిన్ని"],
+ who:["Who is this for?","ఈ పని ఎవరికి?"],what:["What do you need?","ఏం కావాలి?"],ref:["Job or MSG number?","పని లేదా సందేశం నంబర్?"],addref:["Add MSG number","సందేశం నంబర్"],
+ next:["Next","తర్వాత"],review:["Check and save","చూసి సేవ్ చేయండి"],chwho:["Change who","ఎవరికి మార్చండి"],chwhat:["Change text","పని మార్చండి"],
+ saveq:["Save to queue","జాబితాలో సేవ్ చేయండి"],savech:["Save changes","మార్పులు సేవ్"],
+ saved_ok:["Job saved","పనిని సేవ్ చేశాం"],retry:["Could not save. Retry","సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి"],
+ typefirst:["Type the job first.","ముందు పని రాయండి."],needto:["Pick who should do it.","ఎవరు చేయాలో ఎంచుకోండి."],
+ jobid:["Job ID","పని నంబర్"],reqby:["Requested by","ఎవరు ఇచ్చారు"],created:["Created","సృష్టించిన సమయం"],completed:["Completed","పూర్తయ్యాయి"],
+ edit:["Edit","మార్చండి"],handoff:["Copy handoff","వివరాలు కాపీ"],copied:["Copied. Paste it to the helper.","కాపీ అయింది. సహాయకుడికి పేస్ట్ చేయండి."],
+ recstart:["Record start","ప్రారంభం నమోదు"],whostart:["Who started?","ఎవరు మొదలుపెట్టారు?"],session:["Actual session name?","అసలు సెషన్ పేరు?"],
+ addres:["Add result","ఫలితం జోడించండి"],whores:["Whose result?","ఎవరి ఫలితం?"],link:["Result link (https)?","ఫలితం లింక్ (https)?"],summ:["Short summary? (or Skip)","చిన్న వివరణ? (లేదా వదిలేయండి)"],skip:["Skip","వదిలేయండి"],needlink:["Give an https link.","https లింక్ ఇవ్వండి."],
+ chk:["Open the link. Did it open?","లింక్ తెరవండి. తెరుచుకుందా?"],checkacc:["Check access","యాక్సెస్ తనిఖీ"],opens:["Opens","తెరుచుకుంది"],cant:["Cannot open","తెరుచుకోలేదు"],
+ returned:["Returned, check access","ఫలితం వచ్చింది, తనిఖీ చేయండి"],readable:["Result opens","ఫలితం తెరుచుకుంది"],cantopen:["Cannot open","తెరుచుకోలేదు"],
+ openres:["Open result","ఫలితం తెరవండి"],started:["Work already started","పని మొదలైంది"],
+ discard:["Leave without saving?","సేవ్ చేయకుండా వెళ్ళాలా?"],keep:["Keep editing","కొనసాగించండి"],drop:["Discard","వదిలేయండి"],
+ save:["Save","సేవ్"],unsave:["Saved","సేవ్ అయింది"],
+ banned:["Banned • Do not sell","నిషేధం • అమ్మవద్దు"],doubt:["Doubt • Do not sell","అనుమానం • అమ్మవద్దు"],nolist:["Not on our ban lists","మా నిషేధ జాబితాల్లో లేదు"],
+ nolistnote:["Our lists only. Not a legal clearance.","మా జాబితాలు మాత్రమే. చట్టపరమైన అనుమతి కాదు."],
+ notchecked:["Not checked yet","ఇంకా తనిఖీ చేయలేదు"],needrev:["Needs review","సమీక్ష అవసరం"],reqcheck:["Request check","తనిఖీ కోరండి"],
+ hiddenwhy:["Maker not checked yet, so not in app data.","తయారీదారు ఇంకా తనిఖీ కాలేదు, అందుకే యాప్ డేటాలో లేదు."],
+ vprice:["Verified price","ధృవీకరించిన ధర"],nopr:["Price not checked","ధర తనిఖీ కాలేదు"],vprices:["Verified prices","ధృవీకరించిన ధరలు"],
+ perunit:["per","ఒక్కో"],src:["Source","మూలం"],checkedon:["Checked on","తనిఖీ తేదీ"],
+ nogen:["No cheaper verified price from an approved company in our list yet.","మా జాబితాలో ఆమోదిత కంపెనీ నుండి తక్కువ ధృవీకరించిన ధర ఇంకా లేదు."],
+ genrule:["Same medicine, strength and form, approved big companies only. Not swap advice.","అదే మందు, బలం, రూపం; ఆమోదిత పెద్ద కంపెనీలు మాత్రమే. మార్చమని సలహా కాదు."],
+ loading:["Loading medicines","మందుల జాబితా లోడ్ అవుతోంది"],loadfail:["Could not load the medicine list.","మందుల జాబితా లోడ్ కాలేదు."],
+ dataday:["Medicine data: master v10, 20 Dec 2026","మందుల డేటా: మాస్టర్ v10, 20 డిసెం 2026"],
+ think:["Looking…","చూస్తోంది…"],notsure:["Not sure — no verified record matches yet. Tap Make task draft if you want. Nothing is sent until you Save.","నిర్ధారించిన వివరాలు దొరకలేదు. కావాలంటే పని డ్రాఫ్ట్ చేయండి. సేవ్ చేసే వరకు ఏదీ పంపబడదు."],
+ add:["Make task draft","పని డ్రాఫ్ట్"],close:["Close","మూసివేయండి"],cancel:["Cancel","రద్దు"],
+ up:["Upload Data","డేటా జోడించండి"],rm:["Remove Data","డేటా తొలగించండి"],gg:["Give / Get Data","డేటా ఇవ్వండి / పొందండి"],tell:["Tell me what you want","మీకు ఏం కావాలో చెప్పండి"],
+ dbq:["What do you want to do?","ఏం చేయాలి?"],ggq:["Give data or get data?","డేటా ఇవ్వాలా, పొందాలా?"],give:["Give data","డేటా ఇవ్వండి"],get:["Get data","డేటా పొందండి"],
+ getq:["Which data?","ఏ డేటా?"],shelves:["Data shelves","డేటా అరలు"],
+ upq:["Add files with + (up to 5, 10 MB each)","+ తో ఫైళ్లు జోడించండి (5 వరకు, ఒక్కోటి 10 MB)"],choose:["Choose files","ఫైళ్లు ఎంచుకోండి"],upnote:["Short note? (or Save)","చిన్న వివరణ? (లేదా సేవ్)"],savedata:["Save data","డేటా సేవ్"],
+ rmq:["Which file should be hidden?","ఏ ఫైల్ దాచాలి?"],rmnone:["No saved data files to remove.","తొలగించడానికి ఫైళ్లు లేవు."],
+ rmconf:["Hide this file for you? Nothing is deleted. Files › Hidden shows it again.","ఈ ఫైల్ మీకు కనిపించకుండా దాచాలా? ఏదీ తొలగించబడదు. ఫైళ్లు › దాచినవి లో మళ్ళీ చూపించవచ్చు."],totrash:["Hide for me","నాకు కనిపించకుండా దాచు"],restore:["Show again","మళ్ళీ చూపించు"],
+ owneronly:["Only the owner can remove data.","డేటా తొలగించడం యజమాని మాత్రమే."],accept:["Accept result","ఫలితం ఆమోదించండి"],acceptq:["Accept this job? Accept means you checked the results and they are what you asked for.","ఈ పనిని ఆమోదించాలా? ఫలితాలు చూసి, అడిగినట్లే ఉన్నాయని ఆమోదం."],acceptok:["Accepted","ఆమోదించారు"],opensN:["open","తెరుచుకున్నాయి"],pk_cam:["Take photo","ఫోటో తీయండి"],pk_pho:["Upload photos","ఫోటోలు జోడించండి"],pk_doc:["Document saver","డాక్యుమెంట్లు"],drug:["Drug Data","డ్రగ్ డేటా"],dla:["Drug Licence Application (example only)","డ్రగ్ లైసెన్స్ దరఖాస్తు (ఉదాహరణ మాత్రమే)"],dlaq:["Drug Data (example only, not built yet)","డ్రగ్ డేటా (ఉదాహరణ మాత్రమే, ఇంకా తయారు కాలేదు)"],exonly:["Example only. Not built yet.","ఉదాహరణ మాత్రమే. ఇంకా తయారు కాలేదు."],
+ tellq:["Tell me what you want, then Send.","మీకు ఏం కావాలో రాసి పంపండి."],
+ opt_ask:["Ask","అడగండి"],signinT:["Sign in","సైన్ ఇన్"],signinWhy:["Only the owner and staff he adds can open Store Box.","యజమాని, ఆయన చేర్చిన సిబ్బంది మాత్రమే స్టోర్ బాక్స్ తెరవగలరు."],
+ yourEmail:["Your email? We send a sign-in link.","మీ ఈమెయిల్? సైన్ ఇన్ లింక్ పంపుతాం."],checkEmail:["Check your email and open the sign-in link on this phone.","ఈమెయిల్ చూసి, సైన్ ఇన్ లింక్ ఈ ఫోన్‌లో తెరవండి."],otherEmail:["Use another email","వేరే ఈమెయిల్"],
+ noAccess:["This account has no Store Box access yet. Ask the owner to add you.","ఈ ఖాతాకు స్టోర్ బాక్స్ అనుమతి లేదు. యజమానిని అడగండి."],whichBiz:["Which workspace?","ఏ కార్యస్థలం?"],signout:["Sign out","సైన్ అవుట్"],
+ loadingT:["Loading…","లోడ్ అవుతోంది…"],connFail:["Could not connect. Check the internet and reload.","కనెక్ట్ కాలేదు. ఇంటర్నెట్ చూసి మళ్లీ తెరవండి."],bademail:["Type a full email address.","పూర్తి ఈమెయిల్ రాయండి."],linkfail:["Could not send the link. Is this email already in Store Box?","లింక్ పంపలేకపోయాం. ఈ ఈమెయిల్ స్టోర్ బాక్స్‌లో ఉందా?"],opt_tasks:["Search tasks","పనులు వెతకండి"],
+ language:["Language","భాష"],lite:["Lite Glass","లైట్ గ్లాస్"],still:["Reduce motion","కదలిక తగ్గించండి"],decisions:["Decision log","నిర్ణయాల జాబితా"],
+ signin:["Signed in with Claude. Staff phone sign-in comes later.","Claude తో సైన్ ఇన్. సిబ్బంది ఫోన్ సైన్ ఇన్ తర్వాత."],
+ notready:["Saving needs this page opened while signed in to Claude.","సేవ్ కావాలంటే Claude లో సైన్ ఇన్ చేసి తెరవండి."],
+ micno:["Mic unavailable. Please type.","మైక్ అందుబాటులో లేదు. టైప్ చేయండి."],big:["Too big (10 MB max)","చాలా పెద్దది (10 MB వరకు)"],badtype:["This file type is not allowed","ఈ రకం ఫైల్ అనుమతి లేదు"],upfail:["Upload failed. Try again.","అప్‌లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి."],
+ offline:["You are offline. Data may be old.","ఇంటర్నెట్ లేదు. డేటా పాతది కావచ్చు."],
+ helptext:["Use the box at the bottom for everything: tap a choice, type, speak, or add files with +.\nNew task asks who, then what. Copy handoff, give it to the helper, then Record start. When the helper sends a link, Add result and check that it opens. A job shows Returned when every helper's result opens, and Accepted only after the owner accepts it. Copy handoff only copies; it does not send.\nBan Check and Low-Cost Generic show only what our checked list says, with source and date.","అన్నీ కింద బాక్స్‌లోనే: ఎంపిక నొక్కండి, రాయండి, మాట్లాడండి, లేదా + తో ఫైళ్లు జోడించండి.\nకొత్త పని మొదట ఎవరికి, తర్వాత ఏం కావాలి అడుగుతుంది. వివరాలు కాపీ చేసి సహాయకుడికి ఇచ్చి, ప్రారంభం నమోదు చేయండి. లింక్ వచ్చాక ఫలితం జోడించి, అది తెరుచుకుందో చూడండి. ప్రతి సహాయకుడి ఫలితం తెరుచుకున్నప్పుడే పని పూర్తి.\nనిషేధ తనిఖీ, తక్కువ ధర జెనెరిక్ మా తనిఖీ జాబితాలో ఉన్నదే మూలం, తేదీతో చూపిస్తాయి."]
+};
+const t=k=>(T[k]||[k,k])[lang==="te"?1:0];
+const HELPERS=["ChatGPT","Gemini","Claude-Sridhar","Claude-Rajitha"];
+const HTE={ChatGPT:"చాట్‌జీపీటీ",Gemini:"జెమినీ","Claude-Sridhar":"క్లాడ్–శ్రీధర్","Claude-Rajitha":"క్లాడ్–రజిత"};
+const hn=h=>lang==="te"?(HTE[h]||h):h.replace("-","–");
+const I={
+ box:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ add:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',list:'<path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6.5h9M11 12.5h9M11 18.5h9"/>',
+ folder:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+ doc:'<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',pill:'<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.5 8.5l5 7"/>',
+ ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',bm:'<path d="M6 3h12v18l-6-4-6 4z"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/>',
+ lang:'<path d="M4 5h10M9 3v2M6 5c1 4 4 7 8 8M13 5c-1 4-4 7-8 8M14 21l4-9 4 9M15.5 18h5"/>',zap:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',move:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',ch:'<path d="M9 6l6 6-6 6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+ upl:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',del:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',swap:'<path d="M7 7h12l-3-3M17 17H5l3 3"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/>',play:'<path d="M7 4l12 8-12 8z"/>',link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>'
+};
+const sv=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const D=id=>"https://drive.google.com/file/d/"+id+"/view",FO=id=>"https://drive.google.com/drive/folders/"+id;
+const SHELVES=[
+ ["Drug Bank",[["Medicine master v10",D("1QDOGWbDPqcGxV1o74rKPVc7obbzgLxxv")],["Drug Bank website","https://claude.ai/artifact/C6736ibwHQUDh9t6rQeknJ"],["Keep and scrap companies","https://docs.google.com/document/d/1gdxLe6gDQ0eYZaoPak6hhpO1FEo1h9hBu6S76M-qaPs/edit"]]],
+ ["Patient",[["Patient medicine notes (draft)",D("1Uab3Mgk7aoZksgjqi_IwTQgVAra_Ms-S")]]],
+ ["Distributor",[["Company-wise lists",D("1V55YztkK3Sp_Dte_scrbIqpBwPW-o3tQ")]]],
+ ["Temple",[["Travel bank",FO("1vToafvufI8a42GClnwB1jVAqrmmcOVbh")],["Daily rituals bank",FO("1byloBeI_ioUIonwGpeNSyIlrRjZL2UXa")],["Devotee bank",FO("19oldYBNT_0XfKhTdXknCOT3dwV_WSCC0")],["History bank",FO("1IOOE9dKQ0nbXOlDW6ZkA46w4LZWlqHk1")]]],
+ ["All data",[["Decisions we made","https://docs.google.com/spreadsheets/d/1i5PXnAIyCm7cUt2eKaiyxdXqiWa-NCMtn6YLTaJEhAU/edit"],["Inbox for all helpers","https://docs.google.com/document/d/1-nOSRFaO3ITVlcP_WI6vhGJ1Ji_jvKAp_bQWDa7rW44/edit"],["Whole work folder",FO("17POipIdsxOMe_gZ1g1B9nkuJiguWzU2C")]]]
+];
+const FACTS=`Bharose project data as of 20 Dec 2026 (owner Sridhar, a chemist in Karimnagar).
+- Medicine master v10 is the one master file. Store Box shows 9,140 brands from approved and established companies; 1,910 have a verified price with source and date. 514 banned or doubtful brands and 236 banned or doubtful medicine mixes are kept off app data.
+- Cheaper options come only from the 36 approved big companies (Jan Aushadhi prices are not in the master yet).
+- Drug Bank website shows 35,082 big-list rows; 1,85,008 rows from PCD, small or unknown makers are on a scrap list.
+- 10 brands need the printed MRP read from the strip: Acnesol, Fucidin, Nova 75, Tryptomer 10, Zerodol-P, Acimol, Aceclo, P-Ppi 40, Zipant 40, Maxgalin NT.
+- Helpers: ChatGPT plans apps, Gemini designs screens and collects outside data, Claude builds and owns the data, Claude on Sridhar's account copies Sridhar's files.`;
+/* module colours and icons */
+const MOD={dbank:["db","var(--acc)"],tasks:["list","var(--aqua)"],files:["folder","var(--violet)"],results:["check","var(--coral)"],saved:["bm","var(--aqua)"],ban:["ban","var(--coral)"],gen:["pill","var(--acc)"],nt:["add","var(--acc)"],detail:["list","var(--aqua)"],me:["user","var(--acc)"],help:["help","var(--violet)"],ans:["chat","var(--aqua)"],shelves:["db","var(--acc)"]};
+
+/* ---------- motion ---------- */
+let RM=false;
+const anim=(el,kf,o)=>RM||!el||!el.animate?null:el.animate(kf,{easing:"cubic-bezier(.2,.8,.2,1)",fill:"both",...o});
+const stag=(els,kf,d,gap,start=0)=>els.forEach((e,i)=>anim(e,kf,{duration:d,delay:start+i*gap}));
+function flyTo(fromEl,key){
+ const icon=document.querySelector("#main .focus i");if(!fromEl||!icon||RM)return;
+ const a=fromEl.getBoundingClientRect(),b=icon.getBoundingClientRect();
+ const f=document.createElement("div");f.className="fly";f.style.left=a.left+"px";f.style.top=a.top+"px";f.innerHTML=`<i style="color:${getComputedStyle(icon).color}">${sv(key)}</i>`;
+ document.body.appendChild(f);icon.style.visibility="hidden";
+ const sc=a.width?Math.max(.6,Math.min(1.8,a.width/52)):1;
+ const mv=anim(f,[{transform:`translate(0,0) scale(${sc})`},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(1.08)`,offset:.85},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(1)`}],{duration:380});
+ const end=()=>{f.remove();icon.style.visibility=""};mv?mv.finished.then(end,end):end();
+}
+function decorIn(){ // contextual floating visuals flow in (visual cues only)
+ const d=document.querySelector("#main .decor");if(!d||RM)return;
+ stag([...d.children],[{transform:"translate(40px,30px) scale(.4)",opacity:0},{transform:"none",opacity:.35}],420,70,140);
+}
+function cardsIn(){if(RM)return;stag([...document.querySelectorAll("#main .card")].slice(0,8),[{transform:"translateY(16px)",opacity:0},{transform:"none",opacity:1}],260,55,120)}
+function panelGrow(){const p=$("pnl");if(RM||p.classList.contains("hide"))return;anim(p,[{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:220})}
+
+/* ---------- where data lives: this Claude page's own storage, or Supabase on the Store Box web address ---------- */
+const SB_URL="https://fsftbvchnifshndssowe.supabase.co",SB_KEY="sb_publishable_JqyG8yttNL0nOLEkOiH0Zw_68xKgW7C",BUCKET="store-box-files";
+const ONLINE_MODE=!window.claude;
+let plusMenu=false,plusKey="",sb=null,sess=null,biz=null,bizList=null,myRole=null,trashSet=new Set(),authState=ONLINE_MODE?"loading":"ok",lastLoad=0;
+const uuid=()=>(crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
+const STORE={
+ ready:()=>ONLINE_MODE?!!(sb&&sess&&biz):!!db,
+ canUpload:()=>ONLINE_MODE?STORE.ready():!!assets,
+ async toggleSave(kind,target,label){
+  if(!STORE.ready()){note(t("notready"));return}
+  try{
+   if(ONLINE_MODE){const ex=savedItems.find(s=>s.kind===kind&&s.target===target);
+    if(ex){const{error}=await sb.from("sb_saved_items").delete().eq("id",ex.id);if(error)throw error}
+    else{const{error}=await sb.from("sb_saved_items").insert({business_id:biz,kind,target_id:String(target).slice(0,80)});if(error)throw error}
+    await sbLoad()}
+   else if(isSaved(kind,target))await db.doc("saved/"+sid(kind,target)).delete();
+   else await db.doc("saved/"+sid(kind,target)).set({kind,target,label,at:new Date().toISOString(),by:me||null});
+  }catch(e){note(t("retry"))}
+ },
+ async upload(f){
+  if(!ONLINE_MODE){const r=await assets.upload(f);return{id:r.id}}
+  const safe=f.name.replace(/[^\w.\-]+/g,"_").slice(-80),key=`${biz}/${sess.user.id}/${uuid()}-${safe}`;
+  const u=await sb.storage.from(BUCKET).upload(key,f,{contentType:f.type,upsert:false});if(u.error)throw u.error;
+  const fid=uuid(); // id made here: the database cannot hand back a row its read rule has not seen yet
+  const{error}=await sb.from("sb_files").insert({id:fid,business_id:biz,object_key:key,original_name:f.name.slice(0,200),mime:f.type,bytes:f.size,upload_state:"ready"});
+  if(error)throw error;return{id:fid,key};
+ },
+ async saveData(files,note_,batch){
+  if(ONLINE_MODE){if(note_){const{error}=await sb.from("sb_files").update({note:note_}).in("id",files.map(f=>f.id));if(error)throw error}await sbLoad();return}
+  for(const[i,f]of files.entries())await db.doc("files/"+batch+"-"+i).set({fid:f.id,name:f.name,type:f.type,size:f.size||null,note:note_,kind:"data",trashed:false,at:new Date().toISOString(),by:me||null});
+ },
+ async trash(id){ // reversible only: nothing is deleted
+  if(ONLINE_MODE){const{error}=await sb.from("sb_saved_items").insert({business_id:biz,kind:"file",target_id:"trash:"+id});if(error)throw error;await sbLoad();return}
+  await db.doc("files/"+id).update({trashed:true,trashedAt:new Date().toISOString()});
+ },
+ async restore(id){
+  if(ONLINE_MODE){const{error}=await sb.from("sb_saved_items").delete().eq("kind","file").eq("target_id","trash:"+id);if(error)throw error;await sbLoad();return}
+  await db.doc("files/"+id).update({trashed:false,trashedAt:null});
+ },
+ async createJob(d,to,text,files){
+  if(ONLINE_MODE){
+   if(!d.cid)d.cid=uuid();
+   const{data,error}=await sb.rpc("sb_create_demand",{p_business:biz,p_text:text,p_msg_id:d.ref.trim()||null,p_client_request_id:d.cid,p_targets:to.length===4&&myRole!=="staff"?["All"]:to,p_file_ids:files.map(f=>f.id)});
+   if(error)throw error;await sbLoad();const j=jobs.find(x=>x.uuid===data);return j?j.id:null}
+  if(!jobs.find(x=>x.id===d.id)){const assign={};for(const h of to)assign[h]={state:"waiting"};
+   await db.doc("requests/"+d.id).set({text,ref:d.ref.trim(),at:new Date().toISOString(),by:me||null,assign,status:"waiting",files:files.map(f=>({id:f.id,name:f.name,type:f.type})),from:"store-box"})}
+  return d.id;
+ },
+ async editJob(j,to,text,ref){
+  if(ONLINE_MODE){const{error}=await sb.rpc("sb_edit_demand",{p_demand:j.uuid,p_text:text,p_msg_id:ref||null,p_revision:j.revision});if(error)throw error;await sbLoad();return}
+  const assign={};for(const h of to)assign[h]=j.assign?.[h]||{state:"waiting"};
+  await patch(j,{text,ref,assign,editedAt:new Date().toISOString()});
+ },
+ async start(j,h,s){
+  if(ONLINE_MODE){const{error}=await sb.rpc("sb_start_assignment",{p_assignment:j.assign[h].aid,p_actual_session:s});if(error)throw error;await sbLoad();return true}
+  return jobPatch(as=>{if(as[h].state!=="waiting")return false;as[h]={...as[h],state:"working",session:s,startedAt:new Date().toISOString()}});
+ },
+ async addResult(j,h,u,n){
+  if(ONLINE_MODE){const{error}=await sb.rpc("sb_add_result",{p_assignment:j.assign[h].aid,p_url:u,p_file:null,p_summary:n||null});if(error)throw error;await sbLoad();return true}
+  return jobPatch(as=>{const a=as[h];a.results=[...(a.results||[]),{url:u,note:String(n||"").slice(0,300),at:new Date().toISOString(),access:"pending",v:(a.results||[]).length+1}]});
+ },
+ async check(j,h,ok){
+  if(ONLINE_MODE){const r=pendingOf(j.assign[h]);if(!r)return false;const{error}=await sb.rpc("sb_check_result",{p_result:r.id,p_opens:ok});if(error)throw error;await sbLoad();return true}
+  return jobPatch(as=>{const a=as[h],r=pendingOf(a);if(!r)return false;r.access=ok?"opens":"cannot";r.checkedAt=new Date().toISOString();if(ok){a.state="done";a.doneAt=r.checkedAt}});
+ },
+ async accept(j){
+  if(ONLINE_MODE){const{error}=await sb.from("sb_saved_items").insert({business_id:biz,kind:"job",target_id:"accept:"+j.uuid});if(error&&error.code!=="23505")throw error;await sbLoad();return}
+  await patch(j,{accepted:true,acceptedAt:new Date().toISOString(),acceptedBy:me||null});
+ },
+ logUnanswered(cat){
+  if(ONLINE_MODE){if(sb&&biz)sb.from("sb_user_requests").insert({business_id:biz,category:cat}).then(()=>{},()=>{});return}
+  if(db)db.doc("unanswered/"+newId()).set({category:cat,at:new Date().toISOString()}).catch(()=>{});
+ }
+};
+const fileHref=f=>ONLINE_MODE?"#":"/_blob/"+encodeURIComponent(f.fid||f.id);
+async function openFile(key){ // online: short-lived private link, made only after the permission check in Supabase
+ const w=window.open("about:blank","_blank");
+ try{const{data,error}=await sb.storage.from(BUCKET).createSignedUrl(key,300);if(error)throw error;if(w)w.location=data.signedUrl;else location.href=data.signedUrl}catch(e){if(w)w.close();note(t("retry"))}
+}
+async function sbLoad(){
+ if(!sb||!sess||!biz)return;lastLoad=Date.now();
+ const R=await sb.from("store_box_requests").select("*").eq("business_id",biz).order("created_at",{ascending:false}).limit(300);
+ if(R.error){note(t("retry"));return}
+ const ids=R.data.map(d=>d.demand_id);
+ const [A,F,DF,S]=await Promise.all([
+  ids.length?sb.from("sb_assignments").select("id,demand_id,status,actual_session,claimed_at,completed_at,sb_agents(provider_label),sb_results(id,version,result_url,summary,returned_at,access_state,file_id)").in("demand_id",ids):{data:[]},
+  sb.from("sb_files").select("id,object_key,original_name,mime,bytes,note,created_at,upload_state").eq("business_id",biz).order("created_at",{ascending:false}).limit(300),
+  ids.length?sb.from("sb_demand_files").select("demand_id,file_id,position").in("demand_id",ids):{data:[]},
+  sb.from("sb_saved_items").select("id,kind,target_id,saved_at").eq("business_id",biz).order("saved_at",{ascending:false}).limit(300)
+ ]);
+ const rev={};if(ids.length){const V=await sb.from("sb_work_demands").select("id,revision").in("id",ids);(V.data||[]).forEach(v=>rev[v.id]=v.revision)}
+ const fById={};(F.data||[]).forEach(f=>fById[f.id]=f);
+ const used=new Set((DF.data||[]).map(x=>x.file_id));
+ const acc={readable:"opens",cannot_open:"cannot",pending:"pending"};
+ jobs=R.data.map(d=>{const assign={};
+  (A.data||[]).filter(a=>a.demand_id===d.demand_id).forEach(a=>{const lab=a.sb_agents?.provider_label||"?";
+   assign[lab]={state:a.status,session:a.actual_session,aid:a.id,results:(a.sb_results||[]).sort((x,y)=>x.version-y.version).map(r=>{if(r.file_id)used.add(r.file_id);return{id:r.id,url:r.result_url,note:r.summary,at:r.returned_at,access:acc[r.access_state]||"pending"}})}});
+  const files=(DF.data||[]).filter(x=>x.demand_id===d.demand_id).sort((a,b)=>a.position-b.position).map(x=>fById[x.file_id]).filter(Boolean).map(f=>({id:f.id,key:f.object_key,name:f.original_name,type:f.mime}));
+  return{id:d.public_number,uuid:d.demand_id,text:d.demand_text,ref:d.msg_id||"",at:d.created_at,updatedAt:d.updated_at,by:d.created_by,revision:rev[d.demand_id]||1,assign,files,status:d.status}});
+ trashSet=new Set((S.data||[]).filter(s=>s.kind==="file"&&s.target_id.startsWith("trash:")).map(s=>s.target_id.slice(6)));
+ const accSet=new Set((S.data||[]).filter(s=>s.kind==="job"&&s.target_id.startsWith("accept:")).map(s=>s.target_id.slice(7)));jobs.forEach(j=>{if(accSet.has(j.uuid))j.accepted=true});
+ savedItems=(S.data||[]).filter(s=>!(s.kind==="file"&&s.target_id.startsWith("trash:"))&&!(s.kind==="job"&&s.target_id.startsWith("accept:"))).map(s=>({id:s.id,kind:s.kind,target:s.target_id,label:s.target_id,at:s.saved_at}));
+ fileRecs=(F.data||[]).filter(f=>f.upload_state==="ready"&&!used.has(f.id)).map(f=>({id:f.id,fid:f.id,key:f.object_key,name:f.original_name,type:f.mime,note:f.note,at:f.created_at,trashed:trashSet.has(f.id)}));
+ if(!busy)render();
+}
+async function sbAfterAuth(){
+ if(!sess){jobs=[];savedItems=[];fileRecs=[];trashSet=new Set();stack=[];view="home";sub=null;draft=null;cur=null;biz=null;authState="signin";render();return}
+ const M=await sb.from("business_members").select("business_id,role,businesses(legal_name,kind)").eq("user_id",sess.user.id);
+ bizList=(M.data||[]);
+ if(!bizList.length){authState="noaccess";render();return}
+ let pick=null;try{pick=localStorage.getItem("sb-biz")}catch(e){}
+ const m=bizList.find(x=>x.business_id===pick)||(bizList.length===1?bizList[0]:null);
+ if(!m){authState="pickbiz";render();return}
+ biz=m.business_id;myRole=m.role;authState="ok";me=sess.user.id;render();await sbLoad();
+}
+async function sbInit(){
+ try{
+  const mod=window.__sbLib||await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/+esm");
+  sb=mod.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,flowType:"pkce"}});
+  const{data}=await sb.auth.getSession();sess=data.session;
+  sb.auth.onAuthStateChange((ev,s)=>{const was=!!sess;sess=s;if(!!s!==was){biz=null;sbAfterAuth()}});
+  await sbAfterAuth();
+  setInterval(()=>{if(document.visibilityState==="visible"&&STORE.ready()&&Date.now()-lastLoad>20000)sbLoad()},5000);
+ }catch(e){authState="error";render()}
+}
+async function sendLink(email){
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){note(t("bademail"));return}
+ const{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.href.split("#")[0].split("?")[0]}});
+ if(error){note(t("linkfail"));return}
+ authState="sent";render();
+}
+async function signOut(){try{await sb.auth.signOut()}catch(e){}sess=null;biz=null;jobs=[];savedItems=[];fileRecs=[];try{localStorage.removeItem("sb-biz")}catch(e){}authState="signin";stack=[];view="home";sub=null;render()}
+/* phone mic on the web address: the browser's own speech, typed text is kept if it fails */
+function webDictation(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+ let r=null,cbS=()=>{},cbP=()=>{},cbF=()=>{};
+ return{onState:f=>cbS=f,onPartial:f=>cbP=f,onFinal:f=>cbF=f,
+  start(){return new Promise((ok,no)=>{try{r=new SR();r.lang=lang==="te"?"te-IN":"en-IN";r.interimResults=true;r.continuous=false;
+   r.onstart=()=>{cbS({state:"listening"});ok()};r.onerror=e=>{cbS({state:"idle"});no(e)};r.onend=()=>cbS({state:"idle"});
+   r.onresult=e=>{let fin="",part="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript;else part+=x[0].transcript}if(part)cbP({text:part});if(fin)cbF({text:fin})};r.start()}catch(e){no(e)}})},
+  stop(){try{r&&r.stop()}catch(e){}return Promise.resolve()}};
+}
+/* answers without AI on the web address: from our records only */
+function quickAnswer(qq){
+ if(DATA){const m=findMed(qq);
+  if(m.banned_or_doubtful.length){const b=m.banned_or_doubtful[0];return`${b.brand||b.medicine_mix}: ${b.status}. ${b.reason||""}${b.source?" ("+host(b.source)+")":""}`}
+  if(m.in_app_data.length){const x=m.in_app_data[0],p=x.verified_price;let s=`${x.brand} (${x.company}, ${x.ingredients} ${x.strength} ${x.form}): `+(typeof p==="object"?`${t("vprice")} ${rs(p.pack_mrp_rs)} for ${x.pack}, ${t("src")} ${host(p.source)}, ${t("checkedon")} ${p.checked_on}.`:t("nopr")+".");
+   const c=x.verified_cheaper_from_approved_companies[0];if(c)s+=` ${t("vprices")}: ${c.brand} (${c.company}) ${rs(c.pack_mrp_rs)} for ${c.pack}, ${host(c.source)} ${c.checked_on}.`;return s}}
+ const js=findJobs(qq);if(js.length&&norm(qq).length>2){const j=js[0];return`${j.id}: ${j.request.slice(0,80)} · ${t(j.status)} ${j.completed}`}
+ return null;
+}
+
+/* ---------- medicine data ---------- */
+let DATA=null,dataPct=0,dataErr=false;
+const dataReady=(async()=>{
+ try{
+  const r=await fetch("data.json");if(!r.ok)throw 0;
+  const total=+r.headers.get("content-length")||1352070,rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;dataPct=Math.min(99,Math.round(got/total*100));progress()}
+  const d=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+  const F=d.f,B=d.b.map(r=>({r,k:norm(r[0]),s:norm(F[r[2]][0])}));
+  const byF={};for(const x of B){if(x.r[5]!=null&&x.r[9]===1&&!F[x.r[2]][4]&&!F[x.r[2]][5])(byF[x.r[2]]||(byF[x.r[2]]=[])).push(x)}
+  for(const k in byF)byF[k].sort((a,b)=>a.r[5]-b.r[5]);
+  DATA={v:d.v,F,B,byF,X:d.x.map(r=>({r,k:norm(r[0]),s:norm(r[2])})),FB:d.fb.map(r=>({r,s:norm(r[0])})),H:d.h.map(r=>({r,k:norm(r[0])}))};
+  dataPct=100;return true;
+ }catch(e){dataErr=true;progress();return false}
+})();
+function search(list,q,n,salt=true){
+ const k=norm(q);if(k.length<2)return[];
+ const a=[],b=[],c=[];
+ for(const x of list){if(x.k&&x.k.startsWith(k))a.push(x);else if(x.k&&x.k.includes(k))b.push(x);else if(salt&&x.s&&x.s.includes(k))c.push(x);if(a.length>=n)break}
+ return a.concat(b,c).slice(0,n);
+}
+const fOf=r=>DATA.F[r[2]];
+function cheaper(x){
+ const r=x.r,f=fOf(r);if(f[4]||f[5])return[];
+ const list=(DATA.byF[r[2]]||[]).filter(o=>o!==x&&o.r[6]===r[6]&&(r[5]==null||o.r[5]<r[5]));
+ return list.slice(0,3);
+}
+function banFor(q){
+ const xs=search(DATA.X,q,8),k=norm(q);
+ const fb=k.length>=4?DATA.FB.filter(f=>f.s.includes(k)).slice(0,5):[];
+ return{xs,fb};
+}
+
+/* ---------- capabilities ---------- */
+let db=null,sample=null,dict=null,assets=null,user=null,me=null,names={},jobs=[],savedItems=[],fileRecs=[];
+const wireDict=d=>{dict=d;if(!d)return;$("askMic").classList.remove("hide");
+ let base="";
+ d.onState(({state})=>{if(micBtn)micBtn.classList.toggle("on",state==="listening");if(state==="listening")base=micField?micField.value:"";if(state==="idle"){if(micBtn)micBtn.classList.remove("on");micBtn=null}});
+ d.onPartial(({text})=>{if(micField)micField.value=(base?base+" ":"")+text});
+ d.onFinal(({text})=>{if(micField){base=(base?base+" ":"")+text;micField.value=base;micField.dispatchEvent(new Event("input",{bubbles:true}))}});
+};
+if(ONLINE_MODE){wireDict(webDictation());sbInit()}else{
+claude.use("sample").then(s=>{sample=s}).catch(()=>{});
+claude.use("assets").then(a=>{assets=a}).catch(()=>{});
+claude.use("user").then(async u=>{user=u;if(u){try{me=await u.me()}catch(e){}}if(view==="me")render()}).catch(()=>{});
+claude.use("dictation").then(wireDict).catch(()=>{});
+claude.use("db").then(d=>{
+ if(!d)return;db=d;
+ db.collection("requests").orderBy("at","desc").limit(300).onSnapshot(s=>{jobs=s.docs.map(x=>({id:x.id,...x.data()}));resolveNames();refresh()},()=>{});
+ db.collection("saved").orderBy("at","desc").limit(300).onSnapshot(s=>{savedItems=s.docs.map(x=>({id:x.id,...x.data()}));refresh()},()=>{});
+ db.collection("files").orderBy("at","desc").limit(300).onSnapshot(s=>{fileRecs=s.docs.map(x=>({id:x.id,...x.data()}));refresh()},()=>{});
+}).catch(()=>{});
+}
+function refresh(){if(["list","detail","dbank"].includes(view)&&!busy)render()}
+async function resolveNames(){if(!user)return;const ids=[...new Set(jobs.map(j=>j.by).filter(Boolean))].filter(i=>!(i in names));if(!ids.length)return;try{const ps=await user.profiles(ids);for(const i of ids)names[i]=ps?.[i]?.name||""}catch(e){}}
+let micField=null,micBtn=null;
+function listen(field,btn){
+ if(!dict){note(t("micno"));return}
+ if(micBtn){dict.stop().catch(()=>{});return}
+ micField=field;micBtn=btn;
+ dict.start().catch(()=>{btn.classList.remove("on");micBtn=null;note(t("micno"))});
+}
+function note(s){const n=$("note");if(n)n.textContent=s}
+
+/* ---------- job logic ---------- */
+const statusOf=j=>{const a=Object.values(j.assign||{});if(!a.length)return"waiting";if(a.every(x=>x.state==="done"))return j.accepted?"accepted":"done";if(a.some(x=>x.state!=="waiting"))return"working";return"waiting"};
+const countOf=j=>{const a=Object.values(j.assign||{});return`${a.filter(x=>x.state==="done").length}/${a.length} ${t("opensN")}`};
+const isOwner=()=>!ONLINE_MODE||myRole==="owner";
+const newId=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return"SB-"+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+"-"+Math.random().toString(36).slice(2,6).toUpperCase()};
+const when=iso=>{const d=new Date(iso);return isNaN(d)?"":d.toLocaleString(lang==="te"?"te-IN":"en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+" IST"};
+async function patch(j,fields){
+ const assign=fields.assign||j.assign;
+ await db.doc("requests/"+j.id).update({...fields,status:statusOf({assign}),updatedAt:new Date().toISOString()});
+}
+const isSaved=(kind,target)=>savedItems.some(s=>s.kind===kind&&s.target===target);
+const sid=(kind,target)=>kind+"_"+norm(target).slice(0,60);
+function toggleSave(kind,target,label){return STORE.toggleSave(kind,target,label)}
+
+
+/* ---------- state ---------- */
+let view="home",sub=null,mode="tasks",filter="all",q="",cur=null,shown=20,draft=null,act={},up={files:[],note:""},rmTarget=null,askDraft="",stack=[],stepKey="",panelShut=false,busy=false;
+const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
+const snap=()=>({view,sub,mode,filter,q,cur:clone(cur),draft:clone(draft),act:clone(act),up:clone(up),rmTarget,text:$("ask").value});
+function apply(s){({view,sub,mode,filter,q}=s);cur=s.cur;draft=s.draft;act=s.act||{};up=s.up||{files:[],note:""};rmTarget=s.rmTarget||null}
+function open(v,s=null,set={}){stack.push(snap());view=v;sub=s;Object.assign(this_,set);shown=20;stepKey="";render()}
+const this_={set mode(x){mode=x},set filter(x){filter=x},set q(x){q=x},set cur(x){cur=x},set draft(x){draft=x},set act(x){act=x},set rmTarget(x){rmTarget=x}};
+function step(s,set={}){open(view,s,set)} // a new question inside the same screen; Back returns to the last one
+function back(){
+ if(view==="nt"&&sub!=="leave"&&draft&&draftDirty()&&(!stack.length||stack[stack.length-1].view!=="nt")){stack.push(snap());sub="leave";stepKey="";render();return}
+ const s=stack.pop();if(!s){home();return}
+ const kd=draft,ku=up;apply(s);
+ if(view==="nt"&&kd&&s.draft&&kd.id===s.draft.id)draft=kd; // Back keeps every answer given so far
+ if(view==="dbank"&&ku)up=ku;
+ stepKey="";render();
+ const a=$("ask");if(view!=="nt"&&s.text!=null&&a.value!==s.text){a.value=s.text;fit()}
+}
+function home(){stack=[];view="home";sub=null;draft=null;cur=null;stepKey="";render()}
+const draftDirty=()=>!!(draft&&(draft.text||draft.ref||draft.files.length)&&!draft.saved);
+const ctxText=()=>$("ask").value.trim();
+
+/* ---------- header ---------- */
+function head(){
+ const titles={home:t("title"),dbank:t("dbank"),shelves:t("shelves"),list:t({tasks:"tasks",files:"files",results:"res",saved:"saved"}[mode]),detail:typeof cur==="string"?cur:"",ban:t("ban"),gen:t("gen"),nt:draft?.edit?t("edit"):t("nt"),me:t("me"),help:t("help"),ans:t("ask")};
+ $("title").textContent=titles[view]||t("title");
+ const atHome=view==="home"&&!sub;
+ $("back").classList.toggle("hide",atHome);$("menuBtn").classList.toggle("hide",!atHome);
+ $("lang").textContent=lang==="te"?"EN":"తెలుగు";
+ $("menuBtn").setAttribute("aria-label",t("menu"));$("back").setAttribute("aria-label",lang==="te"?"వెనక్కి":"Back");$("setBtn").setAttribute("aria-label",t("me"));
+ $("handle").setAttribute("aria-label",lang==="te"?"ఎంపికలు చూపించు లేదా దాచు":"Show or hide choices");
+ document.documentElement.lang=lang==="te"?"te":"en";
+}
+
+/* ---------- canvas (upper area): only current data or results ---------- */
+const STARS=[["dbank","s1","db","dbank"],["tasks","s2","list","tasks"],["files","s3","folder","files"],["results","s4","check","res"]];
+function focusHtml(key,label,extra=""){const[i,c]=MOD[key]||["box","var(--acc)"];return`<div class="focus" style="color:${c}"><i>${sv(i)}</i><b>${esc(label)}</b>${extra}</div>`}
+function decorHtml(key){const c=(MOD[key]||[0,"var(--acc)"])[1];const sh=[[78,18,26,"c"],[12,48,14,"r"],[86,62,40,"c"],[60,86,18,"l"],[30,30,10,"c"]];
+ return`<div class="decor" aria-hidden="true">${sh.map(([x,y,s,k])=>`<svg viewBox="0 0 40 40" style="left:${x}%;top:${y}%;width:${s*2}px;height:${s*2}px;stroke:${c}">${k==="c"?'<circle cx="20" cy="20" r="17"/>':k==="r"?'<rect x="6" y="6" width="28" height="28" rx="9" transform="rotate(20 20 20)"/>':'<path d="M4 30 Q20 4 36 26"/>'}</svg>`).join("")}</div>`}
+function render(){
+ if(ONLINE_MODE&&authState!=="ok"){authRender();return}
+ head();const m=$("main");
+ const off=navigator.onLine===false?`<div class="banner">${esc(t("offline"))}</div>`:"";
+ if(view==="home"){
+  m.innerHTML=`${off}<p class="hello">${esc(t("hello"))}</p><span class="role">${esc(t("owner"))}</span>
+   <div class="sky">${[[16,8,6,"var(--aqua)"],[84,14,4,"var(--violet)"],[50,48,5,"var(--acc)"],[90,92,7,"var(--violet)"],[8,88,4,"var(--coral)"]].map(([x,y,s,c])=>`<span class="dot" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;background:${c}"></span>`).join("")}
+   ${STARS.map(([mod,cls,i,k])=>`<button type="button" class="star ${cls}" data-mod="${mod}"><i>${sv(i)}</i><span>${esc(t(k))}</span></button>`).join("")}</div>`;
+ }else{
+  const key=view==="list"?mode:view;
+  let body="";
+  if(view==="dbank")body=dbankCanvas();
+  else if(view==="shelves")body=SHELVES.map(([g,its])=>`<div class="card g"><span class="h"><span>${esc(g)}</span></span>${its.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener" class="fact" style="color:var(--acc)">${esc(n)}</a>`).join("")}</div>`).join("");
+  else if(view==="list")body=listCanvas();
+  else if(view==="detail")body=detailCanvas();
+  else if(view==="ban"||view==="gen")body=`<div id="res" class="canvas" aria-live="polite"></div><p class="msg">${esc(t("dataday"))}</p>`;
+  else if(view==="nt")body=draft?.saved?"":"";
+  else if(view==="me")body=`<div class="card g" style="flex-direction:row;align-items:center;gap:12px"><div><div class="h" id="myName">Sridhar</div><div class="fact">${esc(t("title"))} · ${esc(t("owner"))}</div></div></div><p class="msg">${esc(t("signin"))}</p><p class="msg">${esc(t("dataday"))}</p>`;
+  else if(view==="help")body=`<div class="card g"><span class="ans">${esc(t("helptext"))}</span></div><p class="msg">${esc(t("dataday"))}</p><a class="fact" href="https://docs.google.com/spreadsheets/d/1i5PXnAIyCm7cUt2eKaiyxdXqiWa-NCMtn6YLTaJEhAU/edit" target="_blank" rel="noopener">${esc(t("decisions"))}</a>`;
+  else if(view==="ans")body=`<div class="card g"><span class="fact">${esc(cur.q)}</span><span class="ans" id="ansT">${esc(cur.a||t("think"))}</span></div>`;
+  const cnt=view==="list"?`<span class="cnt">${listItems().length}</span>`:"";
+  const label=view==="list"?t({tasks:"tasks",files:"files",results:"res",saved:"saved"}[mode]):view==="detail"?cur:$("title").textContent;
+  m.innerHTML=`${decorHtml(key)}<div class="canvas">${off}${focusHtml(key,label,cnt)}${body}</div>`;
+  if(view==="ban"||view==="gen")results();
+  if(view==="me"&&user&&me)user.profiles([me]).then(p=>{const n=p?.[me]?.name;if(n&&$("myName"))$("myName").textContent=n}).catch(()=>{});
+ }
+ compose();
+}
+function authRender(){
+ head();$("back").classList.add("hide");$("menuBtn").classList.add("hide");
+ $("main").innerHTML=`${decorHtml("me")}<div class="canvas">${focusHtml("me",t("signinT"))}<p class="msg">${esc(t("signinWhy"))}</p></div>`;
+ const p=$("pnl"),a=$("ask");let qq="",html="",ph=t("ask");
+ if(authState==="loading"){qq=t("loadingT")}
+ else if(authState==="signin"){qq=t("yourEmail");ph="name@example.com"}
+ else if(authState==="sent"){qq=t("checkEmail");html=chipsRow([chip("auth","again",t("otherEmail"))])}
+ else if(authState==="noaccess"){qq=t("noAccess");html=chipsRow([chip("auth","out",t("signout"))])}
+ else if(authState==="pickbiz"){qq=t("whichBiz");html=chipsRow((bizList||[]).map(m=>chip("biz",m.business_id,m.businesses?.legal_name||m.business_id)))+chipsRow([chip("auth","out",t("signout"))])}
+ else{qq=t("connFail")}
+ p.innerHTML=`<div class="qq">${esc(qq)}</div>${html}<p class="note" id="note" role="status"></p>`;p.classList.remove("hide","shut");$("handle").classList.add("hide");
+ const key="auth|"+authState;if(key!==stepKey){stepKey=key;a.value="";fit()}
+ a.placeholder=ph;a.setAttribute("aria-label",qq);a.inputMode=authState==="signin"?"email":"text";a.autocapitalize=authState==="signin"?"off":"sentences";padMain();
+}
+function dbankCanvas(){
+ if(sub==="rm")return rmList().slice(0,20).map(f=>`<div class="card g"><span class="h"><span>${esc(f.name)}</span></span><span class="fact">${esc(when(f.at))}${f.note?" · "+esc(f.note):""}</span></div>`).join("")||`<p class="msg">${esc(t("rmnone"))}</p>`;
+ if(sub==="rmc"){const f=fileRecs.find(x=>x.id===rmTarget);return f?`<div class="card g"><span class="h"><span>${esc(f.name)}</span></span><span class="fact">${esc(/^image\//.test(f.type||"")?t("photos"):t("docs"))} · ${esc(when(f.at))}${f.note?" · "+esc(f.note):""}</span><a class="fact" ${fileLink({id:f.fid,key:f.key})}>${lang==="te"?"తెరవండి":"Open"} ›</a></div>`:""}
+ return"";
+}
+const rmList=()=>{const k=norm(sub==="rm"?ctxText():"");return fileRecs.filter(f=>f.fid&&!f.trashed&&(!k||norm(f.name+" "+(f.note||"")).includes(k)))};
+function listItems(){
+ const k=norm(q);
+ if(mode==="tasks")return jobs.filter(j=>(filter==="all"||statusOf(j)===filter)&&(!k||norm(j.text+" "+j.id+" "+(j.ref||"")+" "+Object.keys(j.assign||{}).join(" ")).includes(k)));
+ if(mode==="files"){const att=jobs.flatMap(j=>(j.files||[]).map(f=>({...f,job:j.id,at:j.at}))).concat(fileRecs.filter(f=>f.fid).map(f=>({id:f.fid,key:f.key,rec:f.id,name:f.name,type:f.type,note:f.note,at:f.at,job:null,trashed:!!f.trashed})));
+  return att.filter(f=>(filter==="trash"?f.trashed:!f.trashed&&(filter==="all"||(filter==="photos")===/^image\//.test(f.type||"")))&&(!k||norm(f.name+" "+(f.job||"")+" "+(f.note||"")).includes(k)))}
+ if(mode==="results")return jobs.flatMap(j=>Object.entries(j.assign||{}).flatMap(([h,a])=>(a.results||[]).map(r=>({...r,h,job:j})))).filter(r=>!k||norm(r.h+" "+r.job.id+" "+r.job.text+" "+(r.note||"")).includes(k)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+ return savedItems.filter(s=>s.kind&&(!k||norm(s.label+" "+s.target).includes(k)));
+}
+function listCanvas(){
+ const items=listItems();
+ if(!STORE.ready())return`<p class="msg">${esc(t("notready"))}</p>`;
+ if(!items.length)return`<p class="msg">${esc(q?t("nomatch"):t({tasks:"nojobs",files:"nofiles",results:"nores",saved:"nosaved"}[mode]))}</p>`;
+ return items.slice(0,shown).map(cardHtml).join("")+(items.length>shown?`<button type="button" class="card g" id="moreB" style="align-items:center">${esc(t("more"))}</button>`:"");
+}
+function cardHtml(x){
+ if(mode==="tasks"){const j=x,st=statusOf(j);return`<button type="button" class="card g" data-open="${esc(j.id)}"><span class="h"><span>${esc(j.text.length>90?j.text.slice(0,90)+"…":j.text)}</span><span class="st ${st}">${esc(t(st))} ${esc(countOf(j))}</span></span><span class="fact">${esc(Object.keys(j.assign||{}).map(hn).join(", "))}</span><span class="meta"><span>${esc(when(j.updatedAt||j.at))}</span><b>${lang==="te"?"చూడండి":"View"} ›</b></span></button>`}
+ if(mode==="files"){const f=x;return`<a class="card g" ${fileLink(f)}><span class="h"><span>${esc(f.name)}</span>${f.trashed?`<span class="st nr">${esc(t("trash"))}</span>`:""}</span><span class="fact">${esc(/^image\//.test(f.type||"")?t("photos"):t("docs"))}${f.job?" · "+esc(f.job):""}${f.note?" · "+esc(f.note):""}</span><span class="meta"><span>${esc(when(f.at))}</span><b>${lang==="te"?"తెరవండి":"Open"} ›</b></span></a>`}
+ if(mode==="results"){const r=x,acc=r.access==="opens"?"done":r.access==="cannot"?"bad":"ret";return`<button type="button" class="card g" data-open="${esc(r.job.id)}"><span class="h"><span>${esc(r.note||r.job.text.slice(0,80))}</span><span class="st ${acc}">${esc(t(r.access==="opens"?"readable":r.access==="cannot"?"cantopen":"returned"))}</span></span><span class="fact">${esc(hn(r.h))} · ${esc(r.job.id)}</span><span class="meta"><span>${esc(when(r.at))}</span><b>${lang==="te"?"చూడండి":"View"} ›</b></span></button>`}
+ const s=x;return`<button type="button" class="card g" data-saved="${esc(s.kind)}" data-target="${esc(s.target)}"><span class="h"><span>${esc(s.label||s.target)}</span></span><span class="fact">${esc(s.kind==="job"?t("tasks"):s.kind==="ban"?t("ban"):t("gen"))}</span><span class="meta"><span>${esc(when(s.at))}</span><b>›</b></span></button>`;
+}
+const jobNow=()=>jobs.find(x=>x.id===cur);
+function detailCanvas(){
+ const j=jobNow();if(!j)return`<p class="msg">${STORE.ready()?esc(t("nomatch")):esc(t("notready"))}</p>`;
+ const st=statusOf(j);
+ return`<div class="banner">${esc(t(st))} · ${esc(t("completed"))} ${esc(countOf(j))}</div>
+ <div class="card g"><span class="ans" style="font-size:16px;font-weight:700">${esc(j.text)}</span>
+  <dl class="kv"><dt>${esc(t("jobid"))}</dt><dd>${esc(j.id)}</dd>${j.ref?`<dt>MSG</dt><dd>${esc(j.ref)}</dd>`:""}<dt>${esc(t("reqby"))}</dt><dd>${esc(names[j.by]||t("owner"))}</dd><dt>${esc(t("created"))}</dt><dd>${esc(when(j.at))}</dd></dl>
+  ${(j.files||[]).length?`<div class="files">${j.files.map(f=>`<a class="att" ${fileLink(f)}>${sv("doc")}<span>${esc(f.name)}</span></a>`).join("")}</div>`:""}
+  ${Object.entries(j.assign||{}).map(([h,a])=>`<div class="asg"><div class="r"><span>${esc(hn(h))}${a.session?` <span class="fact">· ${esc(a.session)}</span>`:""}</span><span class="st ${esc(a.state)}">${esc(t(a.state==="done"?"readable":a.state))}</span></div>
+   ${(a.results||[]).map(r=>`<div class="fact">${okUrl(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.note||host(r.url))}</a>`:esc(r.note)} · ${esc(when(r.at))} · <b>${esc(t(r.access==="opens"?"readable":r.access==="cannot"?"cantopen":"returned"))}</b></div>`).join("")}</div>`).join("")}
+ </div>`;
+}
+
+const fileLink=f=>ONLINE_MODE?`href="#" data-key="${esc(f.key||"")}"`:`href="/_blob/${esc(encodeURIComponent(f.id))}" target="_blank" rel="noopener"`;
+/* ---------- the one bottom box ---------- */
+const chip=(attr,val,label,o={})=>`<button type="button" class="chip${o.go?" go":""}${o.warn?" warn":""}" data-${attr}="${esc(val)}"${o.pressed!=null?` aria-pressed="${o.pressed}"`:""}${o.icon?` data-icon="${o.icon}"`:""}>${o.icon?sv(o.icon):""}${esc(label)}</button>`;
+const chipsRow=a=>`<div class="chips">${a.join("")}</div>`;
+const filesRow=(arr,rm)=>arr.length?`<div class="files">${arr.map((f,i)=>`<span class="att">${sv("doc")}<span>${esc(f.name)}${f.size?" · "+(f.size/1048576).toFixed(1)+" MB":""}${f.id?"":f.err?" ✕":" …"}</span>${rm?`<button type="button" data-rmf="${i}" aria-label="${lang==="te"?"తీసేయండి":"Remove"}">✕</button>`:""}</span>`).join("")}</div>`:"";
+const OPTS=[["ban","ban","ban"],["pill","gen","gen"],["list","opt_tasks","tasks"],["chat","opt_ask","ask"]];
+function compose(){
+ let qq="",qs="",html="",ph=t("ask"),val=null;const v=ctxText();
+ if(view==="home"&&sub==="menu"){qq=t("menu");html=[["add","nt","nt"],["ban","ban","ban"],["pill","gen","gen"],["bm","saved","saved"],["help","help","help"]].map(([i,k,g])=>`<button type="button" class="row" data-menu="${g}" data-icon="${i}">${sv(i)}<span>${esc(t(k))}</span>${sv("ch")}</button>`).join("")}
+ else if(view==="home"||view==="help"){if(norm(v).length>=2){qq=t("dbank");html=OPTS.map(([i,k,a])=>`<button type="button" class="row" data-opt="${a}" data-icon="${i}">${sv(i)}<span>${esc(t(k))}: ${esc(v.length>28?v.slice(0,28)+"…":v)}</span>${sv("ch")}</button>`).join("")}val=askDraft}
+ else if(view==="dbank"){
+  if(!sub||sub==="feed"){qq=t("dbq");html=chipsRow([chip("db","up",t("up"),{icon:"upl"}),...(isOwner()?[chip("db","rm",t("rm"),{icon:"del"})]:[]),chip("db","gg",t("gg"),{icon:"swap"}),chip("db","tell",t("tell"),{icon:"chat"})]);val=askDraft}
+  else if(sub==="gg"){qq=t("ggq");html=chipsRow([chip("db","up",t("give"),{icon:"upl"}),chip("db","get",t("get"),{icon:"search"})])}
+  else if(sub==="get"){qq=t("getq");html=chipsRow([chip("tool","ban",t("ban"),{icon:"ban"}),chip("tool","gen",t("gen"),{icon:"pill"}),chip("db","shelves",t("shelves"),{icon:"db"}),chip("db","drug",t("drug"),{icon:"doc"})])}
+  else if(sub==="drug"){qq=t("dlaq");html=chipsRow([chip("dla","1",t("dla"),{icon:"doc"})])}
+  else if(sub==="up"){qq=t("upq");html=filesRow(up.files,true)+chipsRow([chip("pick","1",t("choose"),{icon:"plus"}),...(up.files.some(f=>f.id)?[chip("db","upnote",t("next"),{go:1})]:[])])}
+  else if(sub==="upnote"){qq=t("upnote");html=filesRow(up.files,false)+chipsRow([chip("savedata","1",t("savedata"),{go:1})]);val=up.note||"";ph=lang==="te"?"చిన్న వివరణ":"Short note"}
+  else if(sub==="rm"){qq=t("rmq");const l=rmList();html=l.length?chipsRow(l.slice(0,12).map(f=>chip("rmt",f.id,f.name,{icon:"doc"}))):`<span class="qs">${esc(t("rmnone"))}</span>`;val="";ph=t("srch")}
+  else if(sub==="rmc"){qq=t("rmconf");html=chipsRow([chip("trashit","1",t("totrash"),{warn:1,icon:"del"}),chip("back1","1",t("cancel"))])}
+  else if(sub==="tell"){qq=t("tellq");val=askDraft}
+ }
+ else if(view==="shelves"){qq=t("getq");html=chipsRow([chip("tool","ban",t("ban"),{icon:"ban"}),chip("tool","gen",t("gen"),{icon:"pill"})])}
+ else if(view==="ban"||view==="gen"){qq=t("find");html=chipsRow([chip("tool","ban",t("ban"),{pressed:view==="ban",icon:"ban"}),chip("tool","gen",t("gen"),{pressed:view==="gen",icon:"pill"}),...(v.length>1?[chip("askit","1",t("opt_ask"),{icon:"chat"}),chip("reqcheck",v,t("reqcheck"))]:[])]);ph=t("find");val=String(cur||"")}
+ else if(view==="list"){
+  const f=mode==="tasks"?[["all","all"],["waiting","waiting"],["working","working"],["done","done"],["accepted","accepted"]]:mode==="files"?[["all","all"],["photos","photos"],["docs","docs"],["trash","trash"]]:[];
+  html=chipsRow([...f.map(([k,l])=>chip("f",k,t(l),{pressed:filter===k})),...(mode==="tasks"?[chip("menu","nt",t("nt"),{go:1,icon:"add"})]:mode==="files"?[chip("menu","up",t("up"),{go:1,icon:"upl"})]:mode==="results"?[chip("menu","tasks",t("alljobs"),{icon:"list"})]:[])]);
+  if(mode==="files"&&filter==="trash"&&isOwner()){const tr=fileRecs.filter(x=>x.trashed).slice(0,10);if(tr.length)html+=chipsRow(tr.map(x=>chip("restore",x.id,t("restore")+": "+x.name)))}
+  ph=t("srch");val=q;
+ }
+ else if(view==="detail"){
+  const j=jobNow();
+  if(!j){html=""}
+  else{const A=Object.entries(j.assign||{}),st=statusOf(j);
+   const waitH=A.filter(([,a])=>a.state==="waiting").map(([h])=>h),workH=A.filter(([,a])=>a.state==="working"&&!pendingOf(a)).map(([h])=>h),pendH=A.filter(([,a])=>a.state==="working"&&pendingOf(a)).map(([h])=>h);
+   if(!sub){const last=A.flatMap(([h,a])=>(a.results||[]).filter(r=>r.access==="opens")).sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0];
+    html=chipsRow([...(pendH.length?[chip("dt","ck",t("checkacc"),{go:1,icon:"link"})]:[]),...(waitH.length?[chip("dt","st",t("recstart"),{icon:"play"})]:[]),...(workH.length?[chip("dt","rs",t("addres"),{icon:"upl"})]:[]),
+     ...(st==="done"&&isOwner()?[chip("dt","acc",t("accept"),{go:1,icon:"check"})]:[]),...((st==="done"||st==="accepted")&&last&&okUrl(last.url)?[`<a class="chip go" href="${esc(last.url)}" target="_blank" rel="noopener">${esc(t("openres"))}</a>`]:[]),chip("dt","copy",t("handoff"),{icon:"copy"}),...(st==="waiting"?[chip("dt","edit",t("edit"))]:[]),chip("dt","save",isSaved("job",j.id)?t("unsave"):t("save"),{pressed:isSaved("job",j.id),icon:"bm"})])}
+   else if(sub==="acc"){qq=t("acceptq");html=chipsRow([chip("accept","1",t("accept"),{go:1}),chip("back1","1",t("cancel"))])}
+   else if(sub==="st"){qq=t("whostart");html=chipsRow(waitH.map(h=>chip("sth",h,hn(h))))}
+   else if(sub==="stn"){qq=t("session");html=chipsRow([chip("stok","1",lang==="te"?"నిర్ధారించండి":"Confirm",{go:1})]);val=act.h||"";ph=t("session")}
+   else if(sub==="rs"){qq=t("whores");html=chipsRow(workH.map(h=>chip("rsh",h,hn(h))))}
+   else if(sub==="rsl"){qq=t("link");ph="https://";val=act.url||"";html=chipsRow([chip("rsl","1",t("next"),{go:1})])}
+   else if(sub==="rsn"){qq=t("summ");val="";ph=lang==="te"?"చిన్న వివరణ":"Short summary";html=chipsRow([chip("rssave","1",t("save"),{go:1}),chip("rsskip","1",t("skip"))])}
+   else if(sub==="ck"){qq=t("checkacc");html=chipsRow(pendH.map(h=>chip("ckh",h,hn(h))))}
+   else if(sub==="ckq"){const a=j.assign[act.h],r=a&&pendingOf(a);qq=t("chk");html=(r&&okUrl(r.url)?`<a class="qs" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(host(r.url))} ›</a>`:"")+chipsRow([chip("acc","1",t("opens"),{go:1}),chip("acc","0",t("cant"),{warn:1})])}
+  }
+ }
+ else if(view==="nt"){
+  const sel=new Set(draft.to),fr=filesRow(draft.files,!draft.edit);
+  if(sub==="leave"){qq=t("discard");html=chipsRow([chip("leave","keep",t("keep"),{go:1}),chip("leave","drop",t("drop"),{warn:1})])}
+  else if(sub==="who"){qq=t("who");html=chipsRow([...HELPERS.map(h=>chip("to",h,hn(h),{pressed:sel.has(h)})),chip("to","All",lang==="te"?"అందరికీ":"All",{pressed:sel.has("All")})])+(sel.size?chipsRow([chip("nt","what",t("next"),{go:1})]):"")+fr;val=draft.text;ph=t("what")}
+  else if(sub==="what"){qq=t("what");qs=toNames().map(hn).join(", ");html=fr+chipsRow([chip("nt","rev",t("next"),{go:1}),chip("nt","msg",t("addref"))]);val=draft.text;ph=t("what")}
+  else if(sub==="msg"){qq=t("ref");val=draft.ref;ph="MSG-018";html=chipsRow([chip("nt","rev",t("next"),{go:1})])}
+  else if(sub==="rev"){qq=t("review");html=`<div class="card g" style="padding:10px 12px"><span class="fact">${esc(toNames().map(hn).join(", "))}${draft.ref?" · "+esc(draft.ref):""}</span><span style="font-weight:600">${esc(draft.text.length>140?draft.text.slice(0,140)+"…":draft.text)}</span>${fr}</div>`+chipsRow([chip("ntsave","1",draft.edit?t("savech"):t("saveq"),{go:1}),chip("nt","what",t("chwhat")),chip("nt","who",t("chwho")),...(draft.ref?[]:[chip("nt","msg",t("addref"))])]);val="";ph=t("ask")}
+ }
+ else if(view==="me"){html=chipsRow([chip("lang","te","తెలుగు",{pressed:lang==="te"}),chip("lang","en","EN",{pressed:lang==="en"}),chip("lite","1",t("lite"),{pressed:document.body.classList.contains("lite"),icon:"zap"}),chip("still","1",t("still"),{pressed:RM,icon:"move"}),chip("menu","saved",t("saved"),{icon:"bm"}),chip("menu","help",t("help"),{icon:"help"}),...(ONLINE_MODE?[chip("signout","1",t("signout"))]:[])]);val=askDraft}
+ else if(view==="ans"){html=chipsRow([chip("ans","add",t("add"),{go:1}),chip("ans","close",t("close"))]);val=askDraft}
+ else val=askDraft;
+ if(plusMenu&&plusKey!==view+"|"+sub+"|"+mode)plusMenu=false;
+ if(plusMenu){html=chipsRow([chip("pk","cam",t("pk_cam"),{icon:"plus"}),chip("pk","pho",t("pk_pho"),{icon:"upl"}),chip("pk","doc",t("pk_doc"),{icon:"doc"})])+html}
+ const p=$("pnl"),content=(qq?`<div class="qq">${esc(qq)}</div>`:"")+(qs?`<div class="qs">${esc(qs)}</div>`:"")+html+`<p class="note" id="note" role="status"></p>`;
+ const has=!!(qq||html);
+ const was=p.classList.contains("hide");
+ p.innerHTML=content;p.classList.toggle("hide",!has);$("handle").classList.toggle("hide",!has);
+ p.classList.toggle("shut",panelShut&&has);$("handle").setAttribute("aria-expanded",String(!panelShut));
+ const key=view+"|"+sub+"|"+mode+"|"+(view==="detail"?cur:"")+(plusMenu?"|pk":"");
+ const a=$("ask");if(key!==stepKey){stepKey=key;if(val!=null&&a.value!==val){a.value=val}fit();panelShut=false;p.classList.remove("shut");if(was&&has)panelGrow()}
+ a.placeholder=ph;a.setAttribute("aria-label",qq||ph);
+ padMain();
+}
+const pendingOf=a=>{const r=(a.results||[]);const l=r[r.length-1];return l&&l.access==="pending"?l:null};
+const toNames=()=>{const s=new Set(draft.to);return s.has("All")?HELPERS:HELPERS.filter(h=>s.has(h))};
+function padMain(){$("main").style.paddingBottom=($("dock").offsetHeight+24)+"px"}
+function fit(){const a=$("ask");a.style.height="auto";a.style.height=Math.min(120,a.scrollHeight)+"px"}
+
+/* ---------- actions ---------- */
+function goMod(el,mod){
+ const icon=el.querySelector("i");
+ if(mod==="dbank"){open("dbank","feed")}else{open("list",null,{mode:mod,filter:"all",q:""})}
+ flyTo(icon,MOD[mod][0]);decorIn();cardsIn();
+}
+function startNt(text=""){draft={id:newId(),to:[],text,ref:"",files:[],base:stack.length};open("nt","who")}
+function finalFly(el){const s=el&&el.querySelector("svg");const k=el&&el.dataset.icon;if(s&&k)flyTo(s,k);decorIn();cardsIn()}
+async function saveData(){
+ const files=up.files.filter(f=>f.id);if(!files.length){note(t("upq"));return}
+ if(!STORE.ready()){note(t("notready"));return}
+ const n=ctxText().slice(0,500);busy=true;
+ try{await STORE.saveData(files,n,up.id);
+  busy=false;up={files:[],note:""};stack=[];view="list";sub=null;mode="files";filter="all";q="";stepKey="";render();cardsIn()}catch(e){busy=false;note(t("retry"))}
+}
+async function trashIt(){
+ const f=fileRecs.find(x=>x.id===rmTarget);if(!f||!STORE.ready())return;
+ try{await STORE.trash(f.id);rmTarget=null;stack=[];view="list";mode="files";filter="trash";q="";sub=null;stepKey="";render()}catch(e){note(t("retry"))}
+}
+async function acceptIt(){const j=jobNow();if(!j||statusOf(j)!=="done"||!isOwner()||busy)return;busy=true;try{await STORE.accept(j);busy=false;sub=null;stepKey="";render();note(t("acceptok"))}catch(e){busy=false;note(t("retry"))}}
+async function restoreIt(id){try{await STORE.restore(id)}catch(e){note(t("retry"))}}
+async function saveTask(){
+ const b=$("pnl").querySelector("[data-ntsave]");if(busy)return;
+ if(draft.files.some(f=>!f.id&&!f.err))return;
+ const to=toNames(),text=draft.text.trim();
+ if(!to.length){note(t("needto"));return}if(!text){note(t("typefirst"));return}
+ if(!STORE.ready()){note(t("notready"));return}
+ busy=true;if(b)b.disabled=true;
+ try{
+  const files=draft.files.filter(f=>f.id);
+  let id=draft.id;
+  if(draft.edit){const j=jobs.find(x=>x.id===draft.id);if(!j||statusOf(j)!=="waiting"){busy=false;if(b)b.disabled=false;note(t("started"));return}
+   await STORE.editJob(j,to,text,draft.ref.trim());}
+  else id=await STORE.createJob(draft,to,text,files)||id;
+  stack=stack.slice(0,draft.base||0);draft=null;busy=false;
+  view="detail";sub=null;cur=id;stepKey="";render();note(t("saved_ok")+" · "+id);
+ }catch(e){busy=false;if(b)b.disabled=false;note(t("retry"))}
+}
+async function jobPatch(fn){const j=jobNow();if(!j||busy)return false;busy=true;try{const assign=structuredClone(j.assign);if(fn(assign)===false){busy=false;return false}await patch(j,{assign});busy=false;return true}catch(e){busy=false;note(t("retry"));return false}}
+const OKTYPE=/^(image\/|application\/pdf$|text\/csv$|text\/plain$|application\/vnd\.openxmlformats-officedocument\.(spreadsheetml\.sheet|wordprocessingml\.document)$)/;
+async function upload(list){
+ const target=view==="nt"?draft.files:view==="dbank"?up.files:null;if(!target)return;
+ for(const f of list){
+  if(target.length>=5)break;
+  if(f.size>10*1024*1024){note(f.name+": "+t("big"));continue}
+  if(!OKTYPE.test(f.type||"")){note(f.name+": "+t("badtype"));continue}
+  const it={name:f.name,type:f.type,size:f.size};target.push(it);compose();
+  try{const r=await STORE.upload(f);it.id=r.id;it.key=r.key}catch(err){it.err=1;note(t("upfail"))}
+  compose();
+ }
+}
+function progress(){const p=$("prog");if(p)p.textContent=dataErr?t("loadfail"):`${t("loading")}… ${dataPct}%`}
+function srcLine(url,date){return okUrl(url)?`<span class="meta"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(t("src"))}: ${esc(host(url))}</a><span>${esc(t("checkedon"))}: ${esc(date)}</span></span>`:""}
+function priceHtml(r){return r[5]!=null?`<span class="row" style="min-height:auto;cursor:default;flex-wrap:wrap;gap:6px 10px"><span class="st ver">${esc(t("vprice"))}</span><span class="price">${rs(r[4])}</span><span class="fact" style="flex:none">${esc(r[3])} · ${rs(r[5])} ${esc(t("perunit"))} ${esc(r[6])}</span></span>${srcLine(r[7],r[8])}`:`<span><span class="st nr">${esc(t("nopr"))}</span></span>`}
+const bmBtn=(kind,target)=>{const s=isSaved(kind,target);return`<button type="button" class="bm" data-sv="${esc(kind)}" data-target="${esc(target)}" aria-pressed="${s}">${sv("bm")}${esc(s?t("unsave"):t("save"))}</button>`};
+function results(){
+ const el=$("res");if(!el)return;
+ if(dataPct<100){el.innerHTML=`<p class="msg" id="prog"></p>`;progress();dataReady.then(()=>{if($("res"))results()});return}
+ const qq=String(cur||"").trim();
+ if(norm(qq).length<2){el.innerHTML="";return}
+ const t0=performance.now();let html="";
+ const fl=r=>{const f=fOf(r);return[f[0],f[1],f[2],f[3]!=="Normal"?f[3]:""].filter(Boolean).join(" · ")};
+ const badCard=(name,st,lines,src)=>`<div class="card g"><span class="h"><span>${esc(name)}</span><span class="st ${st==="b"?"bad":"doubt"}">${esc(t(st==="b"?"banned":"doubt"))}</span></span>${lines.map(l=>`<span class="fact">${esc(l)}</span>`).join("")}${okUrl(src)?`<span class="meta"><a href="${esc(src)}" target="_blank" rel="noopener">${esc(t("src"))}: ${esc(host(src))}</a></span>`:""}</div>`;
+ const hid=n=>search(DATA.H,qq,n,false).map(x=>`<div class="card g"><span class="h"><span>${esc(x.r[0])}</span><span class="st nr">${esc(t("needrev"))}</span></span><span class="fact">${esc(x.r[1])} · ${esc(t("hiddenwhy"))}</span></div>`).join("");
+ const{xs,fb}=banFor(qq),badK=new Set(xs.map(x=>x.k));
+ if(view==="ban"){
+  html=xs.map(x=>badCard(x.r[0],x.r[3],[[x.r[1],x.r[2]].filter(Boolean).join(" · "),x.r[4]+(x.r[5]?" ("+x.r[5]+")":"")],x.r[6])).join("")
+   +fb.map(x=>badCard(x.r[0],x.r[3],[[x.r[1],x.r[2]].filter(Boolean).join(" · "),x.r[5]],x.r[6])).join("")
+   +search(DATA.B,qq,12).filter(x=>!badK.has(x.k)).map(x=>{const r=x.r;return`<div class="card g"><span class="h"><span>${esc(r[0])}</span><span class="st ok">${esc(t("nolist"))}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span><span class="fact">${esc(t("nolistnote"))}</span></div>`}).join("")+hid(5);
+ }else{
+  html=xs.slice(0,3).map(x=>badCard(x.r[0],x.r[3],[x.r[1]],"")).join("")
+   +search(DATA.B,qq,12).filter(x=>!badK.has(x.k)).map(x=>{const r=x.r,alt=cheaper(x);
+   return`<div class="card g"><span class="h"><span>${esc(r[0])}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span>${priceHtml(r)}
+    ${alt.length?`<div class="alt"><span class="lab">${esc(t("vprices"))}</span>${alt.map(o=>{const a=o.r,pct=r[5]?Math.round((1-a[5]/r[5])*100):0;return`<div style="padding-top:4px"><span class="h"><span>${esc(a[0])}</span>${pct>0?`<span class="save">${lang==="te"?"ఆదా":"Save"} ${pct}%</span>`:""}</span><span class="fact">${esc(a[1])} · ${esc(a[3])} · <b>${rs(a[4])}</b> · ${rs(a[5])} ${esc(t("perunit"))} ${esc(a[6])}</span>${srcLine(a[7],a[8])}</div>`}).join("")}<span class="fact">${esc(t("genrule"))}</span></div>`:`<span class="fact">${esc(t("nogen"))}</span>`}
+    ${bmBtn("brand",r[0])}</div>`}).join("")+hid(4);
+ }
+ el.innerHTML=html||`<div class="card g"><span class="h"><span>${esc(t("notchecked"))}</span></span><span class="fact">${esc(t("reqcheck"))} ↓</span></div>`;
+ el.dataset.ms=Math.round(performance.now()-t0);
+}
+
+/* ---------- ask ---------- */
+function findMed(name){
+ const{xs,fb}=banFor(name);
+ const bad=xs.slice(0,3).map(x=>({brand:x.r[0],company:x.r[1],medicine:x.r[2],status:x.r[3]==="b"?"banned, do not sell":"doubt, do not sell",reason:x.r[4],source:x.r[6]}))
+  .concat(fb.slice(0,3).map(x=>({medicine_mix:x.r[0]+" "+x.r[1]+" "+x.r[2],status:x.r[3]==="b"?"banned, do not sell":"doubt, do not sell",reason:x.r[5],source:x.r[6]})));
+ const ok=search(DATA.B,name,5).map(x=>{const r=x.r,f=fOf(r);return{brand:r[0],company:r[1],ingredients:f[0],strength:f[1],form:f[2],release:f[3],pack:r[3],
+  verified_price:r[5]!=null?{pack_mrp_rs:r[4],unit_mrp_rs:r[5],unit:r[6],source:r[7],checked_on:r[8]}:"price not checked",ban_status:"not on our ban lists (our lists only, not a legal clearance)",
+  verified_cheaper_from_approved_companies:cheaper(x).map(o=>({brand:o.r[0],company:o.r[1],pack:o.r[3],pack_mrp_rs:o.r[4],unit_mrp_rs:o.r[5],source:o.r[7],checked_on:o.r[8]}))}});
+ const hid=search(DATA.H,name,3,false).map(x=>({brand:x.r[0],company:x.r[1],status:"needs review, maker not checked, not in app data"}));
+ return{banned_or_doubtful:bad,in_app_data:ok,not_in_app_data:hid,source:"Bharose master v10, 20 Dec 2026"};
+}
+function findJobs(text){const k=norm(text);return jobs.filter(j=>!k||norm(j.text+" "+j.id+" "+(j.ref||"")).includes(k)).slice(0,8).map(j=>({id:j.id,request:j.text,status:statusOf(j),completed:countOf(j),created:when(j.at),results:Object.entries(j.assign||{}).flatMap(([h,a])=>(a.results||[]).map(r=>({helper:h,link:r.url,note:r.note,access:r.access,date:when(r.at)})))}))}
+function category(qq){const s=qq.toLowerCase();return/ban|నిషేధ/.test(s)?"ban":/price|mrp|ధర/.test(s)?"price":/generic|cheap|జెనెరిక్/.test(s)?"generic":/file|photo|ఫైల్/.test(s)?"file":/job|task|పని/.test(s)?"job":"other"}
+async function ask(text){
+ const qq=(text??ctxText()).trim();if(!qq)return;
+ askDraft="";$("ask").value="";fit();
+ const o={q:qq,a:""};open("ans",null,{cur:o});
+ const show=()=>{if(view==="ans"&&cur===o){const a=$("ansT");if(a)a.textContent=o.a}};
+ const notSure=()=>{o.a=t("notsure");STORE.logUnanswered(category(qq))};
+ if(!sample){if(ONLINE_MODE){await dataReady;const qa=quickAnswer(qq);if(qa){o.a=qa;show();return}}notSure();show();return}
+ const prompt=`You help Sridhar, owner of the Bharose project. He is a chemist on a phone and reads simple everyday English${lang==="te"?". Reply in simple Telugu.":"."}
+What the team has:
+${FACTS}
+
+His message: """${qq}"""
+
+Rules:
+- Look in our own records first: call find_jobs for anything about jobs, files or results, and find_medicine for any medicine or brand. Answer only from what they return or the facts above, and name the source and checked date for any price or ban status.
+- Reply in 1 to 4 short plain sentences. If our records don't answer it, reply exactly: "${t("notsure")}"
+- Only report what our list says. A brand not on our ban lists is not a legal clearance. Never tell him to swap a patient's medicine, never give dosing, diagnosis or treatment advice. Never make up numbers.`;
+ try{
+  const out=await sample(prompt,{modelTier:"default",tools:[
+   {name:"find_medicine",description:"Search our Bharose medicine list by brand or salt name. Returns ban status, verified prices with source and date, and verified cheaper brands from approved companies.",inputSchema:{type:"object",properties:{name:{type:"string"}},required:["name"]},execute:async({name})=>{await dataReady;return DATA?findMed(String(name||"")):{error:"medicine list not loaded"}}},
+   {name:"find_jobs",description:"Search the owner's saved jobs and their results by words or job ID. Empty text lists the newest.",inputSchema:{type:"object",properties:{text:{type:"string"}}},execute:async({text})=>findJobs(String(text||""))}],
+   onText:({text})=>{o.a=text;show()}});
+  o.a=(out.text||"").trim();
+  if(!o.a||o.a.startsWith(t("notsure").slice(0,12)))notSure();
+ }catch(e){notSure()}
+ show();
+}
+
+/* ---------- events ---------- */
+function onText(){
+ fit();const v=$("ask").value;
+ if(view==="list"){q=v;shown=20;const c=document.querySelector("#main .canvas");render()}
+ else if(view==="ban"||view==="gen"){cur=v;results();compose()}
+ else if(view==="nt"&&(sub==="who"||sub==="what"))draft.text=v;
+ else if(view==="nt"&&sub==="msg")draft.ref=v.slice(0,70);
+ else if(view==="dbank"&&sub==="rm"){render()}
+ else if(view==="detail"&&sub==="stn")act.h2=v;
+ else if(view==="detail"&&sub==="rsl")act.url=v.trim();
+ else if(view==="dbank"&&sub==="upnote")up.note=v;
+ else{askDraft=v;if(view==="home"||view==="help")compose()}
+}
+function send(){
+ const v=ctxText();
+ if(ONLINE_MODE&&authState!=="ok"){if(authState==="signin")sendLink(v);return}
+ if(view==="list"||view==="ban"||view==="gen"||(view==="dbank"&&sub==="rm")){$("ask").blur();return}
+ if(view==="nt"){
+  if(sub==="who"){if(!toNames().length){note(t("needto"));return}step("what");return}
+  if(sub==="what"){if(!draft.text.trim()){note(t("typefirst"));return}step("rev");return}
+  if(sub==="msg"){step("rev");return}
+  if(sub==="rev"){saveTask();return}
+  return;
+ }
+ if(view==="dbank"&&sub==="upnote"){saveData();return}
+ if(view==="dbank"&&sub==="up"){return}
+ if(view==="detail"&&sub==="stn"){confirmStart();return}
+ if(view==="detail"&&sub==="rsl"){linkNext();return}
+ if(view==="detail"&&sub==="rsn"){saveResult(v);return}
+ ask();
+}
+async function guard(fn){if(ONLINE_MODE){if(busy)return false;busy=true}try{const r=await fn();return r!==false}catch(e){note(t("retry"));return false}finally{if(ONLINE_MODE)busy=false}}
+async function confirmStart(){const h=act.h,s=(ctxText()||h).slice(0,60);
+ if(await guard(()=>STORE.start(jobNow(),h,s))){stack.pop();stack.pop();sub=null;stepKey="";render()}}
+function linkNext(){const u=ctxText();if(!okUrl(u)){note(t("needlink"));return}act.url=u;step("rsn")}
+async function saveResult(n){const h=act.h,u=act.url;
+ if(await guard(()=>STORE.addResult(jobNow(),h,u,String(n||"").slice(0,300)))){stack.splice(-3);sub="ckq";act={h};stepKey="";render()}}
+async function checkAcc(ok){const h=act.h;
+ if(await guard(()=>STORE.check(jobNow(),h,ok))){stack=stack.filter(s=>!(s.view==="detail"&&s.cur===cur&&s.sub));sub=null;stepKey="";render()}}
+$("ask").addEventListener("input",onText);
+$("ask").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+$("askGo").onclick=send;
+$("askMic").onclick=()=>listen($("ask"),$("askMic"));
+$("handle").onclick=()=>{panelShut=!panelShut;$("pnl").classList.toggle("shut",panelShut);$("handle").setAttribute("aria-expanded",String(!panelShut));padMain()};
+$("plus").onclick=()=>{
+ if(!STORE.canUpload()){note(t("notready"));return}
+ if(view==="nt"&&draft?.edit)return;
+ plusMenu=!plusMenu;plusKey=view+"|"+sub+"|"+mode;stepKey="";render();
+};
+function pickKind(k){
+ plusMenu=false;
+ if(view!=="nt"&&!(view==="dbank"&&(sub==="up"||sub==="upnote"))){startNt(view==="home"?ctxText():"")}else{stepKey="";render()}
+ if(k==="cam"){$("camIn").click();return}
+ const f=$("fileIn");f.accept=k==="pho"?"image/*":"application/pdf,.csv,.txt,.xlsx,.docx,image/*";f.click();
+}
+$("camIn").onchange=e=>{const list=[...e.target.files];e.target.value="";upload(list)};
+$("fileIn").onchange=e=>{const list=[...e.target.files];e.target.value="";upload(list)};
+$("back").onclick=back;
+$("menuBtn").onclick=()=>{if(view==="home")open("home","menu")};
+$("setBtn").onclick=()=>open("me");
+$("lang").onclick=()=>{lang=lang==="te"?"en":"te";try{localStorage.setItem("sb-lang",lang)}catch(e){}stepKey=stepKey;render()};
+window.addEventListener("online",render);window.addEventListener("offline",render);
+window.addEventListener("resize",padMain);
+if(window.visualViewport){const vv=window.visualViewport,kb=()=>{const k=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);document.documentElement.style.setProperty("--kb",k+"px");padMain()};vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb)}
+function menuGo(g,el){
+ if(g==="nt"){startNt();return}
+ if(g==="ban"||g==="gen"){open(g,null,{cur:""});finalFly(el);return}
+ if(g==="saved"){open("list",null,{mode:"saved",filter:"all",q:""});finalFly(el);return}
+ if(g==="help"){open("help");return}
+ if(g==="tasks"){open("list",null,{mode:"tasks",filter:"all",q:""});return}
+ if(g==="up"){up={id:newId(),files:[],note:""};open("dbank","up");return}
+}
+$("pnl").addEventListener("click",e=>{
+ const T_=e.target.closest("button,[data-x]");if(!T_)return;const d=T_.dataset;
+ if(d.auth){if(d.auth==="out")signOut();else{authState="signin";render()}return}
+ if(d.biz){try{localStorage.setItem("sb-biz",d.biz)}catch(err){}biz=null;sbAfterAuth();return}
+ if(d.signout){signOut();return}
+ if(d.menu){if(view==="home"&&sub==="menu"){stack.pop();sub=null}menuGo(d.menu,T_);return}
+ if(d.opt){const v=ctxText();if(d.opt==="ask"){ask(v);return}askDraft="";if(d.opt==="tasks")open("list",null,{mode:"tasks",filter:"all",q:v});else open(d.opt,null,{cur:v});finalFly(T_);return}
+ if(d.db){const v=d.db;if(v==="up"){up={id:newId(),files:[],note:""};step("up")}else if(v==="shelves"){open("shelves");finalFly(T_)}else step(v);return}
+ if(d.tool){const v=view==="ban"||view==="gen"?ctxText():"";if(d.tool!==view){open(d.tool,null,{cur:v});finalFly(T_)}return}
+ if(d.pick){$("fileIn").click();return}
+ if(d.rmf!=null){const arr=view==="nt"?draft.files:up.files;arr.splice(+d.rmf,1);compose();return}
+ if(d.savedata){saveData();return}
+ if(d.pk){pickKind(d.pk);return}
+ if(d.dla){note(t("exonly"));return}
+ if(d.rmt){if(!isOwner()){note(t("owneronly"));return}step("rmc",{rmTarget:d.rmt});return}
+ if(d.trashit){if(!isOwner()){note(t("owneronly"));return}trashIt();return}
+ if(d.accept){acceptIt();return}
+ if(d.back1){back();return}
+ if(d.restore){if(!isOwner()){note(t("owneronly"));return}restoreIt(d.restore);return}
+ if(d.f){filter=d.f;shown=20;render();return}
+ if(d.askit){ask(ctxText());return}
+ if(d.reqcheck){const pre=(view==="ban"?"Ban check needed: ":"Cheaper brand check needed: ")+d.reqcheck;draft={id:newId(),to:["Claude-Rajitha"],text:pre,ref:"",files:[],base:stack.length};open("nt","rev");return}
+ if(d.to){const s=new Set(draft.to),p=d.to;if(p==="All"){const had=s.has("All");s.clear();if(!had)s.add("All")}else{s.delete("All");s.has(p)?s.delete(p):s.add(p)}draft.to=[...s];compose();return}
+ if(d.nt){if(d.nt==="rev"&&!draft.text.trim()){note(t("typefirst"));return}if(d.nt==="what"&&!toNames().length){note(t("needto"));return}step(d.nt);return}
+ if(d.ntsave){saveTask();return}
+ if(d.leave){if(d.leave==="keep"){back()}else{const base=draft?.base||0;draft=null;stack=stack.slice(0,base);const s=stack.pop();if(s){apply(s);stepKey="";render()}else home()}return}
+ if(d.dt){const j=jobNow();if(!j)return;
+  if(d.dt==="copy"){navigator.clipboard.writeText(`Bharose job ${j.id}${j.ref?" ("+j.ref+")":""}\nTo: ${Object.keys(j.assign||{}).join(", ")}\n${j.text}`).then(()=>note(t("copied")),()=>note(t("copied")));return}
+  if(d.dt==="save"){toggleSave("job",j.id,j.text.slice(0,80));return}
+  if(d.dt==="edit"){draft={id:j.id,to:Object.keys(j.assign||{}),text:j.text,ref:j.ref||"",files:j.files||[],edit:true,base:stack.length};open("nt","what");return}
+  step(d.dt);return}
+ if(d.sth){step("stn",{act:{h:d.sth}});return}
+ if(d.stok){confirmStart();return}
+ if(d.rsh){step("rsl",{act:{h:d.rsh}});return}
+ if(d.rsl){linkNext();return}
+ if(d.rssave){saveResult(ctxText());return}
+ if(d.rsskip){saveResult("");return}
+ if(d.ckh){step("ckq",{act:{h:d.ckh}});return}
+ if(d.acc){checkAcc(d.acc==="1");return}
+ if(d.lang){lang=d.lang;try{localStorage.setItem("sb-lang",lang)}catch(err){}render();return}
+ if(d.lite){const on=!document.body.classList.contains("lite");document.body.classList.toggle("lite",on);try{localStorage.setItem("sb-lite",on?"1":"0")}catch(err){}compose();return}
+ if(d.still){RM=!RM;try{localStorage.setItem("sb-still",RM?"1":"0")}catch(err){}compose();return}
+ if(d.ans){if(d.ans==="add"){startNt(cur.q)}else back();return}
+});
+$("main").addEventListener("click",e=>{
+ const fk=e.target.closest("[data-key]");if(fk&&ONLINE_MODE){e.preventDefault();if(fk.dataset.key)openFile(fk.dataset.key);return}
+ const s=e.target.closest("[data-mod]");if(s){goMod(s,s.dataset.mod);return}
+ const o=e.target.closest("[data-open]");if(o){open("detail",null,{cur:o.dataset.open});return}
+ if(e.target.closest("#moreB")){shown+=20;render();return}
+ const b=e.target.closest("[data-sv]");if(b){toggleSave(b.dataset.sv,b.dataset.target,b.dataset.target);return}
+ const sd=e.target.closest("[data-saved]");if(sd){const k=sd.dataset.saved,tg=sd.dataset.target;if(k==="job")open("detail",null,{cur:tg});else open(k==="ban"?"ban":"gen",null,{cur:tg});return}
+});
+try{const l=localStorage.getItem("sb-lite");if(l==="1"||(l===null&&((navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=4)))document.body.classList.add("lite");
+ const s=localStorage.getItem("sb-still");RM=s==="1"||(s===null&&matchMedia("(prefers-reduced-motion: reduce)").matches)}catch(e){}
+const H=window.claude?.hot;
+H?.snapshot?.(()=>({view:view==="ans"?"home":view,sub:sub==="leave"?null:sub,mode,filter,q,cur:typeof cur==="string"?cur:null,draft,act,askDraft,stack:stack.filter(s=>s.view!=="ans")}));
+function start(d){d=d||{};
+ if(typeof d.view==="string"){view=d.view;sub=d.sub??null;mode=d.mode||"tasks";filter=d.filter||"all";q=d.q||"";cur=d.cur??null;draft=d.draft||null;act=d.act||{};askDraft=d.askDraft||"";stack=Array.isArray(d.stack)?d.stack:[]}
+ if(view==="nt"&&!draft)view="home";if(draft)draft.files=(draft.files||[]).filter(f=>f.id);
+ if(view==="dbank"&&(sub==="up"||sub==="upnote"))sub="feed";
+ render()}
+H?.ready?H.ready(start):start(H?.data??{});
+}
+</script>
+</body>
+</html>
