@@ -187,7 +187,7 @@ const T={
  opt_ask:["Ask","అడగండి"],signinT:["Sign in","సైన్ ఇన్"],signinWhy:["Only the owner and staff he adds can open Store Box.","యజమాని, ఆయన చేర్చిన సిబ్బంది మాత్రమే స్టోర్ బాక్స్ తెరవగలరు."],
  yourEmail:["Your email? We send a sign-in link.","మీ ఈమెయిల్? సైన్ ఇన్ లింక్ పంపుతాం."],checkEmail:["Check your email and open the sign-in link on this phone.","ఈమెయిల్ చూసి, సైన్ ఇన్ లింక్ ఈ ఫోన్‌లో తెరవండి."],otherEmail:["Use another email","వేరే ఈమెయిల్"],
  noAccess:["This account has no Store Box access yet. Ask the owner to add you.","ఈ ఖాతాకు స్టోర్ బాక్స్ అనుమతి లేదు. యజమానిని అడగండి."],whichBiz:["Which workspace?","ఏ కార్యస్థలం?"],signout:["Sign out","సైన్ అవుట్"],
- loadingT:["Loading…","లోడ్ అవుతోంది…"],connFail:["Could not connect. Check the internet and reload.","కనెక్ట్ కాలేదు. ఇంటర్నెట్ చూసి మళ్లీ తెరవండి."],bademail:["Type a full email address.","పూర్తి ఈమెయిల్ రాయండి."],linkfail:["Could not send the link. Is this email already in Store Box?","లింక్ పంపలేకపోయాం. ఈ ఈమెయిల్ స్టోర్ బాక్స్‌లో ఉందా?"],opt_tasks:["Search tasks","పనులు వెతకండి"],
+ loadingT:["Loading…","లోడ్ అవుతోంది…"],connFail:["Could not connect. Check the internet and reload.","కనెక్ట్ కాలేదు. ఇంటర్నెట్ చూసి మళ్లీ తెరవండి."],waitmin:["A link was already sent a moment ago. Check your email, or wait one minute and try again.","కొద్దిసేపటి క్రితమే లింక్ పంపాం. ఈమెయిల్ చూడండి, లేదా ఒక నిమిషం ఆగి మళ్లీ ప్రయత్నించండి."],bademail:["Type a full email address.","పూర్తి ఈమెయిల్ రాయండి."],linkfail:["Could not send the link. Is this email already in Store Box?","లింక్ పంపలేకపోయాం. ఈ ఈమెయిల్ స్టోర్ బాక్స్‌లో ఉందా?"],opt_tasks:["Search tasks","పనులు వెతకండి"],
  language:["Language","భాష"],lite:["Lite Glass","లైట్ గ్లాస్"],still:["Reduce motion","కదలిక తగ్గించండి"],decisions:["Decision log","నిర్ణయాల జాబితా"],
  signin:["Signed in with Claude. Staff phone sign-in comes later.","Claude తో సైన్ ఇన్. సిబ్బంది ఫోన్ సైన్ ఇన్ తర్వాత."],
  notready:["Saving needs this page opened while signed in to Claude.","సేవ్ కావాలంటే Claude లో సైన్ ఇన్ చేసి తెరవండి."],
@@ -374,11 +374,15 @@ async function sbInit(){
   setInterval(()=>{if(document.visibilityState==="visible"&&STORE.ready()&&Date.now()-lastLoad>20000)sbLoad()},5000);
  }catch(e){authState="error";render()}
 }
+let linkBusy=false;
 async function sendLink(email){
+ if(linkBusy)return; // one tap, one email: a second tap while waiting would hit the email limit
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){note(t("bademail"));return}
- const{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.href.split("#")[0].split("?")[0]}});
- if(error){note(t("linkfail"));return}
- authState="sent";render();
+ linkBusy=true;
+ try{const{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.href.split("#")[0].split("?")[0]}});
+  if(error){const lim=error.status===429||/rate|security purposes/i.test(error.message||"");note(t(lim?"waitmin":"linkfail"));if(!lim)return}
+  authState="sent";render();if(error)note(t("waitmin"));
+ }finally{linkBusy=false}
 }
 async function signOut(){try{await sb.auth.signOut()}catch(e){}sess=null;biz=null;jobs=[];savedItems=[];fileRecs=[];try{localStorage.removeItem("sb-biz")}catch(e){}authState="signin";stack=[];view="home";sub=null;render()}
 /* phone mic on the web address: the browser's own speech, typed text is kept if it fails */
