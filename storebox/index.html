@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Bharose AI Store Box</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="sb-build" content="b5">
+<meta name="sb-build" content="b6">
 <meta name="claude:search" content="A phone app where a pharmacy owner asks for things and gives jobs to four AI helpers, then sees the results. Home shows round shortcuts scattered across a dark forest green screen (Data Bank, Tasks, Files, Results). One box at the bottom asks one question at a time with tap choices, typing, a mic and a plus for files. Data Bank holds Ban Check and Low-Cost Generic on the real medicine list with checked prices, sources and dates. Tapped icons fly into place. Telugu and English. Also called a work box, task board or store box.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+Telugu:wght@500;600;700&display=swap" rel="stylesheet">
@@ -356,7 +356,8 @@ async function sbLoad(){
  if(!busy)render();
 }
 async function sbAfterAuth(){
- if(!sess){jobs=[];savedItems=[];fileRecs=[];trashSet=new Set();stack=[];view="home";sub=null;draft=null;cur=null;biz=null;authState="signin";render();return}
+ if(!sess){jobs=[];savedItems=[];fileRecs=[];trashSet=new Set();stack=[];view="home";sub=null;draft=null;cur=null;biz=null;linkEmail=savedOtpEmail();authState=linkEmail?"sent":"signin";render();return}
+ try{localStorage.removeItem("sb-otp")}catch(e){}
  const M=await sb.from("business_members").select("business_id,role,businesses(legal_name,kind)").eq("user_id",sess.user.id);
  bizList=(M.data||[]);
  if(!bizList.length){authState="noaccess";render();return}
@@ -376,6 +377,7 @@ async function sbInit(){
  }catch(e){authState="error";render()}
 }
 let linkBusy=false,linkEmail="";
+function savedOtpEmail(){try{const o=JSON.parse(localStorage.getItem("sb-otp")||"null");if(o&&o.e&&Date.now()-o.t<10*60*1000)return o.e}catch(e){}return""}
 (function freshCopy(){ // a phone may keep an old copy of this page for a few minutes; load the newest once
  if(!ONLINE_MODE)return;
  try{fetch(location.pathname+"?cb="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(h=>{const m=/name="sb-build" content="([^"]+)"/.exec(h||"");
@@ -396,7 +398,7 @@ async function sendLink(email){
  linkBusy=true;
  try{const{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.href.split("#")[0].split("?")[0]}});
   if(error){const lim=error.status===429||/rate|security purposes/i.test(error.message||"");note(t(lim?"waitmin":"linkfail"));if(!lim)return}
-  linkEmail=email;authState="sent";render();if(error)note(t("waitmin"));
+  linkEmail=email;try{localStorage.setItem("sb-otp",JSON.stringify({e:email,t:Date.now()}))}catch(e){}authState="sent";render();if(error)note(t("waitmin"));
  }finally{linkBusy=false}
 }
 async function signOut(){try{await sb.auth.signOut()}catch(e){}sess=null;biz=null;jobs=[];savedItems=[];fileRecs=[];try{localStorage.removeItem("sb-biz")}catch(e){}authState="signin";stack=[];view="home";sub=null;render()}
@@ -571,7 +573,7 @@ function authRender(){
  const p=$("pnl"),a=$("ask");let qq="",html="",ph=t("ask");
  if(authState==="loading"){qq=t("loadingT")}
  else if(authState==="signin"){qq=t("yourEmail");ph="name@example.com"}
- else if(authState==="sent"){qq=t("checkEmail");ph=t("codeph");html=chipsRow([chip("auth","again",t("otherEmail"))])}
+ else if(authState==="sent"){qq=t("checkEmail")+(linkEmail?" ("+linkEmail+")":"");ph=t("codeph");html=chipsRow([chip("auth","again",t("otherEmail"))])}
  else if(authState==="noaccess"){qq=t("noAccess");html=chipsRow([chip("auth","out",t("signout"))])}
  else if(authState==="pickbiz"){qq=t("whichBiz");html=chipsRow((bizList||[]).map(m=>chip("biz",m.business_id,m.businesses?.legal_name||m.business_id)))+chipsRow([chip("auth","out",t("signout"))])}
  else{qq=t("connFail")}
@@ -817,6 +819,7 @@ Rules:
 /* ---------- events ---------- */
 function onText(){
  fit();const v=$("ask").value;
+ if(ONLINE_MODE&&authState!=="ok")return; // sign-in screen: the box is only for the email or the number
  if(view==="list"){q=v;shown=20;const c=document.querySelector("#main .canvas");render()}
  else if(view==="ban"||view==="gen"){cur=v;results();compose()}
  else if(view==="nt"&&(sub==="who"||sub==="what"))draft.text=v;
@@ -829,7 +832,7 @@ function onText(){
 }
 function send(){
  const v=ctxText();
- if(ONLINE_MODE&&authState!=="ok"){if(authState==="signin")sendLink(v.trim());else if(authState==="sent")verifyCode(v);return}
+ if(ONLINE_MODE&&authState!=="ok"){const dg=/^\s*[\d\s]{6,14}\s*$/.test(v);if(authState==="sent"||(authState==="signin"&&dg&&(linkEmail||savedOtpEmail()))){if(!linkEmail)linkEmail=savedOtpEmail();verifyCode(v)}else if(authState==="signin")sendLink(v.trim());return}
  if(view==="list"||view==="ban"||view==="gen"||(view==="dbank"&&sub==="rm")){$("ask").blur();return}
  if(view==="nt"){
   if(sub==="who"){if(!toNames().length){note(t("needto"));return}step("what");return}
@@ -888,7 +891,7 @@ function menuGo(g,el){
 }
 $("pnl").addEventListener("click",e=>{
  const T_=e.target.closest("button,[data-x]");if(!T_)return;const d=T_.dataset;
- if(d.auth){if(d.auth==="out")signOut();else{authState="signin";render()}return}
+ if(d.auth){if(d.auth==="out")signOut();else{linkEmail="";try{localStorage.removeItem("sb-otp")}catch(e){}authState="signin";render()}return}
  if(d.biz){try{localStorage.setItem("sb-biz",d.biz)}catch(err){}biz=null;sbAfterAuth();return}
  if(d.signout){signOut();return}
  if(d.menu){if(view==="home"&&sub==="menu"){stack.pop();sub=null}menuGo(d.menu,T_);return}
