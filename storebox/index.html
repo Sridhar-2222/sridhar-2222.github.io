@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Bharose AI Store Box</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="sb-build" content="b6">
+<meta name="sb-build" content="b8">
 <meta name="claude:search" content="A phone app where a pharmacy owner asks for things and gives jobs to four AI helpers, then sees the results. Home shows round shortcuts scattered across a dark forest green screen (Data Bank, Tasks, Files, Results). One box at the bottom asks one question at a time with tap choices, typing, a mic and a plus for files. Data Bank holds Ban Check and Low-Cost Generic on the real medicine list with checked prices, sources and dates. Tapped icons fly into place. Telugu and English. Also called a work box, task board or store box.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+Telugu:wght@500;600;700&display=swap" rel="stylesheet">
@@ -135,6 +135,30 @@ a{color:var(--acc)}
 <input type="file" id="camIn" class="hide" accept="image/*" capture="environment">
 
 <script>
+/* Try without sign-in: Store Box keeps jobs and files only on this phone (page storage), no Supabase */
+(function(){
+ if(window.claude)return;
+ try{if(localStorage.getItem("sb-local")!=="1")return}catch(e){return}
+ const KEY="sb-local-db";let store;try{store=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){store={}}
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+ const subs={},emit=c=>(subs[c]||[]).forEach(f=>f()),col=c=>store[c]||(store[c]={}),cp=v=>JSON.parse(JSON.stringify(v));
+ function collection(c){let ord=null,lim=1e9;const q={orderBy(k,d){ord=[k,d==="desc"?-1:1];return q},limit(n){lim=n;return q},
+  onSnapshot(cb){const run=()=>{let r=Object.entries(col(c)).map(([id,v])=>({id,v}));if(ord)r.sort((a,b)=>String(a.v[ord[0]]??"").localeCompare(String(b.v[ord[0]]??""))*ord[1]);cb({docs:r.slice(0,lim).map(x=>({id:x.id,data:()=>cp(x.v)}))})};(subs[c]=subs[c]||[]).push(run);setTimeout(run,0);return()=>{}}};return q}
+ function doc(path){const i=path.indexOf("/"),c=path.slice(0,i),id=path.slice(i+1);return{
+  async set(v){col(c)[id]=cp(v);save();emit(c)},
+  async update(v){if(!col(c)[id])throw new Error("missing");Object.assign(col(c)[id],cp(v));save();emit(c)},
+  async delete(){delete col(c)[id];save();emit(c)}}}
+ const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open("sb-local-files",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+ const put=async(id,b)=>{const d=await idb();await new Promise((res,rej)=>{const tx=d.transaction("f","readwrite");tx.objectStore("f").put(b,id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})};
+ const getB=async id=>{const d=await idb();return new Promise((res,rej)=>{const r=d.transaction("f").objectStore("f").get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})};
+ const assets={async upload(f){const id="f"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);await put(id,f);return{id}}};
+ document.addEventListener("click",async e=>{const a=e.target.closest&&e.target.closest('a[href^="/_blob/"]');if(!a)return;e.preventDefault();e.stopPropagation();
+  const id=decodeURIComponent(a.getAttribute("href").slice(7));const w=window.open("about:blank","_blank");
+  try{const b=await getB(id);if(!b)throw 0;const u=URL.createObjectURL(b);if(w)w.location=u;else location.href=u}catch(x){if(w)w.close()}},true);
+ window.claude={local:true,use:async n=>n==="db"?{collection,doc}:n==="assets"?assets:null};
+})();
+</script>
+<script>
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -185,7 +209,7 @@ const T={
  rmconf:["Hide this file for you? Nothing is deleted. Files › Hidden shows it again.","ఈ ఫైల్ మీకు కనిపించకుండా దాచాలా? ఏదీ తొలగించబడదు. ఫైళ్లు › దాచినవి లో మళ్ళీ చూపించవచ్చు."],totrash:["Hide for me","నాకు కనిపించకుండా దాచు"],restore:["Show again","మళ్ళీ చూపించు"],
  owneronly:["Only the owner can remove data.","డేటా తొలగించడం యజమాని మాత్రమే."],accept:["Accept result","ఫలితం ఆమోదించండి"],acceptq:["Accept this job? Accept means you checked the results and they are what you asked for.","ఈ పనిని ఆమోదించాలా? ఫలితాలు చూసి, అడిగినట్లే ఉన్నాయని ఆమోదం."],acceptok:["Accepted","ఆమోదించారు"],opensN:["open","తెరుచుకున్నాయి"],pk_cam:["Take photo","ఫోటో తీయండి"],pk_pho:["Upload photos","ఫోటోలు జోడించండి"],pk_doc:["Document saver","డాక్యుమెంట్లు"],drug:["Drug Data","డ్రగ్ డేటా"],dla:["Drug Licence Application (example only)","డ్రగ్ లైసెన్స్ దరఖాస్తు (ఉదాహరణ మాత్రమే)"],dlaq:["Drug Data (example only, not built yet)","డ్రగ్ డేటా (ఉదాహరణ మాత్రమే, ఇంకా తయారు కాలేదు)"],exonly:["Example only. Not built yet.","ఉదాహరణ మాత్రమే. ఇంకా తయారు కాలేదు."],
  tellq:["Tell me what you want, then Send.","మీకు ఏం కావాలో రాసి పంపండి."],
- opt_ask:["Ask","అడగండి"],signinT:["Sign in","సైన్ ఇన్"],signinWhy:["Only the owner and staff he adds can open Store Box.","యజమాని, ఆయన చేర్చిన సిబ్బంది మాత్రమే స్టోర్ బాక్స్ తెరవగలరు."],
+ opt_ask:["Ask","అడగండి"],tryT:["Try without sign-in","సైన్ ఇన్ లేకుండా చూడండి"],localB:["Test mode: jobs and files stay only on this phone.","టెస్ట్ మోడ్: పనులు, ఫైళ్లు ఈ ఫోన్‌లో మాత్రమే ఉంటాయి."],leaveLocal:["Leave test mode","టెస్ట్ మోడ్ నుండి బయటకు"],signinT:["Sign in","సైన్ ఇన్"],signinWhy:["Only the owner and staff he adds can open Store Box.","యజమాని, ఆయన చేర్చిన సిబ్బంది మాత్రమే స్టోర్ బాక్స్ తెరవగలరు."],
  yourEmail:["Your email? We send a sign-in code.","మీ ఈమెయిల్? సైన్ ఇన్ కోడ్ పంపుతాం."],checkEmail:["Type the number from your email here. Do not tap the link in the email.","ఈమెయిల్‌లో వచ్చిన నంబర్ ఇక్కడ టైప్ చేయండి. ఈమెయిల్‌లోని లింక్ నొక్కవద్దు."],otherEmail:["Use another email","వేరే ఈమెయిల్"],
  noAccess:["This account has no Store Box access yet. Ask the owner to add you.","ఈ ఖాతాకు స్టోర్ బాక్స్ అనుమతి లేదు. యజమానిని అడగండి."],whichBiz:["Which workspace?","ఏ కార్యస్థలం?"],signout:["Sign out","సైన్ అవుట్"],
  loadingT:["Loading…","లోడ్ అవుతోంది…"],connFail:["Could not connect. Check the internet and reload.","కనెక్ట్ కాలేదు. ఇంటర్నెట్ చూసి మళ్లీ తెరవండి."],waitmin:["A code was already sent a moment ago. Check your email, or wait one minute and try again.","కొద్దిసేపటి క్రితమే కోడ్ పంపాం. ఈమెయిల్ చూడండి, లేదా ఒక నిమిషం ఆగి మళ్లీ ప్రయత్నించండి."],badcode:["That code did not work. Check the newest email and type it again.","ఆ కోడ్ పని చేయలేదు. తాజా ఈమెయిల్ చూసి మళ్లీ టైప్ చేయండి."],codeph:["Number from email","ఈమెయిల్‌లోని నంబర్"],bademail:["Type a full email address.","పూర్తి ఈమెయిల్ రాయండి."],linkfail:["Could not send the link. Is this email already in Store Box?","లింక్ పంపలేకపోయాం. ఈ ఈమెయిల్ స్టోర్ బాక్స్‌లో ఉందా?"],opt_tasks:["Search tasks","పనులు వెతకండి"],
@@ -252,7 +276,7 @@ function panelGrow(){const p=$("pnl");if(RM||p.classList.contains("hide"))return
 
 /* ---------- where data lives: this Claude page's own storage, or Supabase on the Store Box web address ---------- */
 const SB_URL="https://fsftbvchnifshndssowe.supabase.co",SB_KEY="sb_publishable_JqyG8yttNL0nOLEkOiH0Zw_68xKgW7C",BUCKET="store-box-files";
-const ONLINE_MODE=!window.claude;
+const ONLINE_MODE=!window.claude;const LOCAL_MODE=!!(window.claude&&window.claude.local);
 let plusMenu=false,plusKey="",sb=null,sess=null,biz=null,bizList=null,myRole=null,trashSet=new Set(),authState=ONLINE_MODE?"loading":"ok",lastLoad=0;
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
 const STORE={
@@ -368,6 +392,7 @@ async function sbAfterAuth(){
 }
 async function sbInit(){
  try{
+  await null; // let the page finish setting up before any screen is drawn
   const mod=window.__sbLib||await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/+esm");
   sb=mod.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,flowType:"pkce"}});
   const{data}=await sb.auth.getSession();sess=data.session;
@@ -379,7 +404,7 @@ async function sbInit(){
 let linkBusy=false,linkEmail="";
 function savedOtpEmail(){try{const o=JSON.parse(localStorage.getItem("sb-otp")||"null");if(o&&o.e&&Date.now()-o.t<10*60*1000)return o.e}catch(e){}return""}
 (function freshCopy(){ // a phone may keep an old copy of this page for a few minutes; load the newest once
- if(!ONLINE_MODE)return;
+ if(!ONLINE_MODE&&!LOCAL_MODE)return;
  try{fetch(location.pathname+"?cb="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(h=>{const m=/name="sb-build" content="([^"]+)"/.exec(h||"");
   const mine=document.querySelector('meta[name="sb-build"]')?.content;
   if(m&&mine&&m[1]!==mine&&sessionStorage.getItem("sb-fresh")!==m[1]){sessionStorage.setItem("sb-fresh",m[1]);location.replace(location.pathname+"?v="+m[1])}}).catch(()=>{})}catch(e){}
@@ -467,7 +492,7 @@ if(ONLINE_MODE){wireDict(webDictation());sbInit()}else{
 claude.use("sample").then(s=>{sample=s}).catch(()=>{});
 claude.use("assets").then(a=>{assets=a}).catch(()=>{});
 claude.use("user").then(async u=>{user=u;if(u){try{me=await u.me()}catch(e){}}if(view==="me")render()}).catch(()=>{});
-claude.use("dictation").then(wireDict).catch(()=>{});
+if(LOCAL_MODE)wireDict(webDictation());else claude.use("dictation").then(wireDict).catch(()=>{});
 claude.use("db").then(d=>{
  if(!d)return;db=d;
  db.collection("requests").orderBy("at","desc").limit(300).onSnapshot(s=>{jobs=s.docs.map(x=>({id:x.id,...x.data()}));resolveNames();refresh()},()=>{});
@@ -542,7 +567,7 @@ function decorHtml(key){const c=(MOD[key]||[0,"var(--acc)"])[1];const sh=[[78,18
 function render(){
  if(ONLINE_MODE&&authState!=="ok"){authRender();return}
  head();const m=$("main");
- const off=navigator.onLine===false?`<div class="banner">${esc(t("offline"))}</div>`:"";
+ const off=(navigator.onLine===false?`<div class="banner">${esc(t("offline"))}</div>`:"")+(LOCAL_MODE&&view==="home"?`<div class="banner">${esc(t("localB"))}</div>`:"");
  if(view==="home"){
   m.innerHTML=`${off}<p class="hello">${esc(t("hello"))}</p><span class="role">${esc(t("owner"))}</span>
    <div class="sky">${[[16,8,6,"var(--aqua)"],[84,14,4,"var(--violet)"],[50,48,5,"var(--acc)"],[90,92,7,"var(--violet)"],[8,88,4,"var(--coral)"]].map(([x,y,s,c])=>`<span class="dot" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;background:${c}"></span>`).join("")}
@@ -572,8 +597,8 @@ function authRender(){
  $("main").innerHTML=`${decorHtml("me")}<div class="canvas">${focusHtml("me",t("signinT"))}<p class="msg">${esc(t("signinWhy"))}</p></div>`;
  const p=$("pnl"),a=$("ask");let qq="",html="",ph=t("ask");
  if(authState==="loading"){qq=t("loadingT")}
- else if(authState==="signin"){qq=t("yourEmail");ph="name@example.com"}
- else if(authState==="sent"){qq=t("checkEmail")+(linkEmail?" ("+linkEmail+")":"");ph=t("codeph");html=chipsRow([chip("auth","again",t("otherEmail"))])}
+ else if(authState==="signin"){qq=t("yourEmail");ph="name@example.com";html=chipsRow([chip("trylocal","1",t("tryT"),{go:1})])}
+ else if(authState==="sent"){qq=t("checkEmail")+(linkEmail?" ("+linkEmail+")":"");ph=t("codeph");html=chipsRow([chip("auth","again",t("otherEmail")),chip("trylocal","1",t("tryT"))])}
  else if(authState==="noaccess"){qq=t("noAccess");html=chipsRow([chip("auth","out",t("signout"))])}
  else if(authState==="pickbiz"){qq=t("whichBiz");html=chipsRow((bizList||[]).map(m=>chip("biz",m.business_id,m.businesses?.legal_name||m.business_id)))+chipsRow([chip("auth","out",t("signout"))])}
  else{qq=t("connFail")}
@@ -675,7 +700,7 @@ function compose(){
   else if(sub==="msg"){qq=t("ref");val=draft.ref;ph="MSG-018";html=chipsRow([chip("nt","rev",t("next"),{go:1})])}
   else if(sub==="rev"){qq=t("review");html=`<div class="card g" style="padding:10px 12px"><span class="fact">${esc(toNames().map(hn).join(", "))}${draft.ref?" · "+esc(draft.ref):""}</span><span style="font-weight:600">${esc(draft.text.length>140?draft.text.slice(0,140)+"…":draft.text)}</span>${fr}</div>`+chipsRow([chip("ntsave","1",draft.edit?t("savech"):t("saveq"),{go:1}),chip("nt","what",t("chwhat")),chip("nt","who",t("chwho")),...(draft.ref?[]:[chip("nt","msg",t("addref"))])]);val="";ph=t("ask")}
  }
- else if(view==="me"){html=chipsRow([chip("lang","te","తెలుగు",{pressed:lang==="te"}),chip("lang","en","EN",{pressed:lang==="en"}),chip("lite","1",t("lite"),{pressed:document.body.classList.contains("lite"),icon:"zap"}),chip("still","1",t("still"),{pressed:RM,icon:"move"}),chip("menu","saved",t("saved"),{icon:"bm"}),chip("menu","help",t("help"),{icon:"help"}),...(ONLINE_MODE?[chip("signout","1",t("signout"))]:[])]);val=askDraft}
+ else if(view==="me"){html=chipsRow([chip("lang","te","తెలుగు",{pressed:lang==="te"}),chip("lang","en","EN",{pressed:lang==="en"}),chip("lite","1",t("lite"),{pressed:document.body.classList.contains("lite"),icon:"zap"}),chip("still","1",t("still"),{pressed:RM,icon:"move"}),chip("menu","saved",t("saved"),{icon:"bm"}),chip("menu","help",t("help"),{icon:"help"}),...(ONLINE_MODE?[chip("signout","1",t("signout"))]:[]),...(LOCAL_MODE?[chip("leavelocal","1",t("leaveLocal"))]:[])]);val=askDraft}
  else if(view==="ans"){html=chipsRow([chip("ans","add",t("add"),{go:1}),chip("ans","close",t("close"))]);val=askDraft}
  else val=askDraft;
  if(plusMenu&&plusKey!==view+"|"+sub+"|"+mode)plusMenu=false;
@@ -752,7 +777,7 @@ function priceHtml(r){return r[5]!=null?`<span class="row" style="min-height:aut
 const bmBtn=(kind,target)=>{const s=isSaved(kind,target);return`<button type="button" class="bm" data-sv="${esc(kind)}" data-target="${esc(target)}" aria-pressed="${s}">${sv("bm")}${esc(s?t("unsave"):t("save"))}</button>`};
 function results(){
  const el=$("res");if(!el)return;
- if(dataPct<100){el.innerHTML=`<p class="msg" id="prog"></p>`;progress();dataReady.then(()=>{if($("res"))results()});return}
+ if(dataPct<100){el.innerHTML=`<p class="msg" id="prog"></p>`;progress();if(!dataErr)dataReady.then(()=>{if($("res")&&!dataErr)results()});return} // a failed load shows the message once instead of retrying forever
  const qq=String(cur||"").trim();
  if(norm(qq).length<2){el.innerHTML="";return}
  const t0=performance.now();let html="";
@@ -794,7 +819,7 @@ async function ask(text){
  const o={q:qq,a:""};open("ans",null,{cur:o});
  const show=()=>{if(view==="ans"&&cur===o){const a=$("ansT");if(a)a.textContent=o.a}};
  const notSure=()=>{o.a=t("notsure");STORE.logUnanswered(category(qq))};
- if(!sample){if(ONLINE_MODE){await dataReady;const qa=quickAnswer(qq);if(qa){o.a=qa;show();return}}notSure();show();return}
+ if(!sample){if(ONLINE_MODE||LOCAL_MODE){await dataReady;const qa=quickAnswer(qq);if(qa){o.a=qa;show();return}}notSure();show();return}
  const prompt=`You help Sridhar, owner of the Bharose project. He is a chemist on a phone and reads simple everyday English${lang==="te"?". Reply in simple Telugu.":"."}
 What the team has:
 ${FACTS}
@@ -894,6 +919,8 @@ $("pnl").addEventListener("click",e=>{
  if(d.auth){if(d.auth==="out")signOut();else{linkEmail="";try{localStorage.removeItem("sb-otp")}catch(e){}authState="signin";render()}return}
  if(d.biz){try{localStorage.setItem("sb-biz",d.biz)}catch(err){}biz=null;sbAfterAuth();return}
  if(d.signout){signOut();return}
+ if(d.trylocal){try{localStorage.setItem("sb-local","1");localStorage.removeItem("sb-otp")}catch(e){}location.replace(location.pathname);return}
+ if(d.leavelocal){try{localStorage.removeItem("sb-local")}catch(e){}location.replace(location.pathname);return}
  if(d.menu){if(view==="home"&&sub==="menu"){stack.pop();sub=null}menuGo(d.menu,T_);return}
  if(d.opt){const v=ctxText();if(d.opt==="ask"){ask(v);return}askDraft="";if(d.opt==="tasks")open("list",null,{mode:"tasks",filter:"all",q:v});else open(d.opt,null,{cur:v});finalFly(T_);return}
  if(d.db){const v=d.db;if(v==="up"){up={id:newId(),files:[],note:""};step("up")}else if(v==="shelves"){open("shelves");finalFly(T_)}else step(v);return}
