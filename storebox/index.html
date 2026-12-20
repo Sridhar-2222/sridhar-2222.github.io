@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Bharose AI Store Box</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="sb-build" content="b10">
+<meta name="sb-build" content="b11">
 <meta name="claude:search" content="A phone app where a pharmacy owner asks for things and gives jobs to four AI helpers, then sees the results. Home shows round shortcuts scattered across a dark forest green screen (Data Bank, Tasks, Files, Results). One box at the bottom asks one question at a time with tap choices, typing, a mic and a plus for files. Data Bank holds Ban Check and Low-Cost Generic on the real medicine list with checked prices, sources and dates. Tapped icons fly into place. Telugu and English. Also called a work box, task board or store box.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+Telugu:wght@500;600;700&display=swap" rel="stylesheet">
@@ -106,6 +106,7 @@ button.card{cursor:pointer;width:100%}
 .bm[aria-pressed=true] svg{fill:currentColor}
 a{color:var(--acc)}
 .hide{display:none!important}
+.dwrap{position:relative}.dwrap .card{padding-right:56px}.dstar{position:absolute;right:6px;top:6px;z-index:2;min-width:48px;min-height:48px;border:0;background:none;color:var(--acc);font-size:24px;cursor:pointer}
 .note{min-height:1.4em;font-size:14px;color:#ffd0c6;margin:0}
 @media(max-width:340px){.s1 i{width:76px;height:76px}.star{font-size:13px}}
 </style>
@@ -207,9 +208,9 @@ const T={
  upq:["Add files with + (up to 5, 10 MB each)","+ తో ఫైళ్లు జోడించండి (5 వరకు, ఒక్కోటి 10 MB)"],choose:["Choose files","ఫైళ్లు ఎంచుకోండి"],upnote:["Short note? (or Save)","చిన్న వివరణ? (లేదా సేవ్)"],savedata:["Save data","డేటా సేవ్"],
  rmq:["Which file should be hidden?","ఏ ఫైల్ దాచాలి?"],rmnone:["No saved data files to remove.","తొలగించడానికి ఫైళ్లు లేవు."],
  rmconf:["Hide this file for you? Nothing is deleted. Files › Hidden shows it again.","ఈ ఫైల్ మీకు కనిపించకుండా దాచాలా? ఏదీ తొలగించబడదు. ఫైళ్లు › దాచినవి లో మళ్ళీ చూపించవచ్చు."],totrash:["Hide for me","నాకు కనిపించకుండా దాచు"],restore:["Show again","మళ్ళీ చూపించు"],
- owneronly:["Only the owner can remove data.","డేటా తొలగించడం యజమాని మాత్రమే."],accept:["Accept result","ఫలితం ఆమోదించండి"],acceptq:["Accept this job? Accept means you checked the results and they are what you asked for.","ఈ పనిని ఆమోదించాలా? ఫలితాలు చూసి, అడిగినట్లే ఉన్నాయని ఆమోదం."],acceptok:["Accepted","ఆమోదించారు"],opensN:["open","తెరుచుకున్నాయి"],pk_cam:["Take photo","ఫోటో తీయండి"],pk_pho:["Upload photos","ఫోటోలు జోడించండి"],pk_doc:["Document saver","డాక్యుమెంట్లు"],drug:["Drug Data","డ్రగ్ డేటా"],dla:["Drug Licence Application (example only)","డ్రగ్ లైసెన్స్ దరఖాస్తు (ఉదాహరణ మాత్రమే)"],dlaq:["Drug Data (example only, not built yet)","డ్రగ్ డేటా (ఉదాహరణ మాత్రమే, ఇంకా తయారు కాలేదు)"],exonly:["Example only. Not built yet.","ఉదాహరణ మాత్రమే. ఇంకా తయారు కాలేదు."],
+ owneronly:["Only the owner can remove data.","డేటా తొలగించడం యజమాని మాత్రమే."],accept:["Accept result","ఫలితం ఆమోదించండి"],acceptq:["Accept this job? Accept means you checked the results and they are what you asked for.","ఈ పనిని ఆమోదించాలా? ఫలితాలు చూసి, అడిగినట్లే ఉన్నాయని ఆమోదం."],acceptok:["Accepted","ఆమోదించారు"],opensN:["open","తెరుచుకున్నాయి"],pk_cam:["Photo","ఫోటో"],pk_pho:["Upload","అప్‌లోడ్"],pk_doc:["Type","టైప్"],drug:["Drug Data","డ్రగ్ డేటా"],dla:["Drug Licence Application (example only)","డ్రగ్ లైసెన్స్ దరఖాస్తు (ఉదాహరణ మాత్రమే)"],dlaq:["Drug Data (example only, not built yet)","డ్రగ్ డేటా (ఉదాహరణ మాత్రమే, ఇంకా తయారు కాలేదు)"],exonly:["Example only. Not built yet.","ఉదాహరణ మాత్రమే. ఇంకా తయారు కాలేదు."],
  tellq:["Tell me what you want, then Send.","మీకు ఏం కావాలో రాసి పంపండి."],
- opt_ask:["Ask","అడగండి"],savedoc:["Save a document","డాక్యుమెంట్ సేవ్ చేయండి"],saveD:["Save data","డేటా సేవ్ చేయాలా?"],getD:["Get data","డేటా కావాలా?"],dtype:["What kind of record?","ఏ రకం రికార్డ్?"],ty_licence:["Licence","లైసెన్స్"],ty_bill:["Bill","బిల్లు"],ty_invoice:["Invoice","ఇన్వాయిస్"],ty_report:["Report","రిపోర్ట్"],ty_other:["Other","ఇతర"],dexp:["Expiry date? Type it like 31/03/2027 (or Skip)","గడువు తేదీ? ఇలా టైప్ చేయండి 31/03/2027 (లేదా వదిలేయండి)"],badDate:["Type the date like 31/03/2027.","తేదీని ఇలా టైప్ చేయండి 31/03/2027."],expires:["Expires","గడువు"],expired:["Expired","గడువు దాటింది"],soon:["Expires soon","త్వరలో గడువు"],medT:["Medicine:","మందులు:"],hidedoc:["Hide a document","డాక్యుమెంట్ దాచు"],getq2:["Type a name, kind or date to find it","వెతకడానికి పేరు, రకం లేదా తేదీ టైప్ చేయండి"],docq:["Add the document: take a photo, or pick photos or a file.","డాక్యుమెంట్ జోడించండి: ఫోటో తీయండి, లేదా ఫోటోలు / ఫైల్ ఎంచుకోండి."],docname:["Name it, so you can find it (or Next)","వెతకడానికి పేరు పెట్టండి (లేదా తర్వాత)"],docnote:["Short note? For example the licence number or expiry date. (or Save)","చిన్న వివరణ? ఉదా: లైసెన్స్ నంబర్ లేదా గడువు తేదీ. (లేదా సేవ్)"],docsaved:["Saved in Documents","డాక్యుమెంట్లలో సేవ్ అయింది"],opt_docs:["Documents","డాక్యుమెంట్లు"],founddocs:["From your documents:","మీ డాక్యుమెంట్ల నుండి:"],opendoc:["Open","తెరువు"],notedate:["Your note says","మీ వివరణలో ఉంది"],nonotedate:["Your note does not give a date. Open the document to check.","మీ వివరణలో తేదీ లేదు. డాక్యుమెంట్ తెరిచి చూడండి."],tryT:["Try without sign-in","సైన్ ఇన్ లేకుండా చూడండి"],localB:["Test mode: jobs and files stay only on this phone.","టెస్ట్ మోడ్: పనులు, ఫైళ్లు ఈ ఫోన్‌లో మాత్రమే ఉంటాయి."],leaveLocal:["Leave test mode","టెస్ట్ మోడ్ నుండి బయటకు"],signinT:["Sign in","సైన్ ఇన్"],signinWhy:["Only the owner and staff he adds can open Store Box.","యజమాని, ఆయన చేర్చిన సిబ్బంది మాత్రమే స్టోర్ బాక్స్ తెరవగలరు."],
+ opt_ask:["Ask","అడగండి"],savedoc:["Save a document","డాక్యుమెంట్ సేవ్ చేయండి"],saveD:["Save data","డేటా సేవ్ చేయాలా?"],getD:["Get data","డేటా కావాలా?"],dtype:["What kind of record?","ఏ రకం రికార్డ్?"],ty_licence:["Licence","లైసెన్స్"],ty_bill:["Bill","బిల్లు"],ty_invoice:["Invoice","ఇన్వాయిస్"],ty_report:["Report","రిపోర్ట్"],ty_other:["Other","ఇతర"],ty_home:["Home / warranty","ఇల్లు / వారంటీ"],newkind:["New +","కొత్తది +"],newkindq:["Name the new kind (type or speak)","కొత్త రకం పేరు (టైప్ చేయండి లేదా చెప్పండి)"],nokind:["Skip","వదిలేయి"],monthq:["Which month's bill?","ఏ నెల బిల్లు?"],monthbad:["Type the month like 03/2024 or March 2024.","నెలను ఇలా టైప్ చేయండి 03/2024."],textq:["Type or speak what to keep","ఏం దాచాలో టైప్ చేయండి లేదా చెప్పండి"],needtext:["Type or speak something to keep first.","ముందు ఏదైనా టైప్ చేయండి లేదా చెప్పండి."],starT:["Important","ముఖ్యం"],warr:["Warranty till","వారంటీ"],fromnote:["(from your note)","(మీ వివరణ నుండి)"],textonly:["Note","నోట్"],typeweb:["On the web copy, a record needs a photo or file for now.","వెబ్ కాపీలో ప్రస్తుతం ఫోటో లేదా ఫైల్ అవసరం."],dexp:["Expiry date? Type it like 31/03/2027 (or Skip)","గడువు తేదీ? ఇలా టైప్ చేయండి 31/03/2027 (లేదా వదిలేయండి)"],badDate:["Type the date like 31/03/2027.","తేదీని ఇలా టైప్ చేయండి 31/03/2027."],expires:["Expires","గడువు"],expired:["Expired","గడువు దాటింది"],soon:["Expires soon","త్వరలో గడువు"],medT:["Medicine:","మందులు:"],hidedoc:["Hide a document","డాక్యుమెంట్ దాచు"],getq2:["Type a name, kind or date to find it","వెతకడానికి పేరు, రకం లేదా తేదీ టైప్ చేయండి"],docq:["Add the document: take a photo, or pick photos or a file.","డాక్యుమెంట్ జోడించండి: ఫోటో తీయండి, లేదా ఫోటోలు / ఫైల్ ఎంచుకోండి."],docname:["Name it, so you can find it (or Next)","వెతకడానికి పేరు పెట్టండి (లేదా తర్వాత)"],docnote:["Short note? For example the licence number or expiry date. (or Save)","చిన్న వివరణ? ఉదా: లైసెన్స్ నంబర్ లేదా గడువు తేదీ. (లేదా సేవ్)"],docsaved:["Saved in Documents","డాక్యుమెంట్లలో సేవ్ అయింది"],opt_docs:["Documents","డాక్యుమెంట్లు"],founddocs:["From your documents:","మీ డాక్యుమెంట్ల నుండి:"],opendoc:["Open","తెరువు"],notedate:["Your note says","మీ వివరణలో ఉంది"],nonotedate:["Your note does not give a date. Open the document to check.","మీ వివరణలో తేదీ లేదు. డాక్యుమెంట్ తెరిచి చూడండి."],tryT:["Try without sign-in","సైన్ ఇన్ లేకుండా చూడండి"],localB:["Test mode: jobs and files stay only on this phone.","టెస్ట్ మోడ్: పనులు, ఫైళ్లు ఈ ఫోన్‌లో మాత్రమే ఉంటాయి."],leaveLocal:["Leave test mode","టెస్ట్ మోడ్ నుండి బయటకు"],signinT:["Sign in","సైన్ ఇన్"],signinWhy:["Only the owner and staff he adds can open Store Box.","యజమాని, ఆయన చేర్చిన సిబ్బంది మాత్రమే స్టోర్ బాక్స్ తెరవగలరు."],
  yourEmail:["Your email? We send a sign-in code.","మీ ఈమెయిల్? సైన్ ఇన్ కోడ్ పంపుతాం."],checkEmail:["Type the number from your email here. Do not tap the link in the email.","ఈమెయిల్‌లో వచ్చిన నంబర్ ఇక్కడ టైప్ చేయండి. ఈమెయిల్‌లోని లింక్ నొక్కవద్దు."],otherEmail:["Use another email","వేరే ఈమెయిల్"],
  noAccess:["This account has no Store Box access yet. Ask the owner to add you.","ఈ ఖాతాకు స్టోర్ బాక్స్ అనుమతి లేదు. యజమానిని అడగండి."],whichBiz:["Which workspace?","ఏ కార్యస్థలం?"],signout:["Sign out","సైన్ అవుట్"],
  loadingT:["Loading…","లోడ్ అవుతోంది…"],connFail:["Could not connect. Check the internet and reload.","కనెక్ట్ కాలేదు. ఇంటర్నెట్ చూసి మళ్లీ తెరవండి."],waitmin:["A code was already sent a moment ago. Check your email, or wait one minute and try again.","కొద్దిసేపటి క్రితమే కోడ్ పంపాం. ఈమెయిల్ చూడండి, లేదా ఒక నిమిషం ఆగి మళ్లీ ప్రయత్నించండి."],badcode:["That code did not work. Check the newest email and type it again.","ఆ కోడ్ పని చేయలేదు. తాజా ఈమెయిల్ చూసి మళ్లీ టైప్ చేయండి."],codeph:["Number from email","ఈమెయిల్‌లోని నంబర్"],bademail:["Type a full email address.","పూర్తి ఈమెయిల్ రాయండి."],linkfail:["Could not send the link. Is this email already in Store Box?","లింక్ పంపలేకపోయాం. ఈ ఈమెయిల్ స్టోర్ బాక్స్‌లో ఉందా?"],opt_tasks:["Search tasks","పనులు వెతకండి"],
@@ -304,7 +305,13 @@ const STORE={
  async saveData(files,note_,batch,title,meta={}){
   const nameOf=(f,i)=>title?(files.length>1?title+" ("+(i+1)+")":title).slice(0,200):f.name;
   if(ONLINE_MODE){const packed=packNote(note_,meta);for(const[i,f]of files.entries()){const ch={};if(packed)ch.note=packed;if(title)ch.original_name=nameOf(f,i);if(Object.keys(ch).length){const{error}=await sb.from("sb_files").update(ch).eq("id",f.id);if(error)throw error}}await sbLoad();return}
-  for(const[i,f]of files.entries())await db.doc("files/"+batch+"-"+i).set({fid:f.id,name:nameOf(f,i),file:f.name,kind:meta.kind||"other",expiry:meta.expiry||null,type:f.type,size:f.size||null,note:note_,trashed:false,at:new Date().toISOString(),by:me||null});
+  const base={kind:meta.kind||null,expiry:meta.expiry||null,month:meta.month||null,warranty:!!meta.warranty,star:false};
+  if(meta.textOnly){await db.doc("files/"+batch+"-t").set({fid:null,text:true,name:(title||String(note_||"").slice(0,60)).slice(0,200),...base,note:note_,trashed:false,at:new Date().toISOString(),by:me||null});return}
+  for(const[i,f]of files.entries())await db.doc("files/"+batch+"-"+i).set({fid:f.id,name:nameOf(f,i),file:f.name,...base,type:f.type,size:f.size||null,note:note_,trashed:false,at:new Date().toISOString(),by:me||null});
+ },
+ async star(f){
+  if(ONLINE_MODE){const tid="star:"+f.id;if(f.star){const{error}=await sb.from("sb_saved_items").delete().eq("kind","file").eq("target_id",tid);if(error)throw error}else{const{error}=await sb.from("sb_saved_items").insert({business_id:biz,kind:"file",target_id:tid});if(error&&error.code!=="23505")throw error}await sbLoad();return}
+  await db.doc("files/"+f.id).update({star:!f.star});
  },
  async trash(id){ // reversible only: nothing is deleted
   if(ONLINE_MODE){const{error}=await sb.from("sb_saved_items").insert({business_id:biz,kind:"file",target_id:"trash:"+id});if(error)throw error;await sbLoad();return}
@@ -349,8 +356,8 @@ const STORE={
   if(db)db.doc("unanswered/"+newId()).set({category:cat,at:new Date().toISOString()}).catch(()=>{});
  }
 };
-const packNote=(n,m)=>((m.kind?"["+m.kind+"]":"")+(m.expiry?"[exp "+m.expiry+"]":"")+(n?" "+n:"")).trim().slice(0,500);
-const unpackNote=s=>{const r={note:s||"",kind:null,expiry:null};let m;if(m=/^\[(licence|bill|invoice|report|other)\]/.exec(r.note)){r.kind=m[1];r.note=r.note.slice(m[0].length)}if(m=/^\[exp (\d{4}-\d{2}-\d{2})\]/.exec(r.note)){r.expiry=m[1];r.note=r.note.slice(m[0].length)}r.note=r.note.trim();return r};
+const packNote=(n,m)=>((m.kind?"["+String(m.kind).replace(/[\[\]]/g,"")+"]":"")+(m.expiry?"[exp "+m.expiry+"]":"")+(m.month?"[mon "+m.month+"]":"")+(n?" "+n:"")).trim().slice(0,500);
+const unpackNote=s=>{const r={note:s||"",kind:null,expiry:null};let m;if(!/^\[(exp|mon) /.test(r.note)&&(m=/^\[([^\]]{1,30})\]/.exec(r.note))){r.kind=m[1];r.note=r.note.slice(m[0].length)}if(m=/^\[exp (\d{4}-\d{2}-\d{2})\]/.exec(r.note)){r.expiry=m[1];r.note=r.note.slice(m[0].length)}if(m=/^\[mon (\d{4}-\d{2})\]/.exec(r.note)){r.month=m[1];r.note=r.note.slice(m[0].length)}r.note=r.note.trim();return r};
 const fileHref=f=>ONLINE_MODE?"#":"/_blob/"+encodeURIComponent(f.fid||f.id);
 async function openFile(key){ // online: short-lived private link, made only after the permission check in Supabase
  const w=window.open("about:blank","_blank");
@@ -377,9 +384,10 @@ async function sbLoad(){
   const files=(DF.data||[]).filter(x=>x.demand_id===d.demand_id).sort((a,b)=>a.position-b.position).map(x=>fById[x.file_id]).filter(Boolean).map(f=>({id:f.id,key:f.object_key,name:f.original_name,type:f.mime}));
   return{id:d.public_number,uuid:d.demand_id,text:d.demand_text,ref:d.msg_id||"",at:d.created_at,updatedAt:d.updated_at,by:d.created_by,revision:rev[d.demand_id]||1,assign,files,status:d.status}});
  trashSet=new Set((S.data||[]).filter(s=>s.kind==="file"&&s.target_id.startsWith("trash:")).map(s=>s.target_id.slice(6)));
+ const starSet=new Set((S.data||[]).filter(s=>s.kind==="file"&&s.target_id.startsWith("star:")).map(s=>s.target_id.slice(5)));
  const accSet=new Set((S.data||[]).filter(s=>s.kind==="job"&&s.target_id.startsWith("accept:")).map(s=>s.target_id.slice(7)));jobs.forEach(j=>{if(accSet.has(j.uuid))j.accepted=true});
- savedItems=(S.data||[]).filter(s=>!(s.kind==="file"&&s.target_id.startsWith("trash:"))&&!(s.kind==="job"&&s.target_id.startsWith("accept:"))).map(s=>({id:s.id,kind:s.kind,target:s.target_id,label:s.target_id,at:s.saved_at}));
- fileRecs=(F.data||[]).filter(f=>f.upload_state==="ready"&&!used.has(f.id)).map(f=>{const u=unpackNote(f.note);return{id:f.id,fid:f.id,key:f.object_key,name:f.original_name,type:f.mime,note:u.note,kind:u.kind,expiry:u.expiry,at:f.created_at,trashed:trashSet.has(f.id)}});
+ savedItems=(S.data||[]).filter(s=>!(s.kind==="file"&&/^(trash|star):/.test(s.target_id))&&!(s.kind==="job"&&s.target_id.startsWith("accept:"))).map(s=>({id:s.id,kind:s.kind,target:s.target_id,label:s.target_id,at:s.saved_at}));
+ fileRecs=(F.data||[]).filter(f=>f.upload_state==="ready"&&!used.has(f.id)).map(f=>{const u=unpackNote(f.note);return{id:f.id,fid:f.id,key:f.object_key,name:f.original_name,type:f.mime,note:u.note,kind:u.kind,expiry:u.expiry,month:u.month,star:starSet.has(f.id),at:f.created_at,trashed:trashSet.has(f.id)}});
  if(!busy)render();
 }
 async function sbAfterAuth(){
@@ -586,7 +594,7 @@ function render(){
   else if(view==="nt")body=draft?.saved?"":"";
   else if(view==="me")body=`<div class="card g" style="flex-direction:row;align-items:center;gap:12px"><div><div class="h" id="myName">Sridhar</div><div class="fact">${esc(t("title"))} · ${esc(t("owner"))}</div></div></div><p class="msg">${esc(t("signin"))}</p><p class="msg">${esc(t("dataday"))}</p>`;
   else if(view==="help")body=`<div class="card g"><span class="ans">${esc(t("helptext"))}</span></div><p class="msg">${esc(t("dataday"))}</p><a class="fact" href="https://docs.google.com/spreadsheets/d/1i5PXnAIyCm7cUt2eKaiyxdXqiWa-NCMtn6YLTaJEhAU/edit" target="_blank" rel="noopener">${esc(t("decisions"))}</a>`;
-  else if(view==="ans")body=`<div class="card g"><span class="fact">${esc(cur.q)}</span><span class="ans" id="ansT">${esc(cur.a||t("think"))}</span></div>`+(cur.docs||[]).map(f=>`<a class="card g" ${fileLink({...f,id:f.fid||f.id})}><span class="h"><span>${esc(f.name)}</span></span>${f.note?`<span class="fact">${esc(f.note)}</span>`:""}<span class="meta"><span>${esc(when(f.at))}</span><b>${esc(t("opendoc"))} ›</b></span></a>`).join("");
+  else if(view==="ans")body=`<div class="card g"><span class="fact">${esc(cur.q)}</span><span class="ans" id="ansT">${esc(cur.a||t("think"))}</span></div>`+(cur.docs||[]).map(f=>`<${f.fid?"a":"div"} class="card g" ${f.fid?fileLink({...f,id:f.fid}):""}><span class="h"><span>${esc(f.name)}</span></span>${f.note?`<span class="fact">${esc(f.note)}</span>`:""}<span class="meta"><span>${esc(when(f.at))}</span>${f.fid?`<b>${esc(t("opendoc"))} ›</b>`:""}</span></${f.fid?"a":"div"}>`).join("");
   const cnt=view==="list"?`<span class="cnt">${listItems().length}</span>`:"";
   const label=view==="list"?t({tasks:"tasks",files:"files",results:"res",saved:"saved"}[mode]):view==="detail"?cur:$("title").textContent;
   m.innerHTML=`${decorHtml(key)}<div class="canvas">${off}${focusHtml(key,label,cnt)}${body}</div>`;
@@ -614,12 +622,12 @@ function dbankCanvas(){
  if(sub==="rmc"){const f=fileRecs.find(x=>x.id===rmTarget);return f?`<div class="card g"><span class="h"><span>${esc(f.name)}</span></span><span class="fact">${esc(/^image\//.test(f.type||"")?t("photos"):t("docs"))} · ${esc(when(f.at))}${f.note?" · "+esc(f.note):""}</span><a class="fact" ${fileLink({id:f.fid,key:f.key})}>${lang==="te"?"తెరవండి":"Open"} ›</a></div>`:""}
  return"";
 }
-const rmList=()=>{const k=norm(sub==="rm"?ctxText():"");return fileRecs.filter(f=>f.fid&&!f.trashed&&(!k||norm(f.name+" "+(f.note||"")).includes(k)))};
+const rmList=()=>{const k=norm(sub==="rm"?ctxText():"");return fileRecs.filter(f=>!f.trashed&&(!k||norm(f.name+" "+(f.note||"")).includes(k)))};
 function listItems(){
  const k=norm(q);
  if(mode==="tasks")return jobs.filter(j=>(filter==="all"||statusOf(j)===filter)&&(!k||norm(j.text+" "+j.id+" "+(j.ref||"")+" "+Object.keys(j.assign||{}).join(" ")).includes(k)));
- if(mode==="files"){const att=jobs.flatMap(j=>(j.files||[]).map(f=>({...f,job:j.id,at:j.at}))).concat(fileRecs.filter(f=>f.fid).map(f=>({id:f.fid,key:f.key,rec:f.id,name:f.name,type:f.type,note:f.note,kind:f.kind,expiry:f.expiry,at:f.at,job:null,trashed:!!f.trashed})));
-  return att.filter(f=>(filter==="trash"?f.trashed:!f.trashed&&(filter==="all"||(f.kind||"other")===filter))&&docMatch(f,q))}
+ if(mode==="files"){const att=jobs.flatMap(j=>(j.files||[]).map(f=>({...f,job:j.id,at:j.at}))).concat(fileRecs.map(f=>({id:f.fid||null,key:f.key,rec:f.id,text:!f.fid,name:f.name,type:f.type,note:f.note,kind:f.kind,expiry:f.expiry,month:f.month,star:!!f.star,warranty:f.warranty,at:f.at,job:null,trashed:!!f.trashed})));
+  return att.filter(f=>(filter==="trash"?f.trashed:!f.trashed&&(filter==="all"||(f.kind||"other")===filter))&&docMatch(f,q)).sort(docOrder)}
  if(mode==="results")return jobs.flatMap(j=>Object.entries(j.assign||{}).flatMap(([h,a])=>(a.results||[]).map(r=>({...r,h,job:j})))).filter(r=>!k||norm(r.h+" "+r.job.id+" "+r.job.text+" "+(r.note||"")).includes(k)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
  return savedItems.filter(s=>s.kind&&(!k||norm(s.label+" "+s.target).includes(k)));
 }
@@ -631,7 +639,7 @@ function listCanvas(){
 }
 function cardHtml(x){
  if(mode==="tasks"){const j=x,st=statusOf(j);return`<button type="button" class="card g" data-open="${esc(j.id)}"><span class="h"><span>${esc(j.text.length>90?j.text.slice(0,90)+"…":j.text)}</span><span class="st ${st}">${esc(t(st))} ${esc(countOf(j))}</span></span><span class="fact">${esc(Object.keys(j.assign||{}).map(hn).join(", "))}</span><span class="meta"><span>${esc(when(j.updatedAt||j.at))}</span><b>${lang==="te"?"చూడండి":"View"} ›</b></span></button>`}
- if(mode==="files"){const f=x;return`<a class="card g" ${fileLink(f)}><span class="h"><span>${esc(f.name)}</span>${f.trashed?`<span class="st nr">${esc(t("trash"))}</span>`:expBadge(f)}</span><span class="fact">${esc(f.kind?t("ty_"+f.kind):/^image\//.test(f.type||"")?t("photos"):t("docs"))}${f.job?" · "+esc(f.job):""}${f.note?" · "+esc(f.note):""}</span><span class="meta"><span>${esc(when(f.at))}</span><b>${lang==="te"?"తెరవండి":"Open"} ›</b></span></a>`}
+ if(mode==="files"){const f=x;const tag=f.text?"div":"a";const st=f.rec&&!f.trashed?`<button type="button" class="dstar" data-star="${esc(f.rec)}" aria-pressed="${!!f.star}" aria-label="${esc(t("starT"))}">${f.star?"★":"☆"}</button>`:"";return`<div class="dwrap">${st}<${tag} class="card g" ${f.text?"":fileLink(f)}><span class="h"><span>${esc(f.name)}</span>${f.trashed?`<span class="st nr">${esc(t("trash"))}</span>`:expBadge(f)}</span><span class="fact">${esc(f.text?t("textonly"):f.kind?kindLabel(f.kind):/^image\//.test(f.type||"")?t("photos"):t("docs"))}${f.month?" · "+esc(monthTxt(f.month)):""}${f.job?" · "+esc(f.job):""}${f.note?" · "+esc(f.note):""}</span><span class="meta"><span>${esc(when(f.at))}</span>${f.text?"":`<b>${lang==="te"?"తెరవండి":"Open"} ›</b>`}</span></${tag}></div>`}
  if(mode==="results"){const r=x,acc=r.access==="opens"?"done":r.access==="cannot"?"bad":"ret";return`<button type="button" class="card g" data-open="${esc(r.job.id)}"><span class="h"><span>${esc(r.note||r.job.text.slice(0,80))}</span><span class="st ${acc}">${esc(t(r.access==="opens"?"readable":r.access==="cannot"?"cantopen":"returned"))}</span></span><span class="fact">${esc(hn(r.h))} · ${esc(r.job.id)}</span><span class="meta"><span>${esc(when(r.at))}</span><b>${lang==="te"?"చూడండి":"View"} ›</b></span></button>`}
  const s=x;return`<button type="button" class="card g" data-saved="${esc(s.kind)}" data-target="${esc(s.target)}"><span class="h"><span>${esc(s.label||s.target)}</span></span><span class="fact">${esc(s.kind==="job"?t("tasks"):s.kind==="ban"?t("ban"):t("gen"))}</span><span class="meta"><span>${esc(when(s.at))}</span><b>›</b></span></button>`;
 }
@@ -664,10 +672,12 @@ function compose(){
   else if(sub==="get"){qq=t("getq");html=chipsRow([chip("tool","ban",t("ban"),{icon:"ban"}),chip("tool","gen",t("gen"),{icon:"pill"}),chip("db","shelves",t("shelves"),{icon:"db"}),chip("db","drug",t("drug"),{icon:"doc"})])}
   else if(sub==="drug"){qq=t("dlaq");html=chipsRow([chip("dla","1",t("dla"),{icon:"doc"})])}
   else if(sub==="up"){qq=t("docq");html=filesRow(up.files,true)+chipsRow([chip("pk","cam",t("pk_cam"),{icon:"plus"}),chip("pk","pho",t("pk_pho"),{icon:"upl"}),chip("pk","doc",t("pk_doc"),{icon:"doc"}),...(up.files.some(f=>f.id)?[chip("db","uptype",t("next"),{go:1})]:[])])}
-  else if(sub==="uptype"){qq=t("dtype");html=filesRow(up.files,false)+chipsRow(DTYPES.map(k=>chip("dty",k,t("ty_"+k),{pressed:up.kind===k})))}
-  else if(sub==="upname"){qq=t("docname");html=filesRow(up.files,false)+chipsRow([chip("db","upexp",t("next"),{go:1})]);val=up.title||"";ph=lang==="te"?"ఉదా: డ్రగ్ లైసెన్స్":"e.g. Drug licence"}
+  else if(sub==="uptype"){qq=t("dtype");html=filesRow(up.files,false)+chipsRow([...allKinds().map(k=>chip("dty",k,kindLabel(k),{pressed:up.kind===k})),chip("newkind","1",t("newkind"),{icon:"add"}),chip("dty","",t("nokind"))])}
+  else if(sub==="uptypenew"){qq=t("newkindq");html=chipsRow([chip("newkindok","1",t("next"),{go:1})]);val="";ph=lang==="te"?"ఉదా: బైక్ ఇన్సూరెన్స్":"e.g. Bike insurance"}
+  else if(sub==="upmonth"){qq=t("monthq");const cur_=up.month||thisMonth();html=chipsRow(lastMonths(6).map(m=>chip("mon",m,monthTxt(m),{pressed:m===cur_})))+chipsRow([chip("mon",cur_,t("next"),{go:1})]);val="";ph="03/2024"}
+  else if(sub==="upname"){qq=t("docname");html=filesRow(up.files,false)+chipsRow([chip("namenext","1",t("next"),{go:1})]);val=up.title||"";ph=lang==="te"?"ఉదా: డ్రగ్ లైసెన్స్":"e.g. Drug licence"}
   else if(sub==="upexp"){qq=t("dexp");html=chipsRow([chip("db","upnote",t("next"),{go:1}),chip("expskip","1",t("skip"))]);val=up.expTxt||"";ph="31/03/2027"}
-  else if(sub==="upnote"){qq=t("docnote");html=filesRow(up.files,false)+chipsRow([chip("savedata","1",t("savedata"),{go:1})]);val=up.note||"";ph=lang==="te"?"చిన్న వివరణ":"Short note"}
+  else if(sub==="upnote"){qq=up.textOnly?t("textq"):t("docnote");html=filesRow(up.files,false)+chipsRow([chip("savedata","1",t("savedata"),{go:1})]);val=up.note||"";ph=lang==="te"?"చిన్న వివరణ":"Short note"}
   else if(sub==="rm"){qq=t("rmq");const l=rmList();html=l.length?chipsRow(l.slice(0,12).map(f=>chip("rmt",f.id,f.name,{icon:"doc"}))):`<span class="qs">${esc(t("rmnone"))}</span>`;val="";ph=t("srch")}
   else if(sub==="rmc"){qq=t("rmconf");html=chipsRow([chip("trashit","1",t("totrash"),{warn:1,icon:"del"}),chip("back1","1",t("cancel"))])}
   else if(sub==="tell"){qq=t("tellq");val=askDraft}
@@ -675,8 +685,8 @@ function compose(){
  else if(view==="shelves"){qq=t("getq");html=chipsRow([chip("tool","ban",t("ban"),{icon:"ban"}),chip("tool","gen",t("gen"),{icon:"pill"})])}
  else if(view==="ban"||view==="gen"){qq=t("find");html=chipsRow([chip("tool","ban",t("ban"),{pressed:view==="ban",icon:"ban"}),chip("tool","gen",t("gen"),{pressed:view==="gen",icon:"pill"}),...(v.length>1?[chip("askit","1",t("opt_ask"),{icon:"chat"}),chip("reqcheck",v,t("reqcheck"))]:[])]);ph=t("find");val=String(cur||"")}
  else if(view==="list"){
-  const f=mode==="tasks"?[["all","all"],["waiting","waiting"],["working","working"],["done","done"],["accepted","accepted"]]:mode==="files"?[["all","all"],...DTYPES.map(k=>[k,"ty_"+k]),...(isOwner()?[["trash","trash"]]:[])]:[];
-  html=chipsRow([...f.map(([k,l])=>chip("f",k,t(l),{pressed:filter===k})),...(mode==="tasks"?[chip("menu","nt",t("nt"),{go:1,icon:"add"})]:mode==="files"?[chip("menu","up",t("saveD"),{go:1,icon:"upl"}),...(isOwner()?[chip("hidedoc","1",t("hidedoc"),{icon:"del"})]:[])]:mode==="results"?[chip("menu","tasks",t("alljobs"),{icon:"list"})]:[])]);
+  const f=mode==="tasks"?[["all","all"],["waiting","waiting"],["working","working"],["done","done"],["accepted","accepted"]]:mode==="files"?[["all","all"],...allKinds().map(k=>[k,k]),...(isOwner()?[["trash","trash"]]:[])]:[];
+  html=chipsRow([...f.map(([k,l])=>chip("f",k,mode==="files"&&k!=="all"&&k!=="trash"?kindLabel(k):t(l),{pressed:filter===k})),...(mode==="tasks"?[chip("menu","nt",t("nt"),{go:1,icon:"add"})]:mode==="files"?[chip("menu","up",t("saveD"),{go:1,icon:"upl"}),...(isOwner()?[chip("hidedoc","1",t("hidedoc"),{icon:"del"})]:[])]:mode==="results"?[chip("menu","tasks",t("alljobs"),{icon:"list"})]:[])]);
   if(mode==="files"&&filter!=="trash")html+=`<div class="qs">${esc(t("medT"))}</div>`+chipsRow([chip("tool","ban",t("ban"),{icon:"ban"}),chip("tool","gen",t("gen"),{icon:"pill"})]);
   if(mode==="files"&&filter==="trash"&&isOwner()){const tr=fileRecs.filter(x=>x.trashed).slice(0,10);if(tr.length)html+=chipsRow(tr.map(x=>chip("restore",x.id,t("restore")+": "+x.name)))}
   ph=t("srch");val=q;
@@ -735,7 +745,26 @@ function goMod(el,mod){
 }
 function startNt(text=""){draft={id:newId(),to:[],text,ref:"",files:[],base:stack.length};open("nt","who")}
 function finalFly(el){const s=el&&el.querySelector("svg");const k=el&&el.dataset.icon;if(s&&k)flyTo(s,k);decorIn();cardsIn()}
-const DTYPES=["licence","bill","invoice","report","other"];
+const DTYPES=["licence","bill","invoice","report","home"];
+const myKinds=()=>{try{return JSON.parse(localStorage.getItem("sb-kinds")||"[]").filter(x=>typeof x==="string"&&x.trim()).slice(0,20)}catch(e){return[]}};
+function addKind(k){k=String(k||"").trim().slice(0,30);if(!k)return"";const low=k.toLowerCase();const b=DTYPES.find(x=>x===low||t("ty_"+x).toLowerCase()===low);if(b)return b;const l=myKinds();if(!l.some(x=>x.toLowerCase()===low)){l.push(k);try{localStorage.setItem("sb-kinds",JSON.stringify(l))}catch(e){}}return l.find(x=>x.toLowerCase()===low)}
+const allKinds=()=>[...DTYPES,...myKinds()];
+const kindLabel=k=>!k?"":(DTYPES.includes(k)||k==="other")?t("ty_"+k):k;
+const monthTxt=m=>{const d=new Date(m+"-01T00:00:00");return isNaN(d)?m:d.toLocaleDateString(lang==="te"?"te-IN":"en-IN",{month:"long",year:"numeric"})};
+const thisMonth=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+const lastMonths=n=>{const out=[],d=new Date();d.setDate(1);for(let i=0;i<n;i++){out.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"));d.setMonth(d.getMonth()-1)}return out};
+function parseMonth(v){v=String(v||"").trim().toLowerCase();let m;
+ if(m=/^(\d{1,2})[\/.\-\s](\d{4})$/.exec(v)){const mo=+m[1];if(mo>=1&&mo<=12)return m[2]+"-"+String(mo).padStart(2,"0")}
+ if(m=/^(\d{4})-(\d{1,2})$/.exec(v)){const mo=+m[2];if(mo>=1&&mo<=12)return m[1]+"-"+String(mo).padStart(2,"0")}
+ if(m=/^([a-z]{3,9})\.?,?\s*(\d{4})$/.exec(v)){const mo=MON[m[1].slice(0,4)]||MON[m[1].slice(0,3)];if(mo)return m[2]+"-"+String(mo).padStart(2,"0")}
+ return null}
+/* a spoken or typed note like "bought March 2025, 2 years warranty" gives the end date */
+function noteDates(n){const r={};const t_=String(n||"").toLowerCase();let m=/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*,?\s*(20\d{2})\b/.exec(t_)||null;let ym=null;
+ if(m)ym=m[2]+"-"+String(MON[m[1]]).padStart(2,"0");else if(m=/\b(\d{1,2})[\/\-](20\d{2})\b/.exec(t_)){const mo=+m[1];if(mo>=1&&mo<=12)ym=m[2]+"-"+String(mo).padStart(2,"0")}
+ if(ym)r.month=ym;
+ const w=/(\d{1,2})\s*(years?|yrs?|సంవత్సరా?ల?ు?|ఏళ్ల?ు?)\b/.exec(t_);
+ if(ym&&w&&/warrant|guarant|వారంటీ|గ్యారంటీ/.test(t_)){const y=+ym.slice(0,4)+ +w[1],mo=+ym.slice(5);const last=new Date(y,mo,0).getDate();r.expiry=y+"-"+String(mo).padStart(2,"0")+"-"+String(last).padStart(2,"0");r.warranty=true}
+ return r}
 const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
 function parseDate(v){v=String(v||"").trim().toLowerCase();let m,d,mo,y;
  if(m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(v)){y=+m[1];mo=+m[2];d=+m[3]}
@@ -748,11 +777,18 @@ function parseDate(v){v=String(v||"").trim().toLowerCase();let m,d,mo,y;
 function expNext(v){if(!String(v||"").trim()){up.expiry=null;step("upnote");return}const iso=parseDate(v);if(!iso){note(t("badDate"));return}up.expiry=iso;up.expTxt=v;step("upnote")}
 const dayTxt=iso=>{const d=new Date(iso+"T00:00:00");return isNaN(d)?iso:d.toLocaleDateString(lang==="te"?"te-IN":"en-IN",{day:"numeric",month:"short",year:"numeric"})};
 function expBadge(f){if(!f.expiry)return"";const days=Math.round((new Date(f.expiry+"T00:00:00")-new Date())/864e5);const cls=days<0?"bad":days<=30?"ret":"ver";const lab=days<0?t("expired"):days<=30?t("soon"):t("expires");return`<span class="st ${cls}">${esc(lab)} ${esc(dayTxt(f.expiry))}</span>`}
+const SAVE_STEPS=["up","uptype","uptypenew","upmonth","upname","upexp","upnote"];
+function afterKind(k){up.kind=k;if(!up.title&&!up.textOnly){const f=up.files.find(x=>x.id);up.title=f?f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").slice(0,80):""}if(k==="bill"){up.month=up.month||thisMonth();step("upmonth")}else step("upname")}
+function nameNext(){if(up.kind==="bill")step("upnote");else step("upexp")}
+async function starIt(rec){const f=fileRecs.find(x=>x.id===rec);if(!f||!STORE.ready())return;try{await STORE.star(f)}catch(e){note(t("retry"))}}
 async function saveData(){
- const files=up.files.filter(f=>f.id);if(!files.length){note(t("upq"));return}
+ const files=up.files.filter(f=>f.id);const n=ctxText().slice(0,500);
+ if(!files.length&&!up.textOnly){note(t("upq"));return}
+ if(up.textOnly&&!n.trim()&&!(up.title||"").trim()){note(t("needtext"));return}
  if(!STORE.ready()){note(t("notready"));return}
- const n=ctxText().slice(0,500);busy=true;
- try{await STORE.saveData(files,n,up.id,(up.title||"").trim(),{kind:up.kind||"other",expiry:up.expiry||null});
+ const nd=noteDates(n);if(!up.expiry&&nd.expiry)up.expiry=nd.expiry;if(!up.month&&nd.month&&up.kind==="bill")up.month=nd.month;
+ busy=true;
+ try{await STORE.saveData(files,n,up.id,(up.title||"").trim(),{kind:up.kind||null,expiry:up.expiry||null,month:up.month||null,warranty:!!nd.warranty,textOnly:!!up.textOnly});
   busy=false;up={files:[],note:"",title:""};stack=[];view="list";sub=null;mode="files";filter="all";q="";stepKey="";render();cardsIn();note(t("docsaved"))}catch(e){busy=false;note(t("retry"))}
 }
 async function trashIt(){
@@ -834,19 +870,20 @@ function findMed(name){
 function findJobs(text){const k=norm(text);return jobs.filter(j=>!k||norm(j.text+" "+j.id+" "+(j.ref||"")).includes(k)).slice(0,8).map(j=>({id:j.id,request:j.text,status:statusOf(j),completed:countOf(j),created:when(j.at),results:Object.entries(j.assign||{}).flatMap(([h,a])=>(a.results||[]).map(r=>({helper:h,link:r.url,note:r.note,access:r.access,date:when(r.at)})))}))}
 function category(qq){const s=qq.toLowerCase();return/ban|నిషేధ/.test(s)?"ban":/price|mrp|ధర/.test(s)?"price":/generic|cheap|జెనెరిక్/.test(s)?"generic":/file|photo|ఫైల్/.test(s)?"file":/job|task|పని/.test(s)?"job":"other"}
 /* asking finds saved documents first: by name and note, in English or Telugu words */
-const DOC_SYN=[["licence","license","lic","లైసెన్స్","లైసెన్సు"],["drug","drugs","డ్రగ్","డ్రగ్స్","ఔషధ"],["bill","bills","invoice","బిల్లు","బిల్","ఇన్వాయిస్"],["gst","జీఎస్టీ"],["certificate","cert","సర్టిఫికేట్","సర్టిఫికెట్","ధ్రువపత్రం"],["expiry","expire","expires","expiring","expired","validity","valid","గడువు","వ్యాలిడిటీ"],["pharmacist","ఫార్మసిస్ట్"],["registration","reg","రిజిస్ట్రేషన్"],["rent","అద్దె"],["agreement","ఒప్పందం","అగ్రిమెంట్"],["bank","బ్యాంక్","బ్యాంకు"],["pan","పాన్"],["aadhaar","aadhar","ఆధార్"],["shop","store","దుకాణం","షాప్"],["insurance","ఇన్సూరెన్స్","బీమా"],["trade","ట్రేడ్"],["photo","ఫోటో","pic"]];
+const DOC_SYN=[["licence","license","lic","లైసెన్స్","లైసెన్సు"],["drug","drugs","డ్రగ్","డ్రగ్స్","ఔషధ"],["bill","bills","invoice","బిల్లు","బిల్","ఇన్వాయిస్"],["gst","జీఎస్టీ"],["certificate","cert","సర్టిఫికేట్","సర్టిఫికెట్","ధ్రువపత్రం"],["expiry","expire","expires","expiring","expired","validity","valid","గడువు","వ్యాలిడిటీ"],["warranty","guarantee","వారంటీ","గ్యారంటీ","గ్యారెంటీ"],["electricity","current","power","కరెంట్","కరెంటు","విద్యుత్"],["inverter","ఇన్వర్టర్"],["battery","బ్యాటరీ"],["pharmacist","ఫార్మసిస్ట్"],["registration","reg","రిజిస్ట్రేషన్"],["rent","అద్దె"],["agreement","ఒప్పందం","అగ్రిమెంట్"],["bank","బ్యాంక్","బ్యాంకు"],["pan","పాన్"],["aadhaar","aadhar","ఆధార్"],["shop","store","దుకాణం","షాప్"],["insurance","ఇన్సూరెన్స్","బీమా"],["trade","ట్రేడ్"],["photo","ఫోటో","pic"]];
 const DOC_STOP=new Set("where is my the a an of for to in on when does do did what which show open find me please are was it its i we our ఎక్కడ ఉంది నా నాకు మా ఏమిటి ఏది ఎప్పుడు చూపించు తెరువు తెరవండి ఉందా ఎప్పటి వరకు వరకు కి కు లో".split(" "));
 const docTok=s=>String(s||"").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu," ").split(" ").filter(Boolean).map(w=>{const g=DOC_SYN.find(g=>g.includes(w));return g?g[0]:w});
 const WHEN=new Set(["when","ఎప్పుడు","expiry","date","తేదీ"]);
-function docText(f){return docTok([f.name,f.note,f.file,f.job,f.kind,f.kind?t("ty_"+f.kind):"",f.expiry,f.expiry?dayTxt(f.expiry):"",f.expiry?f.expiry.replace(/^(\d{4})-(\d{2})-(\d{2})$/,"$3/$2/$1"):""].join(" ")).join(" ")}
+function docText(f){return docTok([f.name,f.note,f.file,f.job,f.kind,kindLabel(f.kind),f.month,f.month?monthTxt(f.month):"",f.month?new Date(f.month+"-01T00:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"}):"",f.month?f.month.slice(5)+"/"+f.month.slice(0,4):"",f.expiry,f.expiry?dayTxt(f.expiry):"",f.expiry?f.expiry.replace(/^(\d{4})-(\d{2})-(\d{2})$/,"$3/$2/$1"):""].join(" ")).join(" ")}
+const docOrder=(a,b)=>(b.star?1:0)-(a.star?1:0)||String(b.month||String(b.at||"").slice(0,7)).localeCompare(String(a.month||String(a.at||"").slice(0,7)))||String(b.at).localeCompare(String(a.at));
 function docMatch(f,qq){const w=docTok(qq).filter(x=>!DOC_STOP.has(x));if(!w.length)return true;const tx=docText(f);return w.every(x=>tx.includes(x))}
 function findDocs(qq){
- const qt=[...new Set(docTok(qq).filter(w=>!DOC_STOP.has(w)))],key=qt.filter(w=>!WHEN.has(w)&&w!=="expiry");
+ const qt=[...new Set(docTok(qq).filter(w=>!DOC_STOP.has(w)))],key=qt.filter(w=>!WHEN.has(w)&&w!=="expiry"&&w!=="warranty");
  if(!key.length)return null;
- const docs=fileRecs.filter(f=>!f.trashed).map(f=>{const txt=docText(f),dt=txt.split(" ");let sc=0;for(const w of key){if(dt.includes(w))sc+=2;else if(w.length>=4&&txt.includes(w))sc+=1}return{f,sc}}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc||String(b.f.at).localeCompare(String(a.f.at)));
+ const docs=fileRecs.filter(f=>!f.trashed).map(f=>({...f,id:f.fid||null,rec:f.id,text:!f.fid})).map(f=>{const txt=docText(f),dt=txt.split(" ");let sc=0;for(const w of key){if(dt.includes(w))sc+=2;else if(w.length>=4&&txt.includes(w))sc+=1}return{f,sc}}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc||docOrder(a.f,b.f));
  if(!docs.length)return null;
  const best=docs[0].sc,list=docs.filter(x=>x.sc>=best-1).slice(0,3).map(x=>x.f);
- const wantsDate=qt.some(w=>WHEN.has(w)||w==="expiry");
+ const wantsDate=qt.some(w=>WHEN.has(w)||w==="expiry"||w==="warranty");
  return{list,wantsDate};
 }
 const DATE_RE=/\b(\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}|\d{1,2}\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*,?\s*\d{2,4}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*\d{1,2}?,?\s*\d{4}|\d{4}-\d{2}-\d{2})\b/i;
@@ -858,7 +895,7 @@ async function ask(text){
  const notSure=()=>{o.a=t("notsure");STORE.logUnanswered(category(qq))};
  const fd=findDocs(qq);
  if(fd){o.docs=fd.list;
-  if(fd.wantsDate){const f=fd.list[0],m=f.expiry?[dayTxt(f.expiry)]:DATE_RE.exec(f.note||"");o.a=f.name+": "+(f.expiry?t("expires")+" "+m[0]:m?t("notedate")+" "+m[0]+(f.note&&f.note.length<=140?" ("+f.note+")":""):t("nonotedate"))}
+  if(fd.wantsDate){const f=fd.list[0],m=f.expiry?[dayTxt(f.expiry)]:DATE_RE.exec(f.note||"");o.a=f.name+": "+(f.expiry?(f.warranty?t("warr"):t("expires"))+" "+m[0]+(f.warranty?" "+t("fromnote"):""):m?t("notedate")+" "+m[0]+(f.note&&f.note.length<=140?" ("+f.note+")":""):t("nonotedate"))}
   else o.a=t("founddocs");
   if(view==="ans"&&cur===o)render();return}
  if(!sample){if(ONLINE_MODE||LOCAL_MODE){await dataReady;const qa=quickAnswer(qq);if(qa){o.a=qa;show();return}}notSure();show();return}
@@ -911,7 +948,9 @@ function send(){
   return;
  }
  if(view==="dbank"&&sub==="upnote"){saveData();return}
- if(view==="dbank"&&sub==="upname"){up.title=v.trim();step("upexp");return}
+ if(view==="dbank"&&sub==="upname"){up.title=v.trim();nameNext();return}
+ if(view==="dbank"&&sub==="uptypenew"){const k=addKind(v);if(!k){note(t("typefirst"));return}afterKind(k);return}
+ if(view==="dbank"&&sub==="upmonth"){if(!v.trim()){up.month=up.month||thisMonth();step("upname");return}const m=parseMonth(v);if(!m){note(t("monthbad"));return}up.month=m;step("upname");return}
  if(view==="dbank"&&sub==="upexp"){expNext(v);return}
  if(view==="dbank"&&sub==="up"){return}
  if(view==="detail"&&sub==="stn"){confirmStart();return}
@@ -939,9 +978,11 @@ $("plus").onclick=()=>{
 };
 function pickKind(k){
  plusMenu=false;
- if(view==="home"){up={id:newId(),files:[],note:"",title:""};open("dbank","up")}else if(view!=="nt"&&!(view==="dbank"&&["up","uptype","upname","upexp","upnote"].includes(sub))){startNt("")}else{stepKey="";render()}
+ if(k==="doc"&&view!=="nt"){if(ONLINE_MODE){note(t("typeweb"));return}up={id:newId(),files:[],note:"",title:"",textOnly:true};if(view==="dbank")step("uptype");else open("dbank","uptype");return}
+ if(k==="doc"){stepKey="";render();return}
+ if(view==="home"){up={id:newId(),files:[],note:"",title:""};open("dbank","up")}else if(view!=="nt"&&!(view==="dbank"&&SAVE_STEPS.includes(sub))){startNt("")}else{stepKey="";render()}
  if(k==="cam"){$("camIn").click();return}
- const f=$("fileIn");f.accept=k==="pho"?"image/*":"application/pdf,.csv,.txt,.xlsx,.docx,image/*";f.click();
+ const f=$("fileIn");f.accept="image/*,application/pdf,.csv,.txt,.xlsx,.docx";f.click();
 }
 $("camIn").onchange=e=>{const list=[...e.target.files];e.target.value="";upload(list)};
 $("fileIn").onchange=e=>{const list=[...e.target.files];e.target.value="";upload(list)};
@@ -969,7 +1010,12 @@ $("pnl").addEventListener("click",e=>{
  if(d.leavelocal){try{localStorage.removeItem("sb-local")}catch(e){}location.replace(location.pathname);return}
  if(d.menu){if(view==="home"&&sub==="menu"){stack.pop();sub=null}menuGo(d.menu,T_);return}
  if(d.opt){const v=ctxText();if(d.opt==="ask"){ask(v);return}askDraft="";if(d.opt==="docs"){open("list",null,{mode:"files",filter:"all",q:v});finalFly(T_);return}if(d.opt==="tasks")open("list",null,{mode:"tasks",filter:"all",q:v});else open(d.opt,null,{cur:v});finalFly(T_);return}
- if(d.dty){up.kind=d.dty;if(!up.title){const f=up.files.find(x=>x.id);up.title=f?f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").slice(0,80):""}step("upname");return}
+ if(d.dty!=null&&d.dty!==undefined&&"dty" in d){afterKind(d.dty||null);return}
+ if(d.newkind){step("uptypenew");return}
+ if(d.newkindok){const k=addKind(ctxText());if(!k){note(t("typefirst"));return}afterKind(k);return}
+ if(d.mon){up.month=d.mon;step("upname");return}
+ if(d.namenext){up.title=ctxText().trim()||up.title||"";nameNext();return}
+ if(d.star){starIt(d.star);return}
  if(d.expskip){up.expiry=null;up.expTxt="";step("upnote");return}
  if(d.getdata){open("list",null,{mode:"files",filter:"all",q:""});finalFly(T_);return}
  if(d.hidedoc){open("dbank","rm");return}
@@ -1012,6 +1058,7 @@ $("pnl").addEventListener("click",e=>{
  if(d.ans){if(d.ans==="add"){startNt(cur.q)}else back();return}
 });
 $("main").addEventListener("click",e=>{
+ const sb_=e.target.closest("[data-star]");if(sb_){e.preventDefault();e.stopPropagation();starIt(sb_.dataset.star);return}
  const fk=e.target.closest("[data-key]");if(fk&&ONLINE_MODE){e.preventDefault();if(fk.dataset.key)openFile(fk.dataset.key);return}
  const s=e.target.closest("[data-mod]");if(s){goMod(s,s.dataset.mod);return}
  const o=e.target.closest("[data-open]");if(o){open("detail",null,{cur:o.dataset.open});return}
@@ -1026,7 +1073,7 @@ H?.snapshot?.(()=>({view:view==="ans"?"home":view,sub:sub==="leave"?null:sub,mod
 function start(d){d=d||{};
  if(typeof d.view==="string"){view=d.view;sub=d.sub??null;mode=d.mode||"tasks";filter=d.filter||"all";q=d.q||"";cur=d.cur??null;draft=d.draft||null;act=d.act||{};askDraft=d.askDraft||"";stack=Array.isArray(d.stack)?d.stack:[]}
  if(view==="nt"&&!draft)view="home";if(draft)draft.files=(draft.files||[]).filter(f=>f.id);
- if(view==="dbank"&&["up","uptype","upname","upexp","upnote"].includes(sub))sub="feed";
+ if(view==="dbank"&&SAVE_STEPS.includes(sub))sub="feed";
  render()}
 H?.ready?H.ready(start):start(H?.data??{});
 }
