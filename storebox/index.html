@@ -185,9 +185,9 @@ const T={
  owneronly:["Only the owner can remove data.","డేటా తొలగించడం యజమాని మాత్రమే."],accept:["Accept result","ఫలితం ఆమోదించండి"],acceptq:["Accept this job? Accept means you checked the results and they are what you asked for.","ఈ పనిని ఆమోదించాలా? ఫలితాలు చూసి, అడిగినట్లే ఉన్నాయని ఆమోదం."],acceptok:["Accepted","ఆమోదించారు"],opensN:["open","తెరుచుకున్నాయి"],pk_cam:["Take photo","ఫోటో తీయండి"],pk_pho:["Upload photos","ఫోటోలు జోడించండి"],pk_doc:["Document saver","డాక్యుమెంట్లు"],drug:["Drug Data","డ్రగ్ డేటా"],dla:["Drug Licence Application (example only)","డ్రగ్ లైసెన్స్ దరఖాస్తు (ఉదాహరణ మాత్రమే)"],dlaq:["Drug Data (example only, not built yet)","డ్రగ్ డేటా (ఉదాహరణ మాత్రమే, ఇంకా తయారు కాలేదు)"],exonly:["Example only. Not built yet.","ఉదాహరణ మాత్రమే. ఇంకా తయారు కాలేదు."],
  tellq:["Tell me what you want, then Send.","మీకు ఏం కావాలో రాసి పంపండి."],
  opt_ask:["Ask","అడగండి"],signinT:["Sign in","సైన్ ఇన్"],signinWhy:["Only the owner and staff he adds can open Store Box.","యజమాని, ఆయన చేర్చిన సిబ్బంది మాత్రమే స్టోర్ బాక్స్ తెరవగలరు."],
- yourEmail:["Your email? We send a sign-in link.","మీ ఈమెయిల్? సైన్ ఇన్ లింక్ పంపుతాం."],checkEmail:["Check your email and open the sign-in link on this phone.","ఈమెయిల్ చూసి, సైన్ ఇన్ లింక్ ఈ ఫోన్‌లో తెరవండి."],otherEmail:["Use another email","వేరే ఈమెయిల్"],
+ yourEmail:["Your email? We send a sign-in code.","మీ ఈమెయిల్? సైన్ ఇన్ కోడ్ పంపుతాం."],checkEmail:["Type the code from your email here. Do not tap the link in the email.","ఈమెయిల్‌లో వచ్చిన కోడ్ ఇక్కడ టైప్ చేయండి. ఈమెయిల్‌లోని లింక్ నొక్కవద్దు."],otherEmail:["Use another email","వేరే ఈమెయిల్"],
  noAccess:["This account has no Store Box access yet. Ask the owner to add you.","ఈ ఖాతాకు స్టోర్ బాక్స్ అనుమతి లేదు. యజమానిని అడగండి."],whichBiz:["Which workspace?","ఏ కార్యస్థలం?"],signout:["Sign out","సైన్ అవుట్"],
- loadingT:["Loading…","లోడ్ అవుతోంది…"],connFail:["Could not connect. Check the internet and reload.","కనెక్ట్ కాలేదు. ఇంటర్నెట్ చూసి మళ్లీ తెరవండి."],waitmin:["A link was already sent a moment ago. Check your email, or wait one minute and try again.","కొద్దిసేపటి క్రితమే లింక్ పంపాం. ఈమెయిల్ చూడండి, లేదా ఒక నిమిషం ఆగి మళ్లీ ప్రయత్నించండి."],bademail:["Type a full email address.","పూర్తి ఈమెయిల్ రాయండి."],linkfail:["Could not send the link. Is this email already in Store Box?","లింక్ పంపలేకపోయాం. ఈ ఈమెయిల్ స్టోర్ బాక్స్‌లో ఉందా?"],opt_tasks:["Search tasks","పనులు వెతకండి"],
+ loadingT:["Loading…","లోడ్ అవుతోంది…"],connFail:["Could not connect. Check the internet and reload.","కనెక్ట్ కాలేదు. ఇంటర్నెట్ చూసి మళ్లీ తెరవండి."],waitmin:["A code was already sent a moment ago. Check your email, or wait one minute and try again.","కొద్దిసేపటి క్రితమే కోడ్ పంపాం. ఈమెయిల్ చూడండి, లేదా ఒక నిమిషం ఆగి మళ్లీ ప్రయత్నించండి."],badcode:["That code did not work. Check the newest email and type it again.","ఆ కోడ్ పని చేయలేదు. తాజా ఈమెయిల్ చూసి మళ్లీ టైప్ చేయండి."],codeph:["Code from email","ఈమెయిల్ లోని కోడ్"],bademail:["Type a full email address.","పూర్తి ఈమెయిల్ రాయండి."],linkfail:["Could not send the link. Is this email already in Store Box?","లింక్ పంపలేకపోయాం. ఈ ఈమెయిల్ స్టోర్ బాక్స్‌లో ఉందా?"],opt_tasks:["Search tasks","పనులు వెతకండి"],
  language:["Language","భాష"],lite:["Lite Glass","లైట్ గ్లాస్"],still:["Reduce motion","కదలిక తగ్గించండి"],decisions:["Decision log","నిర్ణయాల జాబితా"],
  signin:["Signed in with Claude. Staff phone sign-in comes later.","Claude తో సైన్ ఇన్. సిబ్బంది ఫోన్ సైన్ ఇన్ తర్వాత."],
  notready:["Saving needs this page opened while signed in to Claude.","సేవ్ కావాలంటే Claude లో సైన్ ఇన్ చేసి తెరవండి."],
@@ -374,14 +374,22 @@ async function sbInit(){
   setInterval(()=>{if(document.visibilityState==="visible"&&STORE.ready()&&Date.now()-lastLoad>20000)sbLoad()},5000);
  }catch(e){authState="error";render()}
 }
-let linkBusy=false;
+let linkBusy=false,linkEmail="";
+async function verifyCode(code){ // the code is typed here, so sign-in never leaves this page
+ const c=String(code||"").replace(/\D/g,"");
+ if(c.length<6||c.length>10){note(t("badcode"));return}
+ if(linkBusy)return;linkBusy=true;
+ try{const{data,error}=await sb.auth.verifyOtp({email:linkEmail,token:c,type:"email"});
+  if(error||!data?.session){note(t("badcode"));return}
+ }finally{linkBusy=false}
+}
 async function sendLink(email){
  if(linkBusy)return; // one tap, one email: a second tap while waiting would hit the email limit
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){note(t("bademail"));return}
  linkBusy=true;
  try{const{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.href.split("#")[0].split("?")[0]}});
   if(error){const lim=error.status===429||/rate|security purposes/i.test(error.message||"");note(t(lim?"waitmin":"linkfail"));if(!lim)return}
-  authState="sent";render();if(error)note(t("waitmin"));
+  linkEmail=email;authState="sent";render();if(error)note(t("waitmin"));
  }finally{linkBusy=false}
 }
 async function signOut(){try{await sb.auth.signOut()}catch(e){}sess=null;biz=null;jobs=[];savedItems=[];fileRecs=[];try{localStorage.removeItem("sb-biz")}catch(e){}authState="signin";stack=[];view="home";sub=null;render()}
@@ -556,13 +564,13 @@ function authRender(){
  const p=$("pnl"),a=$("ask");let qq="",html="",ph=t("ask");
  if(authState==="loading"){qq=t("loadingT")}
  else if(authState==="signin"){qq=t("yourEmail");ph="name@example.com"}
- else if(authState==="sent"){qq=t("checkEmail");html=chipsRow([chip("auth","again",t("otherEmail"))])}
+ else if(authState==="sent"){qq=t("checkEmail");ph=t("codeph");html=chipsRow([chip("auth","again",t("otherEmail"))])}
  else if(authState==="noaccess"){qq=t("noAccess");html=chipsRow([chip("auth","out",t("signout"))])}
  else if(authState==="pickbiz"){qq=t("whichBiz");html=chipsRow((bizList||[]).map(m=>chip("biz",m.business_id,m.businesses?.legal_name||m.business_id)))+chipsRow([chip("auth","out",t("signout"))])}
  else{qq=t("connFail")}
  p.innerHTML=`<div class="qq">${esc(qq)}</div>${html}<p class="note" id="note" role="status"></p>`;p.classList.remove("hide","shut");$("handle").classList.add("hide");
  const key="auth|"+authState;if(key!==stepKey){stepKey=key;a.value="";fit()}
- a.placeholder=ph;a.setAttribute("aria-label",qq);a.inputMode=authState==="signin"?"email":"text";a.autocapitalize=authState==="signin"?"off":"sentences";padMain();
+ a.placeholder=ph;a.setAttribute("aria-label",qq);a.inputMode=authState==="signin"?"email":authState==="sent"?"numeric":"text";if(authState==="sent")a.setAttribute("autocomplete","one-time-code");else a.removeAttribute("autocomplete");a.autocapitalize=authState==="signin"?"off":"sentences";padMain();
 }
 function dbankCanvas(){
  if(sub==="rm")return rmList().slice(0,20).map(f=>`<div class="card g"><span class="h"><span>${esc(f.name)}</span></span><span class="fact">${esc(when(f.at))}${f.note?" · "+esc(f.note):""}</span></div>`).join("")||`<p class="msg">${esc(t("rmnone"))}</p>`;
@@ -814,7 +822,7 @@ function onText(){
 }
 function send(){
  const v=ctxText();
- if(ONLINE_MODE&&authState!=="ok"){if(authState==="signin")sendLink(v);return}
+ if(ONLINE_MODE&&authState!=="ok"){if(authState==="signin")sendLink(v.trim());else if(authState==="sent")verifyCode(v);return}
  if(view==="list"||view==="ban"||view==="gen"||(view==="dbank"&&sub==="rm")){$("ask").blur();return}
  if(view==="nt"){
   if(sub==="who"){if(!toNames().length){note(t("needto"));return}step("what");return}
