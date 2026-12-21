@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Bharose AI Store Box</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="sb-build" content="b12">
+<meta name="sb-build" content="b13">
 <meta name="claude:search" content="A phone app where a pharmacy owner asks for things and gives jobs to four AI helpers, then sees the results. Home shows round shortcuts scattered across a dark forest green screen (Data Bank, Tasks, Files, Results). One box at the bottom asks one question at a time with tap choices, typing, a mic and a plus for files. Data Bank holds Ban Check and Low-Cost Generic on the real medicine list with checked prices, sources and dates. Tapped icons fly into place. Telugu and English. Also called a work box, task board or store box.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+Telugu:wght@500;600;700&display=swap" rel="stylesheet">
@@ -28,15 +28,19 @@ main{flex:1;display:flex;flex-direction:column;padding:0 14px 160px;position:rel
 /* home constellation */
 .hello{text-align:center;margin:6px 0 0;font-size:21px;font-weight:700;line-height:1.3}
 .role{display:block;width:max-content;margin:8px auto 0;font-size:13px;font-weight:700;padding:3px 12px;border-radius:99px;background:rgba(114,240,172,.14);color:var(--acc);border:1px solid rgba(114,240,172,.35)}
-.sky{position:relative;flex:1;min-height:360px}
+.sky{position:relative;flex:1;min-height:440px}
 .star{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:none;border:0;cursor:pointer;padding:0;transform:translate(-50%,-50%);text-align:center;line-height:1.2}
 .star i{display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.18),rgba(18,56,44,.9) 60%);border:1.5px solid currentColor;box-shadow:0 0 22px -4px currentColor}
 .star i svg{width:42%;height:42%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .star span{color:var(--ink)}
-.s1{left:30%;top:22%;color:var(--acc)}.s1 i{width:88px;height:88px}
-.s2{left:74%;top:38%;color:var(--aqua)}.s2 i{width:70px;height:70px}
-.s3{left:24%;top:62%;color:var(--violet)}.s3 i{width:66px;height:66px}
-.s4{left:68%;top:80%;color:var(--coral)}.s4 i{width:60px;height:60px}
+.s1{left:30%;top:13%;color:var(--acc)}.s1 i{width:84px;height:84px}
+.s2{left:74%;top:27%;color:var(--aqua)}.s2 i{width:72px;height:72px}
+.s3{left:24%;top:44%;color:var(--violet)}.s3 i{width:64px;height:64px}
+.s4{left:72%;top:58%;color:var(--coral)}.s4 i{width:62px;height:62px}
+.s5{left:30%;top:75%;color:var(--acc)}.s5 i{width:58px;height:58px}
+.s6{left:74%;top:89%;color:var(--violet)}.s6 i{width:54px;height:54px}
+.grp{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.grp b{font-size:20px}
+.vr{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid currentColor}.vr.ok{color:var(--acc)}.vr.nr{color:var(--coral)}
 .dot{position:absolute;border-radius:50%;pointer-events:none;opacity:.55}
 /* module canvas */
 .focus{display:flex;align-items:center;gap:12px;min-height:56px;margin:2px 0 8px}
@@ -226,7 +230,7 @@ const HELPERS=["ChatGPT","Gemini","Claude-Sridhar","Claude-Rajitha"];
 const HTE={ChatGPT:"చాట్‌జీపీటీ",Gemini:"జెమినీ","Claude-Sridhar":"క్లాడ్–శ్రీధర్","Claude-Rajitha":"క్లాడ్–రజిత"};
 const hn=h=>lang==="te"?(HTE[h]||h):h.replace("-","–");
 const I={
- box:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ box:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',cash:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v5M17.5 9.5v5"/>',plus:'<path d="M12 5v14M5 12h14"/>',
  add:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',list:'<path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6.5h9M11 12.5h9M11 18.5h9"/>',
  folder:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
  doc:'<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',pill:'<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.5 8.5l5 7"/>',
@@ -253,7 +257,29 @@ const FACTS=`Bharose project data as of 20 Dec 2026 (owner Sridhar, a chemist in
 - 10 brands need the printed MRP read from the strip: Acnesol, Fucidin, Nova 75, Tryptomer 10, Zerodol-P, Acimol, Aceclo, P-Ppi 40, Zipant 40, Maxgalin NT.
 - Helpers: ChatGPT plans apps, Gemini designs screens and collects outside data, Claude builds and owns the data, Claude on Sridhar's account copies Sridhar's files.`;
 /* module colours and icons */
-const MOD={dbank:["db","var(--acc)"],tasks:["list","var(--aqua)"],files:["folder","var(--violet)"],results:["check","var(--coral)"],saved:["bm","var(--aqua)"],ban:["ban","var(--coral)"],gen:["pill","var(--acc)"],nt:["add","var(--acc)"],detail:["list","var(--aqua)"],me:["user","var(--acc)"],help:["help","var(--violet)"],ans:["chat","var(--aqua)"],shelves:["db","var(--acc)"]};
+const MOD={stock:["box","var(--acc)"],bstore:["db","var(--aqua)"],expiry:["clock","var(--violet)"],acct:["cash","var(--coral)"],drug:["pill","var(--acc)"],dbank:["db","var(--acc)"],tasks:["list","var(--aqua)"],files:["folder","var(--violet)"],results:["check","var(--coral)"],saved:["bm","var(--aqua)"],ban:["ban","var(--coral)"],gen:["pill","var(--acc)"],nt:["add","var(--acc)"],detail:["list","var(--aqua)"],me:["user","var(--acc)"],help:["help","var(--violet)"],ans:["chat","var(--aqua)"],shelves:["db","var(--acc)"]};
+Object.assign(T,{
+ stockT:["Stock Box","స్టాక్ బాక్స్"],bstore:["Bharose Store","భరోసే స్టోర్"],expT:["Expiry","గడువు"],acctT:["Accounts","ఖాతాలు"],drugB:["Drug Bank","డ్రగ్ బ్యాంక్"],work:["Work","పని"],
+ chem:["Chemist","కెమిస్ట్"],packB:["Test pack: stock, expiry and accounts here are sample entries on this phone only.","టెస్ట్: ఇక్కడి స్టాక్, గడువు, ఖాతాలు ఈ ఫోన్‌లో మాత్రమే."],
+ onlinePack:["Stock, expiry and accounts will come from your Rx Fingertip shop after the join. In this copy they work only in test mode.","స్టాక్, గడువు, ఖాతాలు జాయిన్ తర్వాత మీ Rx Fingertip షాప్ నుండి వస్తాయి. ఈ కాపీలో టెస్ట్ మోడ్‌లో మాత్రమే."],
+ stkq:["Search stock, or add a line","స్టాక్ వెతకండి, లేదా కొత్తది జోడించండి"],stkadd:["Add stock","స్టాక్ జోడించు"],
+ stkaddq:["Type or speak: name, batch, expiry, qty, MRP","టైప్ చేయండి లేదా చెప్పండి: పేరు, బ్యాచ్, గడువు, సంఖ్య, MRP"],stkph:["Dolo 650, B123, 03/2027, 10, 30","Dolo 650, B123, 03/2027, 10, 30"],
+ stkneed:["Type at least the medicine name.","కనీసం మందు పేరు టైప్ చేయండి."],stksaved:["Added. It stays 'needs review' until you check it.","జోడించాం. మీరు చూసే వరకు 'చూడాలి' అని ఉంటుంది."],
+ nostock:["No stock yet. Tap Add stock.","ఇంకా స్టాక్ లేదు. స్టాక్ జోడించు నొక్కండి."],low:["Low","తక్కువ"],near:["Near expiry","గడువు దగ్గర"],rvw:["Needs review","చూడాలి"],verified:["Checked","చూశారు"],
+ markck:["Mark checked","చూశాను"],batch:["Batch","బ్యాచ్"],qty:["Qty","సంఖ్య"],
+ g_exp:["Expired","గడువు దాటింది"],g_3:["0–3 months","0–3 నెలలు"],g_6:["3–6 months","3–6 నెలలు"],items:["items","రకాలు"],pieces:["pieces","ముక్కలు"],atmrp:["at MRP","MRP ధరకు"],
+ asof:["As of","ఈ తేదీ నాటికి"],papers:["Paper reminders (licence, warranty, bills)","పేపర్ రిమైండర్లు (లైసెన్స్, వారంటీ, బిల్లులు)"],nopapers:["No paper is near its date.","ఏ పేపర్ గడువు దగ్గరలో లేదు."],
+ expq:["Open a group, or go to stock","ఒక గ్రూప్ తెరవండి, లేదా స్టాక్‌కి వెళ్ళండి"],
+ acq:["Add an entry, or link a bill","ఎంట్రీ జోడించండి, లేదా బిల్లు జత చేయండి"],acadd:["Add entry","ఎంట్రీ జోడించు"],
+ acaddq:["Type or speak: purchase / sales / expense, amount, party","టైప్ చేయండి లేదా చెప్పండి: కొనుగోలు / అమ్మకం / ఖర్చు, మొత్తం, పార్టీ"],acph:["Purchase 12500 Sai Agencies","Purchase 12500 Sai Agencies"],
+ acneed:["Type the kind and the amount, like: Purchase 12500.","రకం, మొత్తం టైప్ చేయండి, ఉదా: Purchase 12500."],acsaved:["Saved as draft. Check it, then Confirm.","డ్రాఫ్ట్‌గా సేవ్ అయింది. చూసి నిర్ధారించండి."],
+ noacct:["No entries yet.","ఇంకా ఎంట్రీలు లేవు."],draftT:["Draft","డ్రాఫ్ట్"],confT:["Confirmed","నిర్ధారించారు"],confirm:["Confirm","నిర్ధారించు"],linkbill:["Link a bill","బిల్లు జత చేయి"],
+ billq:["Which saved bill?","ఏ బిల్లు?"],nobills:["No saved bills. Save one in Bharose Store first.","సేవ్ చేసిన బిల్లు లేదు. ముందు భరోసే స్టోర్‌లో సేవ్ చేయండి."],billlinked:["Bill","బిల్లు"],
+ dupq:["Same kind, amount and party already saved today. Save it again?","ఈరోజు ఇదే రకం, మొత్తం, పార్టీ ఉంది. మళ్ళీ సేవ్ చేయాలా?"],saveany:["Save again","మళ్ళీ సేవ్"],
+ k_purchase:["Purchase","కొనుగోలు"],k_sales:["Sales","అమ్మకం"],k_expense:["Expense","ఖర్చు"],k_payment:["Payment","చెల్లింపు"],
+ drugq:["Check a medicine","మందు తనిఖీ"],drugnote:["Ban check and cheaper brands from big companies and Jan Aushadhi.","నిషేధ తనిఖీ, పెద్ద కంపెనీలు, జన్ ఔషధి చౌక బ్రాండ్లు."],
+ stockonly:["Stock only","స్టాక్ మాత్రమే"],resT:["Results","ఫలితాలు"]
+});
 
 /* ---------- motion ---------- */
 let RM=false;
@@ -509,9 +535,11 @@ claude.use("db").then(d=>{
  db.collection("requests").orderBy("at","desc").limit(300).onSnapshot(s=>{jobs=s.docs.map(x=>({id:x.id,...x.data()}));resolveNames();refresh()},()=>{});
  db.collection("saved").orderBy("at","desc").limit(300).onSnapshot(s=>{savedItems=s.docs.map(x=>({id:x.id,...x.data()}));refresh()},()=>{});
  db.collection("files").orderBy("at","desc").limit(300).onSnapshot(s=>{fileRecs=s.docs.map(x=>({id:x.id,...x.data()}));refresh()},()=>{});
+ db.collection("stock").orderBy("at","desc").limit(500).onSnapshot(s=>{stockRecs=s.docs.map(x=>({id:x.id,...x.data()}));refresh()},()=>{});
+ db.collection("acct").orderBy("at","desc").limit(500).onSnapshot(s=>{acctRecs=s.docs.map(x=>({id:x.id,...x.data()}));refresh()},()=>{});
 }).catch(()=>{});
 }
-function refresh(){if(["list","detail","dbank"].includes(view)&&!busy)render()}
+function refresh(){if(["list","detail","dbank","stock","expiry","acct"].includes(view)&&!busy)render()}
 async function resolveNames(){if(!user)return;const ids=[...new Set(jobs.map(j=>j.by).filter(Boolean))].filter(i=>!(i in names));if(!ids.length)return;try{const ps=await user.profiles(ids);for(const i of ids)names[i]=ps?.[i]?.name||""}catch(e){}}
 let micField=null,micBtn=null;
 function listen(field,btn){
@@ -560,7 +588,7 @@ const ctxText=()=>$("ask").value.trim();
 
 /* ---------- header ---------- */
 function head(){
- const titles={home:t("title"),dbank:t("dbank"),shelves:t("shelves"),list:t({tasks:"tasks",files:"files",results:"res",saved:"saved"}[mode]),detail:typeof cur==="string"?cur:"",ban:t("ban"),gen:t("gen"),nt:draft?.edit?t("edit"):t("nt"),me:t("me"),help:t("help"),ans:t("ask")};
+ const titles={stock:t("stockT"),expiry:t("expT"),acct:t("acctT"),drug:t("drugB"),home:t("title"),dbank:t("bstore"),shelves:t("shelves"),list:t({tasks:"tasks",files:"files",results:"res",saved:"saved"}[mode]),detail:typeof cur==="string"?cur:"",ban:t("ban"),gen:t("gen"),nt:draft?.edit?t("edit"):t("nt"),me:t("me"),help:t("help"),ans:t("ask")};
  $("title").textContent=titles[view]||t("title");
  const atHome=view==="home"&&!sub;
  $("back").classList.toggle("hide",atHome);$("menuBtn").classList.toggle("hide",!atHome);
@@ -571,7 +599,9 @@ function head(){
 }
 
 /* ---------- canvas (upper area): only current data or results ---------- */
-const STARS=[["dbank","s1","db","dbank"],["tasks","s2","list","tasks"],["files","s3","folder","files"],["results","s4","check","res"]];
+const STARS_ALL=[["stock","s1","box","stockT"],["dbank","s2","db","bstore"],["expiry","s3","clock","expT"],["acct","s4","cash","acctT"],["drug","s5","pill","drugB"],["tasks","s6","list","work"]];
+const stockOnly=()=>{try{return localStorage.getItem("sb-stockonly")==="1"}catch(e){return false}};
+const homeStars=()=>STARS_ALL.filter(([m])=>!(m==="acct"&&stockOnly()));
 function focusHtml(key,label,extra=""){const[i,c]=MOD[key]||["box","var(--acc)"];return`<div class="focus" style="color:${c}"><i>${sv(i)}</i><b>${esc(label)}</b>${extra}</div>`}
 function decorHtml(key){const c=(MOD[key]||[0,"var(--acc)"])[1];const sh=[[78,18,26,"c"],[12,48,14,"r"],[86,62,40,"c"],[60,86,18,"l"],[30,30,10,"c"]];
  return`<div class="decor" aria-hidden="true">${sh.map(([x,y,s,k])=>`<svg viewBox="0 0 40 40" style="left:${x}%;top:${y}%;width:${s*2}px;height:${s*2}px;stroke:${c}">${k==="c"?'<circle cx="20" cy="20" r="17"/>':k==="r"?'<rect x="6" y="6" width="28" height="28" rx="9" transform="rotate(20 20 20)"/>':'<path d="M4 30 Q20 4 36 26"/>'}</svg>`).join("")}</div>`}
@@ -580,13 +610,17 @@ function render(){
  head();const m=$("main");
  const off=(navigator.onLine===false?`<div class="banner">${esc(t("offline"))}</div>`:"")+(LOCAL_MODE&&view==="home"?`<div class="banner">${esc(t("localB"))}</div>`:"");
  if(view==="home"){
-  m.innerHTML=`${off}<p class="hello">${esc(t("hello"))}</p><span class="role">${esc(t("owner"))}</span>
+  m.innerHTML=`${off}<p class="hello">${esc(t("hello"))}</p><span class="role">${esc(t("chem"))} · ${esc(t("owner"))}</span>
    <div class="sky">${[[16,8,6,"var(--aqua)"],[84,14,4,"var(--violet)"],[50,48,5,"var(--acc)"],[90,92,7,"var(--violet)"],[8,88,4,"var(--coral)"]].map(([x,y,s,c])=>`<span class="dot" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;background:${c}"></span>`).join("")}
-   ${STARS.map(([mod,cls,i,k])=>`<button type="button" class="star ${cls}" data-mod="${mod}"><i>${sv(i)}</i><span>${esc(t(k))}</span></button>`).join("")}</div>`;
+   ${homeStars().map(([mod,cls,i,k])=>`<button type="button" class="star ${cls}" data-mod="${mod}"><i>${sv(i)}</i><span>${esc(t(k))}</span></button>`).join("")}</div>`;
  }else{
   const key=view==="list"?mode:view;
   let body="";
   if(view==="dbank")body=dbankCanvas();
+  else if(view==="stock")body=stockCanvas();
+  else if(view==="expiry")body=expiryCanvas();
+  else if(view==="acct")body=acctCanvas();
+  else if(view==="drug")body=`<p class="msg">${esc(t("drugnote"))}</p><p class="msg">${esc(t("dataday"))}</p>`;
   else if(view==="shelves")body=SHELVES.map(([g,its])=>`<div class="card g"><span class="h"><span>${esc(g)}</span></span>${its.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener" class="fact" style="color:var(--acc)">${esc(n)}</a>`).join("")}</div>`).join("");
   else if(view==="list")body=listCanvas();
   else if(view==="detail")body=detailCanvas();
@@ -595,8 +629,8 @@ function render(){
   else if(view==="me")body=`<div class="card g" style="flex-direction:row;align-items:center;gap:12px"><div><div class="h" id="myName">Sridhar</div><div class="fact">${esc(t("title"))} · ${esc(t("owner"))}</div></div></div><p class="msg">${esc(t("signin"))}</p><p class="msg">${esc(t("dataday"))}</p>`;
   else if(view==="help")body=`<div class="card g"><span class="ans">${esc(t("helptext"))}</span></div><p class="msg">${esc(t("dataday"))}</p><a class="fact" href="https://docs.google.com/spreadsheets/d/1i5PXnAIyCm7cUt2eKaiyxdXqiWa-NCMtn6YLTaJEhAU/edit" target="_blank" rel="noopener">${esc(t("decisions"))}</a>`;
   else if(view==="ans")body=`<div class="card g"><span class="fact">${esc(cur.q)}</span><span class="ans" id="ansT">${esc(cur.a||t("think"))}</span></div>`+(cur.docs||[]).map(f=>`<${f.fid?"a":"div"} class="card g" ${f.fid?fileLink({...f,id:f.fid}):""}><span class="h"><span>${esc(f.name)}</span></span>${f.note?`<span class="fact">${esc(f.note)}</span>`:""}<span class="meta"><span>${esc(when(f.at))}</span>${f.fid?`<b>${esc(t("opendoc"))} ›</b>`:""}</span></${f.fid?"a":"div"}>`).join("");
-  const cnt=view==="list"?`<span class="cnt">${listItems().length}</span>`:"";
-  const label=view==="list"?t({tasks:"tasks",files:"files",results:"res",saved:"saved"}[mode]):view==="detail"?cur:$("title").textContent;
+  const cnt=view==="list"?`<span class="cnt">${listItems().length}</span>`:view==="stock"&&!ONLINE_MODE?`<span class="cnt">${stockList().length}</span>`:"";
+  const label=view==="list"?t({tasks:"tasks",files:"files",results:"res",saved:"saved"}[mode]):view==="detail"?cur:view==="dbank"?t("bstore"):$("title").textContent;
   m.innerHTML=`${decorHtml(key)}<div class="canvas">${off}${focusHtml(key,label,cnt)}${body}</div>`;
   if(view==="ban"||view==="gen")results();
   if(view==="me"&&user&&me)user.profiles([me]).then(p=>{const n=p?.[me]?.name;if(n&&$("myName"))$("myName").textContent=n}).catch(()=>{});
@@ -617,6 +651,57 @@ function authRender(){
  const key="auth|"+authState;if(key!==stepKey){stepKey=key;a.value="";fit()}
  a.placeholder=ph;a.setAttribute("aria-label",qq);a.inputMode=authState==="signin"?"email":authState==="sent"?"numeric":"text";if(authState==="sent")a.setAttribute("autocomplete","one-time-code");else a.removeAttribute("autocomplete");a.autocapitalize=authState==="signin"?"off":"sentences";padMain();
 }
+
+/* ---------- Pharmacy Pack (join step 1, test only) ---------- */
+let stockRecs=[],acctRecs=[];
+const packOff=()=>ONLINE_MODE?`<p class="msg">${esc(t("onlinePack"))}</p>`:"";
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const monthsLeft=e=>{if(!e)return null;const d=new Date(e+"T00:00:00");if(isNaN(d))return null;return(d-today0())/(86400000*30.44)};
+const expGroup=e=>{const m=monthsLeft(e);if(m==null)return null;return m<0?"exp":m<=3?"m3":m<=6?"m6":null};
+function lastDay(m){const y=+m.slice(0,4),mo=+m.slice(5,7);return m+"-"+String(new Date(y,mo,0).getDate()).padStart(2,"0")}
+function toExp(v){v=String(v||"").trim();if(!v)return null;const m=parseMonth(v);if(m)return lastDay(m);return parseDate(v)||null}
+function parseStock(v){v=String(v||"").trim();if(!v)return null;let name="",batch="",exp=null,qty=null,mrp=null;
+ if(v.includes(",")){const p=v.split(",").map(x=>x.trim());name=p[0]||"";batch=p[1]||"";exp=toExp(p[2]);qty=p[3]!=null&&p[3]!==""?parseInt(p[3],10):null;mrp=p[4]!=null&&p[4]!==""?parseFloat(String(p[4]).replace(/[^\d.]/g,"")):null}
+ else{let r=v,m;
+  if(m=/\b(?:mrp|rate|rs\.?|₹)\s*([\d.]+)/i.exec(r)){mrp=parseFloat(m[1]);r=r.replace(m[0]," ")}
+  if(m=/\b(?:qty|quantity|pcs|pieces|strips?)\s*(\d+)/i.exec(r)){qty=parseInt(m[1],10);r=r.replace(m[0]," ")}
+  if(m=/\b(?:exp(?:iry)?|expires?)\s*([a-z]+\s*\d{4}|\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{1,2}[\/\-.]\d{4})/i.exec(r)){exp=toExp(m[1]);r=r.replace(m[0]," ")}
+  if(m=/\b(?:batch|b\.?no\.?)\s*([A-Za-z0-9\-]+)/i.exec(r)){batch=m[1];r=r.replace(m[0]," ")}
+  name=r.replace(/\s+/g," ").trim()}
+ if(!name)return null;
+ if(qty!=null&&isNaN(qty))qty=null;if(mrp!=null&&isNaN(mrp))mrp=null;
+ return{name:name.slice(0,80),batch:batch.slice(0,30),expiry:exp,qty,mrp}}
+const ACK=[["purchase",/^(purchase|buy|bought|కొనుగోలు)/i],["sales",/^(sales?|sold|అమ్మకం|అమ్మకాలు)/i],["expense",/^(expense|exp\b|ఖర్చు)/i],["payment",/^(payment|paid|చెల్లింపు)/i]];
+function parseAcct(v){v=String(v||"").trim();const k=ACK.find(([,re])=>re.test(v));if(!k)return null;const r=v.replace(k[1],"").trim();const m=/([\d,]+(?:\.\d+)?)/.exec(r);if(!m)return null;
+ const amt=parseFloat(m[1].replace(/,/g,""));if(!(amt>0))return null;return{kind:k[0],amount:amt,party:r.replace(m[0],"").replace(/^[\s\-:]+|[\s\-:]+$/g,"").slice(0,60)}}
+function stockList(){const k=norm(q);return stockRecs.filter(x=>(filter==="all"||(filter==="low"&&x.qty!=null&&x.qty<=5)||(filter==="near"&&expGroup(x.expiry))||(filter==="review"&&!x.verified))&&(!k||norm(x.name+" "+(x.batch||"")).includes(k))).sort((a,b)=>String(a.expiry||"9999").localeCompare(String(b.expiry||"9999")))}
+function stockCard(x){const g=expGroup(x.expiry);return`<div class="card g"><span class="h"><span>${esc(x.name)}</span><span class="vr ${x.verified?"ok":"nr"}">${esc(t(x.verified?"verified":"rvw"))}</span></span>
+ <span class="fact">${x.batch?esc(t("batch"))+" "+esc(x.batch)+" · ":""}${x.expiry?`<span class="${g==="exp"?"bad":""}">${esc(t(g==="exp"?"expired":"expires"))} ${esc(monthTxt(x.expiry.slice(0,7)))}</span>`:""}${x.qty!=null?" · "+esc(t("qty"))+" "+x.qty:""}${x.mrp!=null?" · MRP "+esc(rs(x.mrp)):""}</span>
+ ${x.verified?"":`<span class="meta"><button type="button" class="chip" data-stkck="${esc(x.id)}">${esc(t("markck"))}</button></span>`}</div>`}
+function stockCanvas(){if(ONLINE_MODE)return packOff();if(!STORE.ready())return`<p class="msg">${esc(t("notready"))}</p>`;
+ const l=stockList();return(LOCAL_MODE?`<p class="msg">${esc(t("packB"))}</p>`:"")+(l.length?l.slice(0,shown).map(stockCard).join(""):`<p class="msg">${esc(q?t("nomatch"):t("nostock"))}</p>`)}
+function expiryCanvas(){if(ONLINE_MODE)return packOff()+paperRem();
+ const G={exp:[],m3:[],m6:[]};stockRecs.forEach(x=>{const g=expGroup(x.expiry);if(g)G[g].push(x)});
+ const grp=k=>{const a=G[k];const pcs=a.reduce((s,x)=>s+(x.qty||0),0),val=a.reduce((s,x)=>s+(x.qty||0)*(x.mrp||0),0),ok=a.filter(x=>x.verified).length;
+  return`<button type="button" class="card g" data-expg="${k}"><span class="grp"><span class="h"><span>${esc(t("g_"+(k==="exp"?"exp":k==="m3"?"3":"6")))}</span></span><b>${a.length}</b></span>
+  <span class="fact">${esc(t("items"))} ${a.length} · ${esc(t("pieces"))} ${pcs} · ${esc(rs(val))} ${esc(t("atmrp"))}</span>
+  <span class="meta"><span><span class="vr ok">${esc(t("verified"))} ${ok}</span> <span class="vr nr">${esc(t("rvw"))} ${a.length-ok}</span></span><b>›</b></span></button>`};
+ return`<p class="msg">${esc(t("asof"))} ${esc(new Date().toLocaleDateString(lang==="te"?"te-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"}))}</p>`+grp("exp")+grp("m3")+grp("m6")+paperRem()}
+function paperRem(){const l=fileRecs.filter(f=>!f.trashed&&f.expiry&&expGroup(f.expiry)).sort((a,b)=>String(a.expiry).localeCompare(String(b.expiry)));
+ return`<div class="qs" style="margin-top:8px">${esc(t("papers"))}</div>`+(l.length?l.slice(0,10).map(f=>`<div class="card g"><span class="h"><span>${esc(f.name)}</span></span><span class="fact">${esc(t(expGroup(f.expiry)==="exp"?"expired":"expires"))} ${esc(f.warranty?monthTxt(f.expiry.slice(0,7)):f.expiry.split("-").reverse().join("/"))}</span></div>`).join(""):`<p class="msg">${esc(t("nopapers"))}</p>`)}
+function acctCanvas(){if(ONLINE_MODE)return packOff();if(!STORE.ready())return`<p class="msg">${esc(t("notready"))}</p>`;
+ const l=[...acctRecs].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+ return(LOCAL_MODE?`<p class="msg">${esc(t("packB"))}</p>`:"")+(l.length?l.slice(0,shown).map(a=>{const b=a.bill&&fileRecs.find(f=>f.id===a.bill);return`<div class="card g"><span class="h"><span>${esc(t("k_"+a.kind))} ${esc(rs(a.amount))}</span><span class="vr ${a.confirmed?"ok":"nr"}">${esc(t(a.confirmed?"confT":"draftT"))}</span></span>
+  <span class="fact">${a.party?esc(a.party)+" · ":""}${esc(when(a.at))}${b?` · ${esc(t("billlinked"))}: <a ${fileLink({id:b.fid,key:b.key})}>${esc(b.name)}</a>`:""}</span>
+  ${a.confirmed?"":`<span class="meta"><span><button type="button" class="chip go" data-acok="${esc(a.id)}">${esc(t("confirm"))}</button> <button type="button" class="chip" data-acbill="${esc(a.id)}">${esc(t("linkbill"))}</button></span></span>`}</div>`}).join(""):`<p class="msg">${esc(t("noacct"))}</p>`)}
+async function addStock(v){const r=parseStock(v);if(!r){note(t("stkneed"));return}if(!STORE.ready()){note(t("notready"));return}
+ try{await db.doc("stock/"+newId()).set({...r,verified:false,at:new Date().toISOString(),by:me||null});$("ask").value="";fit();note(t("stksaved"))}catch(e){note(t("retry"))}}
+async function stockCheck(id){try{await db.doc("stock/"+id).update({verified:true,checkedAt:new Date().toISOString()})}catch(e){note(t("retry"))}}
+async function addAcct(v,force){const r=parseAcct(v);if(!r){note(t("acneed"));return}if(!STORE.ready()){note(t("notready"));return}
+ const day=ymd(new Date());if(!force&&acctRecs.some(a=>a.kind===r.kind&&a.amount===r.amount&&norm(a.party)===norm(r.party)&&String(a.at).slice(0,10)===day)){step("dup",{act:{text:v}});return}
+ try{await db.doc("acct/"+newId()).set({...r,confirmed:false,bill:null,at:new Date().toISOString(),by:me||null});if(sub==="dup"){stack.pop();sub="add"}$("ask").value="";fit();stepKey="";render();note(t("acsaved"))}catch(e){note(t("retry"))}}
+async function acctPatch(id,ch){try{await db.doc("acct/"+id).update(ch)}catch(e){note(t("retry"))}}
 function dbankCanvas(){
  if(sub==="rm")return rmList().slice(0,20).map(f=>`<div class="card g"><span class="h"><span>${esc(f.name)}</span></span><span class="fact">${esc(when(f.at))}${f.note?" · "+esc(f.note):""}</span></div>`).join("")||`<p class="msg">${esc(t("rmnone"))}</p>`;
  if(sub==="rmc"){const f=fileRecs.find(x=>x.id===rmTarget);return f?`<div class="card g"><span class="h"><span>${esc(f.name)}</span></span><span class="fact">${esc(/^image\//.test(f.type||"")?t("photos"):t("docs"))} · ${esc(when(f.at))}${f.note?" · "+esc(f.note):""}</span><a class="fact" ${fileLink({id:f.fid,key:f.key})}>${lang==="te"?"తెరవండి":"Open"} ›</a></div>`:""}
@@ -683,11 +768,19 @@ function compose(){
   else if(sub==="rmc"){qq=t("rmconf");html=chipsRow([chip("trashit","1",t("totrash"),{warn:1,icon:"del"}),chip("back1","1",t("cancel"))])}
   else if(sub==="tell"){qq=t("tellq");val=askDraft}
  }
+ else if(view==="stock"){if(ONLINE_MODE){qq=t("stockT")}else if(sub==="add"){qq=t("stkaddq");ph=t("stkph");val="";html=chipsRow([chip("stkgo","1",t("save"),{go:1})])}
+  else{qq=t("stkq");html=chipsRow([chip("stk","add",t("stkadd"),{go:1,icon:"add"}),...[["all","all"],["low","low"],["near","near"],["review","rvw"]].map(([k,l])=>chip("f",k,t(l),{pressed:filter===k}))]);ph=t("srch");val=q}}
+ else if(view==="expiry"){qq=t("expq");html=chipsRow([chip("gomod","stock",t("stockT"),{icon:"box"}),chip("gomod","dbank",t("bstore"),{icon:"db"})])}
+ else if(view==="acct"){if(ONLINE_MODE){qq=t("acctT")}else if(sub==="add"){qq=t("acaddq");ph=t("acph");val="";html=chipsRow([chip("acgo","1",t("save"),{go:1})])}
+  else if(sub==="dup"){qq=t("dupq");html=chipsRow([chip("acforce","1",t("saveany"),{warn:1}),chip("back1","1",t("cancel"))])}
+  else if(sub==="bill"){qq=t("billq");const bl=fileRecs.filter(f=>!f.trashed&&(f.kind==="bill"||f.kind==="invoice")).sort(docOrder);html=bl.length?chipsRow(bl.slice(0,12).map(f=>chip("acb",f.id,f.name,{icon:"doc"}))):`<span class="qs">${esc(t("nobills"))}</span>`}
+  else{qq=t("acq");html=chipsRow([chip("ac","add",t("acadd"),{go:1,icon:"add"}),chip("gomod","dbank",t("bstore"),{icon:"db"})])}}
+ else if(view==="drug"){qq=t("drugq");html=chipsRow([chip("tool","ban",t("ban"),{icon:"ban"}),chip("tool","gen",t("gen"),{icon:"pill"})])}
  else if(view==="shelves"){qq=t("getq");html=chipsRow([chip("tool","ban",t("ban"),{icon:"ban"}),chip("tool","gen",t("gen"),{icon:"pill"})])}
  else if(view==="ban"||view==="gen"){qq=t("find");html=chipsRow([chip("tool","ban",t("ban"),{pressed:view==="ban",icon:"ban"}),chip("tool","gen",t("gen"),{pressed:view==="gen",icon:"pill"}),...(v.length>1?[chip("askit","1",t("opt_ask"),{icon:"chat"}),chip("reqcheck",v,t("reqcheck"))]:[])]);ph=t("find");val=String(cur||"")}
  else if(view==="list"){
   const f=mode==="tasks"?[["all","all"],["waiting","waiting"],["working","working"],["done","done"],["accepted","accepted"]]:mode==="files"?[["all","all"],...allKinds().map(k=>[k,k]),...(isOwner()?[["trash","trash"]]:[])]:[];
-  html=chipsRow([...f.map(([k,l])=>chip("f",k,mode==="files"&&k!=="all"&&k!=="trash"?kindLabel(k):t(l),{pressed:filter===k})),...(mode==="tasks"?[chip("menu","nt",t("nt"),{go:1,icon:"add"})]:mode==="files"?[chip("menu","up",t("saveD"),{go:1,icon:"upl"}),...(isOwner()?[chip("hidedoc","1",t("hidedoc"),{icon:"del"})]:[])]:mode==="results"?[chip("menu","tasks",t("alljobs"),{icon:"list"})]:[])]);
+  html=chipsRow([...f.map(([k,l])=>chip("f",k,mode==="files"&&k!=="all"&&k!=="trash"?kindLabel(k):t(l),{pressed:filter===k})),...(mode==="tasks"?[chip("menu","nt",t("nt"),{go:1,icon:"add"}),chip("menu","results",t("resT"),{icon:"check"})]:mode==="files"?[chip("menu","up",t("saveD"),{go:1,icon:"upl"}),...(isOwner()?[chip("hidedoc","1",t("hidedoc"),{icon:"del"})]:[])]:mode==="results"?[chip("menu","tasks",t("alljobs"),{icon:"list"})]:[])]);
   if(mode==="files"&&filter!=="trash")html+=`<div class="qs">${esc(t("medT"))}</div>`+chipsRow([chip("tool","ban",t("ban"),{icon:"ban"}),chip("tool","gen",t("gen"),{icon:"pill"})]);
   if(mode==="files"&&filter==="trash"&&isOwner()){const tr=fileRecs.filter(x=>x.trashed).slice(0,10);if(tr.length)html+=chipsRow(tr.map(x=>chip("restore",x.id,t("restore")+": "+x.name)))}
   ph=t("srch");val=q;
@@ -718,7 +811,7 @@ function compose(){
   else if(sub==="msg"){qq=t("ref");val=draft.ref;ph="MSG-018";html=chipsRow([chip("nt","rev",t("next"),{go:1})])}
   else if(sub==="rev"){qq=t("review");html=`<div class="card g" style="padding:10px 12px"><span class="fact">${esc(toNames().map(hn).join(", "))}${draft.ref?" · "+esc(draft.ref):""}</span><span style="font-weight:600">${esc(draft.text.length>140?draft.text.slice(0,140)+"…":draft.text)}</span>${fr}</div>`+chipsRow([chip("ntsave","1",draft.edit?t("savech"):t("saveq"),{go:1}),chip("nt","what",t("chwhat")),chip("nt","who",t("chwho")),...(draft.ref?[]:[chip("nt","msg",t("addref"))])]);val="";ph=t("ask")}
  }
- else if(view==="me"){html=chipsRow([chip("lang","te","తెలుగు",{pressed:lang==="te"}),chip("lang","en","EN",{pressed:lang==="en"}),chip("lite","1",t("lite"),{pressed:document.body.classList.contains("lite"),icon:"zap"}),chip("still","1",t("still"),{pressed:RM,icon:"move"}),chip("menu","saved",t("saved"),{icon:"bm"}),chip("menu","help",t("help"),{icon:"help"}),...(ONLINE_MODE?[chip("signout","1",t("signout"))]:[]),...(LOCAL_MODE?[chip("leavelocal","1",t("leaveLocal"))]:[])]);val=askDraft}
+ else if(view==="me"){html=chipsRow([chip("lang","te","తెలుగు",{pressed:lang==="te"}),chip("lang","en","EN",{pressed:lang==="en"}),chip("lite","1",t("lite"),{pressed:document.body.classList.contains("lite"),icon:"zap"}),chip("still","1",t("still"),{pressed:RM,icon:"move"}),chip("stockonly","1",t("stockonly"),{pressed:stockOnly(),icon:"box"}),chip("menu","saved",t("saved"),{icon:"bm"}),chip("menu","help",t("help"),{icon:"help"}),...(ONLINE_MODE?[chip("signout","1",t("signout"))]:[]),...(LOCAL_MODE?[chip("leavelocal","1",t("leaveLocal"))]:[])]);val=askDraft}
  else if(view==="ans"){html=chipsRow([chip("ans","add",t("add"),{go:1}),chip("ans","close",t("close"))]);val=askDraft}
  else val=askDraft;
  if(plusMenu&&plusKey!==view+"|"+sub+"|"+mode)plusMenu=false;
@@ -741,7 +834,7 @@ function fit(){const a=$("ask");a.style.height="auto";a.style.height=Math.min(12
 /* ---------- actions ---------- */
 function goMod(el,mod){
  const icon=el.querySelector("i");
- if(mod==="dbank"){open("dbank","feed")}else{open("list",null,{mode:mod,filter:"all",q:""})}
+ if(mod==="dbank"){open("dbank","feed")}else if(mod==="stock"||mod==="expiry"||mod==="acct"||mod==="drug"){open(mod,null,{filter:"all",q:""})}else{open("list",null,{mode:mod,filter:"all",q:""})}
  flyTo(icon,MOD[mod][0]);decorIn();cardsIn();
 }
 function startNt(text=""){draft={id:newId(),to:[],text,ref:"",files:[],base:stack.length};open("nt","who")}
@@ -927,6 +1020,8 @@ function onText(){
  fit();const v=$("ask").value;
  if(ONLINE_MODE&&authState!=="ok")return; // sign-in screen: the box is only for the email or the number
  if(view==="list"){q=v;shown=20;const c=document.querySelector("#main .canvas");render()}
+ else if(view==="stock"&&!sub){q=v;shown=20;render()}
+ else if((view==="stock"||view==="acct")&&sub==="add"){}
  else if(view==="ban"||view==="gen"){cur=v;results();compose()}
  else if(view==="nt"&&(sub==="who"||sub==="what"))draft.text=v;
  else if(view==="nt"&&sub==="msg")draft.ref=v.slice(0,70);
@@ -941,7 +1036,9 @@ function onText(){
 function send(){
  const v=ctxText();
  if(ONLINE_MODE&&authState!=="ok"){const dg=/^\s*[\d\s]{6,14}\s*$/.test(v);if(authState==="sent"||(authState==="signin"&&dg&&(linkEmail||savedOtpEmail()))){if(!linkEmail)linkEmail=savedOtpEmail();verifyCode(v)}else if(authState==="signin")sendLink(v.trim());return}
- if(view==="list"||view==="ban"||view==="gen"||(view==="dbank"&&sub==="rm")){$("ask").blur();return}
+ if(view==="stock"&&sub==="add"){addStock(v);return}
+ if(view==="acct"&&sub==="add"){addAcct(v);return}
+ if(view==="list"||view==="ban"||view==="gen"||(view==="stock"&&!sub)||(view==="dbank"&&sub==="rm")){$("ask").blur();return}
  if(view==="nt"){
   if(sub==="who"){if(!toNames().length){note(t("needto"));return}step("what");return}
   if(sub==="what"){if(!draft.text.trim()){note(t("typefirst"));return}step("rev");return}
@@ -1002,6 +1099,7 @@ function menuGo(g,el){
  if(g==="saved"){open("list",null,{mode:"saved",filter:"all",q:""});finalFly(el);return}
  if(g==="help"){open("help");return}
  if(g==="tasks"){open("list",null,{mode:"tasks",filter:"all",q:""});return}
+ if(g==="results"){open("list",null,{mode:"results",filter:"all",q:""});return}
  if(g==="up"){up={id:newId(),files:[],note:"",title:""};open("dbank","up");return}
 }
 $("pnl").addEventListener("click",e=>{
@@ -1038,6 +1136,14 @@ $("pnl").addEventListener("click",e=>{
  if(d.back1){back();return}
  if(d.restore){if(!isOwner()){note(t("owneronly"));return}restoreIt(d.restore);return}
  if(d.f){filter=d.f;shown=20;render();return}
+ if(d.stk){step("add");return}
+ if(d.stkgo){addStock(ctxText());return}
+ if(d.ac){step("add");return}
+ if(d.acgo){addAcct(ctxText());return}
+ if(d.acforce){addAcct(act.text||"",true);return}
+ if(d.acb){acctPatch(act.id,{bill:d.acb});back();return}
+ if(d.gomod){if(d.gomod==="dbank")open("dbank","feed");else open(d.gomod,null,{filter:"all",q:""});finalFly(T_);return}
+ if(d.stockonly){try{localStorage.setItem("sb-stockonly",stockOnly()?"0":"1")}catch(err){}compose();return}
  if(d.askit){ask(ctxText());return}
  if(d.reqcheck){const pre=(view==="ban"?"Ban check needed: ":"Cheaper brand check needed: ")+d.reqcheck;draft={id:newId(),to:["Claude-Rajitha"],text:pre,ref:"",files:[],base:stack.length};open("nt","rev");return}
  if(d.to){const s=new Set(draft.to),p=d.to;if(p==="All"){const had=s.has("All");s.clear();if(!had)s.add("All")}else{s.delete("All");s.has(p)?s.delete(p):s.add(p)}draft.to=[...s];compose();return}
@@ -1066,6 +1172,10 @@ $("main").addEventListener("click",e=>{
  const sb_=e.target.closest("[data-star]");if(sb_){e.preventDefault();e.stopPropagation();starIt(sb_.dataset.star);return}
  const fk=e.target.closest("[data-key]");if(fk&&ONLINE_MODE){e.preventDefault();if(fk.dataset.key)openFile(fk.dataset.key);return}
  const s=e.target.closest("[data-mod]");if(s){goMod(s,s.dataset.mod);return}
+ const sk=e.target.closest("[data-stkck]");if(sk){stockCheck(sk.dataset.stkck);return}
+ const ak=e.target.closest("[data-acok]");if(ak){acctPatch(ak.dataset.acok,{confirmed:true,confirmedAt:new Date().toISOString()});return}
+ const ab=e.target.closest("[data-acbill]");if(ab){step("bill",{act:{id:ab.dataset.acbill}});return}
+ const eg=e.target.closest("[data-expg]");if(eg){open("stock",null,{filter:"near",q:""});return}
  const o=e.target.closest("[data-open]");if(o){open("detail",null,{cur:o.dataset.open});return}
  if(e.target.closest("#moreB")){shown+=20;render();return}
  const b=e.target.closest("[data-sv]");if(b){toggleSave(b.dataset.sv,b.dataset.target,b.dataset.target);return}
