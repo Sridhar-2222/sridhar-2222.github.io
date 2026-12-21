@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Bharose AI Store Box</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="sb-build" content="b14">
+<meta name="sb-build" content="b15">
 <meta name="claude:search" content="A phone app where a pharmacy owner asks for things and gives jobs to four AI helpers, then sees the results. Home shows round shortcuts scattered across a dark forest green screen (Data Bank, Tasks, Files, Results). One box at the bottom asks one question at a time with tap choices, typing, a mic and a plus for files. Data Bank holds Ban Check and Low-Cost Generic on the real medicine list with checked prices, sources and dates. Tapped icons fly into place. Telugu and English. Also called a work box, task board or store box.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+Telugu:wght@500;600;700&display=swap" rel="stylesheet">
@@ -293,7 +293,11 @@ Object.assign(T,{
  pbused:["This bill already gave {n} stock lines. Add more lines from it?","ఈ బిల్లు నుండి ఇప్పటికే {n} లైన్లు వచ్చాయి. ఇంకా జోడించాలా?"],addmore:["Add more","ఇంకా జోడించు"],
  pblines:["Bill lines: type or speak one line at a time (name, batch, expiry, qty, MRP). Each stays Needs review.","బిల్లు లైన్లు: ఒక్కొక్కటి టైప్ చేయండి (పేరు, బ్యాచ్, గడువు, సంఖ్య, MRP). ప్రతిదీ 'చూడాలి'గా ఉంటుంది."],
  done_:["Done","అయింది"],stkdupq:["{x} is already in stock with this batch. Add it again?","{x} ఇదే బ్యాచ్‌తో ఇప్పటికే స్టాక్‌లో ఉంది. మళ్ళీ జోడించాలా?"],addany:["Add again","మళ్ళీ జోడించు"],
- frombillT:["From bill","బిల్లు నుండి"],resT:["Results","ఫలితాలు"]
+ frombillT:["From bill","బిల్లు నుండి"],
+ acpb:["From a purchase bill","కొనుగోలు బిల్లు నుండి"],acpbq:["Which saved bill goes to Accounts?","ఏ బిల్లు ఖాతాల్లోకి?"],
+ acpbdup:["This bill is already in Accounts. Add it again?","ఈ బిల్లు ఇప్పటికే ఖాతాల్లో ఉంది. మళ్ళీ జోడించాలా?"],
+ acpbamt:["Amount on the bill, then the party (you check tax and paid status before Confirm)","బిల్లు మొత్తం, తర్వాత పార్టీ (నిర్ధారించే ముందు పన్ను, చెల్లింపు చూడండి)"],acpbph:["12500 Sai Agencies","12500 Sai Agencies"],
+ acpbnote:["{n} stock lines from this bill still need review.","ఈ బిల్లు నుండి {n} స్టాక్ లైన్లు ఇంకా చూడాలి."],paid:["Paid","చెల్లించారు"],unpaid:["Not paid yet","ఇంకా చెల్లించలేదు"],markpaid:["Mark paid","చెల్లించాను"],resT:["Results","ఫలితాలు"]
 });
 
 /* ---------- motion ---------- */
@@ -711,8 +715,8 @@ function paperRem(){const l=fileRecs.filter(f=>!f.trashed&&f.expiry&&expGroup(f.
 function acctCanvas(){if(ONLINE_MODE)return packOff();if(!STORE.ready())return`<p class="msg">${esc(t("notready"))}</p>`;
  const l=[...acctRecs].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
  return(LOCAL_MODE?`<p class="msg">${esc(t("packB"))}</p>`:"")+(l.length?l.slice(0,shown).map(a=>{const b=a.bill&&fileRecs.find(f=>f.id===a.bill);return`<div class="card g"><span class="h"><span>${esc(t("k_"+a.kind))} ${esc(rs(a.amount))}</span><span class="vr ${a.confirmed?"ok":"nr"}">${esc(t(a.confirmed?"confT":"draftT"))}</span></span>
-  <span class="fact">${a.party?esc(a.party)+" · ":""}${esc(when(a.at))}${b?` · ${esc(t("billlinked"))}: <a ${fileLink({id:b.fid,key:b.key})}>${esc(b.name)}</a>`:""}</span>
-  ${a.confirmed?"":`<span class="meta"><span><button type="button" class="chip go" data-acok="${esc(a.id)}">${esc(t("confirm"))}</button> <button type="button" class="chip" data-acbill="${esc(a.id)}">${esc(t("linkbill"))}</button></span></span>`}</div>`}).join(""):`<p class="msg">${esc(t("noacct"))}</p>`)}
+  <span class="fact">${a.party?esc(a.party)+" · ":""}${a.kind==="purchase"||a.kind==="sales"?esc(t(a.paid?"paid":"unpaid"))+" · ":""}${esc(when(a.at))}${b?` · ${esc(t("billlinked"))}: <a ${fileLink({id:b.fid,key:b.key})}>${esc(b.name)}</a>`:""}</span>
+  ${a.confirmed?(a.paid||!(a.kind==="purchase"||a.kind==="sales")?"":`<span class="meta"><span><button type="button" class="chip" data-acpaid="${esc(a.id)}">${esc(t("markpaid"))}</button></span></span>`):`<span class="meta"><span><button type="button" class="chip go" data-acok="${esc(a.id)}">${esc(t("confirm"))}</button> ${a.bill?"":`<button type="button" class="chip" data-acbill="${esc(a.id)}">${esc(t("linkbill"))}</button>`} ${a.kind==="purchase"||a.kind==="sales"?`<button type="button" class="chip" data-acpaid="${esc(a.id)}">${esc(t("markpaid"))}</button>`:""}</span></span>`}</div>`}).join(""):`<p class="msg">${esc(t("noacct"))}</p>`)}
 
 function parseShort(v){v=String(v||"").trim();if(!v)return null;let name="",qty=null,dist="";
  if(v.includes(",")){const p=v.split(",").map(x=>x.trim());name=p[0]||"";qty=p[1]?parseInt(p[1],10):null;dist=p.slice(2).join(", ")}
@@ -739,8 +743,8 @@ async function addStock(v,force){const r=parseStock(v);if(!r){note(t("stkneed"))
  try{await db.doc("stock/"+newId()).set({...r,verified:false,bill:act.bill||null,from:act.bill!==undefined?"purchase":null,at:new Date().toISOString(),by:me||null});if(sub==="stkdup"){stack.pop();sub=act.bill!==undefined?"pbl":"add";stepKey="";render()}$("ask").value="";fit();note(t("stksaved"))}catch(e){note(t("retry"))}}
 async function stockCheck(id){try{await db.doc("stock/"+id).update({verified:true,checkedAt:new Date().toISOString()})}catch(e){note(t("retry"))}}
 async function addAcct(v,force){const r=parseAcct(v);if(!r){note(t("acneed"));return}if(!STORE.ready()){note(t("notready"));return}
- const day=ymd(new Date());if(!force&&acctRecs.some(a=>a.kind===r.kind&&a.amount===r.amount&&norm(a.party)===norm(r.party)&&String(a.at).slice(0,10)===day)){step("dup",{act:{text:v}});return}
- try{await db.doc("acct/"+newId()).set({...r,confirmed:false,bill:null,at:new Date().toISOString(),by:me||null});if(sub==="dup"){stack.pop();sub="add"}$("ask").value="";fit();stepKey="";render();note(t("acsaved"))}catch(e){note(t("retry"))}}
+ const day=ymd(new Date());if(!force&&acctRecs.some(a=>a.kind===r.kind&&a.amount===r.amount&&norm(a.party)===norm(r.party)&&String(a.at).slice(0,10)===day)){step("dup",{act:{...act,text:v}});return}
+ const viaBill=!!act.bill;try{await db.doc("acct/"+newId()).set({...r,confirmed:false,paid:false,bill:act.bill||null,at:new Date().toISOString(),by:me||null});if(viaBill){let g=0;while(stack.length&&sub&&g++<6){apply(stack.pop())}sub=null;act={}}else if(sub==="dup"){stack.pop();sub="add"}$("ask").value="";fit();stepKey="";render();note(t("acsaved"))}catch(e){note(t("retry"))}}
 async function acctPatch(id,ch){try{await db.doc("acct/"+id).update(ch)}catch(e){note(t("retry"))}}
 function dbankCanvas(){
  if(sub==="rm")return rmList().slice(0,20).map(f=>`<div class="card g"><span class="h"><span>${esc(f.name)}</span></span><span class="fact">${esc(when(f.at))}${f.note?" · "+esc(f.note):""}</span></div>`).join("")||`<p class="msg">${esc(t("rmnone"))}</p>`;
@@ -821,7 +825,10 @@ function compose(){
  else if(view==="acct"){if(ONLINE_MODE){qq=t("acctT")}else if(sub==="add"){qq=t("acaddq");ph=t("acph");val="";html=chipsRow([chip("acgo","1",t("save"),{go:1})])}
   else if(sub==="dup"){qq=t("dupq");html=chipsRow([chip("acforce","1",t("saveany"),{warn:1}),chip("back1","1",t("cancel"))])}
   else if(sub==="bill"){qq=t("billq");const bl=fileRecs.filter(f=>!f.trashed&&(f.kind==="bill"||f.kind==="invoice")).sort(docOrder);html=bl.length?chipsRow(bl.slice(0,12).map(f=>chip("acb",f.id,f.name,{icon:"doc"}))):`<span class="qs">${esc(t("nobills"))}</span>`}
-  else{qq=t("acq");html=chipsRow([chip("ac","add",t("acadd"),{go:1,icon:"add"}),chip("gomod","dbank",t("bstore"),{icon:"db"})])}}
+  else if(sub==="pb"){qq=t("acpbq");const bl=fileRecs.filter(f=>!f.trashed&&(f.kind==="bill"||f.kind==="invoice")).sort(docOrder);html=bl.length?chipsRow(bl.slice(0,12).map(f=>chip("acpbb",f.id,f.name,{icon:"doc"}))):`<span class="qs">${esc(t("nobills"))}</span>`}
+  else if(sub==="pbdup"){qq=t("acpbdup");html=chipsRow([chip("acpbgo","1",t("saveany"),{warn:1}),chip("back1","1",t("cancel"))])}
+  else if(sub==="pbamt"){const n=stockRecs.filter(x=>x.bill===act.bill&&!x.verified).length;qq=t("acpbamt");qs=n?t("acpbnote").replace("{n}",n):"";ph=t("acpbph");val=act.party||"";html=chipsRow([chip("acgo","1",t("save"),{go:1})])}
+  else{qq=t("acq");html=chipsRow([chip("ac","add",t("acadd"),{go:1,icon:"add"}),chip("acpb","1",t("acpb"),{icon:"doc"}),chip("gomod","dbank",t("bstore"),{icon:"db"})])}}
  else if(view==="drug"){qq=t("drugq");html=chipsRow([chip("tool","ban",t("ban"),{icon:"ban"}),chip("tool","gen",t("gen"),{icon:"pill"})])}
  else if(view==="shelves"){qq=t("getq");html=chipsRow([chip("tool","ban",t("ban"),{icon:"ban"}),chip("tool","gen",t("gen"),{icon:"pill"})])}
  else if(view==="ban"||view==="gen"){qq=t("find");html=chipsRow([chip("tool","ban",t("ban"),{pressed:view==="ban",icon:"ban"}),chip("tool","gen",t("gen"),{pressed:view==="gen",icon:"pill"}),...(v.length>1?[chip("askit","1",t("opt_ask"),{icon:"chat"}),chip("reqcheck",v,t("reqcheck"))]:[])]);ph=t("find");val=String(cur||"")}
@@ -1068,7 +1075,7 @@ function onText(){
  if(ONLINE_MODE&&authState!=="ok")return; // sign-in screen: the box is only for the email or the number
  if(view==="list"){q=v;shown=20;const c=document.querySelector("#main .canvas");render()}
  else if(view==="stock"&&!sub){q=v;shown=20;render()}
- else if((view==="stock"||view==="acct"||view==="short")&&(sub==="add"||sub==="pbl")){}
+ else if((view==="stock"||view==="acct"||view==="short")&&(sub==="add"||sub==="pbl"||sub==="pbamt")){}
  else if(view==="ban"||view==="gen"){cur=v;results();compose()}
  else if(view==="nt"&&(sub==="who"||sub==="what"))draft.text=v;
  else if(view==="nt"&&sub==="msg")draft.ref=v.slice(0,70);
@@ -1086,6 +1093,7 @@ function send(){
  if(view==="stock"&&(sub==="add"||sub==="pbl")){addStock(v);return}
  if(view==="short"&&sub==="add"){addShort(v);return}
  if(view==="acct"&&sub==="add"){addAcct(v);return}
+ if(view==="acct"&&sub==="pbamt"){addAcct(/^(purchase|sales|expense|payment|కొనుగోలు|అమ్మకం|ఖర్చు|చెల్లింపు)/i.test(v.trim())?v:"Purchase "+v);return}
  if(view==="list"||view==="ban"||view==="gen"||(view==="stock"&&!sub)||view==="short"||(view==="dbank"&&sub==="rm")){$("ask").blur();return}
  if(view==="nt"){
   if(sub==="who"){if(!toNames().length){note(t("needto"));return}step("what");return}
@@ -1196,7 +1204,10 @@ $("pnl").addEventListener("click",e=>{
  if(d.mko){makeOrder(d.mko);return}
  if(d.stkgo){addStock(ctxText());return}
  if(d.ac){step("add");return}
- if(d.acgo){addAcct(ctxText());return}
+ if(d.acgo){const v_=ctxText();addAcct(sub==="pbamt"&&!/^(purchase|sales|expense|payment|కొనుగోలు|అమ్మకం|ఖర్చు|చెల్లింపు)/i.test(v_.trim())?"Purchase "+v_:v_);return}
+ if(d.acpb){step("pb",{act:{}});return}
+ if(d.acpbb){const f=fileRecs.find(x=>x.id===d.acpbb);const a_={bill:d.acpbb,party:""};if(acctRecs.some(a=>a.bill===d.acpbb)){step("pbdup",{act:a_});return}step("pbamt",{act:a_});return}
+ if(d.acpbgo){step("pbamt",{act:{...act}});return}
  if(d.acforce){addAcct(act.text||"",true);return}
  if(d.acb){acctPatch(act.id,{bill:d.acb});back();return}
  if(d.gomod){if(d.gomod==="dbank")open("dbank","feed");else open(d.gomod,null,{filter:"all",q:""});finalFly(T_);return}
@@ -1231,6 +1242,7 @@ $("main").addEventListener("click",e=>{
  const s=e.target.closest("[data-mod]");if(s){goMod(s,s.dataset.mod);return}
  const sk=e.target.closest("[data-stkck]");if(sk){stockCheck(sk.dataset.stkck);return}
  const ak=e.target.closest("[data-acok]");if(ak){acctPatch(ak.dataset.acok,{confirmed:true,confirmedAt:new Date().toISOString()});return}
+ const ap=e.target.closest("[data-acpaid]");if(ap){acctPatch(ap.dataset.acpaid,{paid:true,paidAt:new Date().toISOString()});return}
  const ab=e.target.closest("[data-acbill]");if(ab){step("bill",{act:{id:ab.dataset.acbill}});return}
  const os=e.target.closest("[data-ordsend]");if(os){orderState(os.dataset.ordsend,"sent");return}
  const ou=e.target.closest("[data-ordsup]");if(ou){orderState(ou.dataset.ordsup,"supplied");return}
