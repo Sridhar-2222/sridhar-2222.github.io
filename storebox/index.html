@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Bharose AI Store Box</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="sb-build" content="b13">
+<meta name="sb-build" content="b14">
 <meta name="claude:search" content="A phone app where a pharmacy owner asks for things and gives jobs to four AI helpers, then sees the results. Home shows round shortcuts scattered across a dark forest green screen (Data Bank, Tasks, Files, Results). One box at the bottom asks one question at a time with tap choices, typing, a mic and a plus for files. Data Bank holds Ban Check and Low-Cost Generic on the real medicine list with checked prices, sources and dates. Tapped icons fly into place. Telugu and English. Also called a work box, task board or store box.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+Telugu:wght@500;600;700&display=swap" rel="stylesheet">
@@ -28,17 +28,18 @@ main{flex:1;display:flex;flex-direction:column;padding:0 14px 160px;position:rel
 /* home constellation */
 .hello{text-align:center;margin:6px 0 0;font-size:21px;font-weight:700;line-height:1.3}
 .role{display:block;width:max-content;margin:8px auto 0;font-size:13px;font-weight:700;padding:3px 12px;border-radius:99px;background:rgba(114,240,172,.14);color:var(--acc);border:1px solid rgba(114,240,172,.35)}
-.sky{position:relative;flex:1;min-height:440px}
+.sky{position:relative;flex:1;min-height:500px}
 .star{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:none;border:0;cursor:pointer;padding:0;transform:translate(-50%,-50%);text-align:center;line-height:1.2}
 .star i{display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.18),rgba(18,56,44,.9) 60%);border:1.5px solid currentColor;box-shadow:0 0 22px -4px currentColor}
 .star i svg{width:42%;height:42%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .star span{color:var(--ink)}
-.s1{left:30%;top:13%;color:var(--acc)}.s1 i{width:84px;height:84px}
-.s2{left:74%;top:27%;color:var(--aqua)}.s2 i{width:72px;height:72px}
-.s3{left:24%;top:44%;color:var(--violet)}.s3 i{width:64px;height:64px}
-.s4{left:72%;top:58%;color:var(--coral)}.s4 i{width:62px;height:62px}
-.s5{left:30%;top:75%;color:var(--acc)}.s5 i{width:58px;height:58px}
-.s6{left:74%;top:89%;color:var(--violet)}.s6 i{width:54px;height:54px}
+.s1{left:30%;top:10%;color:var(--acc)}.s1 i{width:80px;height:80px}
+.s2{left:74%;top:22%;color:var(--aqua)}.s2 i{width:70px;height:70px}
+.s3{left:24%;top:36%;color:var(--violet)}.s3 i{width:62px;height:62px}
+.s4{left:72%;top:49%;color:var(--coral)}.s4 i{width:62px;height:62px}
+.s5{left:28%;top:63%;color:var(--aqua)}.s5 i{width:58px;height:58px}
+.s6{left:74%;top:77%;color:var(--acc)}.s6 i{width:56px;height:56px}
+.s7{left:30%;top:91%;color:var(--violet)}.s7 i{width:52px;height:52px}
 .grp{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.grp b{font-size:20px}
 .vr{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid currentColor}.vr.ok{color:var(--acc)}.vr.nr{color:var(--coral)}
 .dot{position:absolute;border-radius:50%;pointer-events:none;opacity:.55}
@@ -230,7 +231,7 @@ const HELPERS=["ChatGPT","Gemini","Claude-Sridhar","Claude-Rajitha"];
 const HTE={ChatGPT:"చాట్‌జీపీటీ",Gemini:"జెమినీ","Claude-Sridhar":"క్లాడ్–శ్రీధర్","Claude-Rajitha":"క్లాడ్–రజిత"};
 const hn=h=>lang==="te"?(HTE[h]||h):h.replace("-","–");
 const I={
- box:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',cash:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v5M17.5 9.5v5"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ box:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',cart:'<path d="M3 4h2l2.4 11h10.2l2-7.5H6.2"/><circle cx="9.5" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',cash:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v5M17.5 9.5v5"/>',plus:'<path d="M12 5v14M5 12h14"/>',
  add:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',list:'<path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6.5h9M11 12.5h9M11 18.5h9"/>',
  folder:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
  doc:'<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',pill:'<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.5 8.5l5 7"/>',
@@ -257,7 +258,7 @@ const FACTS=`Bharose project data as of 20 Dec 2026 (owner Sridhar, a chemist in
 - 10 brands need the printed MRP read from the strip: Acnesol, Fucidin, Nova 75, Tryptomer 10, Zerodol-P, Acimol, Aceclo, P-Ppi 40, Zipant 40, Maxgalin NT.
 - Helpers: ChatGPT plans apps, Gemini designs screens and collects outside data, Claude builds and owns the data, Claude on Sridhar's account copies Sridhar's files.`;
 /* module colours and icons */
-const MOD={stock:["box","var(--acc)"],bstore:["db","var(--aqua)"],expiry:["clock","var(--violet)"],acct:["cash","var(--coral)"],drug:["pill","var(--acc)"],dbank:["db","var(--acc)"],tasks:["list","var(--aqua)"],files:["folder","var(--violet)"],results:["check","var(--coral)"],saved:["bm","var(--aqua)"],ban:["ban","var(--coral)"],gen:["pill","var(--acc)"],nt:["add","var(--acc)"],detail:["list","var(--aqua)"],me:["user","var(--acc)"],help:["help","var(--violet)"],ans:["chat","var(--aqua)"],shelves:["db","var(--acc)"]};
+const MOD={short:["cart","var(--coral)"],stock:["box","var(--acc)"],bstore:["db","var(--aqua)"],expiry:["clock","var(--violet)"],acct:["cash","var(--coral)"],drug:["pill","var(--acc)"],dbank:["db","var(--acc)"],tasks:["list","var(--aqua)"],files:["folder","var(--violet)"],results:["check","var(--coral)"],saved:["bm","var(--aqua)"],ban:["ban","var(--coral)"],gen:["pill","var(--acc)"],nt:["add","var(--acc)"],detail:["list","var(--aqua)"],me:["user","var(--acc)"],help:["help","var(--violet)"],ans:["chat","var(--aqua)"],shelves:["db","var(--acc)"]};
 Object.assign(T,{
  stockT:["Stock Box","స్టాక్ బాక్స్"],bstore:["Bharose Store","భరోసే స్టోర్"],expT:["Expiry","గడువు"],acctT:["Accounts","ఖాతాలు"],drugB:["Drug Bank","డ్రగ్ బ్యాంక్"],work:["Work","పని"],
  chem:["Chemist","కెమిస్ట్"],packB:["Test pack: stock, expiry and accounts here are sample entries on this phone only.","టెస్ట్: ఇక్కడి స్టాక్, గడువు, ఖాతాలు ఈ ఫోన్‌లో మాత్రమే."],
@@ -278,7 +279,21 @@ Object.assign(T,{
  dupq:["Same kind, amount and party already saved today. Save it again?","ఈరోజు ఇదే రకం, మొత్తం, పార్టీ ఉంది. మళ్ళీ సేవ్ చేయాలా?"],saveany:["Save again","మళ్ళీ సేవ్"],
  k_purchase:["Purchase","కొనుగోలు"],k_sales:["Sales","అమ్మకం"],k_expense:["Expense","ఖర్చు"],k_payment:["Payment","చెల్లింపు"],
  drugq:["Check a medicine","మందు తనిఖీ"],drugnote:["Ban check and cheaper brands from big companies and Jan Aushadhi.","నిషేధ తనిఖీ, పెద్ద కంపెనీలు, జన్ ఔషధి చౌక బ్రాండ్లు."],
- stockonly:["Stock only","స్టాక్ మాత్రమే"],resT:["Results","ఫలితాలు"]
+ stockonly:["Stock only","స్టాక్ మాత్రమే"],
+ shortT:["Shortage","కొరత"],shq:["Add a shortage, or make an order","కొరత జోడించండి, లేదా ఆర్డర్ చేయండి"],shadd:["Add shortage","కొరత జోడించు"],
+ shaddq:["Type or speak: medicine, qty, distributor","టైప్ చేయండి లేదా చెప్పండి: మందు, సంఖ్య, డిస్ట్రిబ్యూటర్"],shph:["Dolo 650, 10, Sai Agencies","Dolo 650, 10, Sai Agencies"],
+ shneed:["Type at least the medicine name.","కనీసం మందు పేరు టైప్ చేయండి."],shsaved:["Added to the shortage list.","కొరత జాబితాలో చేర్చాం."],shdup:["Already on the open shortage list.","ఇప్పటికే కొరత జాబితాలో ఉంది."],
+ noshort:["No shortages. Add one, or add low stock from Stock Box.","కొరత లేదు. జోడించండి, లేదా స్టాక్ బాక్స్ నుండి తక్కువ స్టాక్ చేర్చండి."],
+ open:["Open","తెరిచినవి"],ordersT:["Orders","ఆర్డర్లు"],mkorder:["Make order","ఆర్డర్ చేయి"],nodist:["No distributor","డిస్ట్రిబ్యూటర్ లేదు"],
+ mkq:["Which distributor's order?","ఏ డిస్ట్రిబ్యూటర్ ఆర్డర్?"],needdist:["Add a distributor to these lines first (type: medicine, qty, distributor).","ముందు ఈ లైన్లకు డిస్ట్రిబ్యూటర్ చేర్చండి."],
+ orddraft:["Order draft","ఆర్డర్ డ్రాఫ్ట్"],ordsent:["Sent in app (test)","యాప్‌లో పంపారు (టెస్ట్)"],ordsup:["Supplied","సరఫరా అయింది"],ordshort:["Short supply","తక్కువ సరఫరా"],
+ sendapp:["Send in app","యాప్‌లో పంపు"],sendnote:["Test copy: nothing leaves this phone. In Rx Fingertip this uses the in-app order, never WhatsApp.","టెస్ట్: ఈ ఫోన్ నుండి ఏదీ బయటకు వెళ్ళదు. Rx Fingertip లో ఇది యాప్ ఆర్డర్, WhatsApp కాదు."],
+ lowshort:["Low stock → shortage","తక్కువ స్టాక్ → కొరత"],lowadded:["Low stock added to Shortage:","తక్కువ స్టాక్ కొరతలో చేర్చాం:"],nolow:["No low stock to add.","చేర్చడానికి తక్కువ స్టాక్ లేదు."],
+ frombill:["From a purchase bill","కొనుగోలు బిల్లు నుండి"],pbq:["Which saved bill? (or No bill paper)","ఏ బిల్లు? (లేదా బిల్లు పేపర్ లేదు)"],nobillp:["No bill paper","బిల్లు పేపర్ లేదు"],
+ pbused:["This bill already gave {n} stock lines. Add more lines from it?","ఈ బిల్లు నుండి ఇప్పటికే {n} లైన్లు వచ్చాయి. ఇంకా జోడించాలా?"],addmore:["Add more","ఇంకా జోడించు"],
+ pblines:["Bill lines: type or speak one line at a time (name, batch, expiry, qty, MRP). Each stays Needs review.","బిల్లు లైన్లు: ఒక్కొక్కటి టైప్ చేయండి (పేరు, బ్యాచ్, గడువు, సంఖ్య, MRP). ప్రతిదీ 'చూడాలి'గా ఉంటుంది."],
+ done_:["Done","అయింది"],stkdupq:["{x} is already in stock with this batch. Add it again?","{x} ఇదే బ్యాచ్‌తో ఇప్పటికే స్టాక్‌లో ఉంది. మళ్ళీ జోడించాలా?"],addany:["Add again","మళ్ళీ జోడించు"],
+ frombillT:["From bill","బిల్లు నుండి"],resT:["Results","ఫలితాలు"]
 });
 
 /* ---------- motion ---------- */
@@ -537,9 +552,11 @@ claude.use("db").then(d=>{
  db.collection("files").orderBy("at","desc").limit(300).onSnapshot(s=>{fileRecs=s.docs.map(x=>({id:x.id,...x.data()}));refresh()},()=>{});
  db.collection("stock").orderBy("at","desc").limit(500).onSnapshot(s=>{stockRecs=s.docs.map(x=>({id:x.id,...x.data()}));refresh()},()=>{});
  db.collection("acct").orderBy("at","desc").limit(500).onSnapshot(s=>{acctRecs=s.docs.map(x=>({id:x.id,...x.data()}));refresh()},()=>{});
+ db.collection("short").orderBy("at","desc").limit(500).onSnapshot(s=>{shortRecs=s.docs.map(x=>({id:x.id,...x.data()}));refresh()},()=>{});
+ db.collection("orders").orderBy("at","desc").limit(300).onSnapshot(s=>{orderRecs=s.docs.map(x=>({id:x.id,...x.data()}));refresh()},()=>{});
 }).catch(()=>{});
 }
-function refresh(){if(["list","detail","dbank","stock","expiry","acct"].includes(view)&&!busy)render()}
+function refresh(){if(["list","detail","dbank","stock","expiry","acct","short"].includes(view)&&!busy)render()}
 async function resolveNames(){if(!user)return;const ids=[...new Set(jobs.map(j=>j.by).filter(Boolean))].filter(i=>!(i in names));if(!ids.length)return;try{const ps=await user.profiles(ids);for(const i of ids)names[i]=ps?.[i]?.name||""}catch(e){}}
 let micField=null,micBtn=null;
 function listen(field,btn){
@@ -588,7 +605,7 @@ const ctxText=()=>$("ask").value.trim();
 
 /* ---------- header ---------- */
 function head(){
- const titles={stock:t("stockT"),expiry:t("expT"),acct:t("acctT"),drug:t("drugB"),home:t("title"),dbank:t("bstore"),shelves:t("shelves"),list:t({tasks:"tasks",files:"files",results:"res",saved:"saved"}[mode]),detail:typeof cur==="string"?cur:"",ban:t("ban"),gen:t("gen"),nt:draft?.edit?t("edit"):t("nt"),me:t("me"),help:t("help"),ans:t("ask")};
+ const titles={short:t("shortT"),stock:t("stockT"),expiry:t("expT"),acct:t("acctT"),drug:t("drugB"),home:t("title"),dbank:t("bstore"),shelves:t("shelves"),list:t({tasks:"tasks",files:"files",results:"res",saved:"saved"}[mode]),detail:typeof cur==="string"?cur:"",ban:t("ban"),gen:t("gen"),nt:draft?.edit?t("edit"):t("nt"),me:t("me"),help:t("help"),ans:t("ask")};
  $("title").textContent=titles[view]||t("title");
  const atHome=view==="home"&&!sub;
  $("back").classList.toggle("hide",atHome);$("menuBtn").classList.toggle("hide",!atHome);
@@ -599,7 +616,7 @@ function head(){
 }
 
 /* ---------- canvas (upper area): only current data or results ---------- */
-const STARS_ALL=[["stock","s1","box","stockT"],["dbank","s2","db","bstore"],["expiry","s3","clock","expT"],["acct","s4","cash","acctT"],["drug","s5","pill","drugB"],["tasks","s6","list","work"]];
+const STARS_ALL=[["stock","s1","box","stockT"],["dbank","s2","db","bstore"],["expiry","s3","clock","expT"],["short","s4","cart","shortT"],["acct","s5","cash","acctT"],["drug","s6","pill","drugB"],["tasks","s7","list","work"]];
 const stockOnly=()=>{try{return localStorage.getItem("sb-stockonly")==="1"}catch(e){return false}};
 const homeStars=()=>STARS_ALL.filter(([m])=>!(m==="acct"&&stockOnly()));
 function focusHtml(key,label,extra=""){const[i,c]=MOD[key]||["box","var(--acc)"];return`<div class="focus" style="color:${c}"><i>${sv(i)}</i><b>${esc(label)}</b>${extra}</div>`}
@@ -618,6 +635,7 @@ function render(){
   let body="";
   if(view==="dbank")body=dbankCanvas();
   else if(view==="stock")body=stockCanvas();
+  else if(view==="short")body=shortCanvas();
   else if(view==="expiry")body=expiryCanvas();
   else if(view==="acct")body=acctCanvas();
   else if(view==="drug")body=`<p class="msg">${esc(t("drugnote"))}</p><p class="msg">${esc(t("dataday"))}</p>`;
@@ -653,7 +671,7 @@ function authRender(){
 }
 
 /* ---------- Pharmacy Pack (join step 1, test only) ---------- */
-let stockRecs=[],acctRecs=[];
+let stockRecs=[],acctRecs=[],shortRecs=[],orderRecs=[];
 const packOff=()=>ONLINE_MODE?`<p class="msg">${esc(t("onlinePack"))}</p>`:"";
 const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -677,7 +695,7 @@ function parseAcct(v){v=String(v||"").trim();const k=ACK.find(([,re])=>re.test(v
  const amt=parseFloat(m[1].replace(/,/g,""));if(!(amt>0))return null;return{kind:k[0],amount:amt,party:r.replace(m[0],"").replace(/^[\s\-:]+|[\s\-:]+$/g,"").slice(0,60)}}
 function stockList(){const k=norm(q);return stockRecs.filter(x=>(filter==="all"||(filter==="low"&&x.qty!=null&&x.qty<=5)||(filter==="near"&&expGroup(x.expiry))||(filter==="review"&&!x.verified))&&(!k||norm(x.name+" "+(x.batch||"")).includes(k))).sort((a,b)=>String(a.expiry||"9999").localeCompare(String(b.expiry||"9999")))}
 function stockCard(x){const g=expGroup(x.expiry);return`<div class="card g"><span class="h"><span>${esc(x.name)}</span><span class="vr ${x.verified?"ok":"nr"}">${esc(t(x.verified?"verified":"rvw"))}</span></span>
- <span class="fact">${x.batch?esc(t("batch"))+" "+esc(x.batch)+" · ":""}${x.expiry?`<span class="${g==="exp"?"bad":""}">${esc(t(g==="exp"?"expired":"expires"))} ${esc(monthTxt(x.expiry.slice(0,7)))}</span>`:""}${x.qty!=null?" · "+esc(t("qty"))+" "+x.qty:""}${x.mrp!=null?" · MRP "+esc(rs(x.mrp)):""}</span>
+ <span class="fact">${x.batch?esc(t("batch"))+" "+esc(x.batch)+" · ":""}${x.expiry?`<span class="${g==="exp"?"bad":""}">${esc(t(g==="exp"?"expired":"expires"))} ${esc(monthTxt(x.expiry.slice(0,7)))}</span>`:""}${x.qty!=null?" · "+esc(t("qty"))+" "+x.qty:""}${x.mrp!=null?" · MRP "+esc(rs(x.mrp)):""}${x.from==="purchase"?" · "+esc(t("frombillT")):""}</span>
  ${x.verified?"":`<span class="meta"><button type="button" class="chip" data-stkck="${esc(x.id)}">${esc(t("markck"))}</button></span>`}</div>`}
 function stockCanvas(){if(ONLINE_MODE)return packOff();if(!STORE.ready())return`<p class="msg">${esc(t("notready"))}</p>`;
  const l=stockList();return(LOCAL_MODE?`<p class="msg">${esc(t("packB"))}</p>`:"")+(l.length?l.slice(0,shown).map(stockCard).join(""):`<p class="msg">${esc(q?t("nomatch"):t("nostock"))}</p>`)}
@@ -695,8 +713,30 @@ function acctCanvas(){if(ONLINE_MODE)return packOff();if(!STORE.ready())return`<
  return(LOCAL_MODE?`<p class="msg">${esc(t("packB"))}</p>`:"")+(l.length?l.slice(0,shown).map(a=>{const b=a.bill&&fileRecs.find(f=>f.id===a.bill);return`<div class="card g"><span class="h"><span>${esc(t("k_"+a.kind))} ${esc(rs(a.amount))}</span><span class="vr ${a.confirmed?"ok":"nr"}">${esc(t(a.confirmed?"confT":"draftT"))}</span></span>
   <span class="fact">${a.party?esc(a.party)+" · ":""}${esc(when(a.at))}${b?` · ${esc(t("billlinked"))}: <a ${fileLink({id:b.fid,key:b.key})}>${esc(b.name)}</a>`:""}</span>
   ${a.confirmed?"":`<span class="meta"><span><button type="button" class="chip go" data-acok="${esc(a.id)}">${esc(t("confirm"))}</button> <button type="button" class="chip" data-acbill="${esc(a.id)}">${esc(t("linkbill"))}</button></span></span>`}</div>`}).join(""):`<p class="msg">${esc(t("noacct"))}</p>`)}
-async function addStock(v){const r=parseStock(v);if(!r){note(t("stkneed"));return}if(!STORE.ready()){note(t("notready"));return}
- try{await db.doc("stock/"+newId()).set({...r,verified:false,at:new Date().toISOString(),by:me||null});$("ask").value="";fit();note(t("stksaved"))}catch(e){note(t("retry"))}}
+
+function parseShort(v){v=String(v||"").trim();if(!v)return null;let name="",qty=null,dist="";
+ if(v.includes(",")){const p=v.split(",").map(x=>x.trim());name=p[0]||"";qty=p[1]?parseInt(p[1],10):null;dist=p.slice(2).join(", ")}
+ else{const m=/^(.*?)\s+(\d+)\s*(?:pcs|strips?|nos?)?\s*(.*)$/i.exec(v);if(m&&m[1]){name=m[1];qty=parseInt(m[2],10);dist=m[3]||""}else name=v}
+ if(!name)return null;if(qty!=null&&isNaN(qty))qty=null;return{name:name.slice(0,80),qty,dist:dist.slice(0,60)}}
+const shortOpen=()=>shortRecs.filter(x=>x.state==="open");
+async function addShort(v){const r=parseShort(v);if(!r){note(t("shneed"));return}if(!STORE.ready()){note(t("notready"));return}
+ if(shortOpen().some(x=>norm(x.name)===norm(r.name))){note(t("shdup"));return}
+ try{await db.doc("short/"+newId()).set({...r,state:"open",order:null,at:new Date().toISOString(),by:me||null});$("ask").value="";fit();note(t("shsaved"))}catch(e){note(t("retry"))}}
+async function lowToShort(){const low=stockRecs.filter(x=>x.qty!=null&&x.qty<=5&&!shortOpen().some(s=>norm(s.name)===norm(x.name)));
+ if(!low.length){note(t("nolow"));return}try{for(const x of low)await db.doc("short/"+newId()).set({name:x.name,qty:null,dist:"",state:"open",order:null,from:"stock",at:new Date().toISOString(),by:me||null});note(t("lowadded")+" "+low.map(x=>x.name).join(", "))}catch(e){note(t("retry"))}}
+async function makeOrder(dist){const lines=shortOpen().filter(x=>norm(x.dist)===norm(dist));if(!lines.length)return;
+ const id=newId();try{await db.doc("orders/"+id).set({dist,lines:lines.map(x=>({name:x.name,qty:x.qty})),state:"draft",at:new Date().toISOString(),by:me||null});for(const x of lines)await db.doc("short/"+x.id).update({state:"ordered",order:id});back()}catch(e){note(t("retry"))}}
+async function orderState(id,st){try{await db.doc("orders/"+id).update({state:st,[st+"At"]:new Date().toISOString()})}catch(e){note(t("retry"))}}
+function shortCanvas(){if(ONLINE_MODE)return packOff();if(!STORE.ready())return`<p class="msg">${esc(t("notready"))}</p>`;
+ const op=shortOpen(),ords=[...orderRecs].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+ const shItem=x=>`<div class="card g"><span class="h"><span>${esc(x.name)}${x.qty!=null?" × "+x.qty:""}</span>${x.from==="stock"?`<span class="vr nr">${esc(t("low"))}</span>`:""}</span><span class="fact">${esc(x.dist||t("nodist"))}</span></div>`;
+ const ordItem=o=>{const lab={draft:"orddraft",sent:"ordsent",supplied:"ordsup",short:"ordshort"}[o.state]||"orddraft";return`<div class="card g"><span class="h"><span>${esc(o.dist)}</span><span class="vr ${o.state==="supplied"?"ok":"nr"}">${esc(t(lab))}</span></span>
+  <span class="fact">${esc(o.lines.map(l=>l.name+(l.qty!=null?" × "+l.qty:"")).join(", "))}</span><span class="fact">${esc(when(o.at))}</span>
+  ${o.state==="draft"?`<span class="meta"><span><button type="button" class="chip go" data-ordsend="${esc(o.id)}">${esc(t("sendapp"))}</button></span></span><span class="fact">${esc(t("sendnote"))}</span>`:o.state==="sent"?`<span class="meta"><span><button type="button" class="chip go" data-ordsup="${esc(o.id)}">${esc(t("ordsup"))}</button> <button type="button" class="chip warn" data-ordshort="${esc(o.id)}">${esc(t("ordshort"))}</button></span></span>`:""}</div>`};
+ return(LOCAL_MODE?`<p class="msg">${esc(t("packB"))}</p>`:"")+`<div class="qs">${esc(t("open"))} ${op.length}</div>`+(op.length?op.map(shItem).join(""):`<p class="msg">${esc(t("noshort"))}</p>`)+(ords.length?`<div class="qs" style="margin-top:8px">${esc(t("ordersT"))}</div>`+ords.slice(0,shown).map(ordItem).join(""):"")}
+async function addStock(v,force){const r=parseStock(v);if(!r){note(t("stkneed"));return}if(!STORE.ready()){note(t("notready"));return}
+ if(!force&&r.batch&&stockRecs.some(x=>norm(x.name)===norm(r.name)&&norm(x.batch)===norm(r.batch))){step("stkdup",{act:{...act,text:v,x:r.name}});return}
+ try{await db.doc("stock/"+newId()).set({...r,verified:false,bill:act.bill||null,from:act.bill!==undefined?"purchase":null,at:new Date().toISOString(),by:me||null});if(sub==="stkdup"){stack.pop();sub=act.bill!==undefined?"pbl":"add";stepKey="";render()}$("ask").value="";fit();note(t("stksaved"))}catch(e){note(t("retry"))}}
 async function stockCheck(id){try{await db.doc("stock/"+id).update({verified:true,checkedAt:new Date().toISOString()})}catch(e){note(t("retry"))}}
 async function addAcct(v,force){const r=parseAcct(v);if(!r){note(t("acneed"));return}if(!STORE.ready()){note(t("notready"));return}
  const day=ymd(new Date());if(!force&&acctRecs.some(a=>a.kind===r.kind&&a.amount===r.amount&&norm(a.party)===norm(r.party)&&String(a.at).slice(0,10)===day)){step("dup",{act:{text:v}});return}
@@ -769,7 +809,14 @@ function compose(){
   else if(sub==="tell"){qq=t("tellq");val=askDraft}
  }
  else if(view==="stock"){if(ONLINE_MODE){qq=t("stockT")}else if(sub==="add"){qq=t("stkaddq");ph=t("stkph");val="";html=chipsRow([chip("stkgo","1",t("save"),{go:1})])}
-  else{qq=t("stkq");html=chipsRow([chip("stk","add",t("stkadd"),{go:1,icon:"add"}),...[["all","all"],["low","low"],["near","near"],["review","rvw"]].map(([k,l])=>chip("f",k,t(l),{pressed:filter===k}))]);ph=t("srch");val=q}}
+  else if(sub==="pb"){qq=t("pbq");const bl=fileRecs.filter(f=>!f.trashed&&(f.kind==="bill"||f.kind==="invoice")).sort(docOrder);html=chipsRow([...bl.slice(0,10).map(f=>chip("pbb",f.id,f.name,{icon:"doc"})),chip("pbb","",t("nobillp"))])}
+  else if(sub==="pbused"){const n=stockRecs.filter(x=>x.bill&&x.bill===act.bill).length;qq=t("pbused").replace("{n}",n);html=chipsRow([chip("pbmore","1",t("addmore"),{go:1}),chip("back1","1",t("cancel"))])}
+  else if(sub==="pbl"){qq=t("pblines");ph=t("stkph");val="";html=chipsRow([chip("stkgo","1",t("save"),{go:1}),chip("pbdone","1",t("done_"))])}
+  else if(sub==="stkdup"){qq=t("stkdupq").replace("{x}",act.x||"");html=chipsRow([chip("stkany","1",t("addany"),{warn:1}),chip("back1","1",t("cancel"))])}
+  else{qq=t("stkq");html=chipsRow([chip("stk","add",t("stkadd"),{go:1,icon:"add"}),chip("stkpb","1",t("frombill"),{icon:"doc"}),chip("lowsh","1",t("lowshort"),{icon:"cart"}),...[["all","all"],["low","low"],["near","near"],["review","rvw"]].map(([k,l])=>chip("f",k,t(l),{pressed:filter===k}))]);ph=t("srch");val=q}}
+ else if(view==="short"){if(ONLINE_MODE){qq=t("shortT")}else if(sub==="add"){qq=t("shaddq");ph=t("shph");val="";html=chipsRow([chip("shgo","1",t("save"),{go:1})])}
+  else if(sub==="mk"){qq=t("mkq");const ds=[...new Set(shortOpen().map(x=>x.dist).filter(Boolean))];html=ds.length?chipsRow(ds.map(d=>chip("mko",d,d+" ("+shortOpen().filter(x=>norm(x.dist)===norm(d)).length+")",{icon:"cart"}))):`<span class="qs">${esc(t("needdist"))}</span>`}
+  else{qq=t("shq");html=chipsRow([chip("sh","add",t("shadd"),{go:1,icon:"add"}),...(shortOpen().length?[chip("sh","mk",t("mkorder"),{icon:"cart"})]:[]),chip("lowsh","1",t("lowshort"),{icon:"box"})])}}
  else if(view==="expiry"){qq=t("expq");html=chipsRow([chip("gomod","stock",t("stockT"),{icon:"box"}),chip("gomod","dbank",t("bstore"),{icon:"db"})])}
  else if(view==="acct"){if(ONLINE_MODE){qq=t("acctT")}else if(sub==="add"){qq=t("acaddq");ph=t("acph");val="";html=chipsRow([chip("acgo","1",t("save"),{go:1})])}
   else if(sub==="dup"){qq=t("dupq");html=chipsRow([chip("acforce","1",t("saveany"),{warn:1}),chip("back1","1",t("cancel"))])}
@@ -834,7 +881,7 @@ function fit(){const a=$("ask");a.style.height="auto";a.style.height=Math.min(12
 /* ---------- actions ---------- */
 function goMod(el,mod){
  const icon=el.querySelector("i");
- if(mod==="dbank"){open("dbank","feed")}else if(mod==="stock"||mod==="expiry"||mod==="acct"||mod==="drug"){open(mod,null,{filter:"all",q:""})}else{open("list",null,{mode:mod,filter:"all",q:""})}
+ if(mod==="dbank"){open("dbank","feed")}else if(mod==="stock"||mod==="expiry"||mod==="acct"||mod==="drug"||mod==="short"){open(mod,null,{filter:"all",q:""})}else{open("list",null,{mode:mod,filter:"all",q:""})}
  flyTo(icon,MOD[mod][0]);decorIn();cardsIn();
 }
 function startNt(text=""){draft={id:newId(),to:[],text,ref:"",files:[],base:stack.length};open("nt","who")}
@@ -1021,7 +1068,7 @@ function onText(){
  if(ONLINE_MODE&&authState!=="ok")return; // sign-in screen: the box is only for the email or the number
  if(view==="list"){q=v;shown=20;const c=document.querySelector("#main .canvas");render()}
  else if(view==="stock"&&!sub){q=v;shown=20;render()}
- else if((view==="stock"||view==="acct")&&sub==="add"){}
+ else if((view==="stock"||view==="acct"||view==="short")&&(sub==="add"||sub==="pbl")){}
  else if(view==="ban"||view==="gen"){cur=v;results();compose()}
  else if(view==="nt"&&(sub==="who"||sub==="what"))draft.text=v;
  else if(view==="nt"&&sub==="msg")draft.ref=v.slice(0,70);
@@ -1036,9 +1083,10 @@ function onText(){
 function send(){
  const v=ctxText();
  if(ONLINE_MODE&&authState!=="ok"){const dg=/^\s*[\d\s]{6,14}\s*$/.test(v);if(authState==="sent"||(authState==="signin"&&dg&&(linkEmail||savedOtpEmail()))){if(!linkEmail)linkEmail=savedOtpEmail();verifyCode(v)}else if(authState==="signin")sendLink(v.trim());return}
- if(view==="stock"&&sub==="add"){addStock(v);return}
+ if(view==="stock"&&(sub==="add"||sub==="pbl")){addStock(v);return}
+ if(view==="short"&&sub==="add"){addShort(v);return}
  if(view==="acct"&&sub==="add"){addAcct(v);return}
- if(view==="list"||view==="ban"||view==="gen"||(view==="stock"&&!sub)||(view==="dbank"&&sub==="rm")){$("ask").blur();return}
+ if(view==="list"||view==="ban"||view==="gen"||(view==="stock"&&!sub)||view==="short"||(view==="dbank"&&sub==="rm")){$("ask").blur();return}
  if(view==="nt"){
   if(sub==="who"){if(!toNames().length){note(t("needto"));return}step("what");return}
   if(sub==="what"){if(!draft.text.trim()){note(t("typefirst"));return}step("rev");return}
@@ -1136,7 +1184,16 @@ $("pnl").addEventListener("click",e=>{
  if(d.back1){back();return}
  if(d.restore){if(!isOwner()){note(t("owneronly"));return}restoreIt(d.restore);return}
  if(d.f){filter=d.f;shown=20;render();return}
- if(d.stk){step("add");return}
+ if(d.stk){act={};step("add");return}
+ if(d.stkpb){step("pb",{act:{}});return}
+ if(d.pbb!==undefined&&"pbb" in d){const b=d.pbb||null;if(b&&stockRecs.some(x=>x.bill===b)){step("pbused",{act:{bill:b}});return}step("pbl",{act:{bill:b}});return}
+ if(d.pbmore){step("pbl",{act:{bill:act.bill}});return}
+ if(d.pbdone){let g=0;while(stack.length&&sub&&g++<6){const s_=stack.pop();apply(s_)}sub=null;act={};stepKey="";render();return}
+ if(d.stkany){addStock(act.text||"",true);return}
+ if(d.lowsh){lowToShort();return}
+ if(d.sh){step(d.sh);return}
+ if(d.shgo){addShort(ctxText());return}
+ if(d.mko){makeOrder(d.mko);return}
  if(d.stkgo){addStock(ctxText());return}
  if(d.ac){step("add");return}
  if(d.acgo){addAcct(ctxText());return}
@@ -1175,6 +1232,9 @@ $("main").addEventListener("click",e=>{
  const sk=e.target.closest("[data-stkck]");if(sk){stockCheck(sk.dataset.stkck);return}
  const ak=e.target.closest("[data-acok]");if(ak){acctPatch(ak.dataset.acok,{confirmed:true,confirmedAt:new Date().toISOString()});return}
  const ab=e.target.closest("[data-acbill]");if(ab){step("bill",{act:{id:ab.dataset.acbill}});return}
+ const os=e.target.closest("[data-ordsend]");if(os){orderState(os.dataset.ordsend,"sent");return}
+ const ou=e.target.closest("[data-ordsup]");if(ou){orderState(ou.dataset.ordsup,"supplied");return}
+ const oh=e.target.closest("[data-ordshort]");if(oh){orderState(oh.dataset.ordshort,"short");return}
  const eg=e.target.closest("[data-expg]");if(eg){open("stock",null,{filter:"near",q:""});return}
  const o=e.target.closest("[data-open]");if(o){open("detail",null,{cur:o.dataset.open});return}
  if(e.target.closest("#moreB")){shown+=20;render();return}
