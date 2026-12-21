@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Bharose AI Store Box</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="sb-build" content="b16">
+<meta name="sb-build" content="b17">
 <meta name="claude:search" content="A phone app where a pharmacy owner asks for things and gives jobs to four AI helpers, then sees the results. Home shows round shortcuts scattered across a dark forest green screen (Data Bank, Tasks, Files, Results). One box at the bottom asks one question at a time with tap choices, typing, a mic and a plus for files. Data Bank holds Ban Check and Low-Cost Generic on the real medicine list with checked prices, sources and dates. Tapped icons fly into place. Telugu and English. Also called a work box, task board or store box.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+Telugu:wght@500;600;700&display=swap" rel="stylesheet">
@@ -682,7 +682,8 @@ const packOff=()=>ONLINE_MODE?`<p class="msg">${esc(t("onlinePack"))}</p>`:"";
 const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const monthsLeft=e=>{if(!e)return null;const d=new Date(e+"T00:00:00");if(isNaN(d))return null;return(d-today0())/(86400000*30.44)};
-const expGroup=e=>{const m=monthsLeft(e);if(m==null)return null;return m<0?"exp":m<=3?"m3":m<=6?"m6":null};
+const addMonths=(iso,n)=>{const[y,m,d]=iso.slice(0,10).split("-").map(Number);const tt=y*12+(m-1)+n,ny=Math.floor(tt/12),nm=tt%12,last=new Date(Date.UTC(ny,nm+1,0)).getUTCDate();return ny+"-"+String(nm+1).padStart(2,"0")+"-"+String(Math.min(d,last)).padStart(2,"0")};
+const expGroup=e=>{if(!e||!/^\d{4}-\d{2}-\d{2}/.test(e))return null;const t0=ymd(today0()),x=e.slice(0,10);return x<t0?"exp":x<=addMonths(t0,3)?"m3":x<=addMonths(t0,6)?"m6":null};
 function lastDay(m){const y=+m.slice(0,4),mo=+m.slice(5,7);return m+"-"+String(new Date(y,mo,0).getDate()).padStart(2,"0")}
 function toExp(v){v=String(v||"").trim();if(!v)return null;const m=parseMonth(v);if(m)return lastDay(m);return parseDate(v)||null}
 function parseStock(v){v=String(v||"").trim();if(!v)return null;let name="",batch="",exp=null,qty=null,mrp=null;
