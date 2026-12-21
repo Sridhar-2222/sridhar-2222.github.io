@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Bharose AI Store Box</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="sb-build" content="b17">
+<meta name="sb-build" content="b18">
 <meta name="claude:search" content="A phone app where a pharmacy owner asks for things and gives jobs to four AI helpers, then sees the results. Home shows round shortcuts scattered across a dark forest green screen (Data Bank, Tasks, Files, Results). One box at the bottom asks one question at a time with tap choices, typing, a mic and a plus for files. Data Bank holds Ban Check and Low-Cost Generic on the real medicine list with checked prices, sources and dates. Tapped icons fly into place. Telugu and English. Also called a work box, task board or store box.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+Telugu:wght@500;600;700&display=swap" rel="stylesheet">
@@ -1277,6 +1277,39 @@ function start(d){d=d||{};
  if(view==="nt"&&!draft)view="home";if(draft)draft.files=(draft.files||[]).filter(f=>f.id);
  if(view==="dbank"&&SAVE_STEPS.includes(sub))sub="feed";
  render()}
+
+/* b18: Edit button on every page for change notes (owner, 21 Dec 2026). Notes stay on this phone; Send all uses Share. */
+(function(){
+ const K="sb-change-notes",te=()=>(document.documentElement.lang||"te").startsWith("te");
+ const L=(a,b)=>te()?a:b, rd=()=>{try{const x=JSON.parse(localStorage.getItem(K)||"[]");return Array.isArray(x)?x:[]}catch{return[]}};
+ const wr=x=>localStorage.setItem(K,JSON.stringify(x.slice(-200)));
+ const pg=()=>{try{return view+(sub?" / "+sub:"")}catch{return "page"}};
+ const tm=i=>{const d=new Date(i);return isNaN(d)?"":d.toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true})};
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const b=document.createElement("button");b.id="cnBtn";b.type="button";
+ b.style.cssText="position:fixed;left:12px;bottom:84px;z-index:9998;border:0;border-radius:999px;background:#f59e0b;color:#000;font:600 14px system-ui;padding:9px 14px;box-shadow:0 4px 14px rgba(0,0,0,.3)";
+ const lab=()=>{const n=rd().length;b.textContent="✏️ "+L("మార్పు","Edit")+(n?" · "+n:"")};lab();
+ const box=document.createElement("div");box.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center";
+ document.body.append(b,box);
+ const draw=(msg="")=>{const ns=rd();box.innerHTML='<div style="background:#fff;color:#111;width:100%;max-width:460px;max-height:85vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px;font:15px system-ui">'
+  +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">'+L("ఈ పేజీలో మార్పు","Change on this page")+'</b><button id="cnX" style="border:0;background:none;text-decoration:underline">'+L("మూసివేయి","Close")+'</button></div>'
+  +'<div style="color:#666;font-size:12px;margin-top:2px">'+esc(pg())+'</div>'
+  +'<textarea id="cnT" rows="4" maxlength="2000" placeholder="'+L("రాయండి, లేదా కీబోర్డ్ మైక్ నొక్కి చెప్పండి.","Type, or tap the mic on your keyboard to speak.")+'" style="width:100%;box-sizing:border-box;margin-top:8px;border:1px solid #ccc;border-radius:10px;padding:8px;font:16px system-ui"></textarea>'
+  +'<div style="margin-top:8px;display:flex;gap:10px;align-items:center"><button id="cnS" style="border:0;border-radius:10px;background:#047857;color:#fff;font-weight:600;padding:9px 16px">'+L("సేవ్","Save")+'</button><span style="color:#047857;font-size:13px">'+esc(msg)+'</span></div>'
+  +(ns.length?'<div style="border-top:1px solid #eee;margin-top:14px;padding-top:10px"><b>'+L("సేవ్ చేసిన మార్పులు","Saved changes")+' ('+ns.length+')</b>'
+   +ns.map((n,i)=>'<div style="background:#f1f5f9;border-radius:10px;padding:8px;margin-top:8px;font-size:14px"><div style="color:#666;font-size:12px">'+esc(n.page)+' · '+tm(n.at)+'</div><div style="white-space:pre-wrap">'+esc(n.text)+'</div><button data-cnd="'+i+'" style="border:0;background:none;color:#b91c1c;font-size:12px;text-decoration:underline;padding:0;margin-top:4px">'+L("తీసేయి","Remove")+'</button></div>').join("")
+   +'<div style="display:flex;gap:12px;margin-top:12px"><button id="cnSend" style="border:0;border-radius:10px;background:#111;color:#fff;font-weight:600;padding:9px 16px">'+L("అన్నీ పంపండి","Send all")+'</button><button id="cnClr" style="border:0;background:none;color:#b91c1c;text-decoration:underline">'+L("అన్నీ తీసేయండి","Clear all")+'</button></div></div>':'')
+  +'</div>';
+  box.querySelector("#cnX").onclick=()=>{box.style.display="none"};
+  box.querySelector("#cnS").onclick=()=>{const t=box.querySelector("#cnT").value.trim().slice(0,2000);if(!t)return;const x=rd();x.push({page:pg(),text:t,at:new Date().toISOString()});wr(x);lab();draw(L("సేవ్ అయింది","Saved"))};
+  box.querySelectorAll("[data-cnd]").forEach(el=>el.onclick=()=>{const x=rd();x.splice(+el.dataset.cnd,1);wr(x);lab();draw()});
+  const sd=box.querySelector("#cnSend");if(sd)sd.onclick=async()=>{const x=rd();const pages=[...new Set(x.map(n=>n.page))];let i=1;const body=["Changes needed in Store Box test copy ("+x.length+")"].concat(...pages.map(p=>["","Page "+p].concat(x.filter(n=>n.page===p).map(n=>(i++)+". "+n.text+" ("+tm(n.at)+")")))).join("\n");
+   try{if(navigator.share){await navigator.share({text:body});return}}catch{return}
+   try{await navigator.clipboard.writeText(body);draw(L("కాపీ అయింది. Claude చాట్‌లో పేస్ట్ చేయండి.","Copied. Paste it in the Claude chat."))}catch{}};
+  const cl=box.querySelector("#cnClr");if(cl)cl.onclick=()=>{if(confirm(L("పంపారా? అన్నీ తీసేయాలా?","Sent them? Clear all?"))){localStorage.removeItem(K);lab();draw()}};
+ };
+ b.onclick=()=>{draw();box.style.display="flex";setTimeout(()=>box.querySelector("#cnT")?.focus(),50)};
+})();
 H?.ready?H.ready(start):start(H?.data??{});
 }
 </script>
