@@ -159,7 +159,7 @@ ui=st0();
 
 /* ---------- helpers ---------- */
 const card=(k,html,extra="")=>`<div class="glass-card ${k} card" ${extra}>${html}</div>`;
-const isLow=r=>r.q<=LOW;
+const isLow=r=>{if(mdiff(r.e)<0)return false;const k=norm(r.n);return D.stock.filter(x=>norm(x.n)===k&&mdiff(x.e)>=0).reduce((a,x)=>a+x.q,0)<=LOW};
 const expGrp=r=>{const d=mdiff(r.e);return d<0?"exp":d<=3?"m3":d<=6?"m6":null};
 function toast(msg){const t=document.getElementById("toast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),1800)}
 const monthName=ym=>{const[y,m]=ym.split("-").map(Number);const te=["జనవరి","ఫిబ్రవరి","మార్చి","ఏప్రిల్","మే","జూన్","జూలై","ఆగస్టు","సెప్టెంబర్","అక్టోబర్","నవంబర్","డిసెంబర్"];const en=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];return (lang==="te"?te:en)[m-1]+" "+y};
@@ -202,7 +202,7 @@ V.stock=()=>{
   h+=rows.map(r=>{const low=isLow(r),g=expGrp(r);return card(low?"peach":"mint",`<div class="row"><div><div class="nm">${esc(r.n)} <span class="sub">· ${esc(r.p)}</span></div>
    <div class="sub">${L({te:"బ్యాచ్",en:"Batch"})} ${esc(r.b)} · ${L({te:"గడువు",en:"Exp"})} ${esc(r.e)}${g==="exp"?`<span class="tag" style="color:var(--coral)">${L({te:"దాటింది",en:"expired"})}</span>`:g==="m3"?`<span class="tag" style="color:var(--violet)">${L({te:"త్వరలో",en:"soon"})}</span>`:""} · MRP ${rs(r.m)}</div></div>
    <div class="q mono" style="color:${low?"var(--coral)":"var(--acc)"}">${r.q}</div></div>
-   <button class="act a-mint" data-act="sell" data-id="${r.id}">${L({te:"1 అమ్మారు",en:"Sold 1"})}</button><button class="act a-sky" data-act="plus" data-id="${r.id}">${L({te:"+1 వచ్చింది",en:"+1 received"})}</button>${low?`<button class="act a-peach" data-act="toshort" data-id="${r.id}">${L({te:"కొరతలో చేర్చు",en:"Add to shortage"})}</button>`:""}`)}).join("")
+   ${g==="exp"?`<button class="act a-peach" data-act="return" data-id="${r.id}">${L({te:"తిరిగి ఇచ్చాం",en:"Mark returned"})}</button>`:`<button class="act a-mint" data-act="sell" data-id="${r.id}">${L({te:"1 అమ్మారు",en:"Sold 1"})}</button><button class="act a-sky" data-act="plus" data-id="${r.id}">${L({te:"+1 వచ్చింది",en:"+1 received"})}</button>`}${low?`<button class="act a-peach" data-act="toshort" data-id="${r.id}">${L({te:"కొరతలో చేర్చు",en:"Add to shortage"})}</button>`:""}`)}).join("")
    ||card("mint",`<div class="sub">${L({te:"ఏమీ దొరకలేదు",en:"Nothing found"})}</div>`);
   return h;
 };
@@ -357,7 +357,7 @@ const ACT={
     if(!n||!(q>0)||!(m>=0)){toast(L({te:"పేరు, MRP, సంఖ్య రాయండి",en:"Fill name, MRP and qty"}));return false}
     D.stock.unshift({id:uid(),n,p:val("fp")||"strip",b:val("fb").toUpperCase()||"—",e:val("fe")||addM(THIS_M,12),m,q,sup:val("fs")});
     ui.form=null;ui.sf="all";ui.sq="";save();toast(L({te:"స్టాక్‌లో చేరింది",en:"Added to stock"}))},
-  sell:t=>{const r=D.stock.find(x=>x.id===t.dataset.id);if(!r||r.q<=0){toast(L({te:"స్టాక్ లేదు",en:"No stock left"}));return false}
+  sell:t=>{const r=D.stock.find(x=>x.id===t.dataset.id);if(r&&mdiff(r.e)<0){toast(L({te:"గడువు దాటిన మందు అమ్మకూడదు",en:"Expired stock cannot be sold"}));return false}if(!r||r.q<=0){toast(L({te:"స్టాక్ లేదు",en:"No stock left"}));return false}
     r.q--;D.sales.push({id:uid(),d:TODAY,a:r.m,note:r.n});save();toast(L({te:`${r.n}: 1 అమ్మారు, ${r.q} మిగిలాయి`,en:`${r.n}: sold 1, ${r.q} left`}))},
   plus:t=>{const r=D.stock.find(x=>x.id===t.dataset.id);if(!r)return false;r.q++;save()},
   toshort:t=>{const r=D.stock.find(x=>x.id===t.dataset.id);if(!r)return false;
