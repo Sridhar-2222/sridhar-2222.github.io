@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ఫార్మసీ ప్యాక్ · ఒకే స్క్రీన్ డెమో</title>
+<style>
+/* PHARMATECH locked design tokens (owner, 19 Dec 2026), used as given */
+:root{--bg-canvas-top:#F8FBF9;--bg-canvas-bottom:#EEF5F2;--bg-surface-white:rgba(255,255,255,.92);--text-primary:#182729;--text-secondary:#53666A;--text-muted:#7C8F93;
+--text-mint-accent:#125C49;--text-peach-accent:#9E3B28;--text-sky-accent:#1C4878;--text-aqua-accent:#155754;
+--grad-mint:linear-gradient(145deg,rgba(232,249,242,.88) 0%,rgba(212,241,230,.74) 100%);--grad-peach:linear-gradient(145deg,rgba(255,238,231,.88) 0%,rgba(252,220,209,.74) 100%);
+--grad-sky:linear-gradient(145deg,rgba(234,243,254,.88) 0%,rgba(214,231,250,.74) 100%);--grad-aqua:linear-gradient(145deg,rgba(231,248,247,.88) 0%,rgba(212,240,238,.74) 100%);
+--border-mint:rgba(162,222,201,.65);--border-peach:rgba(246,192,175,.65);--border-sky:rgba(176,207,244,.65);--border-aqua:rgba(164,221,217,.65);--border-glass-highlight:rgba(255,255,255,.85);
+--shadow-mint:0 10px 24px -6px rgba(42,162,126,.14),inset 0 1px 0 rgba(255,255,255,.75);--shadow-peach:0 10px 24px -6px rgba(224,108,82,.14),inset 0 1px 0 rgba(255,255,255,.75);
+--shadow-sky:0 10px 24px -6px rgba(66,126,210,.14),inset 0 1px 0 rgba(255,255,255,.75);--shadow-aqua:0 10px 24px -6px rgba(40,156,150,.14),inset 0 1px 0 rgba(255,255,255,.75);
+--shadow-search-pill:0 12px 32px -4px rgba(24,48,44,.10),0 2px 6px rgba(24,48,44,.04);--blur-card:16px;--blur-pill:20px;--radius-card:22px;--radius-pill:9999px}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,var(--bg-canvas-top) 0%,var(--bg-canvas-bottom) 100%);color:var(--text-primary);font-family:'Noto Sans Telugu','Plus Jakarta Sans',-apple-system,sans-serif;min-height:100dvh;-webkit-font-smoothing:antialiased}
+.glass-card{border-radius:var(--radius-card);backdrop-filter:blur(var(--blur-card));-webkit-backdrop-filter:blur(var(--blur-card));transition:transform .18s ease,box-shadow .18s ease}
+.glass-card:active{transform:scale(.98)}
+.mint{background:var(--grad-mint);border:1px solid var(--border-mint);box-shadow:var(--shadow-mint)}.peach{background:var(--grad-peach);border:1px solid var(--border-peach);box-shadow:var(--shadow-peach)}
+.sky{background:var(--grad-sky);border:1px solid var(--border-sky);box-shadow:var(--shadow-sky)}.aqua{background:var(--grad-aqua);border:1px solid var(--border-aqua);box-shadow:var(--shadow-aqua)}
+.glass-search-pill{background:var(--bg-surface-white);border:1px solid var(--border-glass-highlight);border-radius:var(--radius-pill);box-shadow:var(--shadow-search-pill);backdrop-filter:blur(var(--blur-pill));-webkit-backdrop-filter:blur(var(--blur-pill))}
+.wrap{max-width:460px;margin:0 auto;height:100dvh;display:flex;flex-direction:column}
+.demo{background:#FFF4D6;color:#6B4E00;text-align:center;font-size:12px;font-weight:600;padding:5px}
+header{display:flex;align-items:center;gap:8px;padding:12px 16px 6px}h1{flex:1;margin:0;font-size:21px}
+.lang{min-height:40px;border-radius:var(--radius-pill);border:1px solid var(--border-mint);background:var(--bg-surface-white);color:var(--text-mint-accent);font:700 13px inherit;padding:0 14px;font-family:inherit}
+.menu{display:flex;gap:8px;overflow-x:auto;padding:6px 16px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.menu::-webkit-scrollbar{display:none}
+.mi{flex:0 0 auto;scroll-snap-align:start;min-height:46px;padding:0 16px;border-radius:var(--radius-pill);font:700 15px inherit;font-family:inherit;color:var(--text-primary);cursor:pointer}
+.mi[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px}
+.mi.mint{color:var(--text-mint-accent)}.mi.peach{color:var(--text-peach-accent)}.mi.sky{color:var(--text-sky-accent)}.mi.aqua{color:var(--text-aqua-accent)}
+.stage{flex:1;overflow-y:auto;padding:4px 16px 12px;display:flex;flex-direction:column;gap:10px}
+.card{padding:12px 14px}.row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.nm{font-size:17px;font-weight:700}.sub{font-size:13px;color:var(--text-secondary)}.muted{font-size:12px;color:var(--text-muted)}
+.q{font-size:22px;font-weight:800}.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:38px;border-radius:var(--radius-pill);padding:0 12px;font:600 13px inherit;font-family:inherit;background:var(--bg-surface-white);border:1px solid var(--border-mint);color:var(--text-secondary)}
+.chip[aria-pressed=true]{background:var(--text-mint-accent);border-color:var(--text-mint-accent);color:#fff}
+.act{min-height:36px;border-radius:var(--radius-pill);padding:0 12px;font:600 13px inherit;font-family:inherit;background:var(--bg-surface-white);margin:8px 6px 0 0;cursor:pointer}
+.a-sky{border:1px solid var(--border-sky);color:var(--text-sky-accent)}.a-peach{border:1px solid var(--border-peach);color:var(--text-peach-accent)}.a-mint{border:1px solid var(--border-mint);color:var(--text-mint-accent)}
+.ok{color:var(--text-mint-accent);font-weight:700;font-size:13px}.warn{color:var(--text-peach-accent);font-weight:700;font-size:13px}
+.big{width:100%;min-height:46px;border-radius:var(--radius-pill);border:0;font:700 15px inherit;font-family:inherit;background:var(--text-peach-accent);color:#fff}
+.hello{padding:2px 2px 0;color:var(--text-secondary);font-size:14px}
+.ask{padding:8px 14px 0}.ask form{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 18px}
+.ask input{flex:1;border:0;background:transparent;font:16px inherit;font-family:inherit;color:var(--text-primary);outline:none;min-height:44px}
+.go{min-height:44px;min-width:44px;border-radius:var(--radius-pill);border:0;background:var(--text-mint-accent);color:#fff;font-size:20px;font-weight:700}
+.safe-bottom-bar{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.reply{border-left:3px solid var(--text-mint-accent)}
+pre{white-space:pre-wrap;font:15px inherit;font-family:inherit;margin:0}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpis .card{text-align:center;padding:10px 6px}
+.link{background:none;border:0;padding:6px 0;color:var(--text-secondary);text-decoration:underline;font:13px inherit;font-family:inherit;text-align:left}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="demo" id="demo"></div>
+ <header><h1 id="ttl"></h1><button class="lang" id="lang"></button></header>
+ <nav class="menu" id="menu" aria-label="menu"></nav>
+ <section class="stage" id="stage" aria-live="polite"></section>
+ <div class="ask safe-bottom-bar"><form class="glass-search-pill" id="askf"><input id="askq" autocomplete="off"><button class="go" aria-label="ask">↑</button></form></div>
+</div>
+<script>
+"use strict";
+let lang=localStorage.getItem("rxf-pack-lang")==="en"?"en":"te";
+const L=o=>o[lang];const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rs=n=>"₹"+n.toLocaleString("en-IN",{maximumFractionDigits:2});
+const MENU=[["home",{te:"హోమ్",en:"Home"},"mint"],["stock",{te:"స్టాక్",en:"Stock"},"mint"],["expiry",{te:"గడువు",en:"Expiry"},"sky"],["short",{te:"కొరత",en:"Shortage"},"peach"],
+ ["bills",{te:"బిల్లులు",en:"Bills"},"aqua"],["acct",{te:"లెక్కలు",en:"Accounts"},"mint"],["papers",{te:"పేపర్లు",en:"Papers"},"sky"],["drug",{te:"డ్రగ్ బ్యాంక్",en:"Drug Bank"},"aqua"],["work",{te:"పని",en:"Work"},"peach"]];
+// Made-up demo data only. Nothing is saved; a reload starts again.
+let stock=[{id:1,n:"Dolo 650",p:"15 tab",b:"DL4521",e:"2027-06",m:33.6,q:42,r:1},{id:2,n:"Dolo 650",p:"15 tab",b:"DL3990",e:"2026-03",m:33.6,q:3,r:0},
+ {id:3,n:"Pan 40",p:"15 tab",b:"PN7781",e:"2027-11",m:155,q:18,r:1},{id:4,n:"Azithral 500",p:"5 tab",b:"AZ1102",e:"2026-09",m:119.5,q:2,r:0},
+ {id:5,n:"Glycomet GP 1",p:"15 tab",b:"GC5523",e:"2027-02",m:96,q:24,r:1},{id:6,n:"Cetzine 10",p:"10 tab",b:"CZ0098",e:"2026-12",m:21,q:5,r:1},{id:7,n:"Shelcal 500",p:"15 tab",b:"SH4410",e:"2027-08",m:121,q:30,r:0}];
+let short=[{id:1,n:"Augmentin 625",q:10,s:"open"},{id:2,n:"Thyronorm 50",q:5,s:"open"},{id:3,n:"Telma 40",q:10,s:"ordered"},{id:4,n:"Montair LC",q:6,s:"done"}];
+const bills=[{sup:"Sai Agencies",inv:"INV-0412",d:"2026-12-20",l:12,t:18450.5,rec:1,dup:1},{sup:"sai agencies",inv:"412",d:"2026-12-21",l:12,t:18450.5,rec:0,dup:1},
+ {sup:"Sri Venkateswara Pharma",inv:"SVP/2291",d:"2026-12-18",l:7,t:9230,rec:1,dup:0},{sup:"Laxmi Distributors",inv:"LD-77",d:"2026-12-15",l:4,t:3120,rec:1,dup:0}];
+const months={"2026-12":{b:30800.5,s:42150,bills:3,by:[["Sai Agencies",18450.5],["Sri Venkateswara Pharma",9230],["Laxmi Distributors",3120]]},"2026-11":{b:51200,s:66400,bills:5,by:[["Sai Agencies",29800],["Laxmi Distributors",21400]]}};
+const papers=[{n:{te:"డ్రగ్ లైసెన్స్ (ఫారం 20/21)",en:"Drug licence (Form 20/21)"},d:"2027-03-31",k:"sky"},{n:{te:"GST సర్టిఫికేట్",en:"GST certificate"},d:"",k:"aqua"},{n:{te:"షాప్ అద్దె ఒప్పందం",en:"Shop rent agreement"},d:"2027-01-15",k:"mint"}];
+const drugs=[{b:"Dolo 650",g:"Paracetamol 650 mg",m:33.6,alt:[["Calpol 650","GSK",30.9],["Jan Aushadhi Paracetamol 650","Jan Aushadhi",11]]},{b:"Pan 40",g:"Pantoprazole 40 mg",m:155,alt:[["Pantocid 40","Sun",140],["Jan Aushadhi Pantoprazole 40","Jan Aushadhi",22]]}];
+const work=[{t:{te:"సాయి ఏజెన్సీస్ బిల్లు రెండుసార్లు సేవ్ అయింది, చూడండి",en:"Sai Agencies bill saved twice, please check"},k:"peach"},{t:{te:"3 స్టాక్ లైన్లు చూడాలి",en:"3 stock lines need review"},k:"mint"},{t:{te:"డ్రగ్ లైసెన్స్ 31 మార్చి 2027కి పునరుద్ధరణ",en:"Drug licence renewal by 31 Mar 2027"},k:"sky"}];
+let view="home",sf="all",tab="open",draft="",note="",month="2026-12",reply=null;
+const words=s=>s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu," ").trim().split(/\s+/).filter(Boolean);
+const STOP=new Set(["how","many","much","is","are","there","do","we","have","in","stock","of","the","left","qty","ఎన్ని","ఎంత","ఉన్నాయి","ఉంది","స్టాక్","లో","మిగిలింది","మన","దగ్గర"]);
+const today="2026-12-21";const add=(ym,n)=>{const[y,m]=ym.split("-").map(Number);const t=y*12+(m-1)+n;return Math.floor(t/12)+"-"+String(t%12+1).padStart(2,"0")};
+const grp=e=>e<today.slice(0,7)?"exp":e<=add(today.slice(0,7),3)?"m3":e<=add(today.slice(0,7),6)?"m6":null;
+function ans(qs){const w=words(qs).filter(x=>!STOP.has(x));if(!w.length)return null;const hit=n=>{const v=words(n);return w.every(x=>v.some(y=>y.startsWith(x)))};
+ const lines=stock.filter(r=>hit(r.n));const d=drugs.find(x=>hit(x.b));const p=papers.find(x=>w.some(y=>words(x.n.en+" "+x.n.te).some(z=>z.startsWith(y))));
+ return{name:w.join(" "),lines,total:lines.reduce((a,r)=>a+r.q,0),d,p}}
+const card=(k,html,extra="")=>`<div class="glass-card ${k} card" ${extra}>${html}</div>`;
+const V={
+home:()=>`<p class="hello">${L({te:"ఈరోజు మీకు ఏం కావాలి? పైన బటన్ నొక్కండి, లేదా కింద అడగండి.",en:"How can I help today? Tap a button above, or ask below."})}</p>`
+ +card("mint",`<div class="nm">${L({te:"ఈరోజు",en:"Today"})}</div><div class="sub">${L({te:"3 లైన్లు చూడాలి · 3 తక్కువ స్టాక్ · 2 కొరత · 1 గడువు దాటింది",en:"3 lines to review · 3 low stock · 2 short · 1 expired"})}</div>`)
+ +work.slice(0,2).map(w=>card(w.k,`<div class="sub" style="color:var(--text-primary)">${L(w.t)}</div>`)).join(""),
+stock:()=>{const f=r=>sf==="all"||(sf==="review"?!r.r:r.q<=5);const cnt=k=>stock.filter(r=>k==="all"||(k==="review"?!r.r:r.q<=5)).length;const T={all:{te:"అన్నీ",en:"All"},review:{te:"చూడాలి",en:"Needs review"},low:{te:"తక్కువ",en:"Low"}};
+ return `<div class="chips">${["all","review","low"].map(k=>`<button class="chip" data-sf="${k}" aria-pressed="${sf===k}">${L(T[k])} · ${cnt(k)}</button>`).join("")}</div>`+(note?card("mint",`<div class="ok">${esc(note)}</div>`):"")
+ +stock.filter(f).map(r=>card(r.q<=5?"peach":"mint",`<div class="row"><div><div class="nm">${esc(r.n)} <span class="sub">· ${r.p}</span></div><div class="sub">${L({te:"బ్యాచ్",en:"Batch"})} ${r.b} · ${L({te:"గడువు",en:"Exp"})} ${r.e} · MRP ${rs(r.m)}</div></div><div class="q" style="color:${r.q<=5?"var(--text-peach-accent)":"var(--text-mint-accent)"}">${r.q}</div></div>
+ ${r.r?`<span class="ok">${L({te:"చూశారు ✓",en:"Checked ✓"})}</span>`:`<button class="act a-sky" data-check="${r.id}">${L({te:"చూశాను",en:"Mark checked"})}</button>`}${r.q<=5?`<button class="act a-peach" data-toshort="${r.id}">${L({te:"కొరతలో చేర్చు",en:"Add to shortage"})}</button>`:""}`)).join("")
+ +`<button class="act a-mint" data-say>${L({te:"+ స్టాక్ చేర్చండి (ఫోటో)",en:"+ Add stock (photo)"})}</button>`},
+expiry:()=>{const G=[["exp",{te:"గడువు దాటింది",en:"Expired"},"peach"],["m3",{te:"0–3 నెలలు",en:"0–3 months"},"sky"],["m6",{te:"3–6 నెలలు",en:"3–6 months"},"aqua"]];
+ return G.map(([g,t,k])=>{const rows=stock.filter(r=>grp(r.e)===g);return card(k,`<div class="row"><div class="nm">${L(t)}</div><div class="q" style="font-size:18px">${rows.length}</div></div>${rows.map(r=>`<div class="sub">${esc(r.n)} · ${r.b} · ${r.e} · ${r.q}</div>`).join("")||`<div class="muted">—</div>`}`)}).join("")},
+short:()=>{const T={open:{te:"కొరత",en:"Short"},ordered:{te:"ఆర్డర్ ఇచ్చారు",en:"Ordered"},done:{te:"వచ్చింది",en:"Supplied"}};const opens=short.filter(i=>i.s==="open");
+ return `<div class="chips">${["open","ordered","done"].map(k=>`<button class="chip" data-tab="${k}" aria-pressed="${tab===k}">${L(T[k])} · ${short.filter(i=>i.s===k).length}</button>`).join("")}</div>`
+ +(tab==="open"&&opens.length&&!draft?`<button class="big" data-make>${L({te:"ఆర్డర్ లిస్ట్ చేయండి",en:"Make order list"})} (${opens.length})</button>`:"")
+ +(draft?card("peach",`<pre>${esc(draft)}</pre><div class="sub" style="margin-top:6px">${L({te:"సరఫరాదారుకి చదివి చెప్పండి లేదా చూపించండి. యాప్ WhatsAppలో పంపదు.",en:"Read it out or show the supplier. The app does not send it on WhatsApp."})}</div><button class="act a-peach" data-sent>${L({te:"ఆర్డర్ ఇచ్చాను",en:"I placed this order"})}</button><button class="link" data-close>${L({te:"మూసివేయి",en:"Close"})}</button>`):"")
+ +(short.filter(i=>i.s===tab).map(i=>card("peach",`<div class="row"><div><div class="nm">${esc(i.n)}</div><div class="sub">× ${i.q}</div></div>${tab==="ordered"?`<div><button class="act a-mint" data-sup="${i.id}">${L({te:"వచ్చింది",en:"Supplied"})}</button><br><button class="link" data-back="${i.id}">${L({te:"రాలేదు",en:"Not supplied"})}</button></div>`:""}</div>`)).join("")||card("mint",`<div class="muted">${L({te:"ఖాళీ",en:"Nothing here"})}</div>`))
+ +`<div class="muted">${L({te:"కింద బాక్స్‌లో రాయండి: ఉదా: Telma 40 10 → కొరతలో చేరుతుంది",en:"Type in the box below, e.g. Telma 40 10 → added to shortage"})}</div>`},
+bills:()=>bills.map(b=>card(b.dup?"peach":"aqua",`<div class="row"><div><div class="nm">${esc(b.sup)} · ${esc(b.inv)}</div><div class="sub">${b.d} · ${b.l} ${L({te:"లైన్లు",en:"lines"})}</div></div><div class="q" style="font-size:18px;color:var(--text-aqua-accent)">${rs(b.t)}</div></div>
+ <div class="${b.rec?"ok":"sub"}">${L(b.rec?{te:"స్టాక్‌లో చేరింది",en:"Added to stock"}:{te:"డ్రాఫ్ట్: ఇంకా స్టాక్‌లో చేరలేదు",en:"Draft: not in stock yet"})}</div>${b.dup?`<div class="warn">${L({te:"ఇదే సరఫరాదారు, ఇదే బిల్లు నంబర్ మరోసారి ఉంది.",en:"Same supplier and bill number saved again."})}</div>`:""}`)).join("")
+ +`<button class="act a-mint" data-say>${L({te:"+ కొత్త బిల్లు (ఫోటో)",en:"+ New bill (photo)"})}</button>`,
+acct:()=>{const a=months[month];return `<div class="chips">${[["2026-12",{te:"ఈ నెల",en:"This month"}],["2026-11",{te:"గత నెల",en:"Last month"}]].map(([m,t])=>`<button class="chip" data-m="${m}" aria-pressed="${month===m}">${L(t)}</button>`).join("")}</div>
+ <div class="kpis">${[[{te:"కొనుగోళ్లు",en:"Bought"},rs(a.b),"aqua"],[{te:"అమ్మకాలు",en:"Sold"},rs(a.s),"mint"],[{te:"బిల్లులు",en:"Bills"},a.bills,"sky"]].map(([k,v,c])=>card(c,`<div class="muted">${L(k)}</div><div style="font-weight:800">${v}</div>`)).join("")}</div>`
+ +card("mint",`<div class="nm" style="font-size:15px">${L({te:"సరఫరాదారు వారీగా",en:"By supplier"})}</div>${a.by.map(([p,v])=>`<div class="row sub" style="padding:5px 0;border-top:1px solid var(--border-mint)"><span>${esc(p)}</span><b style="color:var(--text-primary)">${rs(v)}</b></div>`).join("")}`)},
+papers:()=>papers.map(p=>card(p.k,`<div class="nm">${L(p.n)}</div><div class="sub">${p.d?L({te:"పునరుద్ధరణ",en:"Renew by"})+" "+p.d:L({te:"గడువు లేదు",en:"No expiry"})}</div>`)).join("")+`<button class="act a-mint" data-say>${L({te:"+ పేపర్ సేవ్ చేయండి",en:"+ Save a paper"})}</button>`,
+drug:()=>drugs.map(d=>card("aqua",`<div class="nm">${esc(d.b)} <span class="sub">· ${esc(d.g)} · MRP ${rs(d.m)}</span></div>${d.alt.map(([n,c,m])=>`<div class="row sub" style="padding:4px 0;border-top:1px solid var(--border-aqua)"><span>${esc(n)} · ${esc(c)}</span><b style="color:var(--text-aqua-accent)">${rs(m)}</b></div>`).join("")}`)).join("")+`<div class="muted">${L({te:"పెద్ద కంపెనీలు, జన ఔషధి మాత్రమే.",en:"Big companies and Jan Aushadhi only."})}</div>`,
+work:()=>work.map(w=>card(w.k,`<div class="sub" style="color:var(--text-primary);font-size:15px">${L(w.t)}</div>`)).join("")
+};
+function render(){document.documentElement.lang=lang;
+ document.getElementById("demo").textContent=L({te:"డెమో: కల్పిత డేటా, ఏదీ సేవ్ కాదు",en:"Demo: made-up data, nothing is saved"});
+ document.getElementById("ttl").textContent=L({te:"ఫార్మసీ ప్యాక్",en:"Pharmacy Pack"});document.getElementById("lang").textContent=L({te:"EN",en:"తెలుగు"});
+ document.getElementById("menu").innerHTML=MENU.map(([k,t,c])=>`<button class="mi glass-card ${c}" data-v="${k}" aria-pressed="${view===k}">${L(t)}</button>`).join("");
+ document.getElementById("askq").placeholder=L(view==="short"?{te:"కొరత చేర్చండి: పేరు సంఖ్య",en:"Add shortage: name qty"}:{te:"ఏదైనా అడగండి: ఉదా: Dolo 650 ఎన్ని",en:"Ask anything: e.g. how many Dolo 650"});
+ const st=document.getElementById("stage");
+ st.innerHTML=(reply?card("mint reply",reply):"")+V[view]();st.scrollTop=0}
+function answerHtml(q){const a=ans(q);if(!a)return `<div class="sub">${L({te:"ఏ మందు లేదా పేపర్ అడగాలో రాయండి.",en:"Type a medicine or paper name."})}</div>`;
+ let h=`<div class="muted">“${esc(q)}”</div>`;
+ if(a.lines.length)h+=`<div class="nm">${L({te:"స్టాక్‌లో",en:"In stock"})}: ${a.total}</div>`+a.lines.map(r=>`<div class="sub">${esc(r.n)} · ${r.b} · ${r.e} · ${r.q}</div>`).join("");
+ if(a.d)h+=`<div class="sub" style="margin-top:4px">${L({te:"తక్కువ ధర",en:"Cheaper"})}: ${esc(a.d.alt[1][0])} ${rs(a.d.alt[1][2])}</div>`;
+ if(a.p)h+=`<div class="sub" style="margin-top:4px">${L({te:"పేపర్",en:"Paper"})}: ${L(a.p.n)}</div>`;
+ if(!a.lines.length&&!a.d&&!a.p)h+=`<div class="sub">${L({te:"స్టాక్‌లో, పేపర్లలో దొరకలేదు.",en:"Not found in stock or papers."})}</div>`;return h}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+ if(t.id==="lang"){lang=lang==="te"?"en":"te";localStorage.setItem("rxf-pack-lang",lang)}
+ else if(d.v){view=d.v;note="";draft="";reply=null;t.scrollIntoView({inline:"center",block:"nearest"})}
+ else if(d.sf)sf=d.sf;else if(d.tab){tab=d.tab;draft=""}else if(d.m)month=d.m;
+ else if(d.check)stock.find(r=>r.id==d.check).r=1;
+ else if(d.toshort){const r=stock.find(x=>x.id==d.toshort);short.unshift({id:Date.now(),n:r.n,q:1,s:"open"});note=L({te:"కొరతలో చేరింది",en:"Added to shortage"})}
+ else if(d.make!==undefined)draft=["Order · Mega Pharmacy · "+today,...short.filter(i=>i.s==="open").map((i,n)=>`${n+1}. ${i.n} × ${i.q}`)].join("\n");
+ else if(d.sent!==undefined){short.forEach(i=>{if(i.s==="open")i.s="ordered"});draft="";tab="ordered"}
+ else if(d.close!==undefined)draft="";else if(d.sup)short.find(i=>i.id==d.sup).s="done";else if(d.back)short.find(i=>i.id==d.back).s="open";
+ else if(d.say!==undefined){reply=`<div class="sub">${L({te:"అసలు యాప్‌లో ఇది ఇప్పుడున్న ఫోటో స్క్రీన్ తెరుస్తుంది.",en:"In the real app this opens the existing photo screen."})}</div>`}
+ else return;render()});
+document.getElementById("askf").addEventListener("submit",e=>{e.preventDefault();const i=document.getElementById("askq");const v=i.value.trim();if(!v)return;
+ if(view==="short"){const m=v.replace(/\s+/g," ").match(/^(.*\S)\s+[x×]?\s*(\d{1,5})$/i);short.unshift({id:Date.now(),n:m?m[1]:v,q:m?Math.max(1,+m[2]):1,s:"open"});tab="open";reply=null}
+ else reply=answerHtml(v);i.value="";render()});
+render();
+</script>
+</body>
+</html>
