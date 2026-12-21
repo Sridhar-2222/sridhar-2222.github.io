@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Bharose AI Store Box</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="sb-build" content="b15">
+<meta name="sb-build" content="b16">
 <meta name="claude:search" content="A phone app where a pharmacy owner asks for things and gives jobs to four AI helpers, then sees the results. Home shows round shortcuts scattered across a dark forest green screen (Data Bank, Tasks, Files, Results). One box at the bottom asks one question at a time with tap choices, typing, a mic and a plus for files. Data Bank holds Ban Check and Low-Cost Generic on the real medicine list with checked prices, sources and dates. Tapped icons fly into place. Telugu and English. Also called a work box, task board or store box.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+Telugu:wght@500;600;700&display=swap" rel="stylesheet">
@@ -294,7 +294,9 @@ Object.assign(T,{
  pblines:["Bill lines: type or speak one line at a time (name, batch, expiry, qty, MRP). Each stays Needs review.","బిల్లు లైన్లు: ఒక్కొక్కటి టైప్ చేయండి (పేరు, బ్యాచ్, గడువు, సంఖ్య, MRP). ప్రతిదీ 'చూడాలి'గా ఉంటుంది."],
  done_:["Done","అయింది"],stkdupq:["{x} is already in stock with this batch. Add it again?","{x} ఇదే బ్యాచ్‌తో ఇప్పటికే స్టాక్‌లో ఉంది. మళ్ళీ జోడించాలా?"],addany:["Add again","మళ్ళీ జోడించు"],
  frombillT:["From bill","బిల్లు నుండి"],
- acpb:["From a purchase bill","కొనుగోలు బిల్లు నుండి"],acpbq:["Which saved bill goes to Accounts?","ఏ బిల్లు ఖాతాల్లోకి?"],
+ acpb:["From a purchase bill","కొనుగోలు బిల్లు నుండి"],
+ yourstock:["From your stock:","మీ స్టాక్ నుండి:"],onshort:["On the shortage list","కొరత జాబితాలో ఉంది"],ordered:["Ordered","ఆర్డర్ చేశారు"],notinstock:["Not in your stock list.","మీ స్టాక్ జాబితాలో లేదు."],
+ askstock:["Answers come only from lines you entered; Needs review lines are not checked yet.","మీరు చేర్చిన లైన్ల నుండి మాత్రమే; 'చూడాలి' లైన్లు ఇంకా చూడలేదు."],acpbq:["Which saved bill goes to Accounts?","ఏ బిల్లు ఖాతాల్లోకి?"],
  acpbdup:["This bill is already in Accounts. Add it again?","ఈ బిల్లు ఇప్పటికే ఖాతాల్లో ఉంది. మళ్ళీ జోడించాలా?"],
  acpbamt:["Amount on the bill, then the party (you check tax and paid status before Confirm)","బిల్లు మొత్తం, తర్వాత పార్టీ (నిర్ధారించే ముందు పన్ను, చెల్లింపు చూడండి)"],acpbph:["12500 Sai Agencies","12500 Sai Agencies"],
  acpbnote:["{n} stock lines from this bill still need review.","ఈ బిల్లు నుండి {n} స్టాక్ లైన్లు ఇంకా చూడాలి."],paid:["Paid","చెల్లించారు"],unpaid:["Not paid yet","ఇంకా చెల్లించలేదు"],markpaid:["Mark paid","చెల్లించాను"],resT:["Results","ఫలితాలు"]
@@ -1036,6 +1038,17 @@ function findDocs(qq){
  return{list,wantsDate};
 }
 const DATE_RE=/\b(\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}|\d{1,2}\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*,?\s*\d{2,4}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*\d{1,2}?,?\s*\d{4}|\d{4}-\d{2}-\d{2})\b/i;
+
+const STOCK_W=/\b(stock|qty|quantity|how many|pieces|strips?|expir\w*|shortage|order(ed)?)\b|స్టాక్|ఎన్ని|గడువు|కొరత|ఆర్డర్/i;
+function findStock(qq){if(ONLINE_MODE||!STOCK_W.test(qq))return null;
+ const words=String(qq).toLowerCase().replace(new RegExp(STOCK_W.source,"gi")," ").split(/[^a-z0-9]+/).filter(w=>w.length>=3&&!["the","have","what","when","does","many","much","left","there","any","for","and","with","my","in"].includes(w));
+ if(!words.length)return null;
+ const hit=x=>{const n=norm(x.name);return words.every(w=>n.includes(w))};
+ const st=stockRecs.filter(hit),sh=shortRecs.filter(x=>x.state!=="done"&&hit(x));
+ if(!st.length&&!sh.length)return stockRecs.length&&words.length<=3?t("notinstock")+" "+t("askstock"):null;
+ const lines=st.slice(0,5).map(x=>`${x.name}${x.batch?" ("+t("batch")+" "+x.batch+")":""}: ${t("qty")} ${x.qty??"?"}${x.expiry?", "+t(expGroup(x.expiry)==="exp"?"expired":"expires")+" "+monthTxt(x.expiry.slice(0,7)):""}${x.verified?"":" – "+t("rvw")}`);
+ const shl=sh.slice(0,3).map(x=>`${x.name}: ${t(x.state==="ordered"?"ordered":"onshort")}`);
+ return t("yourstock")+"\n"+lines.concat(shl).join("\n")+"\n"+t("askstock")}
 async function ask(text){
  const qq=(text??ctxText()).trim();if(!qq)return;
  askDraft="";$("ask").value="";fit();
@@ -1047,6 +1060,7 @@ async function ask(text){
   if(fd.wantsDate){const f=fd.list[0],m=f.expiry?[f.warranty?monthTxt(f.expiry.slice(0,7)):dayTxt(f.expiry)]:DATE_RE.exec(f.note||"");o.a=f.name+": "+(f.expiry?(f.warranty?t("warr"):t("expires"))+" "+m[0]+(f.warranty?" "+t("fromnote"):""):m?t("notedate")+" "+m[0]+(f.note&&f.note.length<=140?" ("+f.note+")":""):t("nonotedate"))}
   else o.a=t("founddocs");
   if(view==="ans"&&cur===o)render();return}
+ {const sa=findStock(qq);if(sa){o.a=sa;show();return}}
  if(!sample){if(ONLINE_MODE||LOCAL_MODE){await dataReady;const qa=quickAnswer(qq);if(qa){o.a=qa;show();return}}notSure();show();return}
  const prompt=`You help Sridhar, owner of the Bharose project. He is a chemist on a phone and reads simple everyday English${lang==="te"?". Reply in simple Telugu.":"."}
 What the team has:
