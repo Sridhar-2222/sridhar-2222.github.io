@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ఫార్మసీ ప్యాక్ · డెమో</title>
+<style>
+:root{--bg1:#144737;--bg2:#09291f;--bg3:#051812;--glass:rgba(18,56,44,.74);--ink:#f4faff;--acc:#72f0ac;--aqua:#5fe3f2;--violet:#b69cff;--coral:#ff8f7a;--dim:rgba(244,250,255,.75)}
+*{box-sizing:border-box}body{margin:0;font:16px/1.4 system-ui,"Noto Sans Telugu",sans-serif;background:var(--bg3);color:var(--ink)}
+main{max-width:448px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 0%,var(--bg1),var(--bg2) 55%,var(--bg3))}
+.demo{background:#f59e0b;color:#000;text-align:center;font-size:13px;font-weight:600;padding:6px}
+header{display:flex;align-items:center;gap:8px;padding:16px 16px 8px}h1{flex:1;margin:0;font-size:24px}
+.rb{min-height:44px;min-width:44px;border-radius:999px;border:1px solid var(--acc);color:var(--acc);background:none;font:700 14px system-ui;padding:0 14px}
+.shop{padding:0 16px 4px;font-size:14px;color:var(--dim)}.body{flex:1;padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{min-height:44px;border-radius:999px;border:1px solid;padding:0 14px;font:600 14px system-ui;background:none}
+.card{border:1px solid rgba(114,240,172,.25);background:var(--glass);border-radius:16px;padding:12px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.nm{font-size:18px;font-weight:700}.sub{font-size:14px;color:var(--dim)}
+.q{font-size:24px;font-weight:700}.btn{min-height:40px;border-radius:999px;border:1px solid;padding:0 12px;font:600 14px system-ui;background:none;margin-top:8px;margin-right:6px}
+.bottom{position:sticky;bottom:0;padding:8px 16px 20px;background:linear-gradient(transparent,var(--bg3) 35%)}
+.bottom form{display:flex;gap:8px}.bottom input{flex:1;min-height:56px;border-radius:999px;border:1px solid var(--acc);background:transparent;color:var(--ink);padding:0 20px;font-size:16px;outline:none}
+.go{min-height:56px;min-width:56px;border-radius:999px;border:0;font-size:22px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}.tile{min-height:96px;border-radius:16px;border:1px solid;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:18px;background:rgba(18,56,44,.5);color:inherit;text-decoration:none;cursor:pointer}
+.big{width:100%;min-height:48px;border-radius:999px;border:0;font:700 16px system-ui}.note{font-size:14px}.link{color:var(--dim);font-size:14px;text-decoration:underline;background:none;border:0;padding:8px 0;text-align:left}
+pre{white-space:pre-wrap;font:16px system-ui;margin:0}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpis .card{text-align:center}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+const C={acc:"#72f0ac",aqua:"#5fe3f2",violet:"#b69cff",coral:"#ff8f7a"};
+let lang=localStorage.getItem("rxf-pack-lang")==="en"?"en":"te";
+const L=o=>o[lang];const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rs=n=>"₹"+n.toLocaleString("en-IN",{maximumFractionDigits:2});
+// Made-up demo data only. Nothing is saved; a reload starts again.
+let stock=[
+ {id:1,n:"Dolo 650",pack:"15 tab",b:"DL4521",e:"2027-06",m:33.6,q:42,r:"verified"},
+ {id:2,n:"Dolo 650",pack:"15 tab",b:"DL3990",e:"2026-03",m:33.6,q:3,r:"needs_review"},
+ {id:3,n:"Pan 40",pack:"15 tab",b:"PN7781",e:"2027-11",m:155,q:18,r:"verified"},
+ {id:4,n:"Azithral 500",pack:"5 tab",b:"AZ1102",e:"2026-09",m:119.5,q:2,r:"needs_review"},
+ {id:5,n:"Glycomet GP 1",pack:"15 tab",b:"GC5523",e:"2027-02",m:96,q:24,r:"verified"},
+ {id:6,n:"Cetzine 10",pack:"10 tab",b:"CZ0098",e:"2026-07",m:21,q:5,r:"verified"},
+ {id:7,n:"Shelcal 500",pack:"15 tab",b:"SH4410",e:"2027-08",m:121,q:30,r:"needs_review"}];
+let short=[{id:1,n:"Augmentin 625",q:10,s:"open"},{id:2,n:"Thyronorm 50",q:5,s:"open"},{id:3,n:"Telma 40",q:10,s:"ordered"},{id:4,n:"Montair LC",q:6,s:"done"}];
+const bills=[
+ {sup:"Sai Agencies",inv:"INV-0412",d:"2026-12-20",lines:12,t:18450.5,rec:true,dup:1},
+ {sup:"sai agencies",inv:"412",d:"2026-12-21",lines:12,t:18450.5,rec:false,dup:1},
+ {sup:"Sri Venkateswara Pharma",inv:"SVP/2291",d:"2026-12-18",lines:7,t:9230,rec:true,dup:0},
+ {sup:"Laxmi Distributors",inv:"LD-77",d:"2026-12-15",lines:4,t:3120,rec:true,dup:0}];
+const months={"2026-12":{b:30800.5,s:42150,bills:3,noRate:1,by:[["Sai Agencies",18450.5,1],["Sri Venkateswara Pharma",9230,1],["Laxmi Distributors",3120,1]]},
+ "2026-11":{b:51200,s:66400,bills:5,noRate:0,by:[["Sai Agencies",29800,3],["Laxmi Distributors",21400,2]]}};
+let view="home",sf="all",tab="open",asked="",draft="",note="",month="2026-12";
+const words=s=>s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu," ").trim().split(/\s+/).filter(Boolean);
+const STOP=new Set(["how","many","much","is","are","there","do","we","have","in","stock","of","the","left","qty","quantity","ఎన్ని","ఎంత","ఉన్నాయి","ఉంది","స్టాక్","లో","మిగిలింది","మన","దగ్గర"]);
+function answer(qs){const w=words(qs).filter(x=>!STOP.has(x));if(!w.length)return null;const lines=stock.filter(r=>{const n=words(r.n);return w.every(x=>n.some(y=>y.startsWith(x)))});return{name:w.join(" "),total:lines.reduce((a,r)=>a+r.q,0),lines}}
+const pill=(on,tone=C.acc)=>`border-color:${tone};color:${on?"#06281c":tone};background:${on?tone:"transparent"}`;
+function shell(title,body,bottom=""){return `<div class="demo">${L({te:"డెమో: కల్పిత డేటా, ఏదీ సేవ్ కాదు",en:"Demo: made-up data, nothing is saved"})}</div>
+<header>${view!=="home"?`<button class="rb" data-go="home" aria-label="back">←</button>`:""}<h1>${L(title)}</h1><button class="rb" data-lang>${L({te:"EN",en:"తెలుగు"})}</button></header>
+${view!=="home"?`<div class="shop">Mega Pharmacy (demo)</div>`:""}<div class="body">${body}</div>${bottom?`<div class="bottom">${bottom}</div>`:""}`}
+function home(){const cards=[["pack-stock",{te:"స్టాక్ బాక్స్",en:"Stock Box"},C.acc],["",{te:"భరోసే స్టోర్",en:"Bharose Store"},C.aqua],["",{te:"గడువు",en:"Expiry"},C.violet],["pack-shortage",{te:"కొరత & ఆర్డర్లు",en:"Shortage & orders"},C.coral],
+ ["pack-bills",{te:"కొనుగోలు బిల్లులు",en:"Purchase bills"},C.aqua],["pack-accounts",{te:"లెక్కలు",en:"Accounts"},C.acc],["",{te:"డ్రగ్ బ్యాంక్",en:"Drug Bank"},C.violet],["",{te:"పని",en:"Work"},C.coral]];
+ return shell({te:"ఫార్మసీ ప్యాక్",en:"Pharmacy Pack"},`<p class="sub" style="margin:0">${L({te:"ఈరోజు మీకు ఏం కావాలి? కొత్త 4 స్క్రీన్లు: స్టాక్, కొరత, బిల్లులు, లెక్కలు.",en:"How can I help today? New 4 screens: Stock, Shortage, Bills, Accounts."})}</p>
+ <div class="grid" style="padding:0">${cards.map(([v,t,c])=>`<div class="tile" ${v?`data-go="${v}"`:""} style="border-color:${c};color:${c};box-shadow:0 0 14px ${c}33;${v?"":"opacity:.45"}">${L(t)}</div>`).join("")}</div>
+ <p class="sub">${L({te:"మసకగా ఉన్న కార్డులు ఈ డెమోలో లేవు (అవి మారలేదు).",en:"Faded cards are not in this demo (they are not changing)."})}</p>`)}
+function stockV(){const f=r=>sf==="all"||(sf==="review"?r.r!=="verified":r.q<=5);const rows=stock.filter(f);const cnt=k=>stock.filter(r=>k==="all"||(k==="review"?r.r!=="verified":r.q<=5)).length;
+ const a=asked?answer(asked):null;const T={all:{te:"అన్నీ",en:"All"},review:{te:"చూడాలి",en:"Needs review"},low:{te:"తక్కువ",en:"Low"}};
+ return shell({te:"స్టాక్ బాక్స్",en:"Stock Box"},
+ (a?`<div class="card" style="border-color:${C.acc}" role="status">${a.lines.length?`<p class="nm" style="margin:0">${L({te:"మొత్తం",en:"Total"})}: ${a.total}</p>${a.lines.map(r=>`<p class="note" style="margin:2px 0">${esc(r.n)} · ${L({te:"బ్యాచ్",en:"Batch"})} ${r.b} · ${L({te:"గడువు",en:"Exp"})} ${r.e} · ${r.q}</p>`).join("")}`:`<p style="margin:0;font-weight:600">“${esc(a.name)}”: ${L({te:"స్టాక్‌లో లేదు",en:"Not in stock"})}</p>`}</div>`:"")
+ +`<div class="chips">${["all","review","low"].map(k=>`<button class="chip" data-sf="${k}" style="${pill(sf===k)}">${L(T[k])} · ${cnt(k)}</button>`).join("")}</div>`
+ +(note?`<div class="card note">${esc(note)}</div>`:"")
+ +rows.map(r=>`<div class="card"><div class="row"><div><div class="nm">${esc(r.n)} <span class="sub">· ${r.pack}</span></div><div class="sub">${L({te:"బ్యాచ్",en:"Batch"})} ${r.b} · ${L({te:"గడువు",en:"Exp"})} ${r.e} · MRP ${rs(r.m)}</div></div><div class="q" style="color:${r.q<=5?C.coral:C.acc}">${r.q}</div></div>
+ ${r.r==="verified"?`<span style="color:${C.acc};font-weight:600;font-size:14px">${L({te:"చూశారు ✓",en:"Checked ✓"})}</span>`:`<button class="btn" data-check="${r.id}" style="${pill(false,C.aqua)}">${L(T.review)} → ${L({te:"చూశాను",en:"Mark checked"})}</button>`}
+ ${r.q<=5?`<button class="btn" data-toshort="${r.id}" style="${pill(false,C.coral)}">${L({te:"కొరతలో చేర్చు",en:"Add to shortage"})}</button>`:""}</div>`).join("")
+ +`<div><button class="btn" style="${pill(false)}" data-say="photo">${L({te:"+ స్టాక్ చేర్చండి (ఫోటో)",en:"+ Add stock (photo)"})}</button></div>`,
+ `<form data-ask><input name="q" placeholder="${L({te:"ఎన్ని ఉన్నాయి? ఉదా: Dolo 650 ఎన్ని",en:"How many? e.g. how many Dolo 650"})}" value="${esc(asked)}"><button class="go" style="background:${C.acc};color:#06281c">↑</button></form>`)}
+function shortV(){const T={open:{te:"కొరత",en:"Short"},ordered:{te:"ఆర్డర్ ఇచ్చారు",en:"Ordered"},done:{te:"వచ్చింది",en:"Supplied"}};const list=short.filter(i=>i.s===tab);const opens=short.filter(i=>i.s==="open");
+ return shell({te:"కొరత & ఆర్డర్లు",en:"Shortage & orders"},
+ `<div class="chips">${["open","ordered","done"].map(k=>`<button class="chip" data-tab="${k}" style="${pill(tab===k,C.coral)}">${L(T[k])} · ${short.filter(i=>i.s===k).length}</button>`).join("")}</div>`
+ +(tab==="open"&&opens.length&&!draft?`<button class="big" data-make style="background:${C.coral};color:#2a0d06">${L({te:"ఆర్డర్ లిస్ట్ చేయండి",en:"Make order list"})} (${opens.length})</button>`:"")
+ +(draft?`<div class="card" style="border-color:${C.coral}"><pre>${esc(draft)}</pre><p class="sub">${L({te:"ఈ లిస్ట్‌ను సరఫరాదారుకి చదివి చెప్పండి లేదా చూపించండి. యాప్ దీన్ని WhatsAppలో పంపదు.",en:"Read this list out or show it to the supplier. The app does not send it on WhatsApp."})}</p>
+ <button class="btn" data-sent style="background:${C.coral};color:#2a0d06;border-color:${C.coral}">${L({te:"ఆర్డర్ ఇచ్చాను",en:"I placed this order"})}</button><button class="link" data-close>${L({te:"మూసివేయి",en:"Close"})}</button></div>`:"")
+ +(list.length?list.map(i=>`<div class="card"><div class="row"><div><div class="nm">${esc(i.n)}</div><div class="sub">× ${i.q}</div></div>${tab==="ordered"?`<div><button class="btn" data-sup="${i.id}" style="${pill(false)}">${L({te:"వచ్చింది",en:"Supplied"})}</button><br><button class="link" data-back="${i.id}">${L({te:"రాలేదు",en:"Not supplied"})}</button></div>`:""}</div></div>`).join(""):`<div class="card note">${L({te:"ఈ జాబితా ఖాళీ.",en:"Nothing here."})}</div>`)
+ +`<button class="link" data-say="dist">${L({te:"యాప్‌లో డిస్ట్రిబ్యూటర్‌కి ఆర్డర్ (పాత స్క్రీన్)",en:"Order from a distributor in the app (old screen)"})}</button>`,
+ `<form data-add><input name="q" style="border-color:${C.coral}" placeholder="${L({te:"కొరత చేర్చండి: పేరు, సంఖ్య (ఉదా: Dolo 650 10)",en:"Add shortage: name and qty (e.g. Dolo 650 10)"})}"><button class="go" style="background:${C.coral};color:#2a0d06">+</button></form>`)}
+function billsV(){return shell({te:"కొనుగోలు బిల్లులు",en:"Purchase bills"},
+ bills.map(b=>`<div class="card" style="${b.dup?`border-color:${C.coral}`:""}"><div class="row"><div><div class="nm">${esc(b.sup)} · ${esc(b.inv)}</div><div class="sub">${b.d} · ${b.lines} ${L({te:"లైన్లు",en:"lines"})}</div></div><div class="q" style="font-size:20px;color:${C.aqua}">${rs(b.t)}</div></div>
+ <div style="font-size:14px;font-weight:600;margin-top:4px;color:${b.rec?C.acc:C.violet}">${L(b.rec?{te:"స్టాక్‌లో చేరింది",en:"Added to stock"}:{te:"డ్రాఫ్ట్: ఇంకా స్టాక్‌లో చేరలేదు",en:"Draft: not in stock yet"})}</div>
+ ${b.dup?`<div style="font-size:14px;font-weight:600;margin-top:4px;color:${C.coral}">${L({te:"ఇదే సరఫరాదారు, ఇదే బిల్లు నంబర్ మరోసారి ఉంది. స్టాక్ రెండుసార్లు చేరకుండా చూడండి.",en:"Same supplier and bill number saved again. Check stock is not added twice."})}</div>`:""}</div>`).join("")
+ +`<p class="sub" style="font-size:12px">${L({te:"మీరు సేవ్ చేసిన బిల్లులు మాత్రమే కనిపిస్తాయి.",en:"Only bills you saved are shown."})}</p><button class="link" data-go="pack-accounts" style="color:${C.acc}">${L({te:"లెక్కలు చూడండి",en:"See accounts"})}</button>`,
+ `<button class="big" data-say="photo" style="background:${C.aqua};color:#04262b;min-height:56px">${L({te:"+ కొత్త బిల్లు (ఫోటో)",en:"+ New bill (photo)"})}</button>`)}
+function accV(){const a=months[month];return shell({te:"లెక్కలు",en:"Accounts"},
+ `<div class="chips">${[["2026-12",{te:"ఈ నెల",en:"This month"}],["2026-11",{te:"గత నెల",en:"Last month"}]].map(([m,t])=>`<button class="chip" data-m="${m}" style="${pill(month===m)}">${L(t)} · ${m}</button>`).join("")}</div>
+ <div class="kpis">${[[{te:"కొనుగోళ్లు",en:"Bought"},rs(a.b),C.aqua],[{te:"అమ్మకాలు",en:"Sold"},rs(a.s),C.acc],[{te:"బిల్లులు",en:"Bills"},a.bills,C.violet]].map(([k,v,c])=>`<div class="card"><div class="sub" style="font-size:12px">${L(k)}</div><div style="font-weight:700;color:${c}">${v}</div></div>`).join("")}</div>
+ <div class="card"><div style="font-weight:700;margin-bottom:6px">${L({te:"సరఫరాదారు వారీగా",en:"By supplier"})}</div>${a.by.map(([p,v,n])=>`<div class="row note" style="border-top:1px solid rgba(244,250,255,.12);padding:6px 0"><span>${esc(p)} · ${n} ${L({te:"బిల్లులు",en:"bills"})}</span><b>${rs(v)}</b></div>`).join("")}</div>
+ ${a.noRate?`<div class="card note">${a.noRate} ${L({te:"ధర లేని కదలికలు (విలువలో లేవు)",en:"movements without a rate (not in the totals)"})}</div>`:""}
+ <p class="sub" style="font-size:12px">${L({te:"నమోదైన స్టాక్ కదలికల నుండి (సంఖ్య × ధర).",en:"From recorded stock movements (qty × rate)."})}</p>
+ <button class="link" data-go="pack-bills" style="color:${C.aqua}">${L({te:"కొనుగోలు బిల్లులు",en:"Purchase bills"})}</button>`)}
+function render(){document.documentElement.lang=lang;document.getElementById("app").innerHTML=({home,"pack-stock":stockV,"pack-shortage":shortV,"pack-bills":billsV,"pack-accounts":accV})[view]();window.scrollTo(0,0)}
+document.addEventListener("click",e=>{const t=e.target.closest("button,[data-go]");if(!t)return;const d=t.dataset;
+ if(d.go!==undefined&&d.go){view=d.go;note="";asked="";draft=""}
+ else if(d.lang!==undefined){lang=lang==="te"?"en":"te";localStorage.setItem("rxf-pack-lang",lang)}
+ else if(d.sf)sf=d.sf;else if(d.tab){tab=d.tab;draft=""}else if(d.m)month=d.m;
+ else if(d.check){stock.find(r=>r.id==d.check).r="verified"}
+ else if(d.toshort){const r=stock.find(x=>x.id==d.toshort);short.unshift({id:Date.now(),n:r.n,q:1,s:"open"});note=L({te:"కొరతలో చేరింది",en:"Added to shortage"})}
+ else if(d.make!==undefined){draft=["Order · Mega Pharmacy · 2026-12-21",...short.filter(i=>i.s==="open").map((i,n)=>`${n+1}. ${i.n} × ${i.q}`)].join("\n")}
+ else if(d.sent!==undefined){short.forEach(i=>{if(i.s==="open")i.s="ordered"});draft="";tab="ordered"}
+ else if(d.close!==undefined)draft="";else if(d.sup){short.find(i=>i.id==d.sup).s="done"}else if(d.back){short.find(i=>i.id==d.back).s="open"}
+ else if(d.say){alert(L(d.say==="photo"?{te:"అసలు యాప్‌లో ఇది ఇప్పుడున్న ఫోటో స్క్రీన్‌ను తెరుస్తుంది.",en:"In the real app this opens the existing photo screen."}:{te:"అసలు యాప్‌లో ఇది పాత డిస్ట్రిబ్యూటర్ ఆర్డర్ స్క్రీన్‌ను తెరుస్తుంది.",en:"In the real app this opens the old distributor order screen."}));return}
+ else return;render()});
+document.addEventListener("submit",e=>{e.preventDefault();const v=e.target.querySelector("input").value;
+ if(e.target.dataset.ask!==undefined){asked=v}
+ else if(e.target.dataset.add!==undefined){const t=v.trim().replace(/\s+/g," ");if(!t)return;const m=t.match(/^(.*\S)\s+[x×]?\s*(\d{1,5})$/i);short.unshift({id:Date.now(),n:m?m[1]:t,q:m?Math.max(1,+m[2]):1,s:"open"});tab="open"}
+ render()});
+render();
+</script>
+</body>
+</html>
