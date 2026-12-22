@@ -13,7 +13,7 @@ const App = (() => {
     'Take photo': '📷', 'Upload photo': '🖼️', 'Photo or PDF': '📄', 'Upload document': '📄', 'Sample photo': '🧪', speak: '🎤', held: '📝', 'See stock': '📋', 'See shortage': '📋', 'See bills': '🧾', 'See sales': '📋',
     'x-expired': '⛔', 'x-soon': '⏳', 'x-missing': '❓', 'x-all': '📅', 'x-3': '🕒', 'x-6': '🕕', 'x-12': '🕛', marked: '✅', today: '☀️', month: '📅', dues: '💳', expense: '💸', closeday: '🌙', neworder: '🆕', openorders: '📤', oldorders: '🗂️',
     people: '👥', refills: '🔁', bydate: '📅', bywho: '🏭', notpaid: '💳', missing: '❓', reglist: '📖', 'r-h1': '💊', 'r-x': '🚫', ready: '📄', wrong: '⚠️', compare: '⚖️', entered: '✅',
-    coming: '📨', neworders: '🆕', allorders: '📋', other: '🏢', billsent: '📤', due: '💳', allmoney: '📋', toanswer: '📨', allreturns: '📋' };
+    coming: '📨', prints: '🖨️', neworders: '🆕', allorders: '📋', other: '🏢', billsent: '📤', due: '💳', allmoney: '📋', toanswer: '📨', allreturns: '📋' };
   const emo = k => h('span', { class: 'e', 'aria-hidden': 'true' }, EMO[k] || '📋');
   const icon = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', ICON[n]); s.append(p); return s; };
   const show = (el, ...kids) => el.replaceChildren(...kids.flat(9).filter(k => k != null && k !== false));
@@ -78,7 +78,7 @@ const App = (() => {
   /* a half-checked list waits when he goes Back or taps the menu; nothing typed is lost */
   function park() { busy++; camStop(); Voice.drop(); if (drafts.length && !editId) P.held = { drafts, shots, meta }; else freeShots(); full = null; if (asking) { asking = null; typed = ''; } drafts = []; meta = null; shots = []; editId = null; tried = false; }
   /* the plain screen: nothing in the middle, the function's options below */
-  function home() { clear(); show($('main')); dock(P ? (P.options ? P.options() : [held(), P.first && P.first(), ...ways(), ['Speak', () => speak($('mic')), 'speak'], see()]) : []); scrollTo(0, 0); }
+  function home() { clear(); show($('main')); dock(P ? (P.options ? P.options() : [held(), P.first && P.first(), ...ways(), !P.mute && ['Speak', () => speak($('mic')), 'speak'], see(), P.last && P.last()]) : []); scrollTo(0, 0); }
   function clear() { camStop(); full = null; if (asking) { asking = null; typed = ''; } try { speechSynthesis.cancel(); } catch (e) { } if (drafts.length || editId) { drafts = []; editId = null; freeShots(); } meta = null; tried = false; $('toast').hidden = true; if (P) keep(); }
   /* a reply in the middle, with the next choices below */
   function reply(text, next, asked) { clear(); show($('main'), asked && h('div', { class: 'me' }, asked), h('div', { class: 'say', id: 'reply' }, [].concat(text).map(x => (x && x.nodeType ? x : h('p', {}, t(x)))))); dock(next || [see(), ...ways()]); scrollTo(0, 0); speakOut($('reply').textContent); }

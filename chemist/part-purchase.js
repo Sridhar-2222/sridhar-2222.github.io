@@ -15,6 +15,7 @@
       ['Check and accept', () => { if (me.held) { App.toast('Finish the unsaved list first'); return; } App.go('buy', Dist.toCheck(b), { who: b.who, no: b.no, date: b.date, total: b.total, from: b.id }); }, 'checkbill']);
   }
   const me = {
+    mute: true, /* bills are read from a photo or PDF; the mic in the ask box is enough */
     first: inbox,
     key: 'buy', title: 'Purchase', color: 'sky', saveLabel: 'Accept into stock', listLabel: 'See bills', after: r => rs(Purchase.get(r.ids[0]).total), unit: ['bill', 'bills'], samples: ['bill', 'bill.pdf'], accept: 'image/*,application/pdf', upLabel: 'Photo or PDF',
     fields: ['name', 'strength', 'pack', 'qty', 'free', 'rate', 'mrp', 'exp', 'batch'], skipLabel: 'Not on the bill', need: ['qty'], steps: ['name', 'pack', 'qty', 'rate', 'mrp', 'exp', 'batch'], asks: { qty: 'How many packs came?' },

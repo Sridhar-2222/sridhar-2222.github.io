@@ -158,3 +158,4 @@ main:empty{flex:0;padding:0}#boxes{display:none}main:empty+#boxes{flex:1;display
 @media(min-width:760px){#menu{max-width:720px;grid-template-columns:repeat(5,minmax(0,1fr))}.boxes{grid-template-columns:repeat(3,minmax(0,1fr))}.boxes.all{grid-template-columns:repeat(5,minmax(0,1fr))}}
 #menu.few{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:400px){#menu button{font-size:12px;letter-spacing:-.02em}}
+#prboxes{gap:10px}#prboxes .opt{min-height:78px;padding:6px;gap:6px;font-size:16px}#prboxes .e{font-size:30px}#badge{white-space:nowrap}
