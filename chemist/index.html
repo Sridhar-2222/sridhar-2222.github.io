@@ -6,7 +6,7 @@
 <title>Chemist app</title>
 <meta name="theme-color" content="#0B3A2E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -15,13 +15,14 @@
 </head>
 <body>
 <header id="top"><nav id="menu" aria-label="Menu"></nav></header>
-<div id="side"><span id="badge"></span><button id="ear"></button><button id="lang"></button></div>
+<div id="side"><span id="badge"></span><button id="ear"></button><div id="lang" role="group" aria-label="Language"></div></div>
 <main id="main" tabindex="-1"></main>
 <div id="boxes"></div>
 <footer id="low"><div id="toast" role="status" aria-live="polite" hidden></div><div id="dock"></div></footer>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 <input id="up" type="file" accept="image/*" multiple hidden>
 <script src="stock.js"></script>
+<script src="say.js"></script>
 <script src="shortage.js"></script>
 <script src="purchase.js"></script>
 <script src="sale.js"></script>
@@ -35,6 +36,7 @@
 <script src="erp.js"></script>
 <script src="print.js"></script>
 <script src="wire.js"></script>
+<script>window.NOT_YET = true; window.Desk = { here: false, can: () => false };</script>
 <script src="reader.js"></script>
 <script src="voice.js"></script>
 <script src="shell.js"></script>
@@ -51,6 +53,9 @@
 <script src="part-pc.js"></script>
 <script src="part-erp.js"></script>
 <script src="part-print.js"></script>
+<script src="part-clear.js"></script>
+<script src="menu.js"></script>
+<script src="hindi.js"></script>
 <script src="part-app.js"></script>
 <script>App.start(); if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 </body>

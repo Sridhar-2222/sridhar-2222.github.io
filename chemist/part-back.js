@@ -35,5 +35,6 @@
     }, pick);
     pick();
   }
+  App.saleReturn = returned;
   App.words({ 'Customer return': 'కస్టమర్ తిరిగి ఇచ్చారు', 'Cancel bill': 'బిల్లు రద్దు', 'Cancel sale': 'అమ్మకం రద్దు', 'Some returned': 'కొన్ని తిరిగి వచ్చాయి', Returned: 'తిరిగి వచ్చింది', Cancelled: 'రద్దు', 'Not put in stock': 'స్టాక్‌లో పెట్టలేదు', 'Give back': 'తిరిగి ఇవ్వండి', 'Give back by': 'ఎలా ఇస్తారు?', 'No money to give back': 'డబ్బు ఇవ్వక్కర్లేదు', 'Taken off the due': 'బాకీలో తగ్గించాను', 'Return saved': 'తిరిగి వచ్చింది, సేవ్ అయింది', 'Back in stock': 'స్టాక్‌లో చేర్చాను', 'Could not save. Try again.': 'సేవ్ కాలేదు. మళ్లీ నొక్కండి.', 'Why?': 'ఎందుకు?', 'Mistake in the bill': 'బిల్లులో తప్పు', 'Customer did not take it': 'కస్టమర్ తీసుకోలేదు', 'All these go back to stock': 'ఇవన్నీ స్టాక్‌లోకి వెళ్తాయి', 'These go back to stock': 'ఇవి స్టాక్‌లోకి వెళ్తాయి', 'These do not go back to stock': 'ఇవి స్టాక్‌లోకి వెళ్లవు', 'How many came back?': 'ఎన్ని తిరిగి వచ్చాయి?', 'Which medicine came back?': 'ఏ మందు తిరిగి వచ్చింది?', 'Can it be sold again?': 'దీన్ని మళ్లీ అమ్మవచ్చా?', 'Save return': 'సేవ్ చేయండి', strip: 'స్ట్రిప్', strips: 'స్ట్రిప్‌లు', All: 'అన్నీ', 'Not more than what is there': 'ఉన్న దాని కన్నా ఎక్కువ రాయకండి', Returns: 'తిరిగి వచ్చినవి' });
 }

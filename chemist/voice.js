@@ -1,4 +1,4 @@
-/* Speech to words. Voice.start(onWords, onEnd) returns false when this phone or page has no voice typing. */
+/* Speech to words. Voice.start(language, onWords, onEnd) returns false when this phone or page has no voice typing. */
 (function (root) {
   'use strict';
   let d = null, rec = null, on = false, words = null, end = null, alive = false;
@@ -9,12 +9,12 @@
     d.onState(s => { if (s.state === 'listening') alive = true; if (s.state === 'idle') stopNow(s.reason); });
   }).catch(() => {});
   const SR = root.SpeechRecognition || root.webkitSpeechRecognition;
-  function start(onWords, onEnd) {
+  function start(lang, onWords, onEnd) {
     words = onWords; end = onEnd;
     if (d) { on = true; alive = false; const mine = end; setTimeout(() => { if (on && !alive && end === mine) { Promise.resolve(d.stop()).catch(() => {}); stopNow('no'); } }, 20000); /* never listen in silence */ Promise.resolve(d.start()).catch(() => stopNow('no')); return true; }
     if (root.claude || !SR) return false; /* inside the preview the browser's own voice typing is blocked */
     try {
-      rec = new SR(); rec.lang = 'en-IN'; rec.continuous = true; rec.interimResults = true;
+      rec = new SR(); rec.lang = lang || 'en-IN'; rec.continuous = true; rec.interimResults = true;
       rec.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) words(e.results[i][0].transcript, e.results[i].isFinal); };
       rec.onerror = e => stopNow(/not-allowed|service|capture/.test(e.error) ? 'no' : ''); rec.onend = () => stopNow('');
       on = true; rec.start(); return true;

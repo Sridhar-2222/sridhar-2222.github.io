@@ -8,7 +8,7 @@
   const nav = root.navigator || {}, long = s => (s.length === 4 ? '0000' + s + '-0000-1000-8000-00805f9b34fb' : s), wait = ms => new Promise(r => setTimeout(r, ms));
   /* services seen on low-energy receipt printers; a page may use only the ones it names */
   const BLE = ['18f0', 'ff00', 'ffe0', 'fff0', 'ae30', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2', '49535343-fe7d-4ae5-8fa9-9fafd205e455', '6e400001-b5a3-f393-e0a9-e50e24dcca9e'].map(long), live = {}, cut = {};
-  const ph = root.Phone, can = { net: () => !!ph, bt: () => !!ph, ble: () => !ph && !!nav.bluetooth, spp: () => !ph && !!nav.serial, usb: () => !!(ph || nav.usb), try: () => true };
+  const ph = root.Phone, dk = !!root.ChemistDesk, can = { net: () => !!ph, bt: () => !!ph, ble: () => !ph && !dk && !!nav.bluetooth, spp: () => !ph && !dk && !!nav.serial, usb: () => !dk && !!(ph || nav.usb), try: () => true };
   const no = m => { throw Object.assign(new Error(m), { say: m }); };
   async function parts(b, n, f) { for (let i = 0; i < b.length; i += n) await f(b.slice(i, i + n)); }
   const late = (p, ms) => Promise.race([p, wait(ms).then(() => no('The printer did not answer'))]);

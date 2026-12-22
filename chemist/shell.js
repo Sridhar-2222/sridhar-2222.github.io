@@ -1,5 +1,6 @@
 /* The shared plain screen: sliding menu, middle, one ask box, photo, voice and the correction list.
-   Owner's sequence (22 Dec 2026): tap a menu button on top, its options show in the middle as emoji boxes, he works in the bottom box, the reply shows in the middle. Otherwise the middle stays empty.
+   Owner's sequence (22 Dec 2026): tap a menu button on top, he works in the bottom box, the reply shows in the middle. Otherwise the middle stays empty.
+   Owner, 3:28 PM: photo, upload and file only from the + of the bottom box, voice only from its mic, the same on every page. Boxes in the middle only open a list or a function.
    Each function is a part (part-*.js) that says what to list, how to read words and photos, and how to save.
    All rules are in stock.js and shortage.js. A new design can replace this file and app.css. */
 const App = (() => {
@@ -9,8 +10,8 @@ const App = (() => {
   /* the small picture in front of each option */
   Object.assign(ICON, { doc: 'M7 3h7l4 4v14H7zM14 3v5h4M10 13h4M10 17h4', list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', day: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', add: 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 9v6M9 12h6', held: 'M6 4h12v16l-6-4-6 4z', lock: 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3', two: 'M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4', next: 'M9 6l6 6-6 6', send: 'M12 19V5M6 11l6-6 6 6', ok: 'M5 12.5l4.5 4.5L19 7.5' });
   /* owner, 22 Dec 2026, 11:04 AM: no rows; every function and option is an emoji box, one beside the other and the next ones below */
-  const EMO = { stock: '📦', apk: '📱', getapk: '⬇️', short: '📉', buy: '🛒', sale: '💰', exp: '⏰', slow: '🐌', bill: '🧾', reg: '🔐', acc: '📒', order: '🚚', pat: '🧑‍⚕️', pc: '📥', erp: '🔗', all: '🔲', dord: '🚚', dbill: '🧾', dmoney: '💰', dret: '↩️',
-    'Take photo': '📷', 'Upload photo': '🖼️', 'Photo or PDF': '📄', 'Upload document': '📄', 'Sample photo': '🧪', speak: '🎤', held: '📝', 'See stock': '📋', 'See shortage': '📋', 'See bills': '🧾', 'See sales': '📋',
+  const EMO = { stock: '📦', apk: '📱', desks: '📱', getapk: '⬇️', short: '📉', buy: '🛒', sale: '💰', exp: '⏰', slow: '🐌', bill: '🧾', reg: '🔐', acc: '📒', order: '🚚', pat: '🧑‍⚕️', pc: '📥', erp: '🔗', clr: '✅', cret: '↩️', dback: '📤', newback: '➕', backlist: '📋', dord: '🚚', dbill: '🧾', dmoney: '💰', dret: '↩️',
+    'Take photo': '📷', 'Upload photo': '🖼️', 'Upload file': '📄', held: '📝', 'See stock': '📋', 'See shortage': '📋', 'See bills': '🧾', 'See sales': '📋',
     'x-expired': '⛔', 'x-soon': '⏳', 'x-missing': '❓', 'x-all': '📅', 'x-3': '🕒', 'x-6': '🕕', 'x-12': '🕛', marked: '✅', today: '☀️', month: '📅', dues: '💳', expense: '💸', closeday: '🌙', neworder: '🆕', openorders: '📤', oldorders: '🗂️',
     people: '👥', refills: '🔁', bydate: '📅', bywho: '🏭', notpaid: '💳', missing: '❓', reglist: '📖', 'r-h1': '💊', 'r-x': '🚫', ready: '📄', wrong: '⚠️', compare: '⚖️', entered: '✅',
     coming: '📨', prints: '🕘', prn: '🖨️', photos: '🖼️', tune: '⚙️', printers: '🖨️', test: '🧪', neworders: '🆕', allorders: '📋', other: '🏢', billsent: '📤', due: '💳', allmoney: '📋', toanswer: '📨', allreturns: '📋' };
@@ -21,51 +22,60 @@ const App = (() => {
 
   /* ---------- words: Telugu first, English with one tap ---------- */
   const W = {
-    'Stock Box': 'స్టాక్ బాక్స్', 'Take photo': 'ఫోటో తీయండి', 'Upload photo': 'ఫోటో ఎంచుకోండి', 'Upload document': 'డాక్యుమెంట్ ఎంచుకోండి', 'Sample photo': 'నమూనా ఫోటో', medicine: 'మందు', medicines: 'మందులు', 'Reset sample': 'నమూనా మళ్లీ', 'Type medicine': 'మందు పేరు టైప్ చేయండి',
+    'Stock Box': 'స్టాక్ బాక్స్', 'Take photo': 'ఫోటో తీయండి', 'Upload photo': 'ఫోటో ఎంచుకోండి', 'Upload file': 'ఫైల్ ఎంచుకోండి', medicine: 'మందు', medicines: 'మందులు', 'Reset sample': 'నమూనా మళ్లీ', 'Type medicine': 'మందు పేరు టైప్ చేయండి',
     Speak: 'మాట్లాడండి', Stop: 'ఆపండి', Add: 'కలపండి', 'New count': 'కొత్త లెక్క', Cancel: 'వద్దు', Save: 'సేవ్', 'Save to stock': 'స్టాక్‌లో సేవ్', Medicine: 'మందు పేరు', Strength: 'శక్తి', Pack: 'ప్యాక్', Quantity: 'పరిమాణం', Expiry: 'గడువు తేదీ', Batch: 'బ్యాచ్ నంబర్',
     Check: 'చూడండి', Fill: 'నింపండి', 'Check the purple boxes': 'ఊదా గడులు చూడండి', 'Fill the peach boxes': 'పీచ్ రంగు గడులు నింపండి', Expired: 'గడువు ముగిసింది', 'Expiring soon': 'త్వరలో గడువు', 'No expiry': 'గడువు రాయలేదు', Exp: 'గడువు', 'In stock': 'స్టాక్‌లో',
-    'Leave out': 'తీసేయండి', Remove: 'తొలగించండి', 'Tap again to remove': 'మళ్లీ నొక్కండి', Undo: 'వెనక్కి', 'Reading photo': 'ఫోటో చదువుతోంది', Photo: 'ఫోటో', 'Could not read this photo. Type it here.': 'ఫోటో చదవలేకపోయాను. ఇక్కడ టైప్ చేయండి.', 'photo not read': 'ఫోటో చదవలేదు',
-    saved: 'సేవ్ అయింది', removed: 'తొలగించాను', 'Saved until you close this page': 'ఈ పేజీ మూసే వరకు సేవ్', 'Type the medicine name': 'మందు పేరు టైప్ చేయండి', 'Voice does not work here. Tap the mic on your keyboard and speak': 'ఇక్కడ వాయిస్ పనిచేయదు. కీబోర్డ్‌లో మైక్ నొక్కి మాట్లాడండి', 'Nothing heard. Speak again': 'ఏమీ వినిపించలేదు. మళ్లీ చెప్పండి', Camera: 'కెమెరా', 'Phone camera': 'ఫోన్ కెమెరా', 'The camera does not open here': 'ఇక్కడ కెమెరా తెరుచుకోదు', 'Take the photo with your phone camera, then choose it here': 'ఫోన్ కెమెరాతో ఫోటో తీసి, ఇక్కడ ఎంచుకోండి', 'Sample photo did not open. Try again.': 'ఫోటో తెరవలేదు. మళ్లీ నొక్కండి.',
-    Stock: 'స్టాక్', All: 'అన్నీ', Send: 'పంపండి', 'Photo or file': 'ఫోటో లేదా ఫైల్', Undone: 'వెనక్కి తీసుకున్నాను', 'Not found': 'దొరకలేదు', 'Nothing here yet': 'ఇంకా ఏమీ లేదు', 'Unsaved list': 'సేవ్ చేయని జాబితా', 'Sample stock is back': 'నమూనా స్టాక్ మళ్లీ వచ్చింది', Close: 'మూసేయండి', 'Is this name right?': 'ఈ మందు పేరు సరైనదేనా?', 'How many packs?': 'ఎన్ని ప్యాక్‌లు ఉన్నాయి?', 'What is the MRP?': 'MRP ఎంత?', 'What is the expiry?': 'గడువు ఎప్పటి వరకు?', 'What was the buying price?': 'కొన్న ధర ఎంత?', 'How much money?': 'ఎంత డబ్బు?', 'Is everything right?': 'అన్నీ సరిగ్గా ఉన్నాయా?', Yes: 'అవును', Next: 'తర్వాత', Skip: 'తెలియదు', No: 'కాదు', 'Is this a special drug?': 'ఇది ప్రత్యేక మందా?', "What is the patient's name?": 'రోగి పేరు ఏమిటి?', "Patient's name": 'రోగి పేరు', 'Which doctor wrote it?': 'ఏ డాక్టర్ రాశారు?', "Doctor's name": 'డాక్టర్ పేరు', "What is the doctor's address?": 'డాక్టర్ చిరునామా ఏమిటి?', "Doctor's address": 'డాక్టర్ చిరునామా', Back: 'వెనుకకు', 'Type it in the box below': 'కింద గడిలో టైప్ చేయండి', 'Fill this first': 'ముందు ఇది నింపండి', 'Medicine list did not open. Try again.': 'మందుల జాబితా తెరవలేదు. మళ్లీ నొక్కండి.', Done: 'అయింది', 'All boxes': 'అన్నీ మార్చండి', 'Change name': 'పేరు మార్చండి', 'Add to shortage': 'కొరతలో చేర్చండి', 'added to shortage': 'కొరతలో చేర్చాను', 'Not on the pack': 'ప్యాక్‌పై లేదు', 'What is the strength?': 'శక్తి ఎంత?', 'How many tablets in one pack?': 'ఒక ప్యాక్‌లో ఎన్ని?', 'What is the batch number?': 'బ్యాచ్ నంబర్ ఏమిటి?', Edit: 'మార్చు', 'Use these words': 'ఇది సరైనది', 'Say again': 'మళ్లీ చెప్పండి', 'Sample data': 'నమూనా', 'Reading medicine names': 'మందు పేర్లు చదువుతోంది', 'Checking strength and pack': 'శక్తి, ప్యాక్ చూస్తోంది', 'Reading price and expiry': 'ధర, గడువు చదువుతోంది', 'Preparing your list': 'జాబితా తయారవుతోంది', 'Fill this first': 'ముందు ఇది నింపండి', 'Read aloud': 'చదివి వినిపించు', 'This phone has no Telugu voice': 'ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు', 'Tap a button on top': 'పైన ఒక బటన్ నొక్కండి', tablets: 'మాత్రలు', packs: 'ప్యాక్‌లు', Amount: 'మొత్తం', 'Make photo bigger': 'ఫోటో పెద్దగా', 'Your photo': 'మీ ఫోటో', Less: 'తగ్గించు', More: 'పెంచు', 'List cleared': 'జాబితా తీసేశాను'
+    'Expired medicine cannot be sold': 'గడువు ముగిసిన మందు అమ్మకూడదు', 'Leave out': 'తీసేయండి', Remove: 'తొలగించండి', 'Tap again to remove': 'మళ్లీ నొక్కండి', Undo: 'వెనక్కి', 'Reading photo': 'ఫోటో చదువుతోంది', Photo: 'ఫోటో', 'Could not read this photo. Type it here.': 'ఫోటో చదవలేకపోయాను. ఇక్కడ టైప్ చేయండి.', 'photo not read': 'ఫోటో చదవలేదు',
+    saved: 'సేవ్ అయింది', removed: 'తొలగించాను', 'Saved until you close this page': 'ఈ పేజీ మూసే వరకు సేవ్', 'Type the medicine name': 'మందు పేరు టైప్ చేయండి', 'Voice does not work here. Tap the mic on your keyboard and speak': 'ఇక్కడ వాయిస్ పనిచేయదు. కీబోర్డ్‌లో మైక్ నొక్కి మాట్లాడండి', 'Nothing heard. Speak again': 'ఏమీ వినిపించలేదు. మళ్లీ చెప్పండి', Camera: 'కెమెరా', 'Phone camera': 'ఫోన్ కెమెరా', 'The camera does not open here': 'ఇక్కడ కెమెరా తెరుచుకోదు', 'Take the photo with your phone camera, then choose it here': 'ఫోన్ కెమెరాతో ఫోటో తీసి, ఇక్కడ ఎంచుకోండి', 
+    Stock: 'స్టాక్', All: 'అన్నీ', Send: 'పంపండి', 'Photo or file': 'ఫోటో లేదా ఫైల్', Undone: 'వెనక్కి తీసుకున్నాను', 'Not found': 'దొరకలేదు', 'Nothing here yet': 'ఇంకా ఏమీ లేదు', 'Unsaved list': 'సేవ్ చేయని జాబితా', 'Sample stock is back': 'నమూనా స్టాక్ మళ్లీ వచ్చింది', Close: 'మూసేయండి', 'Is this name right?': 'ఈ మందు పేరు సరైనదేనా?', 'How many packs?': 'ఎన్ని ప్యాక్‌లు ఉన్నాయి?', 'What is the MRP?': 'MRP ఎంత?', 'What is the expiry?': 'గడువు ఎప్పటి వరకు?', 'What was the buying price?': 'కొన్న ధర ఎంత?', 'How much money?': 'ఎంత డబ్బు?', 'Is everything right?': 'అన్నీ సరిగ్గా ఉన్నాయా?', Yes: 'అవును', Next: 'తర్వాత', Skip: 'తెలియదు', No: 'కాదు', 'Is this a special drug?': 'ఇది ప్రత్యేక మందా?', "What is the patient's name?": 'రోగి పేరు ఏమిటి?', "Patient's name": 'రోగి పేరు', 'Which doctor wrote it?': 'ఏ డాక్టర్ రాశారు?', "Doctor's name": 'డాక్టర్ పేరు', "What is the doctor's address?": 'డాక్టర్ చిరునామా ఏమిటి?', "Doctor's address": 'డాక్టర్ చిరునామా', Back: 'వెనుకకు', 'Type it in the box below': 'కింద గడిలో టైప్ చేయండి', 'Fill this first': 'ముందు ఇది నింపండి', 'Medicine list did not open. Try again.': 'మందుల జాబితా తెరవలేదు. మళ్లీ నొక్కండి.', Done: 'అయింది', 'All boxes': 'అన్నీ మార్చండి', 'Change name': 'పేరు మార్చండి', 'Add to shortage': 'కొరతలో చేర్చండి', 'added to shortage': 'కొరతలో చేర్చాను', 'Not on the pack': 'ప్యాక్‌పై లేదు', 'What is the strength?': 'శక్తి ఎంత?', 'How many tablets in one pack?': 'ఒక ప్యాక్‌లో ఎన్ని?', 'What is the batch number?': 'బ్యాచ్ నంబర్ ఏమిటి?', Edit: 'మార్చు', 'Use these words': 'ఇది సరైనది', 'Say again': 'మళ్లీ చెప్పండి', 'Sample data': 'నమూనా', 'Reading medicine names': 'మందు పేర్లు చదువుతోంది', 'Checking strength and pack': 'శక్తి, ప్యాక్ చూస్తోంది', 'Reading price and expiry': 'ధర, గడువు చదువుతోంది', 'Preparing your list': 'జాబితా తయారవుతోంది', 'Fill this first': 'ముందు ఇది నింపండి', 'Read aloud': 'చదివి వినిపించు', 'This phone has no Hindi voice': 'ఈ ఫోన్‌లో హిందీ వాయిస్ లేదు', 'This phone has no Telugu voice': 'ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు', 'Tap a button on top': 'పైన ఒక బటన్ నొక్కండి', tablets: 'మాత్రలు', packs: 'ప్యాక్‌లు', Amount: 'మొత్తం', 'Make photo bigger': 'ఫోటో పెద్దగా', 'Your photo': 'మీ ఫోటో', Less: 'తగ్గించు', More: 'పెంచు', 'List cleared': 'జాబితా తీసేశాను'
   };
   let L = 'te'; try { L = localStorage.getItem('chemist.lang') || 'te'; } catch (e) { }
-  const t = s => (L === 'te' && W[s]) || s;
+  /* The languages. A new one: one line here and its own words file (App.words(words, 'xx')), like hindi.js. dir: 'rtl' turns the screen around */
+  const LANGS = [{ id: 'te', name: 'తెలుగు', voice: 'te-IN' }, { id: 'hi', name: 'हिंदी', voice: 'hi-IN' }, { id: 'en', name: 'EN', voice: 'en-IN' }], DICT = { te: W, hi: {} }, now = () => LANGS.filter(x => x.id === L)[0] || LANGS[0];
+  const t = s => { const w = L === 'en' ? s : DICT[L] && DICT[L][s]; if (!w && window.__miss) window.__miss.add(s); return w || s; }; /* __miss: tests/lang.mjs collects words that have no translation */
+  /* '10 tablets' of a pack, in his language; '10 x 10' and '60 ml' stay */
+  const pk = s => String(s || '').replace(/\b(tablets|capsules|strips)\b/g, w => t(w));
   function lang(l) {
-    L = l; try { localStorage.setItem('chemist.lang', l); } catch (e) { } document.documentElement.lang = l;
+    L = l; try { localStorage.setItem('chemist.lang', l); } catch (e) { } document.documentElement.lang = l; document.documentElement.dir = now().dir || 'ltr';
     document.documentElement.style.setProperty('--check', JSON.stringify(t('Check'))); document.documentElement.style.setProperty('--fill', JSON.stringify(t('Fill')));
-    $('lang').replaceChildren(...[['te', 'తెలుగు'], ['en', 'EN']].map(x => h('span', { class: x[0] === l ? 'now' : null }, x[1]))); $('lang').setAttribute('aria-label', l === 'te' ? 'English' : 'తెలుగు');
+    $('lang').replaceChildren(...LANGS.map(x => h('button', { type: 'button', id: 'lang-' + x.id, class: x.id === l ? 'now' : null, 'aria-pressed': String(x.id === l), lang: x.id, onclick: () => { if (x.id === L) return; lang(x.id); ear(); menu(); if (drafts.length) drawDrafts(); else home(); } }, x.name)));
   }
 
   /* ---------- parts: one for each function in the menu ---------- */
   const PARTS = []; let P = null;
-  let extra = [], drafts = [], meta = null, shots = [], editId = null, busy = 0, tryNo = 0, typed = '', tried = false, full = null, asking = null; /* asking = a question answered in the bottom box; full = the one medicine opened with all its boxes */
+  let extra = [], drafts = [], meta = null, shots = [], editId = null, busy = 0, typed = '', tried = false, full = null, asking = null; /* asking = a question answered in the bottom box; full = the one medicine opened with all its boxes */
   const slot = p => 'chemist.draft.' + p.key;
   function keep() { if (!P) return; const l = drafts.length && !editId ? { drafts, meta } : P.held && { drafts: P.held.drafts, meta: P.held.meta }; try { l ? localStorage.setItem(slot(P), JSON.stringify(l)) : localStorage.removeItem(slot(P)); } catch (e) { } }
-  /* four functions on top and "All", which shows every function as boxes in the middle. Tapping the lit button again makes the screen plain. */
-  let all = false; const TOP = 4;
+  /* The buttons on top. The chemist's page gives groups (menu.js): a button opens its functions as boxes in the middle; a function in no group stands in the last one.
+     Without groups (the distributor's page) each function is a button. Tapping the lit button again makes the screen plain. */
+  let GROUPS = null, grp = null; const part = k => PARTS.filter(p => p.key === k)[0];
+  const groupOf = p => p && GROUPS && (GROUPS.filter(g => g.list.includes(p.key))[0] || GROUPS[GROUPS.length - 1]);
+  const members = g => [...g.list.map(part).filter(Boolean), ...PARTS.filter(p => groupOf(p) === g && !g.list.includes(p.key))];
   function menu() {
     const b = (id, k, title, lit, tap) => h('button', { id, 'aria-current': String(lit), onclick: tap }, emo(k), h('span', {}, t(title)));
-    show($('menu'), PARTS.slice(0, TOP).map(p => b('m-' + p.key, p.key, p.key === 'stock' ? 'Stock' : p.title, p === P, () => (p === P && bare() ? plain() : open(p)))), PARTS.length > TOP && b('m-all', 'all', 'All', all || PARTS.indexOf(P) >= TOP, () => (all ? plain() : every()))); $('menu').className = PARTS.length > TOP ? '' : 'few';
+    show($('menu'), GROUPS ? GROUPS.map(g => b('m-' + g.key, g.key, g.title, grp === g || groupOf(P) === g, () => (grp === g ? plain() : group(g)))) : PARTS.map(p => b('m-' + p.key, p.key, p.title, p === P, () => (p === P && bare() ? plain() : open(p))))); $('menu').className = 'few';
   }
   const bare = () => !$('main').childElementCount;
   const mark = () => { try { if (!history.state) history.pushState({ o: 1 }, ''); } catch (e) { } };
   PARTS.wake = p => { p.resume = () => { const w = p.held; if (!w) return; shots = w.shots || []; meta = w.meta; openDrafts(w.drafts); }; };
-  function open(p) { if (P) park(); all = false; P = p; mark(); menu(); home(); }
-  function plain() { if (P) park(); all = false; P = null; menu(); home(); }
-  function every() { if (P) park(); all = true; P = null; mark(); menu(); home(); }
+  function open(p) { if (P) park(); grp = null; P = p; mark(); menu(); home(); }
+  function plain() { if (P) park(); grp = null; P = null; menu(); home(); }
+  function group(g) { if (P) park(); grp = g; P = null; mark(); menu(); home(); }
+  /* he types or adds a photo before choosing a function: the group's own first job, otherwise stock */
+  function begin() { P = (grp && part(grp.main)) || PARTS[0]; grp = null; menu(); }
 
   /* ---------- the phone's own free voice reads the reply or the question ---------- */
   let aloud = false, words = ''; try { aloud = localStorage.getItem('chemist.aloud') === '1'; } catch (e) { }
-  const voice = () => { try { const l = speechSynthesis.getVoices(), te = /[\u0C00-\u0C7F]/.test(words); return l.filter(v => (te ? /^te/i : /^en[-_]IN/i).test(v.lang))[0] || (te ? null : l.filter(v => /^en/i.test(v.lang))[0]); } catch (e) { return null; } };
-  function speakOut(text) { words = text; if (!aloud || !text) return; const v = voice(); if (!v) { if (speechSynthesis.getVoices().length) toast('This phone has no Telugu voice'); return; } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) { } }
+  const voice = () => { try { const l = speechSynthesis.getVoices(), te = /[\u0C00-\u0C7F]/.test(words), hi = /[\u0900-\u0963]/.test(words); return l.filter(v => (te ? /^te/i : hi ? /^hi/i : /^en[-_]IN/i).test(v.lang))[0] || (te || hi ? null : l.filter(v => /^en/i.test(v.lang))[0]); } catch (e) { return null; } };
+  function speakOut(text) { words = text; if (!aloud || !text) return; const v = voice(); if (!v) { if (speechSynthesis.getVoices().length) toast(L === 'hi' ? 'This phone has no Hindi voice' : 'This phone has no Telugu voice'); return; } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) { } }
   function ear() { const b = $('ear'); if (!('speechSynthesis' in window)) { b.hidden = true; return; } show(b, icon(aloud ? 'on' : 'off')); $('badge').textContent = t('Sample data'); b.setAttribute('aria-pressed', String(aloud)); b.setAttribute('aria-label', t('Read aloud')); }
 
   /* ---------- medicine names, loaded once ---------- */
   let medsP = null;
   const meds = () => medsP || (medsP = new Promise(ok => { const s = h('script', { src: 'meds.js', onload: () => { Stock.setMeds(window.MEDS); ok(); }, onerror: () => { medsP = null; ok(); } }); document.head.append(s); }));
 
-  function toast(text, undo, ms) {
-    clearTimeout(toast.t); show($('toast'), h('span', {}, t(text)), undo && h('button', { onclick: () => { $('toast').hidden = true; undo(); } }, t('Undo')));
+  function toast(text, undo, ms, label) {
+    clearTimeout(toast.t); show($('toast'), h('span', {}, t(text)), undo && h('button', { onclick: () => { $('toast').hidden = true; undo(); } }, t(label || 'Undo')));
     $('toast').hidden = false; toast.t = setTimeout(() => { $('toast').hidden = true; }, ms || (undo ? 9000 : 5000));
   }
   const undoSave = () => { Stock.undo(); reply('Undone'); };
@@ -74,27 +84,28 @@ const App = (() => {
   const see = () => [P.listLabel, () => listView()];
   const held = () => P.held && [t('Unsaved list') + ' (' + P.held.drafts.length + ')', () => { const w = P.held; shots = w.shots || []; meta = w.meta; openDrafts(w.drafts); }, 'held'];
   const pick = a => { $('up').accept = a; $('up').click(); };
-  const ways = () => [['Take photo', takePhoto], P.upLabel ? [P.upLabel, () => pick('image/*,application/pdf')] : ['Upload photo', () => pick('image/*')]];
+  /* what the + opens. A page that takes only photos (P.take) has no file choice */
+  const ways = () => [['Take photo', takePhoto], ['Upload photo', () => pick('image/*')], !(P && P.take) && ['Upload file', () => pick('application/pdf,image/*')]].filter(Boolean);
   /* a half-checked list waits when he goes Back or taps the menu; nothing typed is lost */
   function park() { busy++; camStop(); Voice.drop(); if (drafts.length && !editId) P.held = { drafts, shots, meta }; else freeShots(); full = null; if (asking) { asking = null; typed = ''; } drafts = []; meta = null; shots = []; editId = null; tried = false; }
   /* the plain screen: nothing in the middle, the function's options below */
-  function home() { clear(); show($('main')); dock(P ? (P.options ? P.options() : [held(), P.first && P.first(), ...ways(), !P.mute && ['Speak', () => speak($('mic')), 'speak'], see(), P.last && P.last()]) : []); scrollTo(0, 0); }
+  function home() { clear(); show($('main')); dock(P ? (P.options ? P.options() : [held(), P.first && P.first(), see(), P.last && P.last()]) : []); scrollTo(0, 0); }
   function clear() { camStop(); full = null; if (asking) { asking = null; typed = ''; } try { speechSynthesis.cancel(); } catch (e) { } if (drafts.length || editId) { drafts = []; editId = null; freeShots(); } meta = null; tried = false; $('toast').hidden = true; if (P) keep(); }
   /* a reply in the middle, with the next choices below */
-  function reply(text, next, asked) { clear(); show($('main'), asked && h('div', { class: 'me' }, asked), h('div', { class: 'say', id: 'reply' }, [].concat(text).map(x => (x && x.nodeType ? x : h('p', {}, t(x)))))); dock(next || [see(), ...ways()]); scrollTo(0, 0); speakOut($('reply').textContent); }
+  function reply(text, next, asked) { clear(); show($('main'), asked && h('div', { class: 'me' }, asked), h('div', { class: 'say', id: 'reply' }, [].concat(text).map(x => (x && x.nodeType ? x : h('p', {}, t(x)))))); dock(next || [see()]); scrollTo(0, 0); speakOut($('reply').textContent); }
   function listView(q, asked) {
     clear(); const items = P.items(q || ''), unit = P.unit || ['medicine', 'medicines'];
-    if (!items.length) { reply(q ? 'Not found' : 'Nothing here yet', [...ways()], asked); return; }
+    if (!items.length) { reply(q ? 'Not found' : 'Nothing here yet', [], asked); return; }
     show($('main'), asked && h('div', { class: 'me' }, asked), h('div', { class: 'count' }, h('span', {}, items.length + ' ' + t(unit[items.length === 1 ? 0 : 1])), P.tool && P.tool()),
       items.slice(0, 300).map(x => { if (P.draw) return P.draw(x, () => edit(x.id)); const r = P.row(x); return h('button', { class: 'item' + (r.none ? ' none' : ''), 'data-id': x.id, onclick: () => (P.open ? P.open(x) : P.view ? look(x.id) : edit(x.id)) }, h('span', {}, h('b', {}, r.name || x.name), r.lines.map(l => h('small', {}, l))), h('span', { class: 'n' }, r.n)); }));
-    dock([...ways(), ...(P.more && !q ? P.more() : []), ['Close', home, 'close']]); scrollTo(0, 0);
+    dock([...(P.more && !q ? P.more() : []), ['Close', home, 'close']]); scrollTo(0, 0);
   }
   /* any middle and bottom, for functions that are choices and not entry */
   function screen(mid, opts, main) { clear(); try { if (!history.state || !history.state.s) history.pushState({ s: 1 }, ''); } catch (e) { } show($('main'), mid); dock(opts, main && [yes(main[2], main[0], main[1])]); scrollTo(0, 0); }
   /* one medicine of the stock, as a row */
   function stockRow(x, tap) {
     const st = Stock.state(x.exp), chip = { expired: ['chip expired', 'Expired'], soon: ['chip', 'Expiring soon'], none: ['chip', 'No expiry'] }[st];
-    return h(tap ? 'button' : 'div', { class: 'item' + (Stock.units(x) ? '' : ' none'), 'data-id': x.id, onclick: tap }, h('span', {}, h('b', {}, x.name), h('small', {}, [x.strength, x.pack, x.mrp !== '' && rs(x.mrp), x.off && '-' + x.off + '%'].filter(Boolean).join(' · ')), h('small', {}, x.exp ? t('Exp') + ' ' + Stock.showExp(x.exp) + ' ' : '', chip && h('span', { class: chip[0] }, t(chip[1])))),
+    return h(tap ? 'button' : 'div', { class: 'item' + (Stock.units(x) ? '' : ' none'), 'data-id': x.id, onclick: tap }, h('span', {}, h('b', {}, x.name), h('small', {}, [x.strength, pk(x.pack), x.mrp !== '' && rs(x.mrp), x.off && '-' + x.off + '%'].filter(Boolean).join(' · ')), h('small', {}, x.exp ? t('Exp') + ' ' + Stock.showExp(x.exp) + ' ' : '', chip && h('span', { class: chip[0] }, t(chip[1])))),
       h('span', { class: 'n' }, String(x.qty), x.loose ? h('small', {}, '+ ' + x.loose + ' ' + t('tablets')) : ''));
   }
   /* a saved record, only to read */
@@ -115,35 +126,51 @@ const App = (() => {
     }
     draw();
   }
+  /* He may say or type the words of a button instead of tapping it: any button he can see, or the name of a function in any of the languages */
+  const alike = s => Stock.norm(Say.nums(s)).replace(/^(open|show)/, '');
+  function tapped(said) {
+    const w = alike(said); if (!w) return false;
+    const b = [...document.querySelectorAll('#dock .opt,#boxes .opt,#prboxes .opt,.pair button')].filter(e => { const s = e.querySelector('span:not(.e)') || e; return e.offsetParent && alike(s.textContent) === w; })[0]; if (b) { typed = ''; $('say').value = ''; b.click(); return true; }
+    if (drafts.length) return false; const is = s => [s, ...Object.values(DICT).map(d => d[s])].some(x => x && alike(x) === w);
+    const g = GROUPS && GROUPS.filter(x => is(x.title))[0], p = PARTS.filter(x => is(x.title) || (x.listLabel && is(x.listLabel)))[0]; if (!g && !p) return false; typed = ''; g ? group(g) : open(p); if (!g && !is(p.title)) listView(); return true;
+  }
+  /* a tap anywhere else, or Escape, closes the + menu */
+  let shutUps = () => { };
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#ups,#plus')) shutUps(); }); document.addEventListener('keydown', e => { if (e.key === 'Escape') shutUps(); });
   /* always there: + for photo or file, the words, the mic; while checking a list, what he types joins the list */
   function dock(options, main) {
-    if (options) extra = [options, main]; const [opts, big] = extra; let plus = false;
+    if (options) extra = [options, main]; const [opts, big] = extra;
     const inp = h('input', { id: 'say', type: 'text', inputmode: asking && asking.num ? 'decimal' : null, placeholder: t(asking ? asking.hint : P && P.ask ? P.ask : 'Type medicine'), autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'go', 'aria-label': t(asking ? asking.hint : 'Type medicine') });
     const mic = h('button', { type: 'button', id: 'mic', 'aria-label': t('Speak'), onclick: e => speak(e.currentTarget) }, icon('mic')), go = h('button', { id: 'go', class: 'go', 'aria-label': t('Send') }, icon('send')), chips = h('div', { id: 'opts' }), title = h('p', { id: 'name' });
     let rows = false; /* plain middle: the function's options stand in the middle as emoji boxes; otherwise they are small buttons in the bottom box */
     const chip = o => h('button', { type: 'button', id: o[2] || null, class: 'opt' + (o[2] === 'held' ? ' held' : ''), onclick: o[1] }, rows && emo(EMO[o[2]] ? o[2] : o[0]), h('span', {}, t(o[0])));
     const paint = () => {
-      const every = all && !P && !plus, l0 = (opts || []).filter(Boolean), lone = big && l0.length === 1; rows = plus || (!big && !asking && bare());
-      const l = plus ? [['Take photo', takePhoto], ['Upload photo', () => pick('image/*')], ['Upload document', () => pick('application/pdf')], ['Sample photo', samplePhoto]] : lone ? [] : l0;
-      const made = every ? PARTS.map(p => h('button', { type: 'button', id: 'a-' + p.key, class: 'opt', onclick: () => open(p) }, emo(p.key), h('span', {}, t(p.title)))) : l.map(chip), mid = rows && bare();
+      const every = grp && !P, l0 = (opts || []).filter(Boolean), lone = big && l0.length === 1; rows = !big && !asking && bare();
+      const l = lone ? [] : l0;
+      const made = every ? members(grp).map(p => h('button', { type: 'button', id: 'a-' + p.key, class: 'opt', onclick: () => open(p) }, emo(p.key), h('span', {}, t(p.title)))) : l.map(chip), mid = rows && bare();
       show(title, P && emo(P.key), P && t(P.title)); title.hidden = !mid || !P || !l.length;
-      show($('boxes'), mid && made.length > 0 && [title, h('div', { class: 'boxes' + (every ? ' all' : '') }, made)]); show(chips, mid ? [] : made); chips.hidden = mid || !made.length; chips.className = rows ? 'boxes four' : '';
+      show($('boxes'), mid && made.length > 0 && [title, h('div', { class: 'boxes' + (every && made.length > 6 ? ' all' : '') }, made)]); show(chips, mid ? [] : made); chips.hidden = mid || !made.length; 
       if (lone && pair.childNodes.length === 1) pair.prepend(chip(l0[0]));
     };
     const face = () => { go.hidden = !inp.value.trim(); };
+    /* the hint is made a little smaller when it does not fit, so that its end is never cut */
+    queueMicrotask(() => { if (!inp.isConnected || !inp.placeholder) return; const m = h('span', { class: 'hint' }, inp.placeholder), c = getComputedStyle(inp); inp.parentNode.append(m); const w = m.getBoundingClientRect().width; m.remove(); inp.style.setProperty('--fit', Math.max(.68, Math.min(1, (inp.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - 3) / w)).toFixed(3)); });
     inp.value = typed; inp.addEventListener('input', () => { typed = inp.value; face(); });
     const send = async e => {
       e.preventDefault(); if (Voice.on) { Voice.drop(); mic.classList.remove('on'); } const said = inp.value.trim(); if (!said) { inp.focus(); return; }
-      if (asking) { asking.answer(said); return; }
-      if (!P) { P = PARTS[0]; all = false; menu(); }
-      const mine = P; await meds(); if (P !== mine) return; if (P.words) { typed = ''; P.words(said); return; } if (P.typed) { typed = ''; const x = Stock.fromText(said)[0]; P.typed(Stock.list(said).length || !x ? said : x.name, said); return; } const d = P.fromText(said); if (!d.length) { toast('Type the medicine name'); return; }
+      if (asking) { asking.answer(asking.num ? Say.nums(said).trim() : said); return; }
+      if (tapped(said)) return;
+      if (!P) begin();
+      const mine = P; await meds(); if (P !== mine) return; if (P.words) { typed = ''; const en = Say.en(said), who = Stock.norm(said), known = ['sales', 'orders', 'buys', 'refills'].some(k => Stock.book(k).some(x => Stock.norm(x.who).includes(who))); P.words(Say.hit && !known ? en : Say.nums(said)); return; } if (P.typed) { typed = ''; const x = Stock.fromText(said)[0], w = Say.en(said); P.typed(Stock.list(w).length || !x ? w : x.name, said); return; } const d = P.fromText(said); if (!d.length) { toast('Type the medicine name'); return; }
       typed = ''; inp.value = ''; face(); inp.blur();
       if (drafts.length && !editId) { openDrafts(drafts.filter(x => x.name || x.exp).concat(d), '', true); return; }
-      if (P.answer && !P.held && P.answer(d, said)) return;
+      if (P.answer && !P.held && P.answer(d, Say.en(said))) return;
       freeShots(); editId = null; drafts = []; if (P.held) meta = P.held.meta; openDrafts(P.held ? P.held.drafts.concat(d) : d);
     };
-    const add = h('button', { type: 'button', id: 'plus', 'aria-label': t('Photo or file'), 'aria-expanded': 'false', onclick: () => { if (!P) { P = PARTS[0]; all = false; menu(); } plus = !plus; add.setAttribute('aria-expanded', String(plus)); add.classList.toggle('on', plus); paint(); } }, icon('plus'));
-    const pair = h('div', { class: 'pair' }, big); show($('dock'), chips, big && pair, h('form', { class: 'pill', onsubmit: send }, add, inp, mic, go)); paint(); face();
+    const add = h('button', { type: 'button', id: 'plus', 'aria-label': t('Photo or file'), 'aria-expanded': 'false', 'aria-haspopup': 'menu', onclick: () => ups(add.getAttribute('aria-expanded') !== 'true') }, icon('plus'));
+    const menuUp = h('div', { id: 'ups', hidden: true }), ups = on => { add.setAttribute('aria-expanded', String(on)); add.classList.toggle('on', on); menuUp.hidden = !on; if (on) show(menuUp, ways().map(o => h('button', { type: 'button', onclick: () => { ups(false); if (!P) begin(); o[1](); } }, emo(o[0]), h('span', {}, t(o[0]))))); };
+    shutUps = () => ups(false);
+    const pair = h('div', { class: 'pair' }, big); show($('dock'), chips, big && pair, h('div', { class: 'askbox' }, menuUp, h('form', { class: 'pill', onsubmit: send }, add, inp, mic, go))); paint(); face();
   }
 
   /* ---------- voice ---------- */
@@ -152,7 +179,7 @@ const App = (() => {
     let done = inp.value ? inp.value.trim() + ' ' : '';
     const noVoice = () => { inp.focus(); toast('Voice does not work here. Tap the mic on your keyboard and speak', null, 9000); };
     const off = why => { btn.classList.remove('on'); btn.setAttribute('aria-label', t('Speak')); typed = inp.value.trim(); if (why === 'no') noVoice(); else if (!typed && why !== 'hidden') toast('Nothing heard. Speak again'); else if (typed && inp.isConnected) { $('go').hidden = false; const c = $('opts'); c.hidden = false; show(c, h('button', { class: 'opt', id: 'use', onclick: () => inp.form.requestSubmit() }, t('Use these words')), h('button', { class: 'opt', onclick: () => { inp.value = typed = ''; dock(); } }, t('Say again'))); } };
-    const ok = Voice.start((heard, final) => { inp.value = done + heard; if (final) done += heard.trim() + ' '; typed = inp.value; }, off);
+    const ok = Voice.start(now().voice, (heard, final) => { inp.value = done + heard; if (final) done += heard.trim() + ' '; typed = inp.value; }, off);
     if (ok) { btn.classList.add('on'); btn.setAttribute('aria-label', t('Stop')); } else noVoice();
   }
 
@@ -163,7 +190,7 @@ const App = (() => {
   function camStop() { camTurn++; if (cam) { cam.getTracks().forEach(k => k.stop()); cam = null; } }
   const camBack = kept => () => { const w = kept && held(); if (w) w[1](); else home(); };
   async function takePhoto() {
-    if (!P) { P = PARTS[0]; all = false; menu(); } const md = navigator.mediaDevices, kept = drafts.length > 0 && !editId, turn = ++camTurn; if (camShut || !md || !md.getUserMedia) { noCam(kept); return; }
+    if (!P) begin(); const md = navigator.mediaDevices, kept = drafts.length > 0 && !editId, turn = ++camTurn; if (camShut || !md || !md.getUserMedia) { noCam(kept); return; }
     let s; try { s = await md.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } }); }
     catch (e) { if (turn !== camTurn) return; camShut = /NotAllowed|Security|NotFound/.test(e && e.name); noCam(kept); return; }
     if (turn !== camTurn) { s.getTracks().forEach(k => k.stop()); return; }
@@ -184,11 +211,8 @@ const App = (() => {
 
   /* ---------- photos ---------- */
   function freeShots() { shots.forEach(s => s.blob && URL.revokeObjectURL(s.url)); shots = []; }
-  async function samplePhoto() {
-    const s = (P.samples || ['strip', 'box', 'list']), f = s[tryNo++ % s.length]; try { const r = await fetch('samples/' + (/\./.test(f) ? f : f + '.jpg')); if (!r.ok) throw 0; const b = await r.blob(); photos([/pdf$/.test(f) ? new Blob([b], { type: 'application/pdf' }) : b]); } catch (e) { toast('Sample photo did not open. Try again.'); }
-  }
   async function photos(files) {
-    files = [...files].filter(Boolean).slice(0, P && P.take ? 60 : 20); if (!files.length) return; camStop(); if (P && P.take) { P.take(files); return; } if (asking) { asking = null; typed = ''; } if (!P) { P = PARTS[0]; all = false; menu(); }
+    files = [...files].filter(Boolean).slice(0, P && P.take ? 60 : 20); if (!files.length) return; camStop(); if (P && P.take) { P.take(files); return; } if (asking) { asking = null; typed = ''; } if (!P) begin();
     const waiting = drafts.length && !editId ? drafts : P.held && P.held.drafts, wasMeta = drafts.length && !editId ? meta : P.held && P.held.meta, run = ++busy; if (waiting) P.held = { drafts: waiting, meta: wasMeta }; drafts = []; editId = null; freeShots(); shots = files.map(f => ({ url: URL.createObjectURL(f), blob: true }));
     const img = h('img', { alt: t('Your photo') }), bar = h('i'), txt = h('span'), stage = h('small');
     show($('main'), h('div', { class: 'wait' }, img, h('div', { class: 'bar' }, bar), stage, txt));
@@ -211,8 +235,8 @@ const App = (() => {
 
   /* ---------- the correction list ---------- */
   function openDrafts(list, msg, end) { $('toast').hidden = true; P.held = null; if (P.head && !meta && !editId) meta = Object.assign({ ask: {} }, P.blankHead); if (!drafts.length) try { history.pushState({ check: 1 }, ''); } catch (e) { } drafts = list; tried = false; full = null; if (P.auto && !editId) drafts.forEach(d => { if (d.name) P.auto(d, '', drafts); }); drawDrafts(msg); keep(); $('main').focus({ preventScroll: true }); scrollTo(0, end ? document.body.scrollHeight : 0); }
-  function cancel() { const d = drafts, m = meta, was = editId; if (!was && d.some(x => x.name)) reply('List cleared', [['Undo', () => { meta = m; openDrafts(d); }, 'undo'], ...ways(), see()]); else if (was && !P.view) listView(); else home(); }
-  window.addEventListener('popstate', () => { if (drafts.length) park(); else if (bare()) { plain(); return; } home(); });
+  function cancel() { const d = drafts, m = meta, was = editId; if (!was && d.some(x => x.name)) reply('List cleared', [['Undo', () => { meta = m; openDrafts(d); }, 'undo'], see()]); else if (was && !P.view) listView(); else home(); }
+  window.addEventListener('popstate', () => { if (drafts.length) park(); else if (bare()) { if (P && GROUPS) group(groupOf(P)); else plain(); return; } home(); });
   function edit(id) { const x = P.get(id); if (!x) return; park(); editId = id; const held = P.held; openDrafts([Object.assign({}, x, { ask: {} })]); P.held = held; keep(); }
   /* the bill's own details, above its medicines */
   function headCard() {
@@ -232,7 +256,7 @@ const App = (() => {
   const empty = v => v === '' || v == null || Number.isNaN(v);
   const steps = () => P.steps || ['name', 'qty'], may = k => ['strength', 'pack', 'batch', 'rate', 'free', 'exp'].includes(k); /* may = can be missing on a pack */
   function nextAsk() { for (let i = 0; i < drafts.length; i++) for (const k of steps()) { const d = drafts[i]; if (!(d.skip && d.skip[k]) && (d.ask[k] || empty(d[k]))) return { i, k }; } return null; }
-  const facts = d => [d.strength, d.pack, !empty(d.mrp) && 'MRP ' + rs(d.mrp), d.exp && /^\d{4}-/.test(d.exp) && t('Exp') + ' ' + Stock.showExp(d.exp), !empty(d.amount) && rs(d.amount)].filter(Boolean).join(' · ');
+  const facts = d => [d.strength, pk(d.pack), !empty(d.mrp) && 'MRP ' + rs(d.mrp), d.exp && /^\d{4}-/.test(d.exp) && t('Exp') + ' ' + Stock.showExp(d.exp), !empty(d.amount) && rs(d.amount)].filter(Boolean).join(' · ');
   const pics = () => shots.length > 0 && h('div', { class: 'shots' }, shots.map(s => h('button', { 'aria-label': t('Make photo bigger'), onclick: e => e.currentTarget.classList.toggle('big') }, h('img', { src: s.url, alt: t('Your photo') }))));
   const yes = (id, text, fn) => h('button', { class: 'main', id, onclick: fn }, t(text));
   function drawDrafts(msg) {
@@ -327,7 +351,7 @@ const App = (() => {
     if (P.done) { P.done(r); return; }
     const n = drafts.length, nm = drafts[0].name, id = r.ids[0], w = [(n > 1 ? n + ' ' + t('medicines') : nm) + ' ' + t('saved')];
     if (P.after) w.push(...[].concat(P.after(r))); w.push(day(Sale.today()) + ' · ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })); if (!r.kept) w.push('Saved until you close this page');
-    reply(w, [['Undo', undoSave, 'undo'], see(), ...ways()]);
+    reply(w, [['Undo', undoSave, 'undo'], see()]);
   }
 
   /* small phone with the keyboard open: only the question, its box and Next stay */
@@ -340,7 +364,7 @@ const App = (() => {
     PARTS.forEach(p => { try { const d = JSON.parse(localStorage.getItem(slot(p)) || 'null'); if (d && Array.isArray(d.drafts) && d.drafts.length) p.held = { meta: d.meta, drafts: d.drafts.map(x => Object.assign(Stock.blank(), x)) }; } catch (e) { } });
     ear(); $('ear').onclick = () => { aloud = !aloud; try { localStorage.setItem('chemist.aloud', aloud ? '1' : '0'); } catch (e) { } ear(); if (aloud) { const q = $('q') || $('reply'); speakOut(q ? q.textContent : t(P ? P.title : 'Tap a button on top')); } else try { speechSynthesis.cancel(); } catch (e) { } };
     try { speechSynthesis.getVoices(); } catch (e) { }
-    lang(L); $('lang').onclick = () => { lang(L === 'te' ? 'en' : 'te'); ear(); menu(); if (drafts.length) drawDrafts(); else home(); };
+    lang(L); 
     /* saved in another window of this app: read it again, so that nothing is overwritten and the screen is right */
     addEventListener('storage', e => { if (e.key && e.key !== 'chemist.stock.v1') return; Stock.reload(); if (!P || drafts.length || editId || asking || busyNow()) return; if (P.again) P.again(); });
     P = null; const wait = PARTS.filter(p => p.held); menu(); if (wait.length) { P = wait[0]; menu(); } home();
@@ -348,5 +372,5 @@ const App = (() => {
   }
   /* go to another function; with a list already filled if there is one */
   function go(key, list, head) { open(PARTS.filter(p => p.key === key)[0]); if (list) { meta = head ? Object.assign({ ask: {} }, P.blankHead, head) : null; openDrafts(P.held ? P.held.drafts.concat(list) : list); } }
-  return { opener: {}, takePhoto, pick, words: w => Object.assign(W, w), go, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, ways, see, undoSave };
+  return { opener: {}, takePhoto, pick, words: (w, l) => { DICT[l || 'te'] = Object.assign(DICT[l || 'te'] || {}, w); }, dict: DICT, pk, groups: g => { GROUPS = g; g.forEach(x => { EMO[x.key] = x.emo; }); }, groupOf: k => GROUPS && groupOf(part(k)).key, go, plus: () => { const b = $('plus'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, see, undoSave };
 })();

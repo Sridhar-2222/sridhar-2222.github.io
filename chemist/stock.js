@@ -10,7 +10,8 @@
 
   /* ---------- medicine list ---------- */
   let generic = new Set(), M = null, exact = new Map(), base = new Map(), byLen = new Map();
-  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  /* letters and numbers of every language count: a customer's name written in Telugu must not become empty */
+  const norm = s => { s = String(s || '').toLowerCase(); return /[^\x00-\x7F]/.test(s) ? s.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]/gu, '') : s.replace(/[^a-z0-9]/g, ''); };
   const STOP = new Set(('tablet tablets tab tabs capsule capsules cap caps syrup strip strips each contains store dosage warning schedule physician directed keep children protect light moisture ' +
     'date price limited ltd pvt pharma pharmaceuticals laboratories labs india indian made manufactured marketed mfg mfd exp expiry batch mrp incl inclusive taxes all sold retail prescription registered ' +
     'medical practitioner only not reach cool dry place below temperature colour color coated film uncoated composition excipients paracetamol tax invoice total amount rate qty quantity pack item name product ' +
@@ -84,7 +85,7 @@
   const banned = name => { const i = M && exact.get(norm(name)); return i != null && M.b[i][4] === 1; }; /* on an official list of banned mixtures */
   const known = name => !!M && exact.get(norm(name)) !== undefined;
   function suggest(q, max) {
-    q = norm(q); if (!M || q.length < 2) return [];
+    if (root.Say && root.Say.indic(q)) q = root.Say.en(q); q = norm(q); if (!M || q.length < 2) return [];
     const a = [], b = [], seen = new Set();
     for (let i = 0; i < M.b.length; i++) {
       const n = norm(M.b[i][0]), at = n.indexOf(q); if (at < 0 || seen.has(n)) continue;
@@ -182,7 +183,7 @@
   }
   const FIELDWORD = /^(m\.?r\.?p|rate|ptr|free|purchase|cost|rs|₹|price|exp|expiry|expires|expiring|qty|quantity|batch|b\.?no|strips?|packs?|pack|pcs|boxes|bottles?|of|rupees|tablets?|tabs?|capsules?|\d)/i;
   function fromText(raw) {
-    const out = [];
+    const out = []; if (root.Say && root.Say.indic(raw)) raw = root.Say.en(raw);
     digits(String(raw)).split(/\n|;/).forEach(line => {
       let segs = [];
       line.split(/,(?!\d{3}\b)|\band\b|\.\s+(?=[a-z])/i).map(s => s.trim()).filter(Boolean).forEach(s => {

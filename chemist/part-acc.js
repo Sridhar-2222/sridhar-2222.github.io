@@ -46,12 +46,13 @@
   }
   const GS = g => ({ sent: 'Waiting for the answer', agreed: 'Accepted', refused: 'Not accepted', done: 'Kept for the next bill' })[g.state];
   /* goods returned to a distributor: his answer changes the due only when the chemist taps it */
-  function sentBack(id) {
-    const g = Dist.ret(id), can = Dist.canUse(g), end = (w, r) => { if (r.ok) done(g.name + ': ' + w, r); else sentBack(id); };
+  function sentBack(id, from) {
+    const g = Dist.ret(id), can = Dist.canUse(g), end = (w, r) => { if (r.ok) done(g.name + ': ' + w, r); else sentBack(id, from); };
     screen([h('p', { class: 'q', id: 'q' }, g.name), row('', g.who, [g.no, day(g.date), App.amount(g.units, Stock.per(g)), g.batch].filter(Boolean).join(' · '), g.amount ? rs(g.amount) : g.value ? rs(g.value) : ''), h('div', { class: 'say' }, h('p', {}, t(GS(g)) + (g.why ? ': ' + t(g.why) : '')), g.state === 'agreed' && !can ? h('p', {}, t('Nothing is due now. It is kept for the next bill.')) : null)],
-      [['Back', dues, 'back'], g.state === 'refused' && ['Discard', () => end(t('Discard'), Dist.goods(id, 'thrown')), 'throw'], (g.state === 'refused' || g.state === 'sent') && ['Put back in stock', () => end(t('Back in stock'), Dist.goods(id, 'stock')), 'putback']],
+      [['Back', from || dues, 'back'], g.state === 'refused' && ['Discard', () => end(t('Discard'), Dist.goods(id, 'thrown')), 'throw'], (g.state === 'refused' || g.state === 'sent') && ['Put back in stock', () => end(t('Back in stock'), Dist.goods(id, 'stock')), 'putback']],
       g.state === 'agreed' || (g.state === 'done' && can > 0) ? [can > 0 ? t('Take off the due') + ' ' + rs(can) : 'Keep for the next bill', () => { const r = Dist.useCredit(id); end(can > 0 ? rs(can) + ' ' + t('taken off the due') : t('Kept for the next bill'), r); }, 'usecredit'] : null);
   }
+  App.sentBack = sentBack; App.backState = GS;
   function dues() { const back = Dist.open();
     const part = (kind, title) => { const l = Acc.due(kind); return [h('div', { class: 'count' }, h('span', {}, t(title)), h('b', {}, rs(Acc.owed(kind)))), l.length ? l.map(d => row('', d.who || t(kind === 'in' ? 'Customer' : 'Distributor'), [d.no, day(d.date), d.left < d.total && t('of') + ' ' + rs(d.total)].filter(Boolean).join(' · '), rs(d.left), () => settle(kind, d))) : h('div', { class: 'say' }, t('Nothing here'))]; };
     screen([part('in', 'To receive'), part('out', 'To pay to distributors'), back.length ? [h('div', { class: 'count' }, h('span', {}, t('Returned to distributors') + ' · ' + back.length)), back.map(g => row('', g.name, [g.who, g.no, t(GS(g))].join(' · '), g.amount ? rs(Dist.left(g) || g.amount) : '', () => sentBack(g.id)))] : null], opts().filter(o => o[2] !== 'dues'));

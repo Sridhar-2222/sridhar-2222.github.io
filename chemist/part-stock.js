@@ -1,6 +1,6 @@
 /* Function 1: Stock Box */
 {
-  const { h, t, rs, choice, reply, listView, openDrafts, ways, see, undoSave } = App;
+  const { h, t, rs, choice, reply, listView, openDrafts, see, undoSave } = App;
   const have = x => x.qty + (x.loose ? ' + ' + x.loose + ' ' + t('tablets') : '');
   App.part({
     key: 'stock', title: 'Stock Box', color: 'mint', saveLabel: 'Save to stock', listLabel: 'See stock',
@@ -14,7 +14,7 @@
     answer(d, said) {
       if (d.length !== 1 || ['qty', 'mrp', 'exp'].some(k => d[0][k] !== '')) return false;
       const q = Stock.list(said).length ? said : d[0].name; if (Stock.list(q).length) { listView(q, said); return true; }
-      reply(d[0].name + ': ' + t('Not in stock'), [['Add to stock', () => openDrafts(d), 'add'], ...ways()], said); return true;
+      reply(d[0].name + ': ' + t('Not in stock'), [['Add to stock', () => openDrafts(d), 'add']], said); return true;
     },
     after: r => (r.ids.length === 1 ? t('In stock') + ': ' + have(Stock.get(r.ids[0])) : []),
     foot(d, editing, again) { const x = !editing && Stock.same(d); return x ? [h('span', {}, t('In stock') + ': ' + have(x)), choice([['add', 'Add'], ['set', 'New count']], d.how || 'add', v => { d.how = v; again(); })] : null; }

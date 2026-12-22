@@ -25,7 +25,7 @@
   }
   /* ---- printers the person added. Without one, the phone's own print screen is used ---- */
   const LIST = 'chemist.printers', USE = 'chemist.printer';
-  const printers = () => { try { const l = JSON.parse(store.get(LIST) || '[]'); return Array.isArray(l) ? l.filter(x => x && x.id && SIZES[x.paper] && SIZES[x.paper].dots) : []; } catch (e) { return []; } };
+  const printers = () => { try { const l = JSON.parse(store.get(LIST) || '[]'); return Array.isArray(l) ? l.filter(x => x && x.id && SIZES[x.paper] && (SIZES[x.paper].dots || x.way === 'desk')) : []; } catch (e) { return []; } };
   const chosen = () => printers().filter(x => x.id === store.get(USE))[0] || null;
   const choose = id => { store.set(USE, id || ''); return chosen(); };
   function keep(p) { const l = printers(), old = l.filter(x => (p.id ? x.id === p.id : x.way === p.way && (p.addr ? x.addr === p.addr : x.name === p.name)))[0], n = Object.assign({ id: 'W' + (l.reduce((a, x) => Math.max(a, +x.id.slice(1)), 0) + 1) }, old, p, old ? { id: old.id } : {}); store.set(LIST, JSON.stringify(old ? l.map(x => (x === old ? n : x)) : l.concat(n))); choose(n.id); return n; }

@@ -7,7 +7,7 @@
   --line:rgba(167,243,208,.26);--line2:rgba(167,243,208,.14);--shine:inset 0 1px 0 rgba(255,255,255,.2);--safe:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;min-width:0}
 html{min-height:100%;scroll-padding:90px 0 200px;background:var(--bg-c)}
-body{margin:0;min-height:100dvh;display:flex;flex-direction:column;font:16px/1.45 Inter,'Noto Sans Telugu',system-ui,sans-serif;color:var(--ink);overflow-x:clip;
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;font:16px/1.45 Inter,'Noto Sans Telugu','Noto Sans Devanagari',system-ui,sans-serif;color:var(--ink);overflow-x:clip;
   background:radial-gradient(120% 60% at 12% 8%,rgba(16,185,129,.26),transparent 60%),radial-gradient(90% 50% at 100% 78%,rgba(45,212,191,.14),transparent 60%),linear-gradient(165deg,var(--bg-a),var(--bg-b) 45%,var(--bg-c)) fixed}
 body>*{width:100%;max-width:720px;margin-inline:auto}
 button,input{font:inherit;color:inherit}
@@ -141,7 +141,7 @@ main{flex:1;padding:12px 16px 20px;display:flex;flex-direction:column;gap:12px}
 .paper .void{color:#B00020;font-weight:700;letter-spacing:.08em}.paper dl .back dt small{display:block;font-size:13px}
 
 /* Gemini, 22 Dec 10:52 AM: with nothing asked, only the menu, the language button and the bottom box stay */
-#side #lang{width:auto;display:flex;gap:2px;padding:0 5px;border-radius:99px;margin-left:auto}#lang span{padding:7px 11px;border-radius:99px;color:var(--soft)}#lang .now{background:var(--mint);color:var(--dark)}
+#side #lang{display:flex;gap:0;margin-inline-start:auto}#lang button{width:auto;min-width:44px;height:auto;min-height:44px;border:0;background:none;padding:6px 8px;border-radius:99px;font-size:14px;font-weight:600;color:var(--soft);white-space:nowrap}#lang button.now{color:var(--dark)}#lang button.now{background:var(--mint);color:var(--dark)}
 #badge{margin-right:0}body:has(main:empty) #badge,body:has(main:empty) #ear{display:none}
 
 /* owner, 22 Dec 11:04 AM: no rows. Emoji boxes, one beside the other and the next ones below; four functions and All on top */
@@ -154,7 +154,7 @@ main:empty{flex:0;padding:0}#boxes{display:none}main:empty+#boxes{flex:1;display
 .boxes{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .boxes .opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:112px;padding:10px 6px;border-radius:22px;font-size:17px;line-height:1.25;text-align:center;overflow-wrap:anywhere;background:var(--glass);box-shadow:var(--shine),0 8px 22px rgba(0,0,0,.18)}
 .boxes .e{font-size:40px}.boxes.all{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.boxes.all .opt{min-height:74px;font-size:14px;line-height:1.15;gap:4px;padding:4px 3px;border-radius:18px}.boxes.all .e{font-size:27px}#boxes:has(.all){padding-block:4px}
-#opts.boxes.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible!important;margin:0!important;padding:4px!important;-webkit-mask:none!important;mask:none!important}.boxes.four .opt{min-height:88px;font-size:13px;gap:5px;padding:6px 2px;border-radius:16px;box-shadow:none}.boxes.four .e{font-size:28px}#opts[hidden]{display:none!important}
+#opts[hidden]{display:none!important}
 @media(min-width:760px){#menu{max-width:720px;grid-template-columns:repeat(5,minmax(0,1fr))}.boxes{grid-template-columns:repeat(3,minmax(0,1fr))}.boxes.all{grid-template-columns:repeat(5,minmax(0,1fr))}}
 #menu.few{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:400px){#menu button{font-size:12px;letter-spacing:-.02em}}
@@ -163,3 +163,13 @@ main:empty{flex:0;padding:0}#boxes{display:none}main:empty+#boxes{flex:1;display
 .prev{align-self:stretch;max-height:250px;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;border-radius:20px;background:var(--field);border:1px solid var(--line)}.prev.big{max-height:none}#preview{height:200px;overflow:hidden}#preview.big{height:auto}.set button,.set input{scroll-margin:210px 0 240px}@media(min-height:620px){#preview:not(.big){height:112px;position:sticky;z-index:2;background:#0d3b30;box-shadow:0 10px 18px -8px rgba(0,0,0,.5)}}@media(min-height:740px){#preview:not(.big){height:190px}.set button,.set input{scroll-margin-top:300px}}@media(min-height:860px){#preview:not(.big){height:250px}}.prev canvas{display:block;max-width:100%;height:auto;background:#fff;flex:none}.prev small{color:var(--soft);font-size:14px;text-align:center}.prev.big canvas{width:100%!important}
 .sets{display:flex;flex-direction:column;gap:14px}.set{min-width:0}.set .seg{flex-wrap:wrap;border-radius:26px;width:auto;max-width:100%}.set .seg button{padding:6px 13px;min-height:44px}.mms{display:flex;gap:10px}.mms .pill{flex:none;white-space:nowrap}.mm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.mm small{color:var(--soft)}.set .step{display:flex;align-items:center;gap:14px}.set .step button{width:52px;height:48px;border-radius:16px;font-size:24px;background:var(--glass);border:1px solid var(--line)}.set .step b{font-size:22px;min-width:24px;text-align:center}
 .thumbs{align-self:stretch;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.thumbs span{position:relative;aspect-ratio:1}.thumbs .now{border-radius:14px;outline:3px solid var(--mint)}.thumbs img{width:100%;height:100%;object-fit:contain;background:var(--field);border-radius:14px;display:block}.thumbs button{position:absolute;top:0;right:0;width:36px;height:36px;border-radius:0 14px 0 14px;background:rgba(6,30,24,.82);color:#fff;font-size:16px}@media(min-width:760px){.thumbs{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+.joinbox{align-self:stretch;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:22px;padding:18px;border-radius:24px;background:var(--field);border:1px solid var(--line)}.joinbox img{width:min(230px,70vw);border-radius:16px;image-rendering:pixelated}.joinbox div{display:flex;flex-direction:column}.joinbox small{color:var(--soft)}.joinbox b{font-size:30px;letter-spacing:.04em;margin-bottom:8px}
+
+/* letters made bigger by the phone (Android app, --z): the row on top keeps its size, the rest grows */
+#menu .e{font-size:calc(26px / var(--z,1))}#menu button{font-size:calc(13px * min(1.06,var(--z,1)) / var(--z,1))}@media(max-width:400px){#menu button{font-size:calc(12px * min(1.06,var(--z,1)) / var(--z,1))}}#say::placeholder,.hint{font-size:calc(17px * var(--fit,1) / var(--z,1))}.hint{position:absolute;visibility:hidden;white-space:nowrap;left:0;top:0}#say:placeholder-shown{text-overflow:ellipsis}
+
+/* owner, 22 Dec 3:28 PM: the + opens a small list above it, as in ChatGPT and Claude */
+.askbox{position:relative}#ups{position:absolute;inset-inline-start:0;bottom:calc(100% + 10px);z-index:9;min-width:220px;max-width:100%;padding:8px;border-radius:24px;background:#12443a;border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.5)}#ups[hidden]{display:none}
+#ups button{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding-block:6px;padding-inline:12px 18px;border-radius:16px;font-size:18px;font-weight:600;color:var(--ink);text-align:start}#ups button:active,#ups button:focus-visible{background:rgba(255,255,255,.12)}#ups .e{font-size:26px;width:34px;text-align:center}
+@media all{#lang button{font-size:calc(14px / var(--z,1))}#badge{font-size:calc(13px / var(--z,1))}}
