@@ -94,6 +94,22 @@
     }
     return out.map(r => line(r.map(x => x.w).sort((a, b) => a.x0 - b.x0)));
   }
+  /* words that stand only on bills. Three of them: this is a bill, not a strip */
+  const BILL = /^\W*(invoice|gst|gstin|hsn|amount|qty|quantity|rate|sgst|cgst|taxable|total|jurisdiction|distributors?|agencies|product|payable|terms|bill|cash|credit)\W*$/i;
+  const billish = l => new Set(l.flat().filter(x => x.c > 55 && BILL.test(x.t)).map(x => x.t.toLowerCase().replace(/\W/g, ''))).size >= 3;
+  /* a bill on paper: pulled straight, read whole, then its table twice more from close by, once without the ruled lines */
+  async function paper(w, img, turn, tick) {
+    const max = 3000, W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, k = max / Math.max(W, H), c = document.createElement('canvas'); c.width = Math.round((turn % 180 ? H : W) * k); c.height = Math.round((turn % 180 ? W : H) * k);
+    const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.translate(c.width / 2, c.height / 2); g.rotate(turn * Math.PI / 180); g.drawImage(img, -W * k / 2, -H * k / 2, W * k, H * k); g.setTransform(1, 0, 0, 1, 0, 0); tone(c, g, 'even', 50);
+    const flat = root.Paper.flat(root.Paper.flat(c)), bare = root.Paper.unrule(root.Paper.band(flat, 0, flat.height, 1), 70), all = []; let rows, head = null;
+    /* the first whole look must find the headings of the table; if not, look another way */
+    for (const [from, mode] of [[bare, '6'], [flat, '6'], [bare, '4'], [bare, '11']]) { const l = (await tick(() => pass(w, from, mode))).flat(), r = root.Trade.follow(l), q = root.Trade.heading(r); if (!all.length || q) { all[0] = l; rows = r; head = q; } if (q) break; }
+    if (head) {
+      const inside = root.Trade.part(rows, head), L = root.Trade.level(inside), y0 = Math.max(0, head.y - head.h * 2.5 - Math.abs(L.s) / 2), y1 = Math.min(flat.height, Math.max.apply(null, inside.map(x => x.y1).concat(head.y + head.h * 6)) + head.h * 1.5 + Math.abs(L.s) / 2), z = 1.4;
+      for (const from of [bare, flat]) { const l = await tick(() => pass(w, root.Paper.band(from, y0, y1, z, L), '6')); all.push(l.flat().map(x => { const X = (x.x0 + x.x1) / 2 / z, u = (X - L.x) / L.w, d = y0 + L.s * u + L.q * u * u; return Object.assign({}, x, { x0: x.x0 / z, x1: x.x1 / z, y0: x.y0 / z + d, y1: x.y1 / z + d, h: x.h / z }); })); }
+    }
+    const T = root.Trade.table(all), ls = (T ? T.lines : root.Trade.follow(all[0])).map(line); return { paper: true, turn, words: all, lines: ls, rows: ls, table: T, good: all[0].filter(x => x.c > 60 && x.t.length > 2).length };
+  }
   async function read(file, onProgress, enough) {
     if (/pdf/i.test(file.type) || /\.pdf$/i.test(file.name || '')) return pdf(file, onProgress, enough);
     return look(await open(file), onProgress, enough);
@@ -107,16 +123,22 @@
     const label = l => /m\.?\s?r\.?\s?p|exp|b\.?\s?no|batch/i.test(l.map(x => x.map(y => y.t).join(' ')).join('\n'));
     let first = await go(0, 1800, 'plain', '3'), page0 = page(first); const looks = [page0];
     /* a bill or a list: look once more for the numbers the first look missed */
+    const bill = async t => { total = n + 3; const r = await paper(w, img, t, async f => { tell = p => onProgress && onProgress(Math.min(1, (n + p) / total)); const x = await f(); n++; return x; }); tell = null; return r; };
+    /* the words stand on their side: the photo was taken sideways */
+    const long = first.flat().filter(x => x.t.length > 3 && x.c > 55), aside = long.length > 8 && long.filter(x => x.y1 - x.y0 > (x.x1 - x.x0) * 1.3).length > long.length / 2;
+    if (aside && root.Trade) { for (const t of [270, 90]) { const l = await go(t, 1800, 'even', '6'); if (billish(l)) return bill(t); } }
+    const isBill = !aside && billish(first); if (isBill && done()) { tell = null; return page0; }
+    if (isBill && root.Trade) { const r = await bill(0); if (r.table && r.table.rows.length) return r; n = 1; total = 11; }
     if (page0.rows.filter(r => /[a-z]{3}/i.test(r.text) && r.words.length > 3 && /\d\.\d\d\b|\b\d\d?\/\d\d\b/.test(r.text) && !/m\.?r\.?p|mfg|exp/i.test(r.text)).length >= 2) {
       if (!done()) { const was = page0; page0 = page(merge(first, await go(0, 1800, 'plain', '11'))); if (page0.good < was.good) page0 = was; looks[0] = page0; } done(); tell = null; return page0;
     }
     /* words of each direction, as shares of the turned photo */
     const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, found = { 0: [], 90: [], 180: [], 270: [] };
     const add = (t, l, max, tag) => { const k = Math.min(max / Math.max(W, H), Math.max(1, 1100 / Math.max(W, H))), tw = (t % 180 ? H : W) * k, th = (t % 180 ? W : H) * k, g = page(l); g.turn = t; g.tag = t + ' ' + tag; looks.push(g); l.forEach(x => x.forEach(y => found[t].push({ t: y.t, c: y.c, x0: y.x0 / tw, x1: y.x1 / tw, y0: y.y0 / th, y1: y.y1 / th, h: y.h / th }))); return l; };
-    looks.pop(); add(0, first, 1800, 'plain'); page0 = looks[0]; add(0, await go(0, 1800, 'even', '3'), 1800, 'even');
+    looks.pop(); add(0, first, 1800, 'plain'); page0 = looks[0]; const ev = add(0, await go(0, 1800, 'even', '3'), 1800, 'even'); if (root.Trade && !isBill && billish(ev)) return bill(0);
     let turn = null, mark = null, close = false; const inks = {};
     /* all four directions: the printed name and the stamped price often run different ways */
-    for (const t of [0, 270, 90, 180]) { inks[t] = add(t, await go(t, 1400, 'ink', '6'), 1400, 'ink'); if (turn === null && label(inks[t])) { turn = t; mark = inks[t]; } if (done()) { tell = null; return page0; } if (t && best(found, STAMP) !== null && best(found, NAME) !== null) break; }
+    for (const t of [0, 270, 90, 180]) { inks[t] = add(t, await go(t, 1400, 'ink', '6'), 1400, 'ink'); if (root.Trade && !isBill && billish(inks[t])) return bill(t); if (turn === null && label(inks[t])) { turn = t; mark = inks[t]; } if (done()) { tell = null; return page0; } if (t && best(found, STAMP) !== null && best(found, NAME) !== null) break; }
     /* the stamp close up: where price, date and batch words stand together */
     const st = best(found, STAMP), nm = best(found, NAME);
     if (st !== null) { const a = area(found[st], STAMP, st); if (a) for (const [how, size] of [['ink', 60], ['even', 44], ['ink', 44], ['even', 60]]) { await near(st, a, how, size); close = true; if (done()) break; } }
@@ -173,5 +195,5 @@
     }
     return { pages, shot };
   }
-  root.Reader = { read, warm: () => start().catch(() => {}) };
+  root.Reader = { paper: async (f, t) => paper(await start(), await open(f), t || 0, g => g()), read, warm: () => start().catch(() => {}) };
 })(window);

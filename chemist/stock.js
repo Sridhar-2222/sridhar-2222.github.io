@@ -84,6 +84,8 @@
   function schedule(name) { if (!M) return ''; const i = exact.get(norm(name)); return i === undefined ? '' : M.f[M.b[i][2]][3] || ''; }
   /* one row of the medicine list by its name: { salt, strength, form, mark } or null */
   const med = name => { const i = M ? exact.get(norm(name)) : undefined; if (i === undefined) return null; const f = M.f[M.b[i][2]]; return { salt: f[0], strength: f[1], form: f[2], mark: f[3] || '' }; };
+  /* the company of a brand, short, as bills print it: "Glenmark Pharmaceuticals Ltd" = Glenmark */
+  const maker = name => { const i = M ? exact.get(norm(name)) : undefined; return i === undefined ? '' : none(M.b[i][1]).split(/[\s,(]+/)[0].slice(0, 12); };
   const banned = name => { const i = M && exact.get(norm(name)); return i != null && M.b[i][4] === 1; }; /* on an official list of banned mixtures */
   const known = name => !!M && exact.get(norm(name)) !== undefined;
   function suggest(q, max) {
@@ -261,7 +263,16 @@
   const COLS = [[/^(item|product|partic|descr|medicine|name)/i, 'name'], [/^pack/i, 'pack'], [/^(batch|b\.?no|lot)/i, 'batch'], [/^e[xk]p/i, 'exp'], [/^(qty|quant|nos)/i, 'qty'], [/^m\.?\s?r\.?\s?p/i, 'mrp'],
     [/^(rate|ptr|p\.?rate|price)/i, 'rate'], [/^(free|fr\.?$|bonus)/i, 'free'], [/^(amount|amt|total|value|net)/i, 'amt'], [/^(pts|taxable|gst|cgst|sgst|igst|tax|disc|hsn|mfg|mfr|sch|no\.?$|s\.?\s?no|sl)/i, 'skip']];
   const colOf = w => { const c = COLS.filter(c => c[0].test(w))[0]; return c && c[1]; };
+  /* a distributor's bill read by its own headings (trade.js) */
+  function fromBill(T) {
+    return T.rows.map(o => {
+      const w = o.name.split(/\s+/).filter(Boolean); while (w.length > 1 && FORM.test(w[0])) w.shift(); let b = o.name ? brandAt(w, 0) : null; if (b && !b.sure && b.id == null) b = null; if (!b && o.name) b = { n: w.length, id: null, name: nice(w.join(' ')).slice(0, 60), sure: false };
+      const k = fields(o.pack.replace(/(\d+)\s?t\b/i, '$1 tablets').replace(/(\d+)\s?c\b/i, '$1 capsules') || (b && w.slice(b.n).join(' ')) || '', true), one = o.pack === '1 pc', f = { strength: '', pack: one ? '1 pc' : k.pack, qty: o.qty, mrp: o.mrp, exp: o.exp, batch: o.batch, rate: o.rate, free: o.free, ask: Object.assign({}, k.ask.pack ? { pack: true } : {}, o.ask) }; if (f.pack === '') delete f.ask.pack; ['mrp', 'exp', 'batch', 'free'].forEach(x => { if (f[x] === '') delete f.ask[x]; });
+      const d = build(b, f, o.name); if (o.ask.name) d.ask.name = true; if (o.gst != null) d.gst = o.gst; if (o.hsn) d.hsn = o.hsn; if (o.oddHsn) d.oddHsn = o.oddHsn; if (o.mfg) d.mfg = o.mfg; if (o.pts) d.pts = o.pts; if (o.dis && o.rate > 0) { d.dis = o.dis; d.list = o.rate; d.rate = Math.round(o.rate * (100 - o.dis) * 100) / 10000; } if (o.none) d.none = true; return d;
+    });
+  }
   function fromPhoto(page) {
+    const T = page.paper && page.table; if (T && T.rows.length) return fromBill(T);
     const own = (page.lines || []).filter(l => /[a-z0-9]{2}/i.test(l.text)), lines = page.rows && page.rows.length ? page.rows : own;
     let head = -1, cols = [];
     lines.forEach((l, i) => {
@@ -388,8 +399,17 @@
   }
   let mem = null, S = null, last = null;
   const store = { get() { try { return localStorage.getItem(KEY); } catch (e) { return mem; } }, set(v) { mem = v; try { localStorage.setItem(KEY, v); return true; } catch (e) { return false; } } };
-  function load() { if (S) return S; let j = null; try { j = JSON.parse(api.store.get() || 'null'); } catch (e) { } S = j && Array.isArray(j.items) ? j : seed(); return S; }
-  const write = () => api.store.set(JSON.stringify(S));
+  function load() { if (S) return S; let j = null; try { j = JSON.parse(api.store.get() || 'null'); } catch (e) { } S = j && Array.isArray(j.items) ? j : seed(); if (!S.seen) { S.seen = {}; S.items.forEach(x => { S.seen[x.id] = units(x); }); S.flow = []; S.flowFrom = new Date().toISOString(); } return S; }
+  /* every change of a quantity, in tablets (or packs), for the stock statement: { t, id, n: name, p: pack, k: kind, d: change, c: cost of one pack }. Only the newest are kept; flowFrom = the day from which they are complete */
+  const FLOWS = 6000;
+  function flow() {
+    if (!S.seen) return; const now = {}, was = S.seen, t = new Date().toISOString(), kind = {}; fresh.forEach(m => { kind[m.id] = m; }); const any = fresh.length ? fresh[fresh.length - 1].kind : 'edit'; fresh = [];
+    S.items.forEach(x => { const u = units(x), d = u - (was[x.id] || 0); now[x.id] = u; if (d) S.flow.push(Object.assign({ t, id: x.id, n: x.name, p: x.pack || '', k: (kind[x.id] || { kind: any }).kind, d }, x.cost > 0 ? { c: x.cost } : {})); });
+    Object.keys(was).forEach(id => { if (now[id] === undefined && was[id]) { const m = kind[id]; S.flow.push(Object.assign({ t, id, n: m ? m.name : '', p: m ? m.pack || '' : '', k: m ? m.kind : any, d: -was[id] }, m && m.cost > 0 ? { c: m.cost } : {})); } });
+    S.seen = now; if (S.flow.length > FLOWS) { const cut = S.flow.splice(0, S.flow.length - FLOWS); S.flowFrom = cut[cut.length - 1].t; }
+  }
+  let fresh = [];
+  const write = () => { flow(); return api.store.set(JSON.stringify(S)); };
   function seed() {
     const ex = n => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
     const rows = [['Dolo 650', '650 mg', '15 tablets', 24, 30, ex(18)], ['Pan 40', '40 mg', '15 tablets', 12, 165, ex(11)], ['Okacet 10', '10 mg', '10 tablets', 30, 20, ex(2)], ['Telma 40', '40 mg', '30 tablets', 6, 230, ex(15)], ['Becosules Capsule', '', '20 capsules', 9, 55, ex(-1)], ['Ascoril LS', '', '100 ml', 5, 130, ex(9)], ['Zifi 200', '200 mg', '10 tablets', 8, 110, ex(14)]];
@@ -402,7 +422,7 @@
   const alike = (a, b) => a === '' || a == null || b === '' || b == null || norm(a) === norm(b);
   const same = d => load().items.filter(x => norm(x.name) === norm(d.name) && (x.exp || '') === (d.exp || '') && is(x.strength, d.strength) && is(x.pack, d.pack) && is(x.batch, d.batch) && (alike(x.mrp, d.mrp) || +x.mrp === +d.mrp)).sort((a, b) => !!a.off - !!b.off)[0] || null; /* new stock never joins the part he marked for discount */
   const put = (x, d) => { FIELDS.forEach(k => { x[k] = typeof d[k] === 'string' ? d[k].trim() : d[k]; }); x.qty = +d.qty; if (d.loose !== undefined) x.loose = +d.loose || 0; x.mrp = d.mrp === '' || d.mrp == null ? '' : +d.mrp; if (d.batch !== undefined) x.batch = d.batch || ''; x.at = new Date().toISOString(); };
-  const note = (kind, x, before) => { S.moves.push({ t: new Date().toISOString(), id: x.id, name: x.name, kind, before, after: kind === 'remove' ? 0 : x.qty }); if (S.moves.length > 1000) S.moves.shift(); };
+  const note = (kind, x, before) => { fresh.push({ id: x.id, name: x.name, pack: x.pack, cost: x.cost, kind }); S.moves.push({ t: new Date().toISOString(), id: x.id, name: x.name, kind, before, after: kind === 'remove' ? 0 : x.qty }); if (S.moves.length > 1000) S.moves.shift(); };
   /* ChatGPT's master plan (22 Dec): a price is needed and nothing may still say Check; an expiry that is not on the pack may stay empty and shows "No expiry" */
   function ready2(d) { const b = check(d); if (d.mrp === '' || d.mrp == null) b.mrp = true; Object.keys(d.ask || {}).forEach(k => { b[k] = true; }); return b; }
   function save(list) {
@@ -421,11 +441,11 @@
   function remove(id) { load(); const x = S.items.filter(i => i.id === id)[0]; if (!x) return; last = JSON.stringify(S); note('remove', x, x.qty); S.items = S.items.filter(i => i !== x); write(); }
   /* the special drug register is never rubbed out: a line taken back with Undo stays, marked as cancelled */
   function undo() {
-    if (!last) return false; const was = S; S = JSON.parse(last); last = null;
+    if (!last) return false; const was = S; fresh = []; S = JSON.parse(last); last = null;
     const gone = (was.reg || []).filter(r => !(S.reg || []).some(x => x.id === r.id)); if (gone.length) { S.reg = (S.reg || []).concat(gone.map(r => Object.assign(r, { off: new Date().toISOString() }))); S.nextReg = was.nextReg; if (was.nextSale) S.nextSale = was.nextSale; }
     write(); return true;
   }
-  function reset() { last = JSON.stringify(load()); S = seed(); write(); }
+  function reset() { last = JSON.stringify(load()); S = seed(); S.seen = {}; S.items.forEach(x => { S.seen[x.id] = units(x); }); S.flow = []; S.flowFrom = new Date().toISOString(); fresh = []; write(); }
   function list(q) { q = norm(q); return load().items.filter(x => !q || norm(x.name + x.strength).indexOf(q) >= 0).sort((a, b) => a.name.localeCompare(b.name) || (a.exp || '9').localeCompare(b.exp || '9')); }
 
   /* other functions keep their own list in the same saved data, so one entry can update them all */
@@ -437,7 +457,7 @@
   function change(fn) { load(); last = JSON.stringify(S); const r = fn(S); return { kept: write(), r }; }
 
   const blank = () => ({ name: '', strength: '', pack: '', qty: '', mrp: '', exp: '', batch: '', rate: '', free: '', ask: {} });
-  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, banned, known, fromText, fromPhoto, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; }, _: { fields, dates, brandAt } };
+  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, known, fromText, fromPhoto, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; fresh = []; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt } };
   root.Stock = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

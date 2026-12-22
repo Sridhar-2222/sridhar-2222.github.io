@@ -2,7 +2,7 @@
 {
   const { h, t, rs, day, screen, reply, home, ask, undoSave, toast, saleLine } = App;
   const today = () => Sale.today(), month = () => today().slice(0, 7), M = v => (Acc.money(v) === null || !(Acc.money(v) > 0) ? '' : v), any = v => Acc.money(v) !== null;
-  const opts = () => [['Today', () => one(today()), 'today'], ['This month', months, 'month'], ['Dues', dues, 'dues'], ['Add expense', () => expense(), 'expense'], ['Close the day', close, 'closeday']];
+  const opts = () => [['Today', () => one(today()), 'today'], ['This month', months, 'month'], ['Dues', dues, 'dues'], ['Add expense', () => expense(), 'expense'], ['Close the day', close, 'closeday'], App.books && ['Books', App.books, 'books']].filter(Boolean);
   const row = (id, name, small, n, go) => h(go ? 'button' : 'div', { class: 'item', id: id && 'a-' + id, onclick: go }, h('span', {}, h('b', {}, t(name)), small && h('small', {}, small)), h('span', { class: 'n' }, n));
   const payRow = back => p => row('', p.what || t('Money'), [day(p.date), t(p.by === 'upi' ? 'UPI' : 'Cash'), p.off ? t('Cancelled') : p.was && t('Changed')].filter(Boolean).join(' · '), rs(p.amount), () => entry(p.id, back));
   /* one expense or payment; it can be corrected, and the old value stays with it */

@@ -87,7 +87,7 @@
     const { kept } = Stock.change(S => {
       one(S.drets, id).state = to; if (to === 'thrown') { S.marks.push(Object.assign({}, one(S.marks, g.mark), { id: 'K' + (S.nextMark = (S.nextMark || 0) + 1), kind: 'discard', at: now() })); return; }
       const d = { name: g.name, strength: g.strength, pack: g.pack, batch: g.batch, exp: g.exp, mrp: g.mrp }; let x = S.items.filter(i => i.id === g.item && (Stock.per(i) || 1) === (Stock.per(g) || 1))[0] || Stock.same(d);
-      if (!x) { x = Object.assign({ id: S.items.some(i => i.id === g.item) ? 'M' + S.next++ : g.item, since: now(), at: '', qty: 0 }, d); if (g.cost != null) x.cost = g.cost; S.items.push(x); } const was = x.qty; delete x.mk; Stock.setUnits(x, Stock.units(x) + g.units); Stock.note('back', x, was);
+      if (!x) { x = Object.assign({ id: S.items.some(i => i.id === g.item) ? 'M' + S.next++ : g.item, since: now(), at: '', qty: 0 }, d); if (g.cost != null) x.cost = g.cost; S.items.push(x); } const was = x.qty; delete x.mk; Stock.setUnits(x, Stock.units(x) + g.units); Stock.note('dback', x, was);
     }); return { ok: true, kept, ids: [id] };
   }
   root.Dist = { okText, myOrders, myOrder, answer, myBills, myBill, checkHead, again, sendBill, takeBack, fromOrder, money, myReturns, most, agree, refuse, waiting, bill, toCheck, ordered, refuseBill, accepted, seller, make, open, ret, left, canUse, creditOn, useCredit, goods };

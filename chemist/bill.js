@@ -15,7 +15,7 @@
     if (!list.length || Object.keys(hb).length || bad.some(b => Object.keys(b).length)) return { ok: false, bad, head: hb, why: w.some(x => x.none) ? 'Not in stock' : w.some(x => x.short) ? 'Not enough in stock' : bad.some(b => b.amount) && list.every(d => +d.amount > 0) ? 'More than MRP' : '' };
     const rx = Sale.rxOf(list, h), g = root.Reg && root.Reg.gate(list, rx); if (g) return g;
     const s = sums(list, h), who = String(h.who || rx.patient || '').trim(), ask = Gst.need(Object.assign({}, h, { who }), s.total); if (ask.length) return { ok: false, bad, askHead: ask };
-    const had = h.gstin ? Gst.buyer(h.gstin) : null, sh = Gst.shop(); Object.assign(s.tax, { gstin: h.gstin ? Gst.tidy(h.gstin) : '', addr: String(h.addr || (had && had.addr) || '').trim(), shop: { name: sh.name, addr: sh.addr, gstin: sh.gstin, dl: sh.dl, phone: sh.phone, state: sh.state } }); if (sh.kind !== 'regular') s.tax.gstin = '';
+    const had = h.gstin ? Gst.buyer(h.gstin) : null, sh = Gst.shop(); Object.assign(s.tax, { gstin: h.gstin ? Gst.tidy(h.gstin) : '', addr: String(h.addr || (had && had.addr) || '').trim(), shop: { name: sh.name, addr: sh.addr, gstin: sh.gstin, dl: sh.dl, phone: sh.phone, state: sh.state, terms: sh.terms || '' } }); if (sh.kind !== 'regular') s.tax.gstin = '';
     const { kept, r } = Stock.change(S => Sale.post(S, list, { kind: 'bill', no: Gst.number(S, sh.pre, Sale.today()), tax: s.tax, who: who || (had && had.who) || '', phone: String(h.phone || (had && had.phone) || '').trim(), pay: h.pay || 'cash', disc: +h.disc || 0, gross: s.gross, off: s.off, round: s.round, gst: s.gst, total: s.total, doctor: String(rx.doctor || '').trim() }));
     return { ok: true, kept, ids: [r] };
   }

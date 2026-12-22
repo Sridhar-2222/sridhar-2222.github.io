@@ -29,8 +29,18 @@
   function setShop(v) {
     const x = Object.assign({}, shop(), v); x.gstin = x.kind === 'none' ? '' : tidy(x.gstin); if (x.kind !== 'none') { if (!okGstin(x.gstin)) return { ok: false, why: 'This GST number is not right' }; x.state = x.gstin.slice(0, 2); }
     if (!/[^\s\d]{2}/.test(x.name || '') || !STATES[x.state] || !['regular', 'composition', 'none'].includes(x.kind) || !okPre(x.pre)) return { ok: false, why: 'Fill this first' };
-    x.pre = String(x.pre).trim().toUpperCase(); if (x.pre === 'CN' || x.pre === 'R') return { ok: false, why: 'These letters are used for returns' }; ['name', 'addr', 'dl', 'phone'].forEach(k => { x[k] = String(x[k] || '').trim(); });
+    x.pre = String(x.pre).trim().toUpperCase(); if (x.pre === 'CN' || x.pre === 'R') return { ok: false, why: 'These letters are used for returns' }; ['name', 'addr', 'dl', 'phone', 'terms'].forEach(k => { x[k] = String(x[k] || '').trim(); }); x.terms = x.terms.slice(0, 300);
     const { kept } = Stock.change(S => { S.shop = [x]; }); return { ok: true, kept };
+  }
+
+  /* the amount in words, the Indian way */
+  const W1 = 'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen'.split(' '), W10 = '0 0 Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety'.split(' ');
+  const say = v => (v < 20 ? W1[v] : v < 100 ? W10[Math.floor(v / 10)] + (v % 10 ? ' ' + W1[v % 10] : '') : v < 1000 ? W1[Math.floor(v / 100)] + ' Hundred' + (v % 100 ? ' ' + say(v % 100) : '') : [[1e7, 'Crore'], [1e5, 'Lakh'], [1e3, 'Thousand']].filter(x => v >= x[0]).slice(0, 1).map(x => say(Math.floor(v / x[0])) + ' ' + x[1] + (v % x[0] ? ' ' + say(v % x[0]) : ''))[0]);
+  const inWords = v => { const p = Math.round(Math.abs(v) * 100), r = Math.floor(p / 100), q = p % 100; return 'Rupees ' + say(r) + (q ? ' and ' + say(q) + ' Paise' : '') + ' only'; };
+  /* the GST of a paper, one line for each rate: what the medicines came to, the discount in it, the value before GST, the parts. gross = each line's amount before the bill's discount */
+  function grid(T, gross) {
+    const l = []; T.lines.forEach((x, i) => { let q = l.filter(k => k.rate === x.rate)[0]; if (!q) l.push(q = { rate: x.rate, total: 0, off: 0, taxable: 0, c: 0, s: 0, i: 0 }); const g = gross ? gross[i] : x.net; q.total += g; q.off += g - x.net; ['taxable', 'c', 's', 'i'].forEach(k => { q[k] += x[k]; }); });
+    l.forEach(q => Object.keys(q).forEach(k => { q[k] = r2(q[k]); })); return l.sort((a, b) => a.rate - b.rate);
   }
 
   /* ---------- numbers: one after the other, new for each financial year (April to March), at most 16 letters (rule 46(b)) ---------- */
@@ -101,7 +111,7 @@
   const seller = who => { const b = buys().filter(x => x.tax && x.tax.gstin && n(x.who) === n(who) && n(who)).pop(); return b ? b.tax.gstin : ''; };
   function buy(list, o) {
     const g = okGstin(o.gstin) ? tidy(o.gstin) : seller(o.who), inter = !!g && g.slice(0, 2) !== shop().state, out = Object.assign({ gstin: g, inter, how: 'check', round: 0 }, total([])), by = []; let full = list.length > 0;
-    list.forEach(d => { const x = of(d.name, o.date), v = (+d.qty || 0) * (+d.rate || 0); if (!(+d.rate > 0) || x.rate == null) { full = false; return; } let q = by.filter(k => k.rate === x.rate)[0]; if (!q) by.push(q = { rate: x.rate, v: 0 }); q.v += v; });
+    list.forEach(d => { const x = d.gst != null && d.gst !== '' ? { rate: +d.gst } : of(d.name, o.date), v = (+d.qty || 0) * (+d.rate || 0); if (!(+d.rate > 0) || x.rate == null) { full = false; return; } let q = by.filter(k => k.rate === x.rate)[0]; if (!q) by.push(q = { rate: x.rate, v: 0 }); q.v += v; });
     const T = by.reduce((a, q) => a + q.v, 0), X = by.reduce((a, q) => a + q.v * q.rate / 100, 0), sum = +o.total || 0, near = Math.max(1, T * 0.002);
     const make = (how, val, tx) => { const l = by.map(q => { const v = r2(val(q)), t = tx ? tx(q) : v * q.rate / 100, h = r2(t / 2), i = r2(t); return { rate: q.rate, taxable: v, c: inter ? 0 : h, s: inter ? 0 : h, i: inter ? i : 0 }; }); Object.assign(out, { how }, total(l)); out.round = r2(sum - out.taxable - out.tax); return out; };
     if (o.typed != null && o.typed !== '') { if (!by.length || !X) { by.length = 0; by.push({ rate: 5, v: 1 }); } const W = by.reduce((a, q) => a + q.v * q.rate, 0), V = by.reduce((a, q) => a + q.v, 0); return make('typed', q => (sum - o.typed) * q.v / V, q => o.typed * q.v * q.rate / W); }
@@ -156,6 +166,6 @@
       ['8-goods-sent-back.csv', [['Distributor', 'Return no', 'For bill', 'Date', 'Medicine', 'Value', 'Still missing', ...R]].concat(o.gone.map(x => [x.who, x.no, x.bill, D(x.date), x.name, x.total, x.hold, x.rate, x.taxable, x.c, x.s, x.i]))]].map(([name, rows]) => ({ name, text: csv(rows) }));
   }
 
-  root.Gst = { seller, buy, buyTax, hold, setBuy, months, month, files, STATES, RATES, BIG, unsure, half, stateOf, okGstin, findGstin, tidy, shop, setShop, okPre, fy, number, classify, of, setTax, okHsn, split, total, sum, need, buyer, tax, title, checkOf };
+  root.Gst = { inWords, grid, seller, buy, buyTax, hold, setBuy, months, month, files, STATES, RATES, BIG, unsure, half, stateOf, okGstin, findGstin, tidy, shop, setShop, okPre, fy, number, classify, of, setTax, okHsn, split, total, sum, need, buyer, tax, title, checkOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Gst;
 })(typeof window !== 'undefined' ? window : globalThis);
