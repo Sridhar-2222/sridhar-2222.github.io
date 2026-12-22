@@ -71,6 +71,7 @@
     const b = bills().filter(x => x.id === id)[0]; if (!b) return { ok: false, bad: [], why: 'Its bill is not there' };
     const bad = list.map(check), hb = checkHead(h, list); if (!list.length || Object.keys(hb).length || bad.some(x => Object.keys(x).length)) return { ok: false, bad, head: hb };
     if (twice(h, list, id)) return { ok: false, bad, head: { no: true }, why: 'This bill is already saved' };
+    const typed = b.tax && b.tax.how === 'typed' && h.total !== '' && +h.total === b.total ? b.tax.tax : ''; /* the GST he wrote from the paper stays, unless the total changed */
     const total = h.total === '' ? sum(list) : +h.total, paid = root.Acc ? root.Acc.paidOn('out', id) + (root.Dist ? root.Dist.creditOn(id) : 0) : 0; if (total < paid - 0.004) return { ok: false, bad, head: { total: true }, why: 'You have already paid more than this' };
     const p = planChange(b, list); if (p.why) return { ok: false, bad: p.bad, why: p.why };
     const { kept } = Stock.change(S => {
@@ -94,7 +95,7 @@
       });
       /* a batch written wrongly before, now empty, leaves the stock list */
       from.forEach((x, k) => { if (x && !Stock.units(x) && !b.lines.some(l => l.item === x.id) && !S.buys.some(q => q !== b && q.lines.some(z => z.item === x.id))) S.items = S.items.filter(i => i !== x); });
-      Object.assign(b, { who: String(h.who || '').trim(), no: String(h.no || '').trim(), date: h.date, total }); if (root.Gst) b.tax = root.Gst.buy(b.lines, { total, date: h.date, who: b.who, gstin: h.gstin });
+      Object.assign(b, { who: String(h.who || '').trim(), no: String(h.no || '').trim(), date: h.date, total }); if (root.Gst) b.tax = root.Gst.buy(b.lines, { total, date: h.date, who: b.who, gstin: h.gstin, typed });
     });
     return { ok: true, kept, ids: [id] };
   }
