@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   const Q = root.SHARE_TEST || {}, URL = Q.url || '', KEY = Q.key || '';
-  const NEXT = ['next', 'nextPay', 'nextBack', 'nextDbill', 'nextRet', 'nextCredit', 'nextMark', 'nextOrder', 'nextFill', 'nextBuy', 'nextShort', 'nextRare', 'nextRareBy', 'nextReg', 'nextSale', 'nextLog'], STEP = 1e6;
+  const NEXT = ['next', 'nextPay', 'nextBack', 'nextDbill', 'nextRet', 'nextCredit', 'nextMark', 'nextOrder', 'nextFill', 'nextBuy', 'nextShort', 'nextRare', 'nextRareBy', 'nextCare', 'nextJob', 'nextReg', 'nextSale', 'nextLog'], STEP = 1e6;
   const LOCAL = { series: 1 }, LOGS = { flow: 1, moves: 1 }, BY = { payby: x => x.ref, terms: x => root.Stock.norm(x.who), hsn: x => [x.name, x.from, x.at].join('|'), closes: x => x.date, open: x => x.by, shop: () => '1', sched: () => '1', erp: () => '1' };
   const idOf = (k, x) => String(LOGS[k] ? x.u || '' : x.id || (BY[k] ? BY[k](x) : ''));
   let sync = null, base = {}, ver = 0, state = 'off', busy = false, again = false, timer = 0, lastUse = Date.now(), moved = true, told = () => { };

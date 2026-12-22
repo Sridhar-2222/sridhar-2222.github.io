@@ -3,13 +3,10 @@
   const { h, t, day, screen, reply, home, ask, toast } = App, $ = id => document.getElementById(id), text = v => /[^\s\d]{2}/.test(v || '');
   const flash = w => { try { sessionStorage.setItem('chemist.hello', w); } catch (e) { } }, again = w => { if (w) flash(w); location.reload(); };
   const fail = () => toast('Could not save. Try again.');
-  /* ---- the first time: only what a bill cannot do without ---- */
-  const KIND = { regular: 'GST registered', composition: 'Composition shop', none: 'Not registered' };
+  /* ---- the first time: only the shop's name. GST is never asked here (owner, 22 Dec 2026, 11:04 PM: "Don't make GST mandatory now"); who wants it adds it in Shop details ---- */
   function begin() {
-    const make = async v => { const s = { name: v.name.trim(), addr: '', state: v.kind === 'none' ? '36' : Gst.tidy(v.gstin).slice(0, 2), kind: v.kind, gstin: v.kind === 'none' ? '' : Gst.tidy(v.gstin), dl: '', phone: '', pre: 'B', terms: '' }; try { await Keep.begin(s); again('Your shop is ready. It is empty now.'); } catch (e) { fail(); } };
-    ask(t('Start my shop'), [{ k: 'name', q: 'What is the shop name?', hint: 'Shop name', ok: text }, { k: 'kind', q: 'Is the shop registered for GST?', only: true, picks: () => Object.keys(KIND).map(k => [k, KIND[k], null, 'k-' + k]) }], {}, v => {
-      if (v.kind === 'none') make(v); else ask(t('Start my shop'), [{ k: 'gstin', q: 'What is the GST number?', hint: 'GST number', ok: Gst.okGstin, bad: 'This GST number is not right' }], v, make, home);
-    }, home);
+    const make = async v => { const s = { name: v.name.trim(), addr: '', state: '36', kind: 'none', gstin: '', dl: '', phone: '', pre: 'B', terms: '' }; try { await Keep.begin(s); again('Your shop is ready. It is empty now.'); } catch (e) { fail(); } };
+    ask(t('Start my shop'), [{ k: 'name', q: 'What is the shop name?', hint: 'Shop name', ok: text }], {}, make, home);
   }
   const go = async m => { try { await Keep.to(m); again(); } catch (e) { fail(); } };
   /* ---- backup ---- */

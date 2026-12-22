@@ -33,6 +33,7 @@
   function patients(q) {
     q = n(q || ''); const o = [];
     Stock.book('sales').slice().reverse().forEach(s => { const who = s.who; if (!who) return; let p = o.filter(x => one(x, s))[0]; if (!p) { p = { who, phone: s.phone || '', last: s.date, bills: [] }; o.push(p); } p.bills.push(s); });
+    Stock.book('care').forEach(c => { if (!o.some(x => one(x, c))) o.push({ who: c.who, phone: c.phone || '', last: '', bills: [] }); }); /* written down before the first bill */
     return o.filter(p => !q || n(p.who).includes(q) || (p.phone && n(p.phone).includes(q)));
   }
   /* what this patient bought, newest first, once each */

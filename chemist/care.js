@@ -1,0 +1,71 @@
+/* What a patient gets from this shop, on the chemist's side (owner, 22 Dec 2026, 11:05 PM: "those benefits pertaining to patient all has to reflect here"; the full list is in functions/26-patients.md).
+   S.care: one record for a patient, made only when something is written about them: { id, at, who, phone, home, allergy: [text], reads: [{ at, date, k: 'bp'|'sugar'|'weight', v }], shots: [{ id, name, due, done }], dose: [{ name, strength, m, n, e, food: 'after'|'before'|'' }] } ; home = the same word for all of one family
+   S.jobs: { id, no, at, date, kind, who, phone, what, qty, due, how, addr, when, rx, pic, state, log } ; kind: want (not available), ready (pack it for them), rent, home (service at home), old (old medicines taken back)
+   Nothing here is medical advice: what to take and which vaccine on which day is only what the chemist writes from the prescription or the card. The allergy check compares names, no more. No message leaves the app. Stock and money do not change here. */
+(function (root) {
+  'use strict';
+  const Stock = root.Stock, n = Stock.norm, now = () => new Date().toISOString(), today = () => root.Sale.today(), tidy = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim(), text = v => /[^\s\d]{2}/.test(v || '');
+  const phoneOk = v => !v || /^\+?\d[\d\s-]{8,14}$/.test(v), one = (a, b) => root.Orders.one(a, b);
+  const all = () => Stock.book('care'), of = p => all().filter(x => one(x, p))[0] || { who: p.who, phone: p.phone || '', home: '', allergy: [], reads: [], shots: [], dose: [] };
+  /* writes into this patient's record, made now if there is none */
+  function put(p, f) {
+    if (!text(p.who) || !phoneOk(p.phone)) return { ok: false };
+    const { kept, r } = Stock.change(S => { const x = rec(S, p); f(x, S); return x.id; }); return { ok: true, kept, ids: [r] };
+  }
+  function rec(S, p) { let x = (S.care = S.care || []).filter(q => one(q, p))[0]; if (!x) { x = { id: 'C' + (S.nextCare = (S.nextCare || 0) + 1), at: now(), who: tidy(p.who), phone: tidy(p.phone), home: '', allergy: [], reads: [], shots: [], dose: [] }; S.care.push(x); } return x; }
+  const add = p => put(p, () => { });
+  /* ---- family ---- */
+  const family = p => { const x = of(p); return x.home ? all().filter(q => q.home === x.home && !one(q, p)) : []; };
+  function join(p, q) { if (one(p, q)) return { ok: false }; return put(p, (x, S) => { const y = rec(S, q), a = x.home, b = y.home, k = a || b || x.id; x.home = k; y.home = k; if (a && b && a !== b) S.care.forEach(z => { if (z.home === b) z.home = k; }); }); }
+  const leave = p => put(p, x => { x.home = ''; });
+  /* ---- allergy: the word he wrote, against the names of what is inside each medicine on the bill ---- */
+  const KIN = [[/^penicil/, /cillin/], [/^sul(f|ph)a/, /sul(f|ph)a(?!te|ph)/]];
+  const parts = name => { const m = Stock.med(name); return (m ? m.salt.split(/\s*\+\s*/) : []).map(n).filter(Boolean); };
+  function hit(word, name) {
+    const w = n(word); if (w.length < 3) return false; const inside = parts(name), l = [n(name), ...inside], own = parts(word), kin = KIN.filter(k => k[0].test(w))[0]; if (kin) return l.some(x => kin[1].test(x)); /* a whole family of medicines */
+    return l.some(x => x.includes(w)) || own.some(x => inside.includes(x));
+  }
+  /* the same name is enough here when one side has no phone: better to ask once too often */
+  const near = (a, b) => n(a.who) === n(b.who) && (!n(a.phone || '') || !n(b.phone || '') || n(a.phone) === n(b.phone));
+  function clash(p, list) { if (!text(p.who)) return []; const l = [...new Set(all().filter(x => near(x, p)).flatMap(x => x.allergy))], o = []; list.forEach(d => l.forEach(w => { if (d.name && hit(w, d.name) && !o.some(x => x.name === d.name)) o.push({ name: d.name, word: w }); })); return o; }
+  const allergy = (p, w) => (tidy(w).length > 2 ? put(p, x => { if (!x.allergy.some(q => n(q) === n(w))) x.allergy.push(tidy(w)); }) : { ok: false }), noAllergy = (p, w) => put(p, x => { x.allergy = x.allergy.filter(q => q !== w); });
+  /* ---- health book: only what was measured, no opinion on it ---- */
+  const READ = { bp: v => { const m = /^(\d{2,3})\s*[\/\- ]\s*(\d{2,3})$/.exec(v); return m && +m[1] >= 50 && +m[1] <= 280 && +m[2] >= 30 && +m[2] <= 180 && +m[1] > +m[2] ? m[1] + '/' + m[2] : null; }, sugar: v => (/^\d{2,3}$/.test(v) && +v >= 20 ? v : null), weight: v => (/^\d{1,3}(\.\d)?$/.test(v) && +v > 0 && +v <= 300 ? String(+v) : null) };
+  const readOk = (k, v) => !!READ[k](tidy(v)), read = (p, k, v) => (READ[k] && readOk(k, v) ? put(p, x => { x.reads.push({ at: now(), date: today(), k, v: READ[k](tidy(v)) }); }) : { ok: false }), unread = (p, at) => put(p, x => { x.reads = x.reads.filter(q => q.at !== at); });
+  /* ---- vaccination dates, from the child's or the mother's own card ---- */
+  const shot = (p, name, due) => (tidy(name).length > 1 && /^20\d\d-\d\d-\d\d$/.test(due) ? put(p, x => { x.shots.push({ id: 'v' + Date.now().toString(36) + x.shots.length, name: tidy(name), due, done: '' }); }) : { ok: false }), shotDone = (p, id) => put(p, x => { x.shots.forEach(s => { if (s.id === id) s.done = today(); }); }), noShot = (p, id) => put(p, x => { x.shots = x.shots.filter(s => s.id !== id); });
+  const shots = () => all().flatMap(x => x.shots.filter(s => !s.done).map(s => ({ p: x, s }))).sort((a, b) => (a.s.due < b.s.due ? -1 : 1));
+  /* ---- how to take it ---- */
+  const NUM = { '½': .5, '1/2': .5 }, num = s => (s in NUM ? NUM[s] : +s);
+  function times(v) { const m = /^\s*(½|1\/2|\d(?:\.5)?)\s*[-, ]\s*(½|1\/2|\d(?:\.5)?)\s*[-, ]\s*(½|1\/2|\d(?:\.5)?)\s*$/.exec(v || ''); if (!m) return null; const l = m.slice(1).map(num); return l.some(x => x > 0) && l.every(x => x <= 4) ? l : null; }
+  const setDose = (p, d) => { const l = times(d.t); if (!l || !text(d.name)) return { ok: false }; return put(p, x => { const y = { name: tidy(d.name), strength: tidy(d.strength), m: l[0], n: l[1], e: l[2], food: ['after', 'before'].includes(d.food) ? d.food : '' }, i = x.dose.findIndex(q => n(q.name) === n(y.name)); i < 0 ? x.dose.push(y) : x.dose[i] = y; }); }, noDose = (p, name) => put(p, x => { x.dose = x.dose.filter(q => q.name !== name); });
+  /* what so many days need, and what the shop has. have = null when this medicine is not counted in tablets here */
+  const need = (p, days) => of(p).dose.map(d => { const l = Stock.list(d.name).filter(i => n(i.name) === n(d.name) && Stock.state(i.exp) !== 'expired'), tab = l.some(i => Stock.per(i) > 1); return { d, qty: Math.ceil((d.m + d.n + d.e) * days), have: l.length ? (tab ? l.reduce((a, i) => a + Stock.units(i), 0) : null) : 0 }; });
+  /* ---- a batch that is called back: who took it home, and what is still on the shelf ---- */
+  function batch(b) {
+    const k = n(b || ''); if (k.length < 2) return null; const people = [];
+    Stock.book('sales').slice().reverse().forEach(s => s.lines.forEach((l, i) => { const f = (l.from || []).filter(x => n(x.batch || '') === k); if (f.length && !(root.Back && root.Back.gone(s, i))) people.push({ who: s.who || '', phone: s.phone || '', date: s.date, no: s.no || '', sale: s.id, name: l.name, qty: l.qty, unit: l.unit }); }));
+    return { people, shelf: Stock.list('').filter(x => n(x.batch || '') === k && Stock.units(x) > 0) };
+  }
+  /* ---- a cheaper brand of the same medicine, only from his own shelf and his own MRP ---- */
+  function cheaper(name) {
+    const m = Stock.ready() && Stock.bank(name)[0], sure = m && n(m.name) === n(name) ? m : null; if (!sure) return { found: m || null, list: [] };
+    const each = i => (+i.mrp > 0 ? +i.mrp / (Stock.per(i) || 1) : null), shelf = q => Stock.list(q).filter(i => n(i.name) === n(q) && Stock.units(i) > 0 && Stock.state(i.exp) !== 'expired' && each(i)), best = q => shelf(q).map(i => ({ item: i, each: each(i) })).sort((a, b) => a.each - b.each)[0];
+    const o = Stock.others(sure.id), mine = best(sure.name), all1 = Stock.list('').filter(i => n(i.name) === n(sure.name) && each(i)).map(each)[0], base = mine ? mine.each : all1 || null;
+    return { found: sure, clear: o.clear, base, list: o.list.map(b => ({ b, x: best(b.name) })).filter(q => q.x && (!base || q.x.each < base)).sort((a, b) => a.x.each - b.x.each) };
+  }
+  /* ---- small jobs for a patient ---- */
+  const STEPS = { want: ['wait', 'told'], ready: ['pack', 'ready', 'given'], rent: ['out', 'back'], home: ['booked', 'done'], old: ['kept', 'safe'] };
+  const jobs = () => Stock.book('jobs'), get = id => jobs().filter(x => x.id === id)[0], over = x => x.state === 'off' || x.state === STEPS[x.kind][STEPS[x.kind].length - 1];
+  const list = (kind, old, q) => { q = n(q || ''); return jobs().filter(x => x.kind === kind && over(x) === !!old && (!q || n(x.who + x.phone + x.what).includes(q))).sort((a, b) => ((a.due || '9') + a.at < (b.due || '9') + b.at ? -1 : 1)); };
+  function job(kind, v) {
+    if (!STEPS[kind] || !text(v.who) || !phoneOk(v.phone) || (!text(v.what) && !v.pic)) return { ok: false };
+    const { kept, r } = Stock.change(S => { const at = now(), k = S.nextJob = (S.nextJob || 0) + 1, state = STEPS[kind][0]; (S.jobs = S.jobs || []).push({ id: 'J' + k, no: 'P-' + (root.Share ? root.Share.nice(k) : k), at, date: today(), kind, who: tidy(v.who), phone: tidy(v.phone), what: tidy(v.what), qty: tidy(v.qty), due: v.due || '', how: v.how || '', addr: tidy(v.addr), when: v.when || '', rx: v.rx === 'yes', pic: v.pic || '', state, log: [{ at, state }] }); return 'J' + k; }); return { ok: true, kept, ids: [r] };
+  }
+  function step(id, to) { const x = get(id); if (!x || over(x) || !(to === 'off' || STEPS[x.kind].indexOf(to) > STEPS[x.kind].indexOf(x.state))) return { ok: false }; if (x.kind === 'home' && to === 'done' && x.what === 'Injection' && !x.rx) return { ok: false, why: 'Prescription not seen' }; const { kept } = Stock.change(S => { const y = S.jobs.filter(q => q.id === id)[0]; y.state = to; y.log.push({ at: now(), state: to }); }); return { ok: true, kept, ids: [id] }; }
+  const seen = id => { const { kept } = Stock.change(S => { S.jobs.filter(q => q.id === id)[0].rx = true; }); return { ok: true, kept }; };
+  /* the wanted medicine has come: found by itself in the stock */
+  const here = x => x.kind === 'want' && x.state === 'wait' && Stock.list(x.what).filter(i => (n(i.name) === n(x.what) || n(i.name + i.strength) === n(x.what)) && Stock.units(i) > 0 && Stock.state(i.exp) !== 'expired')[0] || null;
+  root.Care = { all, of, add, family, join, leave, allergy, noAllergy, clash, hit, read, readOk, unread, shot, shotDone, noShot, shots, times, setDose, noDose, need, batch, cheaper, STEPS, list, get, over, job, step, seen, here, phoneOk, text };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.Care;
+})(typeof window !== 'undefined' ? window : globalThis);

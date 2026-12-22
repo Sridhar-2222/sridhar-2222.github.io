@@ -425,7 +425,8 @@
   /* the same medicine already in stock: medicine, strength, pack, batch and expiry must all match (ChatGPT's master plan, 22 Dec); a different MRP is another row */
   const is = (a, b) => norm(a || '') === norm(b || '');
   const alike = (a, b) => a === '' || a == null || b === '' || b == null || norm(a) === norm(b);
-  const same = d => load().items.filter(x => norm(x.name) === norm(d.name) && (x.exp || '') === (d.exp || '') && is(x.strength, d.strength) && is(x.pack, d.pack) && is(x.batch, d.batch) && (alike(x.mrp, d.mrp) || +x.mrp === +d.mrp)).sort((a, b) => !!a.off - !!b.off)[0] || null; /* new stock never joins the part he marked for discount */
+  let pool = null; /* many lines at once: only medicines of that name are looked at */
+  const same = d => (pool ? pool.get(norm(d.name)) || [] : load().items).filter(x => norm(x.name) === norm(d.name) && (x.exp || '') === (d.exp || '') && is(x.strength, d.strength) && is(x.pack, d.pack) && is(x.batch, d.batch) && (alike(x.mrp, d.mrp) || +x.mrp === +d.mrp)).sort((a, b) => !!a.off - !!b.off)[0] || null; /* new stock never joins the part he marked for discount */
   const put = (x, d) => { FIELDS.forEach(k => { x[k] = typeof d[k] === 'string' ? d[k].trim() : d[k]; }); x.qty = +d.qty; if (d.loose !== undefined) x.loose = +d.loose || 0; x.mrp = d.mrp === '' || d.mrp == null ? '' : +d.mrp; if (d.batch !== undefined) x.batch = d.batch || ''; x.at = new Date().toISOString(); };
   const note = (kind, x, before) => { fresh.push({ id: x.id, name: x.name, pack: x.pack, cost: x.cost, kind }); S.moves.push({ ...tag(), t: new Date().toISOString(), id: x.id, name: x.name, kind, before, after: kind === 'remove' ? 0 : x.qty }); if (S.moves.length > 1000) S.moves.shift(); };
   /* ChatGPT's master plan (22 Dec): a price is needed and nothing may still say Check; an expiry that is not on the pack may stay empty and shows "No expiry" */
@@ -439,7 +440,7 @@
   /* put one checked line into stock; used by Stock Box and by purchase bills */
   function receive(d, kind) {
       let x = same(d); const before = x ? x.qty : 0;
-      if (x) { if (d.how === 'set') { x.qty = +d.qty; x.loose = +d.loose || 0; } else if (+d.loose) setUnits(x, units(x) + d.qty * per(x) + +d.loose); else x.qty += +d.qty; x.at = new Date().toISOString(); ['strength', 'pack', 'mrp', 'batch'].forEach(k => { if (d[k] !== '' && d[k] != null && (k === 'batch' || x[k] === '')) x[k] = d[k]; }); } else { x = { id: 'M' + S.next++, since: new Date().toISOString() }; put(x, d); S.items.push(x); }
+      if (x) { if (d.how === 'set') { x.qty = +d.qty; x.loose = +d.loose || 0; } else if (+d.loose) setUnits(x, units(x) + d.qty * per(x) + +d.loose); else x.qty += +d.qty; x.at = new Date().toISOString(); ['strength', 'pack', 'mrp', 'batch'].forEach(k => { if (d[k] !== '' && d[k] != null && (k === 'batch' || x[k] === '')) x[k] = d[k]; }); } else { x = { id: 'M' + S.next++, since: new Date().toISOString() }; put(x, d); S.items.push(x); if (pool) { const k = norm(x.name); pool.has(k) ? pool.get(k).push(x) : pool.set(k, [x]); } }
       note(kind, x, before); return x;
   }
   function update(id, d) { load(); const x = S.items.filter(i => i.id === id)[0], b = check(d, true); if (!x || Object.keys(b).length) return { ok: false, bad: [b] }; last = JSON.stringify(S); const q = x.qty; put(x, d); note('edit', x, q); return { ok: true, kept: write(), ids: [id] }; }
@@ -461,10 +462,11 @@
   const book = name => { load(); return S[name] || (S[name] = []); };
   let deep = 0; function change(fn) { load(); if (!deep) last = JSON.stringify(S); const r = fn(S); return { kept: deep ? true : write(), r }; }
   /* many savings that are one step for Undo, and one write */
+  function many(fn) { load(); pool = new Map(); S.items.forEach(x => { const k = norm(x.name); pool.has(k) ? pool.get(k).push(x) : pool.set(k, [x]); }); try { return change(fn); } finally { pool = null; } }
   function group(fn) { load(); if (deep) return { kept: true, r: fn() }; last = JSON.stringify(S); deep = 1; let r; try { r = fn(); } finally { deep = 0; } return { kept: write(), r }; }
 
   const blank = () => ({ name: '', strength: '', pack: '', qty: '', mrp: '', exp: '', batch: '', rate: '', free: '', ask: {} });
-  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, known, fromText, fromPhoto, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; fresh = []; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt } };
+  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, known, fromText, fromPhoto, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; fresh = []; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt } };
   root.Stock = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

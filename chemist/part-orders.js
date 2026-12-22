@@ -40,12 +40,13 @@
   function refills() { const l = Orders.due(); screen([h('div', { class: 'count' }, h('span', {}, t('Refills') + ' · ' + l.length)), l.length ? l.map(fillRow) : nothing()], popts().slice(1)); }
   function people(q, said) {
     const l = Orders.patients(q); if (q && !l.length) { reply(['Not found', 'A patient comes here from his first bill'], popts(), said); return; }
-    screen([said && h('div', { class: 'me' }, said), h('div', { class: 'count' }, h('span', {}, t('Patients') + ' · ' + l.length)), l.length ? l.map(p => line(p.who, [p.phone, t('Last bill') + ' ' + day(p.last)], String(p.bills.length), () => person(p))) : nothing()], popts());
+    screen([said && h('div', { class: 'me' }, said), h('div', { class: 'count' }, h('span', {}, t('Patients') + ' · ' + l.length)), l.length ? l.map(p => line(p.who, [p.phone, p.last && t('Last bill') + ' ' + day(p.last)], String(p.bills.length), () => person(p))) : nothing()], popts());
   }
   function person(p) {
     const f = Orders.due().filter(x => Orders.one(x, p));
-    screen([h('p', { class: 'q', id: 'q' }, p.who), p.phone && h('div', { class: 'count' }, h('span', {}, p.phone)), f.map(fillRow), h('div', { class: 'count' }, h('span', {}, t('Tap a medicine to note a refill'))), Orders.bought(p).map(m => line(m.name, [m.strength, how(m.qty, m.unit) + ' · ' + day(m.date)], '', () => note(p, m)))], [['Back', () => people(), 'back'], ...popts().slice(0, 1)]);
+    screen([h('p', { class: 'q', id: 'q' }, p.who), p.phone && h('div', { class: 'count' }, h('span', {}, p.phone)), f.map(fillRow), p.bills.length > 0 && h('div', { class: 'count' }, h('span', {}, t('Tap a medicine to note a refill'))), Orders.bought(p).map(m => line(m.name, [m.strength, how(m.qty, m.unit) + ' · ' + day(m.date)], '', () => note(p, m)))], [['Back', () => people(), 'back'], ...App.careOf(p, () => person(p)), ...popts().slice(0, 1)]);
   }
+  App.people = people;
   function note(p, m) {
     ask(p.who + ': ' + m.name, [{ k: 'qty', q: m.unit === 'loose' ? 'How many tablets next time?' : 'How many packs next time?', hint: String(m.qty), num: true, ok: v => /^\d+$/.test(v) && +v > 0 }, { k: 'due', q: 'By which day?', hint: 'DD/MM/YYYY', ok: v => !!Orders.readDay(v), bad: 'Write the day like 25/01/2027', picks: () => [10, 15, 30].map(k => [String(k), k + ' ' + t('days'), null, 'd' + k]) }], { qty: m.qty }, v => { const d = Orders.readDay(v.due), r = Orders.refill(p, m, v.qty, d); if (r.ok) done([p.who + ': ' + m.name, how(+v.qty, m.unit) + ' · ' + day(d), 'Refill noted'], popts()); }, () => person(p));
   }
@@ -55,7 +56,7 @@
       [['Back', refills, 'back'], ['Not needed', () => { Orders.settle(x.id, 'dropped'); done([x.who + ': ' + x.name, 'closed'], popts()); }, 'drop'], ['Already given', () => { Orders.settle(x.id, 'given'); done([x.who + ': ' + x.name, 'closed'], popts()); }, 'given']],
       have > 0 ? ['Make bill', () => go('bill', [Object.assign(Stock.blank(), { name: x.name, strength: x.strength, qty: x.qty, unit: x.unit, amount: '' })], { who: x.who, phone: x.phone }), 'mkbill'] : ['Add to shortage', () => { const u = Shortage.same(x); if (!u) Shortage.save([Object.assign(Stock.blank(), { name: x.name, strength: x.strength, qty: x.unit === 'loose' ? 1 : x.qty })]); reply([x.name + ': ' + t(u ? 'already on the shortage list' : 'added to shortage')], popts()); }, 'toshort2']);
   }
-  App.part({ key: 'pat', title: 'Patients', color: 'sky', ask: 'Patient name or phone', options: popts, words: s => people(s, s) }, {
-    Patients: 'రోగులు', 'Patient name or phone': 'రోగి పేరు లేదా ఫోన్', Refills: 'మళ్లీ ఇవ్వాల్సినవి', 'All patients': 'అందరు రోగులు', 'Last bill': 'చివరి బిల్లు', 'A patient comes here from his first bill': 'మొదటి బిల్లు తర్వాత రోగి ఇక్కడ కనిపిస్తారు', 'Tap a medicine to note a refill': 'మళ్లీ ఇవ్వడానికి మందు నొక్కండి', 'How many tablets next time?': 'తర్వాత ఎన్ని మాత్రలు?', 'How many packs next time?': 'తర్వాత ఎన్ని ప్యాక్‌లు?', 'By which day?': 'ఏ రోజుకు?', 'Write the day like 25/01/2027': 'రోజు ఇలా రాయండి: 25/01/2027', days: 'రోజులు', 'Refill noted': 'రాసుకున్నాను', 'Not needed': 'అవసరం లేదు', 'Already given': 'ఇచ్చేశాను', 'Make bill': 'బిల్లు చేయండి', 'already on the shortage list': 'కొరత జాబితాలో ఉంది'
+  App.part({ key: 'pat', title: 'Never runs out', also: 'Patients', pics: ['🔁', '🔔'], color: 'sky', ask: 'Patient name or phone', options: popts, words: s => people(s, s) }, {
+    Patients: 'రోగులు', 'Never runs out': 'మందు అయిపోదు', 'Patient name or phone': 'రోగి పేరు లేదా ఫోన్', Refills: 'మళ్లీ ఇవ్వాల్సినవి', 'All patients': 'అందరు రోగులు', 'Last bill': 'చివరి బిల్లు', 'A patient comes here from his first bill': 'మొదటి బిల్లు తర్వాత రోగి ఇక్కడ కనిపిస్తారు', 'Tap a medicine to note a refill': 'మళ్లీ ఇవ్వడానికి మందు నొక్కండి', 'How many tablets next time?': 'తర్వాత ఎన్ని మాత్రలు?', 'How many packs next time?': 'తర్వాత ఎన్ని ప్యాక్‌లు?', 'By which day?': 'ఏ రోజుకు?', 'Write the day like 25/01/2027': 'రోజు ఇలా రాయండి: 25/01/2027', days: 'రోజులు', 'Refill noted': 'రాసుకున్నాను', 'Not needed': 'అవసరం లేదు', 'Already given': 'ఇచ్చేశాను', 'Make bill': 'బిల్లు చేయండి', 'already on the shortage list': 'కొరత జాబితాలో ఉంది'
   });
 }

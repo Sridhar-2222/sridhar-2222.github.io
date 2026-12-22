@@ -13,6 +13,7 @@
     const bad = list.map(d => Sale.check(d, false, list)), hb = checkHead(h, list), w = Sale.plan(list);
     if (hb.gstin) return { ok: false, bad, head: hb, why: 'This GST number is not right' };
     if (!list.length || Object.keys(hb).length || bad.some(b => Object.keys(b).length)) return { ok: false, bad, head: hb, why: w.some(x => x.none) ? 'Not in stock' : w.some(x => x.short) ? 'Not enough in stock' : bad.some(b => b.amount) && list.every(d => +d.amount > 0) ? 'More than MRP' : '' };
+    const al = root.Care ? root.Care.clash({ who: h.who || (list[0].rx || {}).patient || '', phone: h.phone }, list) : [], sig = al.map(x => x.word + ':' + x.name).join('|'); if (al.length && h.alg !== sig) return { ok: false, bad, askHead: ['alg'], alg: al, sig }; /* an allergy written for this patient: he decides, once for this list */
     const rx = Sale.rxOf(list, h), g = root.Reg && root.Reg.gate(list, rx); if (g) return g;
     const s = sums(list, h), who = String(h.who || rx.patient || '').trim(), ask = Gst.need(Object.assign({}, h, { who }), s.total); if (ask.length) return { ok: false, bad, askHead: ask };
     const had = h.gstin ? Gst.buyer(h.gstin) : null, sh = Gst.shop(); Object.assign(s.tax, { gstin: h.gstin ? Gst.tidy(h.gstin) : '', addr: String(h.addr || (had && had.addr) || '').trim(), shop: { name: sh.name, addr: sh.addr, gstin: sh.gstin, dl: sh.dl, phone: sh.phone, state: sh.state, terms: sh.terms || '' } }); if (sh.kind !== 'regular') s.tax.gstin = '';
