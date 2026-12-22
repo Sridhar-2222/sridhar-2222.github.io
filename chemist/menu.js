@@ -3,7 +3,8 @@
 App.groups([
   { key: 'g-buy', emo: '🛒', title: 'Bought', main: 'buy', list: ['short', 'order', 'buy', 'clr', 'dback'] },
   { key: 'g-sold', emo: '💰', title: 'Sold', main: 'bill', list: ['bill', 'sale', 'cret'] },
-  { key: 'g-shop', emo: '📦', title: 'In shop', main: 'stock', list: ['stock', 'exp', 'slow'] },
-  { key: 'g-all', emo: '🔲', title: 'All', main: 'stock', list: ['bank', 'pat', 'acc', 'gst', 'reg', 'prn', 'pc', 'erp'] }
+  { key: 'g-shop', emo: '📦', title: 'In shop', main: 'stock', list: ['stock', 'exp', 'slow', 'bell'] },
+  { key: 'g-acc', emo: '🖥️', title: 'Accounts and GST', main: 'acc', list: ['acc', 'gst', 'erp', 'pc'], hid: true, note: 'Added only from your own saved bills' }, /* its own box on the front page */
+  { key: 'g-all', emo: '🔲', title: 'All', main: 'stock', list: ['bank', 'pat', 'acc', 'gst', 'reg', 'prn', 'pc', 'erp', 'bell'] }
 ]);
 App.words({ Bought: 'కొన్నవి', Sold: 'అమ్మినవి', 'In shop': 'ఉన్నవి', All: 'అన్నీ' });

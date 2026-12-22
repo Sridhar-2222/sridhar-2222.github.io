@@ -5,10 +5,15 @@
   const backOf = r => App.amount(r.back.reduce((a, b) => a + b.units, 0), r.back[0].per);
   const own = () => !window.claude && ['Print', () => window.print(), 'print'];
   const row = r => h('button', { class: 'item' + (r.off ? ' none' : ''), 'data-id': r.id, onclick: () => one(r.id) }, h('span', {}, h('b', {}, r.name), h('small', {}, r.no + ' · ' + day(r.date) + ' · ' + how(r)), h('small', {}, r.patient + ' · ' + r.doctor), r.off ? h('small', {}, h('span', { class: 'chip expired' }, t('Cancelled'))) : r.back && h('small', {}, h('span', { class: 'chip' }, t('Returned') + ' ' + backOf(r)))), h('span', { class: 'n' }, r.kind));
-  const opts = () => { const m = Reg.missing().length; return [m > 0 && [t('Details missing') + ' (' + m + ')', missing, 'missing'], ['See register', () => list(), 'reglist'], ['H1', () => list('', 'H1'), 'r-h1'], ['X', () => list('', 'X'), 'r-x']]; };
+  const opts = () => { const m = Reg.missing().length; return [m > 0 && [t('Details missing') + ' (' + m + ')', missing, 'missing'], ['Special drugs in stock', have, 'reghave'], ['See register', () => list(), 'reglist'], ['H1', () => list('', 'H1'), 'r-h1'], ['X', () => list('', 'X'), 'r-x']]; };
   function list(q, kind, said) {
     const l = Reg.list(q).filter(r => !kind || r.kind === kind);
     screen([said && h('div', { class: 'me' }, said), h('div', { class: 'count' }, h('span', {}, t('Register') + (kind ? ' ' + kind : '') + ' · ' + l.length)), l.length ? l.map(row) : h('div', { class: 'say' }, t('Nothing here'))], [...opts(), l.length > 0 && own(), ['Close', home, 'close']]);
+  }
+  /* which special drugs are in the shop now, and how many (owner's note, 22 Dec 2026) */
+  function have() {
+    const l = Stock.list().map(x => ({ x, k: Reg.kind(x.name) })).filter(o => o.k === 'H1' || o.k === 'X');
+    screen([h('div', { class: 'count' }, h('span', {}, t('Special drugs in stock') + ' · ' + l.length)), l.length ? l.map(o => { const r = App.stockRow(o.x); r.firstChild.append(h('small', {}, h('span', { class: 'chip' }, t('Schedule') + ' ' + o.k))); return r; }) : h('div', { class: 'say' }, t('Nothing here'))], [...opts().filter(o => o && o[2] !== 'reghave'), ['Close', home, 'close']]);
   }
   function one(id) {
     const r = Reg.get(id), dl = (k, v) => h('div', {}, h('dt', {}, t(k)), h('dd', {}, v));
@@ -30,5 +35,5 @@
   App.part({
     key: 'reg', title: 'Special drugs', color: 'purple', ask: 'Patient, doctor or medicine', options: opts,
     typed(name, said) { const s = said || name; if (Stock.known(name) || Stock.list(name).length) medicine((Stock.list(name)[0] || { name }).name, said); else list(s, '', s); }
-  }, { 'The medicine list is not sure': 'మందుల జాబితాలో స్పష్టంగా లేదు', 'Special drugs': 'ప్రత్యేక మందులు', 'Patient, doctor or medicine': 'రోగి, డాక్టర్ లేదా మందు', 'See register': 'రిజిస్టర్ చూడండి', Register: 'రిజిస్టర్', 'Details missing': 'వివరాలు లేవు', Cancelled: 'రద్దు', tablet: 'మాత్ర', pack: 'ప్యాక్', Number: 'నంబర్', Date: 'తేదీ', Schedule: 'షెడ్యూల్', 'Schedule H': 'షెడ్యూల్ H', 'Schedule H1': 'షెడ్యూల్ H1', 'Schedule X': 'షెడ్యూల్ X', Before: 'ఇంతకు ముందు', 'Correct this': 'సరిచేయండి', 'Not special': 'ప్రత్యేకం కాదు', 'Not marked as special': 'ప్రత్యేక మందు కాదు', 'Not in the medicine list': 'మందుల జాబితాలో లేదు' });
+  }, { 'The medicine list is not sure': 'మందుల జాబితాలో స్పష్టంగా లేదు', 'Special drugs in stock': 'స్టాక్‌లో ప్రత్యేక మందులు', 'Special drugs': 'ప్రత్యేక మందులు', 'Patient, doctor or medicine': 'రోగి, డాక్టర్ లేదా మందు', 'See register': 'రిజిస్టర్ చూడండి', Register: 'రిజిస్టర్', 'Details missing': 'వివరాలు లేవు', Cancelled: 'రద్దు', tablet: 'మాత్ర', pack: 'ప్యాక్', Number: 'నంబర్', Date: 'తేదీ', Schedule: 'షెడ్యూల్', 'Schedule H': 'షెడ్యూల్ H', 'Schedule H1': 'షెడ్యూల్ H1', 'Schedule X': 'షెడ్యూల్ X', Before: 'ఇంతకు ముందు', 'Correct this': 'సరిచేయండి', 'Not special': 'ప్రత్యేకం కాదు', 'Not marked as special': 'ప్రత్యేక మందు కాదు', 'Not in the medicine list': 'మందుల జాబితాలో లేదు' });
 }

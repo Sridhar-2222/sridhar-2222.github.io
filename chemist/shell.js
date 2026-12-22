@@ -12,7 +12,7 @@ const App = (() => {
   /* the small picture in front of each option */
   Object.assign(ICON, { doc: 'M7 3h7l4 4v14H7zM14 3v5h4M10 13h4M10 17h4', list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', day: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', add: 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 9v6M9 12h6', held: 'M6 4h12v16l-6-4-6 4z', lock: 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3', two: 'M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4', next: 'M9 6l6 6-6 6', send: 'M12 19V5M6 11l6-6 6 6', ok: 'M5 12.5l4.5 4.5L19 7.5' });
   /* owner, 22 Dec 2026, 11:04 AM: no rows; every function and option is an emoji box, one beside the other and the next ones below */
-  const EMO = { stock: '📦', apk: '📱', desks: '📱', getapk: '⬇️', short: '📉', buy: '🛒', sale: '💰', exp: '⏰', slow: '🐌', bill: '🧾', reg: '🔐', acc: '📒', order: '🚚', pat: '🧑‍⚕️', pc: '📥', erp: '🔗', clr: '✅', cret: '↩️', dback: '📤', bank: '💊', gst: '🧮', gshop: '🏪', gask: '🔎', gsale: '💰', gbuy: '🛒', gmonth: '📅', newback: '➕', backlist: '📋', dord: '🚚', dbill: '🧾', dmoney: '💰', dret: '↩️',
+  const EMO = { home: '🏠', bell: '🔔', topay: '🗓️', reghave: '📦', stock: '📦', apk: '📱', desks: '📱', getapk: '⬇️', short: '📉', buy: '🛒', sale: '💰', exp: '⏰', slow: '🐌', bill: '🧾', reg: '🔐', acc: '📒', order: '🚚', pat: '🧑‍⚕️', pc: '📥', erp: '🔗', clr: '✅', cret: '↩️', dback: '📤', bank: '💊', gst: '🧮', gshop: '🏪', gask: '🔎', gsale: '💰', gbuy: '🛒', gmonth: '📅', newback: '➕', backlist: '📋', dord: '🚚', dbill: '🧾', dmoney: '💰', dret: '↩️',
     'Take photo': '📷', 'Upload photo': '🖼️', 'Upload file': '📄', held: '📝', 'See stock': '📋', 'See shortage': '📋', 'See bills': '🧾', 'See sales': '📋',
     'x-expired': '⛔', 'x-soon': '⏳', 'x-missing': '❓', 'x-all': '📅', 'x-3': '🕒', 'x-6': '🕕', 'x-12': '🕛', marked: '✅', today: '☀️', month: '📅', dues: '💳', expense: '💸', closeday: '🌙', neworder: '🆕', openorders: '📤', oldorders: '🗂️',
     people: '👥', refills: '🔁', bydate: '📅', bywho: '🏭', notpaid: '💳', missing: '❓', reglist: '📖', 'r-h1': '💊', 'r-x': '🚫', ready: '📄', wrong: '⚠️', compare: '⚖️', entered: '✅',
@@ -55,16 +55,18 @@ const App = (() => {
   const members = g => [...g.list.map(part).filter(Boolean), ...PARTS.filter(p => groupOf(p) === g && !g.list.includes(p.key))];
   function menu() {
     const b = (id, k, title, lit, tap) => h('button', { id, 'aria-current': String(lit), onclick: tap }, emo(k), h('span', {}, t(title)));
-    show($('menu'), GROUPS ? GROUPS.map(g => b('m-' + g.key, g.key, g.title, grp === g || groupOf(P) === g, () => (grp === g ? plain() : group(g)))) : PARTS.map(p => b('m-' + p.key, p.key, p.title, p === P, () => (p === P && bare() ? plain() : open(p))))); $('menu').className = 'few';
+    const front = !!GROUPS && !!App.front && !grp && !P; document.body.classList.toggle('front', front); /* the front page has its own large boxes instead */
+    const up = groupOf(P), top = grp || (P && P.from) || up, lit = top && top.hid ? GROUPS[GROUPS.length - 1] : top;
+    show($('menu'), GROUPS ? [App.front && b('m-home', 'home', 'Home', front, plain), ...GROUPS.filter(g => !g.hid).map(g => b('m-' + g.key, g.key, g.title, lit === g, () => (grp === g ? plain() : group(g))))].filter(Boolean) : PARTS.map(p => b('m-' + p.key, p.key, p.title, p === P, () => (p === P && bare() ? plain() : open(p))))); $('menu').className = 'few' + (GROUPS && App.front ? ' five' : '');
   }
   const bare = () => !$('main').childElementCount;
   const mark = () => { try { if (!history.state) history.pushState({ o: 1 }, ''); } catch (e) { } };
   PARTS.wake = p => { p.resume = () => { const w = p.held; if (!w) return; shots = w.shots || []; meta = w.meta; openDrafts(w.drafts); }; };
-  function open(p) { if (P) park(); grp = null; P = p; mark(); menu(); home(); }
+  function open(p) { const from = grp || (!P && GROUPS && App.front ? null : groupOf(p)); if (P) park(); P = p; p.from = from; grp = null; mark(); menu(); home(); if (p.plus && bare()) $('plus').click(); }
   function plain() { if (P) park(); grp = null; P = null; menu(); home(); }
   function group(g) { if (P) park(); grp = g; P = null; mark(); menu(); home(); }
   /* he types or adds a photo before choosing a function: the group's own first job, otherwise stock */
-  function begin() { P = (grp && part(grp.main)) || PARTS[0]; grp = null; menu(); }
+  function begin() { P = (grp && part(grp.main)) || PARTS[0]; P.from = grp; grp = null; menu(); }
 
   /* ---------- the phone's own free voice reads the reply or the question ---------- */
   let aloud = false, words = ''; try { aloud = localStorage.getItem('chemist.aloud') === '1'; } catch (e) { }
@@ -139,6 +141,12 @@ const App = (() => {
   /* a tap anywhere else, or Escape, closes the + menu */
   let shutUps = () => { };
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#ups,#plus')) shutUps(); }); document.addEventListener('keydown', e => { if (e.key === 'Escape') shutUps(); });
+  /* small pictures fly over the page while the app searches (owner, 22 Dec 2026, 7:57 PM). They never hold back the answer: when it is there they finish and go. Not where the phone asks for less movement */
+  const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  function fly() {
+    if (calm() || $('fly')) return () => { }; const box = h('div', { id: 'fly', 'aria-hidden': 'true' }, ['💊', '🔎', '🧴', '📦', '💉', '🧾'].map((e, i) => h('i', { style: `top:${[16, 34, 52, 25, 61, 43][i]}%;animation-delay:${i * 90}ms;--up:${[40, -50, 30, -34, -60, 46][i]}px` }, e))), born = Date.now(); document.body.append(box);
+    return () => setTimeout(() => { box.classList.add('end'); setTimeout(() => box.remove(), 260); }, Math.max(0, 950 - (Date.now() - born)));
+  }
   /* always there: + for photo or file, the words, the mic; while checking a list, what he types joins the list */
   function dock(options, main) {
     if (options) extra = [options, main]; const [opts, big] = extra;
@@ -150,8 +158,9 @@ const App = (() => {
       const every = grp && !P, l0 = (opts || []).filter(Boolean), lone = big && l0.length === 1; rows = !big && !asking && bare();
       const l = lone ? [] : l0;
       const made = every ? members(grp).map(p => h('button', { type: 'button', id: 'a-' + p.key, class: 'opt', onclick: () => open(p) }, emo(p.key), h('span', {}, t(p.title)))) : l.map(chip), mid = rows && bare();
-      show(title, P && emo(P.key), P && t(P.title)); title.hidden = !mid || !P || !l.length;
-      show($('boxes'), mid && made.length > 0 && [title, h('div', { class: 'boxes' + (every && made.length > 6 ? ' all' : '') }, made)]); show(chips, mid ? [] : made); chips.hidden = mid || !made.length; 
+      show(title, P && emo(P.key), P && t(P.title)); title.hidden = !mid || !P || !l.length; const fr = mid && !P && !grp && GROUPS && App.front;
+      if (every && grp.note) made.push(h('p', { class: 'gnote' }, t(grp.note)));
+      show($('boxes'), fr ? App.front() : mid && made.length > 0 && [title, h('div', { class: 'boxes' + (every && made.length > 6 ? ' all' : '') }, made)]); show(chips, mid ? [] : made); chips.hidden = mid || !made.length; 
       if (lone && pair.childNodes.length === 1) pair.prepend(chip(l0[0]));
     };
     const face = () => { go.hidden = !inp.value.trim(); };
@@ -164,7 +173,7 @@ const App = (() => {
       if (App.said && App.said(said)) { typed = ''; inp.value = ''; face(); return; } /* the owner's pencil, notes.js */
       if (tapped(said)) return;
       if (!P) begin();
-      const mine = P; await meds(); if (P !== mine) return; if (P.words) { typed = ''; const en = Say.en(said), who = Stock.norm(said), known = ['sales', 'orders', 'buys', 'refills'].some(k => Stock.book(k).some(x => Stock.norm(x.who).includes(who))); P.words(Say.hit && !known ? en : Say.nums(said)); return; } if (P.typed) { typed = ''; const x = Stock.fromText(said)[0], w = Say.en(said); P.typed(Stock.list(w).length || !x ? w : x.name, said); return; } const d = P.fromText(said); if (!d.length) { toast('Type the medicine name'); return; }
+      const mine = P, land = fly(); try { await meds(); } finally { land(); } if (P !== mine) return; if (P.words) { typed = ''; const en = Say.en(said), who = Stock.norm(said), known = ['sales', 'orders', 'buys', 'refills'].some(k => Stock.book(k).some(x => Stock.norm(x.who).includes(who))); P.words(Say.hit && !known ? en : Say.nums(said)); return; } if (P.typed) { typed = ''; const x = Stock.fromText(said)[0], w = Say.en(said); P.typed(Stock.list(w).length || !x ? w : x.name, said); return; } const d = P.fromText(said); if (!d.length) { toast('Type the medicine name'); return; }
       typed = ''; inp.value = ''; face(); inp.blur();
       if (drafts.length && !editId) { openDrafts(drafts.filter(x => x.name || x.exp).concat(d), '', true); return; }
       if (P.answer && !P.held && P.answer(d, Say.en(said))) return;
@@ -239,7 +248,7 @@ const App = (() => {
   /* ---------- the correction list ---------- */
   function openDrafts(list, msg, end) { $('toast').hidden = true; P.held = null; if (P.head && !meta && !editId) meta = Object.assign({ ask: {} }, P.blankHead); if (!drafts.length) try { history.pushState({ check: 1 }, ''); } catch (e) { } drafts = list; tried = false; full = null; if (P.auto && !editId) drafts.forEach(d => { if (d.name) P.auto(d, '', drafts); }); drawDrafts(msg); keep(); $('main').focus({ preventScroll: true }); scrollTo(0, end ? document.body.scrollHeight : 0); }
   function cancel() { const d = drafts, m = meta, was = editId; if (!was && d.some(x => x.name)) reply('List cleared', [['Undo', () => { meta = m; openDrafts(d); }, 'undo'], see()]); else if (was && !P.view) listView(); else home(); }
-  window.addEventListener('popstate', () => { if (App.shut && App.shut()) return; if (drafts.length) park(); else if (bare()) { if (P && GROUPS) group(groupOf(P)); else plain(); return; } home(); });
+  window.addEventListener('popstate', () => { if (App.shut && App.shut()) return; if (drafts.length) park(); else if (bare()) { if (P && GROUPS && P.from !== null) group(P.from || groupOf(P)); else plain(); return; } home(); });
   function edit(id) { const x = P.get(id); if (!x) return; park(); editId = id; const held = P.held; openDrafts([Object.assign({}, x, { ask: {} })]); P.held = held; keep(); }
   /* the bill's own details, above its medicines */
   function headCard() {
@@ -378,5 +387,5 @@ const App = (() => {
   function go(key, list, head) { open(PARTS.filter(p => p.key === key)[0]); if (list) { meta = head ? Object.assign({ ask: {} }, P.blankHead, head) : null; openDrafts(P.held ? P.held.drafts.concat(list) : list); } }
   /* the names of the page he is on, in English: the button on top and the function */
   const where = () => { const g = grp || groupOf(P); return [g && g.title, P && P.title].filter(Boolean); };
-  return { where, opener: {}, takePhoto, pick, words: (w, l) => { DICT[l || 'te'] = Object.assign(DICT[l || 'te'] || {}, w); }, dict: DICT, pk, groups: g => { GROUPS = g; g.forEach(x => { EMO[x.key] = x.emo; }); }, groupOf: k => GROUPS && groupOf(part(k)).key, go, plus: () => { const b = $('plus'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, see, undoSave };
+  return { where, opener: {}, emo, takePhoto, pick, words: (w, l) => { DICT[l || 'te'] = Object.assign(DICT[l || 'te'] || {}, w); }, dict: DICT, pk, groups: g => { GROUPS = g; g.forEach(x => { EMO[x.key] = x.emo; }); }, groupOf: k => { if (!GROUPS) return GROUPS; const g = groupOf(part(k)); return g && (g.hid ? GROUPS[GROUPS.length - 1] : g).key; }, inside: k => { const g = GROUPS.filter(x => x.key === k)[0]; g ? group(g) : open(part(k)); }, has: k => !!part(k), go, plus: () => { const b = $('plus'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, see, undoSave };
 })();

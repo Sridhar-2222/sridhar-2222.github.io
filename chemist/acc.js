@@ -32,6 +32,15 @@
     const src = kind === 'in' ? sales().filter(s => s.pay === 'credit') : buys();
     return src.map(x => ({ ref: x.id, who: x.who || '', no: x.no || '', date: x.date, total: x.total, left: r2(x.total - add(pays().filter(p => p.kind === kind && p.ref === x.id), p => p.amount) - (kind === 'in' ? add(backs().filter(b => b.sale === x.id), b => b.cut) : root.Dist ? root.Dist.creditOn(x.id) : 0)) })).filter(d => d.left > 0.004).sort((a, b) => (a.date < b.date ? -1 : 1));
   }
+  /* when a distributor must be paid: the days he gives (S.terms: { who, days }), or a day of its own for one bill (S.payby: { ref, date }). Nothing is guessed: with neither, payby is '' */
+  const plus = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }, gap = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);
+  const term = who => { const x = Stock.book('terms').filter(q => Stock.norm(q.who) === Stock.norm(who))[0]; return x ? x.days : null; };
+  function toPay() {
+    const now = root.Sale.today();
+    return due('out').map(d => { const own = Stock.book('payby').filter(q => q.ref === d.ref)[0], n = d.who ? term(d.who) : null, by = own ? own.date : n === null ? '' : plus(d.date, n); return Object.assign(d, { payby: by, left_days: by ? gap(now, by) : null }); }).sort((a, b) => (!a.payby - !b.payby) || (a.payby < b.payby ? -1 : a.payby > b.payby ? 1 : 0));
+  }
+  function setTerm(who, days) { if (!/^\d{1,3}$/.test(String(days)) || !String(who || '').trim()) return { ok: false }; const { kept } = Stock.change(S => { S.terms = (S.terms || []).filter(q => Stock.norm(q.who) !== Stock.norm(who)).concat({ who, days: +days }); }); return { ok: true, kept }; }
+  function setPayBy(ref, date) { if (!/^\d{4}-\d\d-\d\d$/.test(date || '')) return { ok: false }; const { kept } = Stock.change(S => { S.payby = (S.payby || []).filter(q => q.ref !== ref).concat({ ref, date }); }); return { ok: true, kept }; }
   const paidOn = (kind, ref) => add(pays().filter(p => p.kind === kind && p.ref === ref), p => p.amount);
   /* a wrong expense or payment is corrected, never rubbed out: the old value stays with it. amount 0 = cancelled */
   function fix(id, v) {
@@ -58,6 +67,6 @@
   const closed = d => { const c = closes().filter(x => x.date === d)[0]; return c ? Object.assign({ changed: c.sign !== sign(d) }, c) : null; };
   /* the days of a month that have anything in them, newest first */
   function days(month) { const o = new Set(); [...sales(), ...pays(), ...backs(), ...credits(), ...closes()].forEach(x => { if (x.date.startsWith(month)) o.add(x.date); }); buys().forEach(b => { const d = local(b.at); if (d.startsWith(month)) o.add(d); }); return [...o].sort().reverse(); }
-  root.Acc = { credits, paidOn, fix, get: id => pays().filter(p => p.id === id)[0], money, sums, pay, due, owed, setCost, last, should, close, closed, days, local, cost };
+  root.Acc = { term, toPay, setTerm, setPayBy, credits, paidOn, fix, get: id => pays().filter(p => p.id === id)[0], money, sums, pay, due, owed, setCost, last, should, close, closed, days, local, cost };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Acc;
 })(typeof window !== 'undefined' ? window : globalThis);
