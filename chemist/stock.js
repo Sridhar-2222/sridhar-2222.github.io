@@ -404,11 +404,15 @@
   const FLOWS = 6000;
   function flow() {
     if (!S.seen) return; const now = {}, was = S.seen, t = new Date().toISOString(), kind = {}; fresh.forEach(m => { kind[m.id] = m; }); const any = fresh.length ? fresh[fresh.length - 1].kind : 'edit'; fresh = [];
-    S.items.forEach(x => { const u = units(x), d = u - (was[x.id] || 0); now[x.id] = u; if (d) S.flow.push(Object.assign({ t, id: x.id, n: x.name, p: x.pack || '', k: (kind[x.id] || { kind: any }).kind, d }, x.cost > 0 ? { c: x.cost } : {})); });
-    Object.keys(was).forEach(id => { if (now[id] === undefined && was[id]) { const m = kind[id]; S.flow.push(Object.assign({ t, id, n: m ? m.name : '', p: m ? m.pack || '' : '', k: m ? m.kind : any, d: -was[id] }, m && m.cost > 0 ? { c: m.cost } : {})); } });
+    S.items.forEach(x => { const u = units(x), d = u - (was[x.id] || 0); now[x.id] = u; if (d) S.flow.push(Object.assign(tag(), { t, id: x.id, n: x.name, p: x.pack || '', k: (kind[x.id] || { kind: any }).kind, d }, x.cost > 0 ? { c: x.cost } : {})); });
+    Object.keys(was).forEach(id => { if (now[id] === undefined && was[id]) { const m = kind[id]; S.flow.push(Object.assign(tag(), { t, id, n: m ? m.name : '', p: m ? m.pack || '' : '', k: m ? m.kind : any, d: -was[id] }, m && m.cost > 0 ? { c: m.cost } : {})); } });
     S.seen = now; if (S.flow.length > FLOWS) { const cut = S.flow.splice(0, S.flow.length - FLOWS); S.flowFrom = cut[cut.length - 1].t; }
   }
   let fresh = [];
+  /* a line of these two lists needs a name of its own once the shop is on many phones (share.js) */
+  const tag = () => (root.Share && root.Share.on ? { u: root.Share.dev + '.' + (S.nextLog = (S.nextLog || 0) + 1) } : {});
+  /* records of the other phones: into the shop and into what Undo would bring back. Gives the new text, share.js keeps it */
+  function mix(f) { load(); f(S); if (last) { const l = JSON.parse(last); f(l); last = JSON.stringify(l); } return JSON.stringify(S); }
   const write = () => { flow(); return api.store.set(JSON.stringify(S)); };
   const mine = () => !!(root.Keep && root.Keep.own); /* his own shop: never any sample in it */
   function seed() {
@@ -423,7 +427,7 @@
   const alike = (a, b) => a === '' || a == null || b === '' || b == null || norm(a) === norm(b);
   const same = d => load().items.filter(x => norm(x.name) === norm(d.name) && (x.exp || '') === (d.exp || '') && is(x.strength, d.strength) && is(x.pack, d.pack) && is(x.batch, d.batch) && (alike(x.mrp, d.mrp) || +x.mrp === +d.mrp)).sort((a, b) => !!a.off - !!b.off)[0] || null; /* new stock never joins the part he marked for discount */
   const put = (x, d) => { FIELDS.forEach(k => { x[k] = typeof d[k] === 'string' ? d[k].trim() : d[k]; }); x.qty = +d.qty; if (d.loose !== undefined) x.loose = +d.loose || 0; x.mrp = d.mrp === '' || d.mrp == null ? '' : +d.mrp; if (d.batch !== undefined) x.batch = d.batch || ''; x.at = new Date().toISOString(); };
-  const note = (kind, x, before) => { fresh.push({ id: x.id, name: x.name, pack: x.pack, cost: x.cost, kind }); S.moves.push({ t: new Date().toISOString(), id: x.id, name: x.name, kind, before, after: kind === 'remove' ? 0 : x.qty }); if (S.moves.length > 1000) S.moves.shift(); };
+  const note = (kind, x, before) => { fresh.push({ id: x.id, name: x.name, pack: x.pack, cost: x.cost, kind }); S.moves.push({ ...tag(), t: new Date().toISOString(), id: x.id, name: x.name, kind, before, after: kind === 'remove' ? 0 : x.qty }); if (S.moves.length > 1000) S.moves.shift(); };
   /* ChatGPT's master plan (22 Dec): a price is needed and nothing may still say Check; an expiry that is not on the pack may stay empty and shows "No expiry" */
   function ready2(d) { const b = check(d); if (d.mrp === '' || d.mrp == null) b.mrp = true; Object.keys(d.ask || {}).forEach(k => { b[k] = true; }); return b; }
   function save(list) {
@@ -455,10 +459,12 @@
   const units = x => (per(x) ? x.qty * per(x) + (x.loose || 0) : x.qty);
   function setUnits(x, u) { const p = per(x); if (p) { x.qty = Math.floor(u / p); x.loose = u % p; } else x.qty = u; x.at = new Date().toISOString(); }
   const book = name => { load(); return S[name] || (S[name] = []); };
-  function change(fn) { load(); last = JSON.stringify(S); const r = fn(S); return { kept: write(), r }; }
+  let deep = 0; function change(fn) { load(); if (!deep) last = JSON.stringify(S); const r = fn(S); return { kept: deep ? true : write(), r }; }
+  /* many savings that are one step for Undo, and one write */
+  function group(fn) { load(); if (deep) return { kept: true, r: fn() }; last = JSON.stringify(S); deep = 1; let r; try { r = fn(); } finally { deep = 0; } return { kept: write(), r }; }
 
   const blank = () => ({ name: '', strength: '', pack: '', qty: '', mrp: '', exp: '', batch: '', rate: '', free: '', ask: {} });
-  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, known, fromText, fromPhoto, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; fresh = []; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt } };
+  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, known, fromText, fromPhoto, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; fresh = []; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt } };
   root.Stock = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

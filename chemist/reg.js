@@ -18,7 +18,7 @@
   }
   function gate(list, rx) { if (!Stock.ready()) return { ok: false, bad: [], why: 'Medicine list did not open. Try again.' }; const l = need(list, rx); return l.length ? { ok: false, bad: [], need: l } : null; }
   function line(S, s, l, rx) {
-    const f = l.from || [], x = { id: 'R' + (S.nextReg = (S.nextReg || 0) + 1), no: S.nextReg, date: s.date, at: new Date().toISOString(), sale: s.id, kind: kind(l.name), name: l.name, strength: l.strength, qty: l.qty, unit: l.unit, batch: f.map(b => b.batch).filter(Boolean).join(', '), exp: f[0] ? f[0].exp : '', was: [] };
+    const f = l.from || [], x = { id: 'R' + (S.nextReg = (S.nextReg || 0) + 1), no: root.Share ? root.Share.nice(S.nextReg) : S.nextReg, date: s.date, at: new Date().toISOString(), sale: s.id, kind: kind(l.name), name: l.name, strength: l.strength, qty: l.qty, unit: l.unit, batch: f.map(b => b.batch).filter(Boolean).join(', '), exp: f[0] ? f[0].exp : '', was: [] };
     KEYS.forEach(k => { x[k] = String(rx[k]).trim(); }); (S.reg = S.reg || []).push(x); return x.id;
   }
   /* called by every sale, inside the same save */
@@ -36,7 +36,7 @@
     const { kept } = Stock.change(S => { const y = S.reg.filter(r => r.id === id)[0], at = new Date().toISOString(); ch.forEach(k => { y.was.push({ at, k, v: y[k] }); y[k] = String(v[k]).trim(); }); }); return { ok: true, kept, ids: [id] };
   }
   const get = id => Stock.book('reg').filter(r => r.id === id)[0];
-  const list = q => { const w = n(q || ''); return Stock.book('reg').filter(r => !w || n([r.name, r.patient, r.doctor, r.kind].join(' ')).includes(w)).sort((a, b) => b.no - a.no); };
+  const list = q => { const w = n(q || ''); return Stock.book('reg').filter(r => !w || n([r.name, r.patient, r.doctor, r.kind].join(' ')).includes(w)).sort((a, b) => b.no - a.no || (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)); };
   /* doctors already written, newest first */
   const doctors = () => { const o = []; list().forEach(r => { if (!r.off && !o.some(d => n(d.doctor) === n(r.doctor))) o.push({ doctor: r.doctor, docAt: r.docAt }); }); return o.slice(0, 4); };
   root.Reg = { showH, KEYS, KINDS, kind, unknown, need, gate, write, setKind, missing, add, correct, get, list, doctors, okText };

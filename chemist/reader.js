@@ -110,7 +110,9 @@
     }
     const T = root.Trade.table(all), ls = (T ? T.lines : root.Trade.follow(all[0])).map(line); return { paper: true, turn, words: all, lines: ls, rows: ls, table: T, good: all[0].filter(x => x.c > 60 && x.t.length > 2).length };
   }
-  async function read(file, onProgress, enough) {
+  /* one photo at a time: a pile of bills read in the background and a photo he takes meanwhile wait for each other */
+  let line_ = Promise.resolve(); const read = (...a) => { const r = line_.then(() => readOne(...a)); line_ = r.catch(() => { }); return r; };
+  async function readOne(file, onProgress, enough) {
     if (/pdf/i.test(file.type) || /\.pdf$/i.test(file.name || '')) return pdf(file, onProgress, enough);
     return look(await open(file), onProgress, enough);
   }
@@ -195,5 +197,7 @@
     }
     return { pages, shot };
   }
-  root.Reader = { paper: async (f, t) => paper(await start(), await open(f), t || 0, g => g()), read, warm: () => start().catch(() => {}) };
+  /* large words anywhere on the paper, also away from the lines: the number stuck on a bill */
+  const big = (file, turn, max) => { const r = line_.then(async () => (await pass(await start(), prepare(await open(file), turn || 0, max || 1400, 'plain'), '11')).flat()); line_ = r.catch(() => { }); return r; };
+  root.Reader = { big, paper: async (f, t) => paper(await start(), await open(f), t || 0, g => g()), read, warm: () => start().catch(() => {}) };
 })(window);

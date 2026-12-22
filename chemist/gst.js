@@ -45,7 +45,7 @@
 
   /* ---------- numbers: one after the other, new for each financial year (April to March), at most 16 letters (rule 46(b)) ---------- */
   const fy = date => { const y = +date.slice(0, 4), a = +date.slice(5, 7) >= 4 ? y : y - 1; return ('0' + a % 100).slice(-2) + '-' + ('0' + (a + 1) % 100).slice(-2); };
-  function number(S, pre, date) { const key = pre + '/' + fy(date); S.series = S.series || []; let x = S.series.filter(q => q.key === key)[0]; if (!x) S.series.push(x = { key, n: 0 }); x.n++; return key + '/' + ('000' + x.n).slice(x.n > 9999 ? -5 : -4); }
+  function number(S, pre, date) { const dev = root.Share && root.Share.dev > 1 ? '-' + root.Share.dev : '', key = pre + dev + '/' + fy(date); /* each phone of a shared shop has its own series */ S.series = S.series || []; let x = S.series.filter(q => q.key === key)[0]; if (!x) S.series.push(x = { key, n: 0 }); x.n++; return key + '/' + ('000' + x.n).slice(x.n > 9999 ? -5 : -4); }
 
   /* ---------- what a medicine is for GST ----------
      Rates change by date: add a new line { from, rate, src } to a class, never change an old one. Before the first date the app does not know the rate and says so.

@@ -24,8 +24,9 @@
   function empty() { screen([h('p', { class: 'q', id: 'q' }, t('Empty the whole shop?')), h('div', { class: 'say warn' }, t('All stock and all bills go. Undo is there for one time.'))], [['Cancel', home, 'cancel'], ['Save backup', save, 'bksave']], ['Yes, empty it', async () => { try { await Keep.wipe(); again('Your shop is empty now'); } catch (e) { fail(); } }, 'emptyit']); }
   let old = null; if (Keep.own) Keep.before().then(b => { old = b; });
   const undo = async () => { try { await Keep.back(); again('Undone'); } catch (e) { fail(); } };
-  const opts = () => (Keep.own ? [['Save backup', save, 'bksave'], ['Bring back a backup', () => file.click(), 'bkopen'], ['Shop details', () => { App.go('gst'); $('gshop').click(); }, 'myshop'], ['See the sample', () => go('sample'), 'tosample'], old && ['Undo last bring back', undo, 'bkundo'], ['Empty the shop', empty, 'empty']].filter(Boolean)
-    : [there ? ['Open my shop', () => go('own'), 'toown'] : ['Start my shop', begin, 'begin'], ['Bring back a backup', () => file.click(), 'bkopen']]);
+  const alone = () => !Share.on; /* a shop on many phones is not replaced from one of them */
+  const opts = () => (Keep.own ? [...App.shared(), ['Save backup', save, 'bksave'], alone() && ['Bring back a backup', () => file.click(), 'bkopen'], ['Shop details', () => { App.go('gst'); $('gshop').click(); }, 'myshop'], ['See the sample', () => go('sample'), 'tosample'], alone() && old && ['Undo last bring back', undo, 'bkundo'], alone() && ['Empty the shop', empty, 'empty']].filter(Boolean)
+    : [there ? ['Open my shop', () => go('own'), 'toown'] : ['Start my shop', begin, 'begin'], ...App.shared(there), ['Bring back a backup', () => file.click(), 'bkopen']]);
   let there = false; const look = Keep.own ? null : Keep.has().then(v => { there = v; });
   App.part({ key: 'mine', title: 'My shop', color: 'mint', ask: 'Type medicine', options: opts }, {
     Bills: 'బిల్లులు', 'Send PDF': 'PDF పంపండి', 'My shop': 'నా షాపు', 'Start my shop': 'నా షాపు మొదలుపెట్టండి', 'Open my shop': 'నా షాపు తెరవండి', 'See the sample': 'నమూనా చూడండి', 'Save backup': 'బ్యాకప్ సేవ్ చేయండి', 'Bring back a backup': 'బ్యాకప్ తిరిగి తెండి', 'Empty the shop': 'షాపు ఖాళీ చేయండి', 'Undo last bring back': 'ముందు ఉన్నది తిరిగి తెండి',
@@ -34,7 +35,7 @@
     'Empty the whole shop?': 'షాపు మొత్తం ఖాళీ చేయాలా?', 'All stock and all bills go. Undo is there for one time.': 'స్టాక్, బిల్లులు అన్నీ పోతాయి. ఒకసారి వెనక్కి తీసుకోవచ్చు.', 'Yes, empty it': 'అవును, ఖాళీ చేయండి', 'Your shop is empty now': 'మీ షాపు ఇప్పుడు ఖాళీగా ఉంది', 'Not saved. The phone memory may be full.': 'సేవ్ కాలేదు. ఫోన్ మెమరీ నిండి ఉండవచ్చు.', 'Nothing was sent. Print it, or give the PDF.': 'ఏదీ పంపలేదు. ప్రింట్ తీయండి, లేదా PDF ఇవ్వండి.'
   });
   /* the front page: one button for his shop, and the reminder */
-  App.mine = () => [h('button', { type: 'button', class: 'opt', id: 'h-mine', onclick: () => { if (Keep.own) App.go('mine'); else look.then(() => App.go('mine')); } }, h('span', { class: 'e', 'aria-hidden': 'true' }, '🏪'), h('span', {}, t(Keep.own ? 'My shop' : there ? 'Open my shop' : 'Start my shop'))),
-    Keep.due() && h('button', { type: 'button', class: 'opt', id: 'news-backup', onclick: () => { App.go('mine'); save(); } }, h('span', { class: 'e', 'aria-hidden': 'true' }, '💾'), h('span', {}, t('Save backup')))];
+  App.mine = () => h('button', { type: 'button', class: 'corner', id: 'h-mine', onclick: () => { if (Keep.own) App.go('mine'); else look.then(() => App.go('mine')); } }, '🏪 ', h('span', {}, t(Keep.own ? 'My shop' : there ? 'Open my shop' : 'Start my shop')));
+  App.due = () => Keep.due() && h('button', { type: 'button', class: 'opt', id: 'news-backup', onclick: () => { App.go('mine'); save(); } }, h('span', { class: 'e', 'aria-hidden': 'true' }, '💾'), h('span', {}, t('Save backup')));
   App.hello = () => { let w = ''; try { w = sessionStorage.getItem('chemist.hello'); sessionStorage.removeItem('chemist.hello'); } catch (e) { } if (w) toast(w); if (look) look.then(() => { if (there && $('h-mine')) $('h-mine').lastChild.textContent = t('Open my shop'); }); };
 }

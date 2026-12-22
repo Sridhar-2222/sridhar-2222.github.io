@@ -49,8 +49,8 @@
   }
   const mine = n => t('My changes') + (n ? ' (' + n + ')' : '');
   function note() {
-    enter(); if (mode !== 'note') at = place(); mode = 'note'; paint(); const n = read().length;
-    entry([chip(t('Cancel'), () => { half = ''; away(); }, 'notecancel'), n > 0 && chip(mine(n), show, 'mychanges')], half, v => { const l = read().concat(Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now(), text: v, on: word }, at)), ok = write(l); half = ''; away(); toast(ok ? 'Noted' : 'Saved until you close this page'); });
+    enter(); if (mode !== 'note') at = place(); mode = 'note'; paint(); const n = read().length, fresh = read().filter(x => !x.out).length;
+    entry([chip(t('Cancel'), () => { half = ''; away(); }, 'notecancel'), n > 0 && chip(mine(fresh), show, 'mychanges')], half, v => { const l = read().concat(Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now(), text: v, on: word }, at)), ok = write(l); half = ''; away(); toast(ok ? 'Noted' : 'Saved until you close this page'); });
   }
   /* a tap on the page while the note is open does not open anything: it says which button or word he means */
   const outside = e => mode === 'note' && !e.target.closest('#notebox,#pen,#toast');
@@ -62,22 +62,26 @@
   }, true);
   ['mousedown', 'pointerdown', 'submit'].forEach(k => document.addEventListener(k, e => { if (outside(e)) { if (k !== 'pointerdown') e.preventDefault(); e.stopImmediatePropagation(); } }, true));
 
-  /* ---- My changes: read, correct, remove, copy ---- */
+  /* ---- My changes: read, correct, remove, copy ----
+     A copied note is "already sent": it waits below and is not copied again with the next ones (owner, 22 Dec, 10:27 PM: "unable to remove rest others"). Each note has its own remove button, and one tap removes all; Undo brings them back */
+  let more = false;
+  const drop = ids => { const was = read(); write(was.filter(n => !ids.has(n.id))); show(); toast(ids.size > 1 ? 'Removed all' : 'Removed', () => { const now = new Set(read().map(n => n.id)); write(was.concat(read().filter(n => !was.some(x => x.id === n.id))).filter(n => now.has(n.id) || ids.has(n.id))); show(); }, 12000); };
+  const row = (n, i) => h('div', { class: 'item nrow', 'data-id': n.id }, h('button', { type: 'button', class: 'nopen', onclick: () => one(n.id) }, h('b', { 'data-raw': '', dir: 'auto' }, n.text), h('small', {}, (i + 1) + '. ' + pageOf(n, spot) + (n.app === document.title ? '' : ' · ' + t(n.app))), (n.open || n.on) && h('small', { 'data-raw': '' }, [n.open, n.on && '“' + n.on + '”'].filter(Boolean).join(' · ')), h('small', {}, when(n))), h('button', { type: 'button', class: 'nx', 'aria-label': t('Remove'), onclick: () => drop(new Set([n.id])) }, pic('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v5M14 11v5')));
   function show() {
-    enter(); Voice.drop(); meant(); mode = 'list'; const l = read(); paint();
-    list.replaceChildren(h('div', { class: 'count' }, h('span', {}, mine(l.length))), ...(l.length ? l.map((n, i) => h('button', { type: 'button', class: 'item', 'data-id': n.id, onclick: () => one(n.id) }, h('span', {}, h('b', { 'data-raw': '', dir: 'auto' }, n.text), h('small', {}, (i + 1) + '. ' + pageOf(n, spot) + (n.app === document.title ? '' : ' · ' + t(n.app))), (n.open || n.on) && h('small', { 'data-raw': '' }, [n.open, n.on && '“' + n.on + '”'].filter(Boolean).join(' · ')), h('small', {}, when(n))))).reverse() : [h('div', { class: 'say' }, t('Nothing here yet'))]));
-    const done = l.length && l.every(n => n.out);
-    box.replaceChildren(h('div', { class: 'opts' }, chip(t('Close'), away, 'noteclose'), done && chip(t('Remove all'), () => { write([]); show(); toast('Removed all', () => { write(l.concat(read())); show(); }); }, 'noteclear')), l.length ? h('div', { class: 'pair' }, h('button', { type: 'button', class: 'main', id: 'copyall', onclick: copy }, t('Copy all'))) : ''); scrollTo(0, 0);
+    enter(); Voice.drop(); meant(); mode = 'list'; const all = read(), l = all.filter(n => !n.out), old = all.filter(n => n.out); paint();
+    list.replaceChildren(h('div', { class: 'count' }, h('span', {}, mine(l.length))), ...(l.length ? l.map(row).reverse() : [h('div', { class: 'say' }, t(old.length ? 'No new notes' : 'Nothing here yet'))]),
+      ...(old.length ? [h('button', { type: 'button', class: 'opt', id: 'notesent', 'aria-expanded': String(more), onclick: () => { more = !more; const y = scrollY; show(); scrollTo(0, y); } }, h('span', {}, t('Already sent') + ' (' + old.length + ')')), ...(more ? old.map(row).reverse() : [])] : []));
+    box.replaceChildren(h('div', { class: 'opts' }, chip(t('Close'), away, 'noteclose'), all.length > 0 && chip(t('Remove all'), () => drop(new Set(all.map(n => n.id))), 'noteclear'), !l.length && old.length > 0 && chip(t('Copy again'), () => copy(old), 'copyagain')), l.length ? h('div', { class: 'pair' }, h('button', { type: 'button', class: 'main', id: 'copyall', onclick: () => copy(l) }, t('Copy all'))) : ''); scrollTo(0, 0);
   }
   function one(id) {
     const n = read().find(x => x.id === id); if (!n) { show(); return; } mode = 'one'; paint(); list.querySelectorAll('.item').forEach(x => { x.hidden = x.dataset.id !== id; });
-    entry([chip(t('Back'), show, 'noteback'), chip(t('Remove'), () => { const l = read(), i = l.findIndex(x => x.id === id); write(l.filter(x => x.id !== id)); show(); toast('Removed', () => { const k = read().slice(); k.splice(Math.min(i, k.length), 0, n); write(k); show(); }); }, 'noteremove')], n.text, v => { write(read().map(x => (x.id === id ? Object.assign({}, x, { text: v, out: v === x.text && x.out }) : x))); show(); toast('Noted'); });
+    entry([chip(t('Back'), show, 'noteback'), chip(t('Remove'), () => drop(new Set([id])), 'noteremove')], n.text, v => { write(read().map(x => (x.id === id ? Object.assign({}, x, { text: v, out: v === x.text && x.out }) : x))); show(); toast('Noted'); });
   }
-  async function copy() {
-    const l = read(), s = text(l); let ok = false; const a = h('textarea', { readonly: true, class: 'copybox' }); a.value = s;
+  async function copy(l) {
+    const s = text(l); let ok = false; const a = h('textarea', { readonly: true, class: 'copybox' }); a.value = s;
     document.body.append(a); a.select(); a.setSelectionRange(0, s.length); try { ok = document.execCommand('copy'); } catch (e) { } a.remove(); /* this older way also works inside the Android app */
     if (!ok) try { await navigator.clipboard.writeText(s); ok = true; } catch (e) { }
-    if (ok) { write(l.map(n => Object.assign({}, n, { out: 1 }))); show(); toast('Copied'); return; }
+    if (ok) { const ids = new Set(l.map(n => n.id)); write(read().map(n => (ids.has(n.id) ? Object.assign({}, n, { out: 1 }) : n))); show(); toast('Copied'); return; }
     a.className = 'copyshow'; list.replaceChildren(a); a.focus(); a.select(); toast('Press and hold the words to copy'); /* no phone should come here; then he copies by hand */
   }
 
@@ -88,6 +92,6 @@
   const link = () => { if (location.hash !== '#pencil') return; try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { } turn(true); };
   try { on = localStorage.getItem(PEN) === '1'; } catch (e) { } read(); paint(); link(); addEventListener('hashchange', link);
   addEventListener('storage', e => { if (e.key === PEN) { on = e.newValue === '1'; paint(); } if (e.key === KEY && mode === 'list') show(); });
-  App.notes = { text: () => text(read()) };
-  App.words({ Noted: 'రాసుకున్నాను', 'Write a change': 'మార్పు రాయండి', 'What to change?': 'ఏం మార్చాలి?', 'My changes': 'నా మార్పులు', 'First page': 'మొదటి పేజీ', 'Copy all': 'అన్నీ కాపీ చేయండి', Copied: 'కాపీ అయింది', 'Remove all': 'అన్నీ తీసేయండి', 'Removed all': 'అన్నీ తీసేశాను', Removed: 'తీసేశాను', 'The pencil is here': 'పెన్సిల్ వచ్చింది', 'The pencil is hidden': 'పెన్సిల్ దాచాను', 'Press and hold the words to copy': 'కాపీ చేయడానికి మాటలను నొక్కి పట్టుకోండి', 'Chemist app': 'కెమిస్ట్ యాప్', Distributor: 'డిస్ట్రిబ్యూటర్' });
+  App.notes = { text: () => text(read().filter(n => !n.out)) };
+  App.words({ Noted: 'రాసుకున్నాను', 'Write a change': 'మార్పు రాయండి', 'What to change?': 'ఏం మార్చాలి?', 'My changes': 'నా మార్పులు', 'First page': 'మొదటి పేజీ', 'Copy all': 'అన్నీ కాపీ చేయండి', Copied: 'కాపీ అయింది', 'Remove all': 'అన్నీ తీసేయండి', 'Removed all': 'అన్నీ తీసేశాను', Removed: 'తీసేశాను', 'Already sent': 'పంపినవి', 'No new notes': 'కొత్తవి ఏమీ లేవు', 'Copy again': 'మళ్లీ కాపీ చేయండి', 'The pencil is here': 'పెన్సిల్ వచ్చింది', 'The pencil is hidden': 'పెన్సిల్ దాచాను', 'Press and hold the words to copy': 'కాపీ చేయడానికి మాటలను నొక్కి పట్టుకోండి', 'Chemist app': 'కెమిస్ట్ యాప్', Distributor: 'డిస్ట్రిబ్యూటర్' });
 }

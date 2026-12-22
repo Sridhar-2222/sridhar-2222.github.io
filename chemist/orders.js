@@ -12,7 +12,7 @@
   /* names he already buys from, newest first */
   function distributors() { const o = []; [...orders().slice().reverse(), ...root.Purchase.list()].forEach(x => { if (x.who && !o.some(w => n(w) === n(x.who))) o.push(x.who); }); return o.slice(0, 4); }
   /* writes the order inside a change that somebody else has begun */
-  const put = (S, who, lines) => { const at = now(), o = { id: 'O' + (S.nextOrder = (S.nextOrder || 0) + 1), no: 'O-' + S.nextOrder, date: root.Sale.today(), at, who: who.trim(), state: 'sent', lines: lines.map(l => ({ name: l.name, strength: l.strength || '', qty: +l.qty, got: null })), log: [{ at, state: 'sent' }] }; (S.orders = S.orders || []).push(o); return o.id; };
+  const put = (S, who, lines) => { const at = now(), o = { id: 'O' + (S.nextOrder = (S.nextOrder || 0) + 1), no: 'O-' + (root.Share ? root.Share.nice(S.nextOrder) : S.nextOrder), date: root.Sale.today(), at, who: who.trim(), state: 'sent', lines: lines.map(l => ({ name: l.name, strength: l.strength || '', qty: +l.qty, got: null })), log: [{ at, state: 'sent' }] }; (S.orders = S.orders || []).push(o); return o.id; };
   function send(who, lines) {
     if (!/[^\s\d]{2}/.test(who || '') || !lines.length || lines.some(l => !(Number.isInteger(+l.qty) && +l.qty > 0))) return { ok: false };
     const { kept, r } = Stock.change(S => put(S, who, lines));
