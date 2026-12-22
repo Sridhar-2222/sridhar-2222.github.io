@@ -92,7 +92,6 @@ App.words({
   "Edit": "बदलें",
   "Use these words": "यही शब्द लें",
   "Say again": "फिर से बोलें",
-  "Sample data": "नमूना डेटा",
   "Reading medicine names": "दवाओं के नाम पढ़ रहा हूँ",
   "Checking strength and pack": "पावर और पैक जाँच रहा हूँ",
   "Reading price and expiry": "कीमत और एक्सपायरी पढ़ रहा हूँ",
@@ -646,5 +645,7 @@ App.words({
   "Expired medicine cannot be sold": "एक्सपायर दवा नहीं बेच सकते",
   "Open": "खोलें",
   "Saved in Downloads": "डाउनलोड में सेव हो गया",
-  "Download again": "फिर डाउनलोड करें"
+  "Download again": "फिर डाउनलोड करें",
+  "Sample": "नमूना",
+  "This phone has no Urdu voice": "इस फोन में उर्दू आवाज़ नहीं है"
 }, 'hi');
