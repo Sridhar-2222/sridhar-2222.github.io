@@ -13,11 +13,9 @@
         [said && ['Undo', () => { Stock.undo(); open(id); }, 'undo'], ...lists().filter(x => x[2] !== 'x-' + id), ['What I marked', marked, 'marked']]);
     }
     function one(id) {
-      const x = Stock.get(id), go = (k, pct, u, to) => { const r = Marks.mark(id, k, c.why, pct, u, to); if (!r.ok) App.toast(r.why || 'Fill this first'); else open(now, x.name + ': ' + t(NAME[k]) + (k === 'discount' ? ' ' + pct + '%' : k === 'fill' ? ' ' + Stock.showExp(pct) : '') + (u ? ' · ' + App.amount(u, Stock.per(x)) : '') + (to ? ' · ' + to : '')); };
-      /* a return goes to the distributor who sold it; asked only when the app does not know */
-      const send = (k, u) => { if (k !== 'return') { go(k, 0, u); return; } const s = Dist.seller(id); if (s) { go(k, 0, u, s.who); return; } App.ask(x.name + ': ' + t('Return'), [{ k: 'who', q: 'To which distributor?', hint: "Distributor's name", may: true, ok: v => !v || Dist.okText(v), picks: () => Orders.distributors().map(w => [w, w]) }], {}, v => go(k, 0, u, v.who), () => one(id)); };
+      const x = Stock.get(id), go = (k, pct, u) => { const r = Marks.mark(id, k, c.why, pct, u); if (!r.ok) App.toast(r.why || 'Fill this first'); else open(now, x.name + ': ' + t(NAME[k]) + (k === 'discount' ? ' ' + pct + '%' : k === 'fill' ? ' ' + Stock.showExp(pct) : '') + (u ? ' · ' + App.amount(u, Stock.per(x)) : '')); };
       /* how many of them; one pack needs no question */
-      const some = (k, pct) => { const u = Stock.units(x); if (u < 2) { pct ? go(k, pct) : send(k); } else App.howMany(x.name + ': ' + t(NAME[k]) + (pct ? ' ' + pct + '%' : ''), u, Stock.per(x), v => (pct ? go(k, pct, v) : send(k, v)), () => one(id)); };
+      const some = (k, pct) => { const u = Stock.units(x); if (u < 2) go(k, pct); else App.howMany(x.name + ': ' + t(NAME[k]) + (pct ? ' ' + pct + '%' : ''), u, Stock.per(x), v => go(k, pct, v), () => one(id)); };
       const fill = () => App.ask(x.name, [{ k: 'exp', q: 'What is the expiry?', hint: 'MM/YYYY', num: true, ok: v => !!Stock.readExp(v), bad: 'Write month and year, like 06/2028' }], {}, v => go('fill', Stock.readExp(v.exp)), () => one(id));
       const cut = () => screen([row(x)], [...[10, 20, 30, 50].map(p => [p + '%', () => some('discount', p)]), ['Back', () => one(id), 'back']]);
       screen([row(x)], [...c.acts(x).map(k => [NAME[k], () => (k === 'discount' ? cut() : k === 'fill' ? fill() : ['return', 'discard', 'clear'].includes(k) ? some(k) : go(k)), k]), ['Back', () => open(now), 'back']]);
