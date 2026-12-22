@@ -11,9 +11,11 @@
   function wanted() { return root.Shortage.list().map(s => { const on = orders().filter(open).reduce((a, o) => a + o.lines.filter(l => n(l.name) === n(s.name)).reduce((b, l) => b + (l.got === null ? l.qty : l.got), 0), 0); return Object.assign({}, s, { ordered: on, left: Math.max(0, s.qty - on) }); }); }
   /* names he already buys from, newest first */
   function distributors() { const o = []; [...orders().slice().reverse(), ...root.Purchase.list()].forEach(x => { if (x.who && !o.some(w => n(w) === n(x.who))) o.push(x.who); }); return o.slice(0, 4); }
+  /* writes the order inside a change that somebody else has begun */
+  const put = (S, who, lines) => { const at = now(), o = { id: 'O' + (S.nextOrder = (S.nextOrder || 0) + 1), no: 'O-' + S.nextOrder, date: root.Sale.today(), at, who: who.trim(), state: 'sent', lines: lines.map(l => ({ name: l.name, strength: l.strength || '', qty: +l.qty, got: null })), log: [{ at, state: 'sent' }] }; (S.orders = S.orders || []).push(o); return o.id; };
   function send(who, lines) {
     if (!/[^\s\d]{2}/.test(who || '') || !lines.length || lines.some(l => !(Number.isInteger(+l.qty) && +l.qty > 0))) return { ok: false };
-    const { kept, r } = Stock.change(S => { const at = now(), o = { id: 'O' + (S.nextOrder = (S.nextOrder || 0) + 1), no: 'O-' + S.nextOrder, date: root.Sale.today(), at, who: who.trim(), state: 'sent', lines: lines.map(l => ({ name: l.name, strength: l.strength || '', qty: +l.qty, got: null })), log: [{ at, state: 'sent' }] }; (S.orders = S.orders || []).push(o); return o.id; });
+    const { kept, r } = Stock.change(S => put(S, who, lines));
     return { ok: true, kept, ids: [r] };
   }
   function answer(id, got) {
@@ -50,6 +52,6 @@
   function settle(id, state) { const x = refills().filter(y => y.id === id)[0]; if (!x || x.state !== 'open' || !['given', 'dropped'].includes(state)) return { ok: false }; const { kept } = Stock.change(S => { const y = S.refills.filter(z => z.id === id)[0]; y.state = state; y.done = now(); }); return { ok: true, kept, ids: [id] }; }
   /* a bill to the same patient for the same medicine closes the refill by itself */
   const onBill = (S, s) => (S.refills || []).forEach(x => { if (x.state === 'open' && s.who && (one(x, s) || (!s.phone && n(x.who) === n(s.who))) && s.lines.some(l => n(l.name) === n(x.name))) { x.state = 'given'; x.done = now(); x.bill = s.id; } });
-  root.Orders = { one, wanted, distributors, send, answer, finish, reply, list, get, open, patients, bought, readDay, inDays, refill, due, settle, onBill, refills };
+  root.Orders = { put, one, wanted, distributors, send, answer, finish, reply, list, get, open, patients, bought, readDay, inDays, refill, due, settle, onBill, refills };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Orders;
 })(typeof window !== 'undefined' ? window : globalThis);
