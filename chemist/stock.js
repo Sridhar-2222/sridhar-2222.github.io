@@ -399,7 +399,7 @@
   }
   let mem = null, S = null, last = null;
   const store = { get() { try { return localStorage.getItem(KEY); } catch (e) { return mem; } }, set(v) { mem = v; try { localStorage.setItem(KEY, v); return true; } catch (e) { return false; } } };
-  function load() { if (S) return S; let j = null; try { j = JSON.parse(api.store.get() || 'null'); } catch (e) { } S = j && Array.isArray(j.items) ? j : seed(); if (!S.seen) { S.seen = {}; S.items.forEach(x => { S.seen[x.id] = units(x); }); S.flow = []; S.flowFrom = new Date().toISOString(); } return S; }
+  function load() { if (S) return S; let j = null; try { j = JSON.parse(api.store.get() || 'null'); } catch (e) { } S = j && Array.isArray(j.items) ? j : mine() ? root.Keep.empty() : seed(); if (!S.seen) { S.seen = {}; S.items.forEach(x => { S.seen[x.id] = units(x); }); S.flow = []; S.flowFrom = new Date().toISOString(); } return S; }
   /* every change of a quantity, in tablets (or packs), for the stock statement: { t, id, n: name, p: pack, k: kind, d: change, c: cost of one pack }. Only the newest are kept; flowFrom = the day from which they are complete */
   const FLOWS = 6000;
   function flow() {
@@ -410,6 +410,7 @@
   }
   let fresh = [];
   const write = () => { flow(); return api.store.set(JSON.stringify(S)); };
+  const mine = () => !!(root.Keep && root.Keep.own); /* his own shop: never any sample in it */
   function seed() {
     const ex = n => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
     const rows = [['Dolo 650', '650 mg', '15 tablets', 24, 30, ex(18)], ['Pan 40', '40 mg', '15 tablets', 12, 165, ex(11)], ['Okacet 10', '10 mg', '10 tablets', 30, 20, ex(2)], ['Telma 40', '40 mg', '30 tablets', 6, 230, ex(15)], ['Becosules Capsule', '', '20 capsules', 9, 55, ex(-1)], ['Ascoril LS', '', '100 ml', 5, 130, ex(9)], ['Zifi 200', '200 mg', '10 tablets', 8, 110, ex(14)]];
@@ -445,7 +446,7 @@
     const gone = (was.reg || []).filter(r => !(S.reg || []).some(x => x.id === r.id)); if (gone.length) { S.reg = (S.reg || []).concat(gone.map(r => Object.assign(r, { off: new Date().toISOString() }))); S.nextReg = was.nextReg; if (was.nextSale) S.nextSale = was.nextSale; }
     write(); return true;
   }
-  function reset() { last = JSON.stringify(load()); S = seed(); S.seen = {}; S.items.forEach(x => { S.seen[x.id] = units(x); }); S.flow = []; S.flowFrom = new Date().toISOString(); fresh = []; write(); }
+  function reset() { if (mine()) return; last = JSON.stringify(load()); S = seed(); S.seen = {}; S.items.forEach(x => { S.seen[x.id] = units(x); }); S.flow = []; S.flowFrom = new Date().toISOString(); fresh = []; write(); }
   function list(q) { q = norm(q); return load().items.filter(x => !q || norm(x.name + x.strength).indexOf(q) >= 0).sort((a, b) => a.name.localeCompare(b.name) || (a.exp || '9').localeCompare(b.exp || '9')); }
 
   /* other functions keep their own list in the same saved data, so one entry can update them all */

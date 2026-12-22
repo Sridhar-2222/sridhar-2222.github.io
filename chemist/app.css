@@ -221,3 +221,6 @@ main:empty+#boxes:has(.front){justify-content:flex-start;padding-block:4px 10px}
 @media(min-width:760px){.front .bigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.front .boxes.all{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}}
 .bigs{display:flex;flex-direction:column;gap:9px}
 @media(min-width:760px){.front .bigs{display:grid}.front .bigs .big{flex-direction:column;text-align:center;gap:6px;padding:18px 10px;justify-content:center}}
+
+/* his own shop (part-keep.js) */
+#badge.own{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-color:var(--mint);color:var(--mint)}#side:has(#badge.own) #lang{flex:none}#h-mine{border-color:rgba(114,240,172,.6)}

@@ -2,7 +2,7 @@
    special drugs and printing; the app says at the front what he chose as important, as often as he chose; a small corner for the phone app and the web app.
    Alerts show inside the app only, on this front page. They are not phone notifications. */
 {
-  const { h, t, screen, home, go, emo } = App, KEY = 'chemist.alerts', $ = id => document.getElementById(id);
+  const { h, t, screen, home, go, emo } = App, KEY = Keep.key('chemist.alerts'), $ = id => document.getElementById(id);
   let A = {}; try { A = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { }
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(A)); } catch (e) { } }, press = id => { const b = $(id); if (b) b.click(); };
   const EVERY = { 1: 'Every day', 7: 'Every week', 30: 'Every month', 0: 'Do not tell' };
@@ -33,7 +33,7 @@
   App.front = () => {
     const l = news(), none = !Object.keys(WHAT).some(k => chosen(k) !== null), corner = App.has('apk');
     return [h('div', { class: 'front' }, h('div', { class: 'lead' }, h('h1', {}, t('Chemist Book')), bookPic(), h('p', {}, t('Patient First')), h('small', {}, t('Care for patient and stock expiry'))),
-      (l.length > 0 || none) && h('div', { class: 'news' }, none ? h('button', { type: 'button', class: 'opt', id: 'choose', onclick: () => go('bell') }, emo('bell'), h('span', {}, t('What matters to you?'))) : l.map(([k, n]) => h('button', { type: 'button', class: 'opt', id: 'news-' + k, onclick: () => { A[k].seen = today(); keep(); WHAT[k][2](); } }, emo(k), h('span', {}, t(WHAT[k][0]) + ' ' + n)))),
+      h('div', { class: 'news' }, App.mine && App.mine(), none ? h('button', { type: 'button', class: 'opt', id: 'choose', onclick: () => go('bell') }, emo('bell'), h('span', {}, t('What matters to you?'))) : l.map(([k, n]) => h('button', { type: 'button', class: 'opt', id: 'news-' + k, onclick: () => { A[k].seen = today(); keep(); WHAT[k][2](); } }, emo(k), h('span', {}, t(WHAT[k][0]) + ' ' + n)))),
       h('div', { class: 'bigs' }, BIG.map(([k, w, say]) => h('button', { type: 'button', class: 'opt big', id: 'h-' + k, onclick: () => App.inside(k) }, emo(k), h('span', {}, h('b', {}, t(w)), h('small', {}, t(say)))))),
       h('div', { class: 'boxes all' }, SMALL.map(([k, w, pic]) => h('button', { type: 'button', class: 'opt', id: 'h-' + k, onclick: () => App.inside(k) }, pic ? pic() : emo(k), h('span', {}, t(w))))),
       h(corner ? 'button' : 'p', { type: corner ? 'button' : null, class: 'corner', id: 'apps', onclick: corner ? () => App.inside('apk') : null }, '📱 💻 ', t('Phone app and web app')))];

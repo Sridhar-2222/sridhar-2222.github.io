@@ -9,7 +9,7 @@
     fromText: Stock.fromText, fromPhoto: Stock.fromPhoto,
     whole: (d, n) => !d.ask.name && d.exp && d.mrp !== '' && (n < 2 || d.qty !== ''),
     draw: App.stockRow,
-    more: () => [['Reset sample', () => { Stock.reset(); reply('Sample stock is back', [['Undo', undoSave, 'undo'], see()]); }]],
+    more: () => Keep.own ? [] : [['Reset sample', () => { Stock.reset(); reply('Sample stock is back', [['Undo', undoSave, 'undo'], see()]); }]],
     /* only a name, no numbers: he is asking, so answer from stock */
     answer(d, said) {
       if (d.length !== 1 || ['qty', 'mrp', 'exp'].some(k => d[0][k] !== '')) return false;

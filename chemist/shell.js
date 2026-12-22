@@ -12,7 +12,7 @@ const App = (() => {
   /* the small picture in front of each option */
   Object.assign(ICON, { doc: 'M7 3h7l4 4v14H7zM14 3v5h4M10 13h4M10 17h4', list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', day: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', add: 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 9v6M9 12h6', held: 'M6 4h12v16l-6-4-6 4z', lock: 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3', two: 'M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4', next: 'M9 6l6 6-6 6', send: 'M12 19V5M6 11l6-6 6 6', ok: 'M5 12.5l4.5 4.5L19 7.5' });
   /* owner, 22 Dec 2026, 11:04 AM: no rows; every function and option is an emoji box, one beside the other and the next ones below */
-  const EMO = { home: '🏠', bell: '🔔', topay: '🗓️', reghave: '📦', rare: '💎', stock: '📦', apk: '📱', desks: '📱', getapk: '⬇️', short: '📉', buy: '🛒', sale: '💰', exp: '⏰', slow: '🐌', bill: '🧾', reg: '🔐', acc: '📒', order: '🚚', pat: '🧑‍⚕️', pc: '📥', erp: '🔗', clr: '✅', cret: '↩️', dback: '📤', bank: '💊', gst: '🧮', gshop: '🏪', gask: '🔎', gsale: '💰', gbuy: '🛒', gmonth: '📅', newback: '➕', backlist: '📋', dord: '🚚', dbill: '🧾', dmoney: '💰', dret: '↩️',
+  const EMO = { mine: '🏪', bksave: '💾', bkopen: '📂', myshop: '🧾', tosample: '🧪', bkundo: '↩️', empty: '🧹', begin: '🏪', toown: '🏪', home: '🏠', bell: '🔔', topay: '🗓️', reghave: '📦', rare: '💎', stock: '📦', apk: '📱', desks: '📱', getapk: '⬇️', short: '📉', buy: '🛒', sale: '💰', exp: '⏰', slow: '🐌', bill: '🧾', reg: '🔐', acc: '📒', order: '🚚', pat: '🧑‍⚕️', pc: '📥', erp: '🔗', clr: '✅', cret: '↩️', dback: '📤', bank: '💊', gst: '🧮', gshop: '🏪', gask: '🔎', gsale: '💰', gbuy: '🛒', gmonth: '📅', newback: '➕', backlist: '📋', dord: '🚚', dbill: '🧾', dmoney: '💰', dret: '↩️',
     'Take photo': '📷', 'Upload photo': '🖼️', 'Upload file': '📄', held: '📝', 'See stock': '📋', 'See shortage': '📋', 'See bills': '🧾', 'See sales': '📋',
     'x-expired': '⛔', 'x-soon': '⏳', 'x-missing': '❓', 'x-all': '📅', 'x-3': '🕒', 'x-6': '🕕', 'x-12': '🕛', marked: '✅', today: '☀️', month: '📅', dues: '💳', expense: '💸', closeday: '🌙', neworder: '🆕', openorders: '📤', oldorders: '🗂️',
     people: '👥', refills: '🔁', bydate: '📅', bywho: '🏭', notpaid: '💳', missing: '❓', reglist: '📖', 'r-h1': '💊', 'r-x': '🚫', ready: '📄', wrong: '⚠️', compare: '⚖️', entered: '✅',
@@ -46,7 +46,7 @@ const App = (() => {
   /* ---------- parts: one for each function in the menu ---------- */
   const PARTS = []; let P = null;
   let extra = [], drafts = [], meta = null, shots = [], editId = null, busy = 0, typed = '', tried = false, full = null, asking = null; /* asking = a question answered in the bottom box; full = the one medicine opened with all its boxes */
-  const slot = p => 'chemist.draft.' + p.key;
+  const slot = p => Keep.key('chemist.draft.' + p.key);
   function keep() { if (!P) return; const l = drafts.length && !editId ? { drafts, meta } : P.held && { drafts: P.held.drafts, meta: P.held.meta }; try { l ? localStorage.setItem(slot(P), JSON.stringify(l)) : localStorage.removeItem(slot(P)); } catch (e) { } }
   /* The buttons on top. The chemist's page gives groups (menu.js): a button opens its functions as boxes in the middle; a function in no group stands in the last one.
      Without groups (the distributor's page) each function is a button. Tapping the lit button again makes the screen plain. */
@@ -72,7 +72,7 @@ const App = (() => {
   let aloud = false, words = ''; try { aloud = localStorage.getItem('chemist.aloud') === '1'; } catch (e) { }
   const voice = () => { try { const l = speechSynthesis.getVoices(), te = /[\u0C00-\u0C7F]/.test(words), hi = /[\u0900-\u0963]/.test(words), ur = /[\u0620-\u06D3]/.test(words); return l.filter(v => (te ? /^te/i : hi ? /^hi/i : ur ? /^ur/i : /^en[-_]IN/i).test(v.lang))[0] || (te || hi || ur ? null : l.filter(v => /^en/i.test(v.lang))[0]); } catch (e) { return null; } };
   function speakOut(text) { words = text; if (!aloud || !text) return; const v = voice(); if (!v) { if (speechSynthesis.getVoices().length) toast({ hi: 'This phone has no Hindi voice', ur: 'This phone has no Urdu voice' }[L] || 'This phone has no Telugu voice'); return; } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) { } }
-  function ear() { const b = $('ear'); if (!('speechSynthesis' in window)) { b.hidden = true; return; } show(b, icon(aloud ? 'on' : 'off')); $('badge').textContent = t('Sample'); b.setAttribute('aria-pressed', String(aloud)); b.setAttribute('aria-label', t('Read aloud')); }
+  function ear() { const b = $('ear'); if (!('speechSynthesis' in window)) { b.hidden = true; return; } show(b, icon(aloud ? 'on' : 'off')); const nm = Keep.own && Keep.ready && (Stock.book('shop')[0] || {}).name; $('badge').textContent = nm || t(Keep.own ? 'My shop' : 'Sample'); $('badge').classList.toggle('own', Keep.own); b.setAttribute('aria-pressed', String(aloud)); b.setAttribute('aria-label', t('Read aloud')); }
 
   /* ---------- medicine names, loaded once ---------- */
   let medsP = null;
@@ -372,15 +372,17 @@ const App = (() => {
   document.addEventListener('focusin', e => { if (e.target.closest('main') && e.target.tagName === 'INPUT') { clearTimeout(quiet); document.body.classList.add('typing'); } }); /* the others come back a little after, so that a tap on Next does not miss */
   document.addEventListener('focusout', () => { clearTimeout(quiet); quiet = setTimeout(() => document.body.classList.remove('typing'), 400); });
   const busyNow = () => !!document.querySelector('main .wait');
+  const fresh = () => { Stock.reload(); if (!P) { if (!grp && bare() && App.front) home(); return; } if (drafts.length || editId || asking || busyNow()) return; if (P.again) P.again(); };
   function start() {
+    if (!Keep.ready) { Keep.on(w => toast(w, null, 12000), fresh); Keep.start().then(start); return; }
     ['cam', 'up'].forEach(id => $(id).addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; photos(f); }));
     PARTS.forEach(p => { try { const d = JSON.parse(localStorage.getItem(slot(p)) || 'null'); if (d && Array.isArray(d.drafts) && d.drafts.length) p.held = { meta: d.meta, drafts: d.drafts.map(x => Object.assign(Stock.blank(), x)) }; } catch (e) { } });
     ear(); $('ear').onclick = () => { aloud = !aloud; try { localStorage.setItem('chemist.aloud', aloud ? '1' : '0'); } catch (e) { } ear(); if (aloud) { const q = $('q') || $('reply'); speakOut(q ? q.textContent : t(P ? P.title : 'Tap a button on top')); } else try { speechSynthesis.cancel(); } catch (e) { } };
     try { speechSynthesis.getVoices(); } catch (e) { }
     lang(L); 
     /* saved in another window of this app: read it again, so that nothing is overwritten and the screen is right */
-    addEventListener('storage', e => { if (e.key && e.key !== 'chemist.stock.v1') return; Stock.reload(); if (!P || drafts.length || editId || asking || busyNow()) return; if (P.again) P.again(); });
-    P = null; const wait = PARTS.filter(p => p.held); menu(); if (wait.length) { P = wait[0]; menu(); } home();
+    addEventListener('storage', e => { if (e.key === 'chemist.mode' && !window.SAMPLE_ONLY) { location.reload(); return; } if (Keep.own || (e.key && e.key !== 'chemist.stock.v1')) return; fresh(); });
+    P = null; const wait = PARTS.filter(p => p.held); menu(); if (wait.length) { P = wait[0]; menu(); } home(); if (App.hello) App.hello();
     setTimeout(() => { meds(); Reader.warm(); }, 1200);
   }
   /* go to another function; with a list already filled if there is one */

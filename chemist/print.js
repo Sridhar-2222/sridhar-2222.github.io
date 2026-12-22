@@ -3,7 +3,7 @@
    Kept apart from the stock (own key), so that Undo of a bill still works: { id, key, kind: 'bill'|'inv', ref, no, who, at, paper: 'a4'|'80'|'58', way: 'print'|'pdf', copy, state: 'asked'|'yes'|'no'|'pdf' } */
 (function (root) {
   'use strict';
-  const KEY = 'chemist.prints', PAPER = 'chemist.paper', MAX = 1000;
+  const KEY = root.Keep ? root.Keep.key('chemist.prints') : 'chemist.prints', PAPER = 'chemist.paper', MAX = 1000;
   const store = { get: k => { try { return root.localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { root.localStorage.setItem(k, v); return true; } catch (e) { return false; } } };
   let mem = null; const read = () => { try { const l = JSON.parse(store.get(KEY) || 'null'); if (Array.isArray(l)) return l; } catch (e) { } return mem || []; }, write = l => { mem = l.slice(-MAX); return store.set(KEY, JSON.stringify(mem)); };
   /* rolls: width of the paper, of the part the head can reach (mm), and its dots (203 dpi) */

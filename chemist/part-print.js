@@ -64,7 +64,7 @@
   const when = r => day(Acc.local(r.at)) + ', ' + new Date(r.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }), size = p => (Print.SIZES[p] ? t(Print.SIZES[p].name) : p), SCREEN = "Phone's print screen";
   const save = (blob, name) => { if (!can()) { toast('Open the app from its own link to print'); return; } if (window.Phone) return Phone.save(blob, name).catch(() => { toast('The file could not be saved'); return null; }); const url = URL.createObjectURL(blob), a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 600000); };
   const busy = (w, bar) => screen([h('div', { class: 'wait', id: 'prwait' }, bar && h('div', { class: 'bar' }, h('i', { id: 'prbar' })), h('small', {}, w))], []);
-  const nameOf = doc => doc.kind === 'photo' ? 'Photos-' + parseInt(doc.no, 10) : ({ bill: 'Bill-', back: 'Return-', inv: 'Invoice-', photo: '', test: '' })[doc.kind] + (doc.no.replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '') || doc.kind + '-' + String(doc.ref || '').replace(/\W+/g, ''));
+  const nameOf = doc => doc.kind === 'photo' ? 'Photos-' + parseInt(doc.no, 10) : ({ bill: 'Bill-', back: 'Return-', inv: 'Invoice-', ord: 'Order-', photo: '', test: '' })[doc.kind] + (doc.no.replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '') || doc.kind + '-' + String(doc.ref || '').replace(/\W+/g, ''));
 
   /* ---- one Print button. No answer yet: ask that first. Came out before: say so, and mark the next one ---- */
   const start = (doc, back) => begin({ doc }, back);

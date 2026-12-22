@@ -51,7 +51,7 @@
       h('p', { class: 'note' }, t('Only an estimate. Not checked by an accountant yet'))], [['Close', home, 'close'], Gst.months().length > 1 && ['Other month', other, 'gother']].filter(Boolean), any && App.print.can() ? ['Download for accountant', () => give(m), 'gzip'] : null);
   }
   const other = () => screen([h('p', { class: 'q', id: 'q' }, t('Which month?')), Gst.months().slice(0, 24).map(m => h('button', { class: 'item', 'data-m': m, onclick: () => month(m) }, h('span', {}, h('b', {}, mon(m))), h('span', { class: 'n' }, '›')))], [['Back', () => month(), 'back']]);
-  function give(m) { const e = new TextEncoder(); App.print.give(new Blob([Print.zip(Gst.files(m).map(f => ({ name: f.name, bytes: e.encode(f.text) })))], { type: 'application/zip' }), 'GST-' + m + '-sample.zip'); }
+  function give(m) { const e = new TextEncoder(); App.print.give(new Blob([Print.zip(Gst.files(m).map(f => ({ name: f.name, bytes: e.encode(f.text) })))], { type: 'application/zip' }), 'GST-' + m + (Keep.own ? '-not-checked' : '-sample') + '.zip'); }
   /* purchase bills whose GST cannot be counted yet, each with its reason */
   function waiting(m, back) {
     if (Gst.shop().kind !== 'regular') { screen([h('div', { class: 'say' }, t('Your shop does not take GST back'))], [['Close', home, 'close']]); return; }

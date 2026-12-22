@@ -26,7 +26,7 @@
       left: [t('Total items') + ': ' + units[0] + ' · ' + t('Total quantity') + ': ' + units[1], both('Amount in words') + ': ' + whole(Gst.inWords(total)), shopOf(x).terms && both('Terms') + ': ' + whole(shopOf(x).terms)], sign: ['For ' + shopOf(x).name, both('Authorised signatory')] };
   };
   const many = l => { const p = l.filter(x => x.unit !== 'loose').reduce((a, x) => a + x.qty, 0), q = l.filter(x => x.unit === 'loose').reduce((a, x) => a + x.qty, 0); return [l.length, [p && p + ' ' + t(p === 1 ? 'pack' : 'packs'), q && q + ' ' + t('tab')].filter(Boolean).join(' + ') || '0']; };
-  const notes = T => [T.kind === 'regular' && t('Signature') + ': ____________', t('Sample. GST not checked by an accountant yet')].filter(Boolean);
+  const notes = T => [T.kind === 'regular' && t('Signature') + ': ____________', (!Keep.own || T.kind !== 'none') && t('Sample. GST not checked by an accountant yet')].filter(Boolean);
   const gone = b => Back.of(b.id).map(r => [t(r.kind === 'cancel' ? 'Cancelled' : 'Returned') + ' ' + r.no + ' · ' + day(r.date), two(-r.total)]);
   const slip = b => { const T = Gst.tax(b); return {
     key: 'bill:' + b.id + b.at, kind: 'bill', ref: b.id, no: b.no, who: b.who || '', title: shopOf(b).name, top: head(b, T, Gst.title(T), b.no), void: Back.state(b) === 'cancel' && t('Cancelled'), cols: cols(T), rows: b.lines.map((l, k) => line(T, l.name, qtyOf(l), l.amount, l.from, T.lines[k], k, l.co)), notes: notes(T),

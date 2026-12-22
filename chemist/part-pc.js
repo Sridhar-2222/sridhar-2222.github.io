@@ -1,7 +1,7 @@
 /* Function 11: the received invoices, made for the shop computer. Reads the same purchase bills; saves nothing of its own but which ones were opened here. */
 {
   const { h, t, rs, day, screen, home } = App;
-  const KEY = 'chemist.seen'; let seen = []; try { seen = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { }
+  const KEY = Keep.key('chemist.seen'); let seen = []; try { seen = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { }
   const wide = () => matchMedia('(min-width:900px)').matches, left = b => (Acc.due('out').filter(d => d.ref === b.id)[0] || { left: 0 }).left;
   const fresh = () => Purchase.list().filter(b => !seen.includes(b.id + b.at)).length;
   let now = { kind: 'date', q: '', id: null };
