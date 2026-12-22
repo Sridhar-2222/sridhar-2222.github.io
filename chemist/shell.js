@@ -13,7 +13,7 @@ const App = (() => {
     'Take photo': '📷', 'Upload photo': '🖼️', 'Photo or PDF': '📄', 'Upload document': '📄', 'Sample photo': '🧪', speak: '🎤', held: '📝', 'See stock': '📋', 'See shortage': '📋', 'See bills': '🧾', 'See sales': '📋',
     'x-expired': '⛔', 'x-soon': '⏳', 'x-missing': '❓', 'x-all': '📅', 'x-3': '🕒', 'x-6': '🕕', 'x-12': '🕛', marked: '✅', today: '☀️', month: '📅', dues: '💳', expense: '💸', closeday: '🌙', neworder: '🆕', openorders: '📤', oldorders: '🗂️',
     people: '👥', refills: '🔁', bydate: '📅', bywho: '🏭', notpaid: '💳', missing: '❓', reglist: '📖', 'r-h1': '💊', 'r-x': '🚫', ready: '📄', wrong: '⚠️', compare: '⚖️', entered: '✅',
-    coming: '📨', prints: '🖨️', neworders: '🆕', allorders: '📋', other: '🏢', billsent: '📤', due: '💳', allmoney: '📋', toanswer: '📨', allreturns: '📋' };
+    coming: '📨', prints: '🕘', prn: '🖨️', photos: '🖼️', tune: '⚙️', printers: '🖨️', test: '🧪', neworders: '🆕', allorders: '📋', other: '🏢', billsent: '📤', due: '💳', allmoney: '📋', toanswer: '📨', allreturns: '📋' };
   const emo = k => h('span', { class: 'e', 'aria-hidden': 'true' }, EMO[k] || '📋');
   const icon = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', ICON[n]); s.append(p); return s; };
   const show = (el, ...kids) => el.replaceChildren(...kids.flat(9).filter(k => k != null && k !== false));
@@ -188,7 +188,7 @@ const App = (() => {
     const s = (P.samples || ['strip', 'box', 'list']), f = s[tryNo++ % s.length]; try { const r = await fetch('samples/' + (/\./.test(f) ? f : f + '.jpg')); if (!r.ok) throw 0; const b = await r.blob(); photos([/pdf$/.test(f) ? new Blob([b], { type: 'application/pdf' }) : b]); } catch (e) { toast('Sample photo did not open. Try again.'); }
   }
   async function photos(files) {
-    files = [...files].filter(Boolean).slice(0, 20); if (!files.length) return; camStop(); if (asking) { asking = null; typed = ''; } if (!P) { P = PARTS[0]; all = false; menu(); }
+    files = [...files].filter(Boolean).slice(0, P && P.take ? 60 : 20); if (!files.length) return; camStop(); if (P && P.take) { P.take(files); return; } if (asking) { asking = null; typed = ''; } if (!P) { P = PARTS[0]; all = false; menu(); }
     const waiting = drafts.length && !editId ? drafts : P.held && P.held.drafts, wasMeta = drafts.length && !editId ? meta : P.held && P.held.meta, run = ++busy; if (waiting) P.held = { drafts: waiting, meta: wasMeta }; drafts = []; editId = null; freeShots(); shots = files.map(f => ({ url: URL.createObjectURL(f), blob: true }));
     const img = h('img', { alt: t('Your photo') }), bar = h('i'), txt = h('span'), stage = h('small');
     show($('main'), h('div', { class: 'wait' }, img, h('div', { class: 'bar' }, bar), stage, txt));
@@ -348,5 +348,5 @@ const App = (() => {
   }
   /* go to another function; with a list already filled if there is one */
   function go(key, list, head) { open(PARTS.filter(p => p.key === key)[0]); if (list) { meta = head ? Object.assign({ ask: {} }, P.blankHead, head) : null; openDrafts(P.held ? P.held.drafts.concat(list) : list); } }
-  return { takePhoto, pick, words: w => Object.assign(W, w), go, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, ways, see, undoSave };
+  return { opener: {}, takePhoto, pick, words: w => Object.assign(W, w), go, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, ways, see, undoSave };
 })();

@@ -5,7 +5,7 @@
   const wide = () => matchMedia('(min-width:900px)').matches, left = b => (Acc.due('out').filter(d => d.ref === b.id)[0] || { left: 0 }).left;
   const fresh = () => Purchase.list().filter(b => !seen.includes(b.id + b.at)).length;
   let now = { kind: 'date', q: '', id: null };
-  const opts = () => { const k = fresh(); return [[t('By date') + (k ? ' (' + k + ' ' + t('new') + ')' : ''), () => list('date'), 'bydate'], ['By distributor', () => list('who'), 'bywho'], ['Not paid', () => list('due'), 'notpaid'], App.print.past('inv', r => { const b = Purchase.get(r.ref); if (!b || 'inv:' + b.id + b.at !== r.key) return false; open(b.id); })].filter(Boolean); };
+  const opts = () => { const k = fresh(); return [[t('By date') + (k ? ' (' + k + ' ' + t('new') + ')' : ''), () => list('date'), 'bydate'], ['By distributor', () => list('who'), 'bywho'], ['Not paid', () => list('due'), 'notpaid'], App.print.past('inv')].filter(Boolean); };
   const amount = l => (l.rate === '' ? '' : (l.qty * l.rate).toFixed(2));
   function sheet(b) {
     const due = left(b), n = b.lines.reduce((a, l) => a + l.qty + (+l.free || 0), 0);
@@ -19,6 +19,7 @@
       rows: b.lines.map(l => ({ name: l.name, sub: [l.pack, l.batch, l.exp && t('Exp') + ' ' + Stock.showExp(l.exp), l.rate !== '' && t('Rate') + ' ' + two(l.rate), l.mrp !== '' && 'MRP ' + two(l.mrp)].filter(Boolean).join(' · '), qty: l.qty + (l.free ? '+' + l.free : ''), amount: amount(l), cells: [l.pack, l.batch, l.exp && Stock.showExp(l.exp), l.qty, l.free || '', two(l.rate), two(l.mrp), amount(l)] })),
       sums: [[b.lines.length + ' ' + t('medicines'), String(b.lines.reduce((a, l) => a + l.qty + (+l.free || 0), 0))], [t('Bill total'), rs(b.total), true], [t(due ? 'Still to pay' : 'Paid'), due ? rs(due) : rs(b.total)]] };
   };
+  App.opener.inv = ['pc', (r, only) => { const b = Purchase.get(r.ref); if (!b || 'inv:' + b.id + b.at !== r.key) return false; if (!only) open(b.id); }];
   const press = id => App.print.start(slip(Purchase.get(id)), () => open(id));
   function open(id) { const b = Purchase.get(id); if (!b) return; if (!seen.includes(b.id + b.at)) { seen.push(b.id + b.at); try { localStorage.setItem(KEY, JSON.stringify(seen.slice(-2000))); } catch (e) { } } now.id = id; if (wide()) list(now.kind, now.q, id); else screen([sheet(b)], [['Back', () => list(now.kind, now.q), 'back'], App.print.can() && ['Print', () => press(id), 'print']]); }
   function list(kind, q, id) {

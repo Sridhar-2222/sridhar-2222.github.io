@@ -12,6 +12,7 @@
     cols: ['Medicine', 'Batch', 'Expiry', 'Quantity', 'Amount'], rows: b.lines.map(l => { const q = l.qty + (l.unit === 'loose' ? ' tab' : ''); return { name: l.name, sub: l.from.map(f => [f.batch, f.exp && 'Exp ' + Stock.showExp(f.exp)].filter(Boolean).join(' ')).filter(Boolean).join(', '), qty: q, amount: two(l.amount), cells: [l.from.map(f => f.batch).filter(Boolean).join(', '), l.from.map(f => f.exp && Stock.showExp(f.exp)).filter(Boolean).join(', '), q, two(l.amount)] }; }),
     sums: [['Total', two(b.gross)], b.off && ['Discount ' + b.disc + '%', two(-b.off)], b.round && ['Round off', two(b.round)], ['To pay', rs(b.total), true], ['GST ' + Bill.GST + '% inside', two(b.gst)], ['Paid by', PAID[b.pay]], ...Back.of(b.id).map(r => [(r.kind === 'cancel' ? 'Cancelled ' : 'Returned ') + r.no + ' · ' + day(r.date), two(-r.total)])]
   });
+  App.opener.bill = ['bill', (r, only) => { const b = Bill.get(r.ref); if (!b || 'bill:' + b.id + b.at !== r.key) return false; if (!only) show(b); }];
   /* fresh = just saved: the bill to print and the next one; an opened old bill can be returned or cancelled */
   function show(b, fresh) {
     /* print is blocked inside the preview. No share or copy: owner's rule of 21 Nov, no medicine bills on WhatsApp */
@@ -19,7 +20,7 @@
       fresh === true && ['New bill', App.home, 'new'], see(), ...(fresh === true ? App.saleActs(b, () => show(b)).slice(1) : App.saleActs(b, () => show(b)))]);
   }
   App.part({
-    key: 'bill', title: 'Billing', color: 'mint', saveLabel: 'Save bill', listLabel: 'See bills', unit: ['bill', 'bills'], samples: ['strip', 'box'], mute: true, last: () => App.print.past('bill', r => { const b = Bill.get(r.ref); if (!b || 'bill:' + b.id + b.at !== r.key) return false; show(b); }),
+    key: 'bill', title: 'Billing', color: 'mint', saveLabel: 'Save bill', listLabel: 'See bills', unit: ['bill', 'bills'], samples: ['strip', 'box'], mute: true, last: () => App.print.past('bill'),
     fields: ['name', 'qty', 'amount'], need: ['qty'], steps: ['name', 'qty', 'amount'], asks: { qty: 'How many?' }, whyBad: App.saleWhy, gone: App.saleGone, rx: true, headLast: true, blankHead: Bill.HEAD,
     head: [['who', 'Customer', 'text'], ['phone', 'Phone', 'tel'], ['disc', 'Discount %', 'money'], ['pay', 'Paid by', 'pick', '', [['cash', 'Cash'], ['upi', 'UPI'], ['credit', 'Credit']]]],
     items: Bill.list, get: Bill.get, check: Sale.check, checkHead: Bill.checkHead, save: Bill.save, auto: Sale.auto, fromText: Sale.fromText, fromPhoto: Sale.fromPhoto, readHead: () => Object.assign({ ask: {} }, Bill.HEAD),
