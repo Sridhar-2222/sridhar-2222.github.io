@@ -21,7 +21,7 @@
   function often(k) { screen([h('p', { class: 'q', id: 'q' }, t(WHAT[k][0])), h('div', { class: 'say' }, t('How often should the app tell you?')), h('div', { class: 'boxes', id: 'prboxes' }, [1, 7, 30, 0].map(n => h('button', { type: 'button', class: 'opt', id: 'ev-' + n, 'aria-pressed': String(chosen(k) === n), onclick: () => { A[k] = { every: n }; keep(); home(); } }, h('span', {}, t(EVERY[n])))))], [['Back', home, 'back']]); }
   App.part({ key: 'bell', title: 'What matters to you?', color: 'mint', options: () => Object.keys(WHAT).map(k => [t(WHAT[k][0]) + (chosen(k) === null ? '' : ': ' + t(EVERY[chosen(k)])), () => often(k), k]) }, {
     'What matters to you?': 'మీకు ఏది ముఖ్యం?', 'How often should the app tell you?': 'యాప్ ఎంత తరచుగా చెప్పాలి?', 'Every day': 'ప్రతి రోజు', 'Every week': 'ప్రతి వారం', 'Every month': 'ప్రతి నెల', 'Do not tell': 'చెప్పవద్దు', 'Customer dues': 'కస్టమర్ల బాకీలు', 'Special drug details': 'ప్రత్యేక మందుల వివరాలు',
-    Home: 'హోమ్', 'Buying, selling and stock in one place': 'కొనుగోలు, అమ్మకం, స్టాక్: అన్నీ ఒకే చోట', 'See what came in and what is short': 'ఏం వచ్చింది, ఏం కొరత ఉందో చూడండి', 'See what is being sold': 'ఏం అమ్ముడవుతోందో చూడండి', 'See what is left and what will expire': 'స్టాక్, గడువు తేదీలు చూడండి',
+    Home: 'హోమ్', 'Patient first. Say no to expiry.': 'ముందు పేషెంట్. ఎక్స్‌పైరీకి నో!', 'See what came in and what is short': 'ఏం వచ్చింది, ఏం కొరత ఉందో చూడండి', 'See what is being sold': 'ఏం అమ్ముడవుతోందో చూడండి', 'See what is left and what will expire': 'స్టాక్, గడువు తేదీలు చూడండి',
     'Accounts and GST': 'అకౌంట్స్, GST', 'Added only from your own saved bills': 'మీరు సేవ్ చేసిన బిల్లుల నుంచే లెక్క', 'Phone app and web app': 'ఫోన్ యాప్, వెబ్ యాప్'
   });
   /* a computer with GST on its screen */
@@ -30,7 +30,7 @@
   const SMALL = [['g-acc', 'Accounts and GST', screenPic], ['bank', 'Data bank'], ['pat', 'Patients'], ['reg', 'Special drugs'], ['prn', 'Printing', () => h('span', { class: 'e', 'aria-hidden': 'true' }, '🖥️🖨️')], ['g-all', 'All']];
   App.front = () => {
     const l = news(), none = !Object.keys(WHAT).some(k => chosen(k) !== null), corner = App.has('apk');
-    return [h('div', { class: 'front' }, h('p', { class: 'lead' }, t('Buying, selling and stock in one place')),
+    return [h('div', { class: 'front' }, h('p', { class: 'lead' }, t('Patient first. Say no to expiry.')),
       (l.length > 0 || none) && h('div', { class: 'news' }, none ? h('button', { type: 'button', class: 'opt', id: 'choose', onclick: () => go('bell') }, emo('bell'), h('span', {}, t('What matters to you?'))) : l.map(([k, n]) => h('button', { type: 'button', class: 'opt', id: 'news-' + k, onclick: () => { A[k].seen = today(); keep(); WHAT[k][2](); } }, emo(k), h('span', {}, t(WHAT[k][0]) + ' ' + n)))),
       h('div', { class: 'bigs' }, BIG.map(([k, w, say]) => h('button', { type: 'button', class: 'opt big', id: 'h-' + k, onclick: () => App.inside(k) }, emo(k), h('span', {}, h('b', {}, t(w)), h('small', {}, t(say)))))),
       h('div', { class: 'boxes all' }, SMALL.map(([k, w, pic]) => h('button', { type: 'button', class: 'opt', id: 'h-' + k, onclick: () => App.inside(k) }, pic ? pic() : emo(k), h('span', {}, t(w))))),

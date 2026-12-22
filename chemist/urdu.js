@@ -855,7 +855,7 @@ App.words({
   "Customer dues": "گاہکوں کا بقایا",
   "Special drug details": "خاص دواؤں کی تفصیل",
   "Home": "ہوم",
-  "Buying, selling and stock in one place": "خرید، فروخت، اسٹاک: سب ایک جگہ",
+  "Patient first. Say no to expiry.": "پہلے مریض۔ ایکسپائری کو نہ!",
   "See what came in and what is short": "کیا آیا، کیا کم ہے، دیکھیں",
   "See what is being sold": "کیا بک رہا ہے، دیکھیں",
   "See what is left and what will expire": "اسٹاک اور ایکسپائری دیکھیں",
