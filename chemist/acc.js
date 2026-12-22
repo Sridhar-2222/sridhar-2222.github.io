@@ -29,8 +29,8 @@
   }
   /* 'in' = customers who still owe, 'out' = distributors still to be paid; oldest first */
   function due(kind) {
-    const src = kind === 'in' ? sales().filter(s => s.pay === 'credit') : buys();
-    return src.map(x => ({ ref: x.id, who: x.who || '', no: x.no || '', date: x.date, total: x.total, left: r2(x.total - add(pays().filter(p => p.kind === kind && p.ref === x.id), p => p.amount) - (kind === 'in' ? add(backs().filter(b => b.sale === x.id), b => b.cut) : root.Dist ? root.Dist.creditOn(x.id) : 0)) })).filter(d => d.left > 0.004).sort((a, b) => (a.date < b.date ? -1 : 1));
+    const src = kind === 'in' ? sales().filter(s => s.pay === 'credit') : buys(), paid = new Map(), cut = new Map(), put = (m, k, v) => m.set(k, (m.get(k) || 0) + v); pays().forEach(p => { if (p.kind === kind) put(paid, p.ref, p.amount); }); if (kind === 'in') backs().forEach(b => put(cut, b.sale, b.cut));
+    return src.map(x => ({ ref: x.id, who: x.who || '', no: x.no || '', date: x.date, total: x.total, left: r2(x.total - (paid.get(x.id) || 0) - (kind === 'in' ? cut.get(x.id) || 0 : root.Dist ? root.Dist.creditOn(x.id) : 0)) })).filter(d => d.left > 0.004).sort((a, b) => (a.date < b.date ? -1 : 1));
   }
   /* when a distributor must be paid: the days he gives (S.terms: { who, days }), or a day of its own for one bill (S.payby: { ref, date }). Nothing is guessed: with neither, payby is '' */
   const plus = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }, gap = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);

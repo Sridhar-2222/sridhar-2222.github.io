@@ -7,9 +7,9 @@
     let now = c.lists[0][0];
     const lists = () => c.lists.map(l => [l[1], () => open(l[0]), 'x-' + l[0]]);
     const row = (x, tap) => { const r = stockRow(x, tap); if (c.tag && c.tag(x)) r.firstChild.append(h('small', {}, h('span', { class: 'chip done' }, t(c.tag(x))))); if (c.note) r.firstChild.append(h('small', {}, c.note(x))); return r; };
-    function open(id, said) {
+    function open(id, said, most = 120) {
       now = id; const l = c.get(id), name = c.lists.filter(x => x[0] === id)[0][1];
-      screen([said && h('div', { class: 'say', id: 'reply' }, h('p', {}, said)), h('div', { class: 'count' }, h('span', {}, t(name) + ' · ' + l.length), h('b', {}, rs(Marks.total(l)))), l.length ? l.map(x => row(x, () => one(x.id))) : h('div', { class: 'say' }, t('Nothing here'))],
+      screen([said && h('div', { class: 'say', id: 'reply' }, h('p', {}, said)), h('div', { class: 'count' }, h('span', {}, t(name) + ' · ' + l.length), h('b', {}, rs(Marks.total(l)))), l.length ? l.slice(0, most).map(x => row(x, () => one(x.id))) : h('div', { class: 'say' }, t('Nothing here')), l.length > most && h('button', { class: 'lite', id: 'moresubs', onclick: () => { const y = scrollY; open(id, '', most + 120); scrollTo(0, y); } }, App.pic('moresubs'), t('Show more'))],
         [said && ['Undo', () => { Stock.undo(); open(id); }, 'undo'], ...lists().filter(x => x[2] !== 'x-' + id), ['What I marked', marked, 'marked']]);
     }
     function one(id) {

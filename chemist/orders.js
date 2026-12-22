@@ -31,9 +31,9 @@
 
   /* patients are the people on his bills and in the special drug register's sales */
   function patients(q) {
-    q = n(q || ''); const o = [];
-    Stock.book('sales').slice().reverse().forEach(s => { const who = s.who; if (!who) return; let p = o.filter(x => one(x, s))[0]; if (!p) { p = { who, phone: s.phone || '', last: s.date, bills: [] }; o.push(p); } p.bills.push(s); });
-    Stock.book('care').forEach(c => { if (!o.some(x => one(x, c))) o.push({ who: c.who, phone: c.phone || '', last: '', bills: [] }); }); /* written down before the first bill */
+    q = n(q || ''); const o = [], at = new Map(), S = Stock.book('sales'), key = x => n(x.who) + '|' + n(x.phone || ''), seen = new Map(), k1 = x => { const w = x.who + '|' + (x.phone || ''); let k = seen.get(w); if (k === undefined) seen.set(w, k = key(x)); return k; };
+    for (let i = S.length - 1; i >= 0; i--) { const s = S[i]; if (!s.who) continue; const k = k1(s); let p = at.get(k); if (!p) { p = { who: s.who, phone: s.phone || '', last: s.date, bills: [] }; at.set(k, p); o.push(p); } p.bills.push(s); }
+    Stock.book('care').forEach(c => { const k = k1(c); if (!at.has(k)) { const p = { who: c.who, phone: c.phone || '', last: '', bills: [] }; at.set(k, p); o.push(p); } }); /* written down before the first bill */
     return o.filter(p => !q || n(p.who).includes(q) || (p.phone && n(p.phone).includes(q)));
   }
   /* what this patient bought, newest first, once each */

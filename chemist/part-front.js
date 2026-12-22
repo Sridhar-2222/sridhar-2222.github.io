@@ -32,12 +32,12 @@
   const tile = ([k, w, pic]) => h('button', { type: 'button', class: 'opt', id: 'h-' + k, onclick: () => App.inside(k) }, pic ? pic() : emo(k), h('span', {}, t(w)));
   const PAIRS = [[['bank', 'Data bank'], ['reg', 'Special drugs']], [['g-acc', 'Accounts and GST', screenPic], ['prn', 'Printing'], ['g-pc', 'Desktop']]];
   App.front = () => {
-    const l = news(), none = !Object.keys(WHAT).some(k => chosen(k) !== null), corner = App.has('apk'), now = [App.pileNews && App.pileNews(), App.due && App.due(), ...l.map(([k]) => h('button', { type: 'button', class: 'opt', id: 'news-' + k, onclick: () => { A[k].seen = today(); keep(); WHAT[k][2](); } }, emo(k), h('span', {}, t(WHAT[k][0]))))].filter(Boolean), small = (id, k, w, f) => h('button', { type: 'button', class: 'corner', id, onclick: f }, emo(k), ' ', t(w));
+    const l = news(), none = !Object.keys(WHAT).some(k => chosen(k) !== null), corner = App.has('apk'), now = [App.reqNews && App.reqNews(), App.pileNews && App.pileNews(), App.due && App.due(), ...l.map(([k]) => h('button', { type: 'button', class: 'opt', id: 'news-' + k, onclick: () => { A[k].seen = today(); keep(); WHAT[k][2](); } }, emo(k), h('span', {}, t(WHAT[k][0]))))].filter(Boolean), small = (id, k, w, f) => h('button', { type: 'button', class: 'corner', id, onclick: f }, emo(k), ' ', t(w));
     return [h('div', { class: 'front' }, h('div', { class: 'lead' }, h('h1', {}, t('Chemist Book')), bookPic(), h('p', {}, t('Patient First')), h('small', {}, t('Care for patient and stock expiry'))),
       now.length > 0 && h('div', { class: 'news' }, now),
       h('button', { type: 'button', class: 'opt big', id: 'h-pat', onclick: () => App.inside('g-pat') }, h('span', { class: 'e', 'aria-hidden': 'true' }, '🧑', h('i', {}, '❤️')), h('b', {}, t('Patients'))),
       h('section', { class: 'vbox', id: 'v-stock' }, h('h2', {}, t('Stock')), h('div', { class: 'tiles t4' }, [['g-buy', 'Bought'], ['g-sold', 'Sold'], ['g-shop', 'In shop'], ['exp', 'Expiry']].map(tile))),
       PAIRS.map(p => h('section', { class: 'vbox' }, h('div', { class: 'tiles t' + p.length }, p.map(tile)))),
-      h('div', { class: 'corners' }, App.mine && App.mine(), small('h-g-all', 'g-all', 'All', () => App.inside('g-all')), none && small('choose', 'bell', 'What matters to you?', () => go('bell')), h(corner ? 'button' : 'p', { type: corner ? 'button' : null, class: 'corner', id: 'apps', onclick: corner ? () => App.inside('apk') : null }, '📱 💻 ', t('Phone app and web app'))))];
+      h('div', { class: 'corners' }, App.mine && App.mine(), App.door && !Keep.own && App.door(), small('h-g-all', 'g-all', 'All', () => App.inside('g-all')), none && small('choose', 'bell', 'What matters to you?', () => go('bell')), h(corner ? 'button' : 'p', { type: corner ? 'button' : null, class: 'corner', id: 'apps', onclick: corner ? () => App.inside('apk') : null }, '📱 💻 ', t('Phone app and web app'))))];
   };
 }

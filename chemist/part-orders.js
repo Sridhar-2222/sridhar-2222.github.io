@@ -8,7 +8,7 @@
 
   /* ---- orders ---- */
   const STATE = { sent: 'Waiting for the answer', full: 'All will come', short: 'Less will come', none: 'Not available', cancelled: 'Cancelled' };
-  const opts = () => { const k = Orders.list('', true).length; return [['New order', fresh, 'neworder'], ['Open orders' + '', () => orders(true), 'openorders'], ['Old orders', () => orders(false), 'oldorders']].map(o => (o[2] === 'openorders' && k ? [t('Open orders') + ' (' + k + ')', o[1], o[2]] : o)); };
+  const opts = () => { const k = Orders.list('', true).length; return [['New order', fresh, 'neworder'], ['Open orders' + '', () => orders(true), 'openorders'], ['Old orders', () => orders(false), 'oldorders'], ...(App.links ? App.links.box() : [])].map(o => (o[2] === 'openorders' && k ? [t('Open orders') + ' (' + k + ')', o[1], o[2]] : o)); };
   const chip = o => h('span', { class: 'chip' + (Orders.reply(o) === 'full' ? ' done' : Orders.reply(o) === 'none' ? ' expired' : '') }, t(STATE[Orders.reply(o)]));
   function orders(isOpen, q, said) { const l = Orders.list(q, isOpen); screen([said && h('div', { class: 'me' }, said), h('div', { class: 'count' }, h('span', {}, t(isOpen == null ? 'Orders to distributor' : isOpen ? 'Open orders' : 'Old orders') + ' · ' + l.length)), l.length ? l.map(o => line(o.who, [o.no + ' · ' + day(o.date), chip(o)], String(o.lines.length), () => one(o.id))) : nothing()], opts()); }
   function fresh() {
@@ -21,7 +21,12 @@
   }
   /* the order on paper: his shop's name, the medicines and how many. No price, no patient */
   const slip = o => { const s = Gst.shop(); return { key: 'ord:' + o.id, kind: 'ord', ref: o.id, no: o.no, who: o.who, title: s.name, top: [s.addr, s.phone && t('Phone') + ' ' + s.phone, s.dl && 'DL ' + s.dl, t('Order') + ' ' + o.no + ' · ' + day(o.date), o.who].filter(Boolean), cols: ['Medicine', 'Strength', 'Quantity'].map(t), rows: o.lines.map(l => ({ name: l.name, sub: l.strength || '', qty: String(l.qty), amount: '', cells: [l.strength || '', l.qty] })), sums: [[t('Medicines'), String(o.lines.length), true]] }; };
-  const paperOf = id => { if (!App.print || !App.print.can() || !Orders.get(id)) return []; const d = slip(Orders.get(id)), back = () => one(id); return [['Print', () => App.print.start(d, back), 'print'], ['Download PDF', () => App.print.pdf(d, back), 'opdf'], App.print.send && ['Send PDF', () => App.print.send(d, back), 'osend']].filter(Boolean); };
+  /* the same as plain words, for a message he sends himself. Not to WhatsApp: the owner's rule for orders and bills, 21 Nov 2026 */
+  const slipText = o => { const d = slip(o); return [d.title, ...d.top, '', ...o.lines.map((l, i) => (i + 1) + '. ' + [l.name, l.strength && !new RegExp('\\b' + parseFloat(l.strength) + '\\b').test(l.name) && l.strength].filter(Boolean).join(', ') + ' - ' + l.qty)].join('\n'); };
+  const paperOf = id => { if (!App.print || !App.print.can() || !Orders.get(id)) return []; const d = slip(Orders.get(id)), back = () => one(id); return [['Print', () => App.print.start(d, back), 'print'], ['Download PDF', () => App.print.pdf(d, back), 'opdf'], App.print.send && ['Send PDF', () => App.print.send(d, back), 'osend'], ...App.wordsOut(slipText(Orders.get(id)), true)].filter(Boolean); };
+  /* words to another person by his own phone: its message page or its share list. Nothing goes by itself */
+  const byApp = (text, order) => (window.Phone ? Phone.words(text, order) : navigator.share({ text })).catch(e => { if (e.name !== 'AbortError') toast('It did not work'); });
+  App.wordsOut = (text, order) => (!App.print || !App.print.can() ? [] : [(window.Phone || (!order && navigator.share)) && ['Share', () => byApp(text, order), 'wshare'], ['SMS', () => { const a = h('a', { href: 'sms:?body=' + encodeURIComponent(text) }); document.body.append(a); a.click(); a.remove(); }, 'wsms']].filter(Boolean));
   App.opener.ord = ['order', (r, only) => { if (!Orders.get(r.ref)) return false; if (!only) one(r.ref); }];
   function one(id) {
     const o = Orders.get(id), st = Orders.reply(o), live = Orders.open(o);
@@ -38,9 +43,9 @@
   const late = x => x.due <= Sale.today(), popts = () => { const k = Orders.due().length; return [[t('Refills') + (k ? ' (' + k + ')' : ''), refills, 'refills'], ['All patients', () => people(), 'people']]; };
   const fillRow = x => line(x.who, [x.name + ' · ' + how(x.qty, x.unit), h('span', { class: 'chip' + (late(x) ? ' expired' : '') }, day(x.due))], '', () => fill(x));
   function refills() { const l = Orders.due(); screen([h('div', { class: 'count' }, h('span', {}, t('Refills') + ' · ' + l.length)), l.length ? l.map(fillRow) : nothing()], popts().slice(1)); }
-  function people(q, said) {
+  function people(q, said, most = 80) {
     const l = Orders.patients(q); if (q && !l.length) { reply(['Not found', 'A patient comes here from his first bill'], popts(), said); return; }
-    screen([said && h('div', { class: 'me' }, said), h('div', { class: 'count' }, h('span', {}, t('Patients') + ' · ' + l.length)), l.length ? l.map(p => line(p.who, [p.phone, p.last && t('Last bill') + ' ' + day(p.last)], String(p.bills.length), () => person(p))) : nothing()], popts());
+    screen([said && h('div', { class: 'me' }, said), h('div', { class: 'count' }, h('span', {}, t('Patients') + ' · ' + l.length)), l.length ? l.slice(0, most).map(p => line(p.who, [p.phone, p.last && t('Last bill') + ' ' + day(p.last)], String(p.bills.length), () => person(p))) : nothing(), l.length > most && h('button', { class: 'lite', id: 'moresubs', onclick: () => { const y = scrollY; people(q, said, most + 80); scrollTo(0, y); } }, App.pic('moresubs'), t('Show more'))], popts());
   }
   function person(p) {
     const f = Orders.due().filter(x => Orders.one(x, p));

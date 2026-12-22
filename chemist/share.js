@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   const Q = root.SHARE_TEST || {}, URL = Q.url || '', KEY = Q.key || '';
-  const NEXT = ['next', 'nextPay', 'nextBack', 'nextDbill', 'nextRet', 'nextCredit', 'nextMark', 'nextOrder', 'nextFill', 'nextBuy', 'nextShort', 'nextRare', 'nextRareBy', 'nextCare', 'nextJob', 'nextReg', 'nextSale', 'nextLog'], STEP = 1e6;
+  const NEXT = ['next', 'nextPay', 'nextBack', 'nextDbill', 'nextRet', 'nextCredit', 'nextMark', 'nextOrder', 'nextFill', 'nextBuy', 'nextShort', 'nextRare', 'nextRareBy', 'nextCare', 'nextJob', 'nextLink', 'nextReq', 'nextReg', 'nextSale', 'nextLog'], STEP = 1e6;
   const LOCAL = { series: 1 }, LOGS = { flow: 1, moves: 1 }, BY = { payby: x => x.ref, terms: x => root.Stock.norm(x.who), hsn: x => [x.name, x.from, x.at].join('|'), closes: x => x.date, open: x => x.by, shop: () => '1', sched: () => '1', erp: () => '1' };
   const idOf = (k, x) => String(LOGS[k] ? x.u || '' : x.id || (BY[k] ? BY[k](x) : ''));
   let sync = null, base = {}, ver = 0, state = 'off', busy = false, again = false, timer = 0, lastUse = Date.now(), moved = true, told = () => { };
@@ -68,9 +68,11 @@
       learn(base, p.rows); sync.pend = null; await save(true);
     }
   }
+  /* a record the server itself wrote (a distributor's answer) has its text in the server's way; here it gets ours, so that it does not look changed */
+  const plainText = l => l.forEach(x => { if (/^\{"[^"]+": /.test(x[2] || '')) x[2] = JSON.stringify(JSON.parse(x[2])); });
   async function pull() {
     let n = 0; for (;;) {
-      const r = await mine('cb_pull', { p_since: sync.rev }); if (r.rows.length) {
+      const r = await mine('cb_pull', { p_since: sync.rev }); plainText(r.rows); if (r.rows.length) {
         /* our own change whose answer was lost: it is there already, so it counts as agreed */
         if (sync.pend && !sync.pend.late) { const w = new Map(sync.pend.rows.map(x => [x[0] + '|' + x[1], x[2]])); learn(base, r.rows.filter(x => w.has(x[0] + '|' + x[1]) && w.get(x[0] + '|' + x[1]) === x[2])); }
         const B = base, l = r.rows; let hit = false; const text = root.Stock.mix(S => { mix(S, l, B); }); hit = text !== root.Keep.text(); learn(base, l); sync.rev = r.rev; sync.ver = ++ver;
@@ -100,7 +102,7 @@
   /* all records of the shop onto this phone. What was here before is kept aside, as with a backup */
   async function enter(r) {
     if (r.error) throw new Error(r.error); const S = root.Keep.empty(), B = {}; let rev = 0; S.shop = []; S.seen = {}; S.flow = []; S.flowFrom = new Date().toISOString();
-    for (;;) { const p = await call('cb_pull', { p_token: r.token, p_since: rev }); mix(S, p.rows, B); learn(B, p.rows); rev = p.rev; if (!p.more) break; }
+    for (;;) { const p = await call('cb_pull', { p_token: r.token, p_since: rev }); plainText(p.rows); mix(S, p.rows, B); learn(B, p.rows); rev = p.rev; if (!p.more) break; }
     if (S.flow[0]) S.flowFrom = S.flow[0].t; numbers(S, r.dev); const s = keepOf(r); s.rev = rev; await root.Keep.swap(JSON.stringify(S), { sync: JSON.stringify(s), base: JSON.stringify(B) });
   }
   const signin = async (shop, pin) => { const r = await call('cb_join', { p_shop: shop, p_pin: pin }); if (r.error) throw new Error(r.error); if (sync && sync.out && sync.shop === r.shop) return back(r); return enter(r); };
@@ -110,6 +112,8 @@
   async function leave() { try { if (!sync.out) { await push(); await mine('cb_leave', {}); } } catch (e) { if (e.message !== 'OUT') throw e; } sync = null; await root.Keep.drop(); }
 
   const Share = { can: () => !!URL, get on() { return !!sync; }, get dev() { return sync ? sync.dev : 1; }, get info() { return sync ? { shop: sync.shop, who: sync.who, role: sync.role, name: sync.name, dev: sync.dev } : null; }, get state() { return state; }, tell: f => { told = f; }, start, run, touched, create, signin, recover, leave,
-    staff: () => mine('cb_staff', {}), add: (name, pin) => mine('cb_staff_add', { p_name: name, p_pin: pin }), pin: (id, pin) => mine('cb_pin', { p_person: id, p_pin: pin }), off: id => mine('cb_staff_off', { p_person: id }), nice, _: { diff, mix, learn, both, numbers, rows } };
+    staff: () => mine('cb_staff', {}), add: (name, pin) => mine('cb_staff_add', { p_name: name, p_pin: pin }), pin: (id, pin) => mine('cb_pin', { p_person: id, p_pin: pin }), off: id => mine('cb_staff_off', { p_person: id }), nice,
+    /* the shop's distributors (links.js) */
+    invite: (who, card) => mine('cb_invite', { p_who: who, p_card: card }), link: (id, what) => mine('cb_link_do', { p_id: id, p_do: what }), open: call, _: { diff, mix, learn, both, numbers, rows } };
   root.Share = Share; if (typeof module !== 'undefined' && module.exports) module.exports = Share;
 })(typeof window !== 'undefined' ? window : globalThis);

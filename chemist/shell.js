@@ -12,12 +12,9 @@ const App = (() => {
   /* the small picture in front of each option */
   Object.assign(ICON, { doc: 'M7 3h7l4 4v14H7zM14 3v5h4M10 13h4M10 17h4', list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', day: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', add: 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 9v6M9 12h6', held: 'M6 4h12v16l-6-4-6 4z', lock: 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3', two: 'M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4', next: 'M9 6l6 6-6 6', send: 'M12 19V5M6 11l6-6 6 6', ok: 'M5 12.5l4.5 4.5L19 7.5' });
   /* owner, 22 Dec 2026, 11:04 AM: no rows; every function and option is an emoji box, one beside the other and the next ones below */
-  const EMO = { mine: '🏪', morephones: '📱', signin: '🔑', forgot: '❓', staff: '👥', signout: '🚪', bksave: '💾', bkopen: '📂', myshop: '🧾', tosample: '🧪', bkundo: '↩️', empty: '🧹', begin: '🏪', toown: '🏪', home: '🏠', bell: '🔔', topay: '🗓️', reghave: '📦', rare: '💎', stock: '📦', apk: '📱', desks: '📱', getapk: '⬇️', short: '📉', buy: '🛒', many: '📚', pnew: '➕', pmiss: '❓', ptwice: '🔁', pcheck: '🔍', pok: '✅', pin: '📦', pnum: '🔢', pprint: '🖨️', sale: '💰', exp: '⏰', slow: '🐌', bill: '🧾', reg: '🔐', acc: '📒', order: '🚚', pat: '⏰', pc: '📥', erp: '🔗', clr: '✅', cret: '↩️', dback: '📤', bank: '💊', gst: '🧮', gshop: '🏪', gask: '🔎', gsale: '💰', gbuy: '🛒', gmonth: '📅', newback: '➕', backlist: '📋', dord: '🚚', dbill: '🧾', dmoney: '💰', dret: '↩️',
-    'Take photo': '📷', 'Upload photo': '🖼️', 'Upload file': '📄', held: '📝', 'See stock': '📋', 'See shortage': '📋', 'See bills': '🧾', 'See sales': '📋',
-    'x-expired': '⛔', 'x-soon': '⏳', 'x-missing': '❓', 'x-all': '📅', 'x-3': '🕒', 'x-6': '🕕', 'x-12': '🕛', marked: '✅', today: '☀️', month: '📅', dues: '💳', expense: '💸', closeday: '🌙', neworder: '🆕', openorders: '📤', oldorders: '🗂️',
-    people: '👥', refills: '🔁', fam: '👨‍👩‍👧', safe: '💊', want: '🔍', forpt: '🛍️', athome: '🏠', sos: '🚑', ofam: '👨‍👩‍👧', hbook: '🩺', shots: '👶', allergy: '⚠️', dose: '🌞', mpack: '📦', badbatch: '🚫', wants: '📝', cheap: '💰', rxphoto: '📷', topackl: '🛵', bills2: '🧾', rent: '🦽', homes: '💉', oldmed: '♻️', xl: '📊', xlfile: '📄', xlsee: '📋', bydate: '📅', bywho: '🏭', notpaid: '💳', missing: '❓', reglist: '📖', 'r-h1': '💊', 'r-x': '🚫', ready: '📄', wrong: '⚠️', compare: '⚖️', entered: '✅',
-    coming: '📨', prints: '🕘', prn: '🖨️', photos: '🖼️', tune: '⚙️', printers: '🖨️', test: '🧪', neworders: '🆕', allorders: '📋', other: '🏢', billsent: '📤', due: '💳', allmoney: '📋', toanswer: '📨', allreturns: '📋' };
   const emo = k => h('span', { class: 'e', 'aria-hidden': 'true' }, EMO[k] || '📋');
+  /* the picture of a button: by its id, else by its words. __noe: tests/emo.mjs collects the ones without */
+  const pic = (id, w) => { const n = String(id || '').replace(/-\d+$/, '-n'), k = EMO[id] ? id : EMO[n] ? n : EMO[w] ? w : null; if (!k && window.__noe) window.__noe.add(id + ' ' + w); return k && emo(k); };
   const icon = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', ICON[n]); s.append(p); return s; };
   const show = (el, ...kids) => el.replaceChildren(...kids.flat(9).filter(k => k != null && k !== false));
   const rs = n => '₹' + (+n).toLocaleString('en-IN', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
@@ -60,7 +57,7 @@ const App = (() => {
     document.body.classList.toggle('work', !!at);
     if (at) { const small = (id, k, w, f) => { const e = h('button', { type: 'button', id, 'aria-label': t(w), onclick: f }, k === 'back' ? icon('back') : emo(k)); return e; }; show($('menu'), small('goup', 'back', 'Back', back), h('span', { id: 'here' }, emo(at.key), h('b', {}, t(at.title))), small('m-home', 'home', 'Home', plain)); $('menu').className = 'wbar'; return; }
     const up = groupOf(P), top = grp || (P && P.from) || up, lit = top && top.hid ? GROUPS[GROUPS.length - 1] : top;
-    show($('menu'), GROUPS ? [App.front && b('m-home', 'home', 'Home', front, plain), ...GROUPS.filter(g => !g.hid).map(g => b('m-' + g.key, g.key, g.title, lit === g, () => (grp === g ? plain() : group(g))))].filter(Boolean) : PARTS.map(p => b('m-' + p.key, p.key, p.title, p === P, () => (p === P && bare() ? plain() : open(p))))); $('menu').className = 'few' + (GROUPS && App.front ? ' five' : '');
+    show($('menu'), GROUPS ? [App.front && b('m-home', 'home', 'Home', front, plain), ...GROUPS.filter(g => !g.hid).map(g => b('m-' + g.key, g.key, g.title, lit === g, () => (grp === g ? plain() : group(g))))].filter(Boolean) : PARTS.map(p => b('m-' + p.key, p.key, p.title, p === P, () => (p === P && bare() ? plain() : open(p))))); $('menu').className = 'few' + ((GROUPS && App.front) || (!GROUPS && PARTS.length === 5) ? ' five' : '');
   }
   const bare = () => !$('main').childElementCount;
   /* d = how many steps of ours are in the phone's Back list; at the front page they are taken out again, so that Back there closes the app */
@@ -165,7 +162,7 @@ const App = (() => {
     const inp = h('input', { id: 'say', type: 'text', inputmode: asking && asking.num ? 'decimal' : null, placeholder: t(asking ? asking.hint : P && P.ask ? P.ask : 'Type medicine'), autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'go', 'aria-label': t(asking ? asking.hint : 'Type medicine') });
     const mic = h('button', { type: 'button', id: 'mic', 'aria-label': t('Speak'), onclick: e => speak(e.currentTarget) }, icon('mic')), go = h('button', { id: 'go', class: 'go', 'aria-label': t('Send') }, icon('send')), chips = h('div', { id: 'opts' }), title = h('p', { id: 'name' });
     let rows = false; /* plain middle: the function's options stand in the middle as emoji boxes; otherwise they are small buttons in the bottom box */
-    const chip = o => h('button', { type: 'button', id: o[2] || null, class: 'opt' + (o[2] === 'held' ? ' held' : ''), onclick: o[1] }, rows && emo(EMO[o[2]] ? o[2] : o[0]), h('span', {}, t(o[0])));
+    const chip = o => h('button', { type: 'button', id: o[2] || null, class: 'opt' + (o[2] === 'held' ? ' held' : ''), onclick: o[1] }, pic(o[2], o[0]) || (rows && emo('')), h('span', {}, t(o[0])));
     const paint = () => {
       const every = grp && !P, l0 = (opts || []).filter(Boolean), lone = big && l0.length === 1; rows = !big && !asking && bare();
       const l = lone ? [] : l0;
@@ -282,7 +279,7 @@ const App = (() => {
   function nextAsk() { for (let i = 0; i < drafts.length; i++) for (const k of steps()) { const d = drafts[i]; if (!(d.skip && d.skip[k]) && (d.ask[k] || empty(d[k]))) return { i, k }; } return null; }
   const facts = d => [d.strength, pk(d.pack), !empty(d.mrp) && 'MRP ' + rs(d.mrp), d.exp && /^\d{4}-/.test(d.exp) && t('Exp') + ' ' + Stock.showExp(d.exp), !empty(d.amount) && rs(d.amount)].filter(Boolean).join(' · ');
   const pics = () => shots.length > 0 && h('div', { class: 'shots' }, shots.map(s => h('button', { 'aria-label': t('Make photo bigger'), onclick: e => e.currentTarget.classList.toggle('big') }, h('img', { src: s.url, alt: t('Your photo') }))));
-  const yes = (id, text, fn) => h('button', { class: 'main', id, onclick: fn }, t(text));
+  const yes = (id, text, fn) => h('button', { class: 'main', id, onclick: fn }, pic(id, text), t(text));
   function drawDrafts(msg) {
     if (editId) { show($('main'), card(drafts[0], 0, P.fields)); dock([['Cancel', cancel, 'cancel']], [yes('save', 'Save', save)]); return; }
     if (full) { const i = drafts.indexOf(full); show($('main'), pics(), card(full, i, P.fields)); dock([], [yes('done', 'Done', () => { const bad = P.check(full, false, drafts); if (Object.keys(bad).length) { tried = true; drawDrafts(); fixFirst(); toast(P.whyBad ? P.whyBad(full, drafts) : 'Fill the peach boxes'); return; } full.ask = {}; full.skip = { name: 1, strength: 1, pack: 1, qty: 1, mrp: 1, exp: 1, batch: 1, rate: 1, amount: 1 }; tried = false; full = null; keep(); drawDrafts(); })]); return; }
@@ -308,7 +305,7 @@ const App = (() => {
       drafts.map(d => {
         const foot = P.foot ? P.foot(d, false, () => { if (P.auto) P.auto(d, 'unit', drafts); keep(); drawDrafts(); }, drafts) : null;
         return h('div', { class: 'item edit' }, h('div', { class: 'in' }, h('span', {}, h('b', {}, d.name), h('small', {}, facts(d)), d.batch && h('small', {}, t('Batch') + ' ' + d.batch)), h('span', { class: 'n' }, d.qty + (d.free ? ' + ' + d.free : ''), d.loose ? h('small', {}, '+ ' + d.loose + ' ' + t('tablets')) : null)),
-          h('div', { class: 'foot' }, foot, h('button', { type: 'button', class: 'lite', onclick: () => { full = d; drawDrafts(); scrollTo(0, 0); } }, t('Edit')), drafts.length > 1 && h('button', { type: 'button', class: 'lite red', onclick: () => { drafts.splice(drafts.indexOf(d), 1); keep(); drawDrafts(); } }, t('Remove'))));
+          h('div', { class: 'foot' }, foot, h('button', { type: 'button', class: 'lite', onclick: () => { full = d; drawDrafts(); scrollTo(0, 0); } }, pic('', 'Edit'), t('Edit')), drafts.length > 1 && h('button', { type: 'button', class: 'lite red', onclick: () => { drafts.splice(drafts.indexOf(d), 1); keep(); drawDrafts(); } }, pic('', 'Remove'), t('Remove'))));
       }), meta && P.headLast && headCard());
     dock([['Cancel', cancel, 'cancel']], [yes('save', P.saveText && P.saveText(meta) || P.saveLabel, save)]); speakOut(t('Is everything right?'));
   }
@@ -343,8 +340,8 @@ const App = (() => {
     function paintFoot() {
       const x = P.foot ? P.foot(d, !!editId, k => { if (k) follow(k); paintFoot(); keep(); if (meta && headCard.paint) headCard.paint(); }, drafts) : null;
       show(foot, x || h('span'),
-        bare ? null : editId ? h('button', { type: 'button', class: 'lite red', onclick: e => { const b = e.currentTarget; if (b.dataset.sure) { P.remove(editId); reply(d.name + ' ' + t('removed'), [['Undo', undoSave, 'undo'], see()]); } else { b.dataset.sure = 1; b.textContent = t('Tap again to remove'); } } }, t('Remove')) :
-          drafts.length > 1 && h('button', { type: 'button', class: 'lite red', onclick: () => { drafts.splice(drafts.indexOf(d), 1); full = null; drawDrafts(); keep(); } }, t('Leave out')));
+        bare ? null : editId ? h('button', { type: 'button', class: 'lite red', onclick: e => { const b = e.currentTarget; if (b.dataset.sure) { P.remove(editId); reply(d.name + ' ' + t('removed'), [['Undo', undoSave, 'undo'], see()]); } else { b.dataset.sure = 1; b.textContent = t('Tap again to remove'); } } }, pic('', 'Remove'), t('Remove')) :
+          drafts.length > 1 && h('button', { type: 'button', class: 'lite red', onclick: () => { drafts.splice(drafts.indexOf(d), 1); full = null; drawDrafts(); keep(); } }, pic('', 'Leave out'), t('Leave out')));
       foot.hidden = bare ? only[0] !== 'qty' || !(x && x.length) : !(x && x.length) && !editId && drafts.length < 2;
     }
     if (P.auto) follow('');
@@ -354,7 +351,7 @@ const App = (() => {
     return h('section', { class: 'card' + (bare ? ' bare' : ''), 'aria-label': d.name || t('Medicine') }, only.map(k => boxes[k]), foot);
   }
   /* two choices side by side, for the foot of a card */
-  const choice = (opts, now, pick) => h('div', { class: 'seg' }, opts.map(o => h('button', { type: 'button', 'aria-pressed': String(now === o[0]), onclick: () => pick(o[0]) }, t(o[1]))));
+  const choice = (opts, now, pick) => h('div', { class: 'seg' }, opts.map(o => h('button', { type: 'button', 'aria-pressed': String(now === o[0]), onclick: () => pick(o[0]) }, pic(o[0], o[1]), t(o[1]))));
   /* a special drug: patient and doctor are asked now, so that nothing is written twice */
   const rxAsk = (need, special) => need.map(x => (x.k === 'kind' ? { k: 'kind:' + x.name, head: x.name, q: 'Is this a special drug?', only: true, picks: () => [['no', 'No'], ['H', 'Schedule H'], ['H1', 'Schedule H1'], ['X', 'Schedule X']] }
     : x.k === 'patient' ? { k: 'patient', q: "What is the patient's name?", hint: "Patient's name", ok: Reg.okText, head: special }
@@ -401,5 +398,5 @@ const App = (() => {
   function go(key, list, head, pics) { open(PARTS.filter(p => p.key === key)[0]); if (list) { meta = head ? Object.assign({ ask: {} }, P.blankHead, head) : null; if (pics) { freeShots(); shots = pics; } openDrafts(P.held ? P.held.drafts.concat(list) : list); } }
   /* the names of the page he is on, in English: the button on top and the function */
   const where = () => { const g = grp || groupOf(P); return [g && g.title, P && P.title].filter(Boolean); };
-  return { where, fresh, opener: {}, emo, takePhoto, pick, words: (w, l) => { DICT[l || 'te'] = Object.assign(DICT[l || 'te'] || {}, w); }, dict: DICT, pk, groups: g => { GROUPS = g; g.forEach(x => { EMO[x.key] = x.emo; }); }, groupOf: k => { if (!GROUPS) return GROUPS; const g = groupOf(part(k)); return g && (g.hid && !g.cards ? GROUPS[GROUPS.length - 1] : g).key; }, inside: k => { const g = GROUPS.filter(x => x.key === k)[0]; g ? group(g) : open(part(k)); }, has: k => !!part(k), go, plus: () => { const b = $('plus'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, see, undoSave, meds, read: x => { const was = aloud; aloud = true; speakOut(x); aloud = was; } };
+  return { where, fresh, opener: {}, emo, pic, takePhoto, pick, words: (w, l) => { DICT[l || 'te'] = Object.assign(DICT[l || 'te'] || {}, w); }, dict: DICT, pk, groups: g => { GROUPS = g; g.forEach(x => { EMO[x.key] = x.emo; }); }, groupOf: k => { if (!GROUPS) return GROUPS; const g = groupOf(part(k)); return g && (g.hid && !g.cards ? GROUPS[GROUPS.length - 1] : g).key; }, inside: k => { const g = GROUPS.filter(x => x.key === k)[0]; g ? group(g) : open(part(k)); }, has: k => !!part(k), go, plus: () => { const b = $('plus'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, see, undoSave, meds, read: x => { const was = aloud; aloud = true; speakOut(x); aloud = was; } };
 })();

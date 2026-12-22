@@ -75,7 +75,7 @@ main{flex:1;padding:12px 16px 20px;display:flex;flex-direction:column;gap:12px}
 .foot{grid-column:span 6;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--soft)}.foot span{flex:1 0 auto}
 .lite{min-height:46px;padding:8px 16px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--mint);font-weight:600}
 .lite.red{color:var(--peach);border-color:color-mix(in srgb,var(--peach) 40%,transparent)}.lite.small{font-size:14px;border-color:transparent;background:none}
-.seg{display:flex;justify-self:start;align-self:flex-start;padding:3px;gap:2px;border-radius:99px;background:var(--field);border:1px solid var(--line)}.f .seg{width:max-content}
+.seg{display:flex;justify-self:start;align-self:flex-start;padding:3px;gap:2px;border-radius:99px;background:var(--field);border:1px solid var(--line)}.f .seg{width:max-content;max-width:100%;flex-wrap:wrap;border-radius:26px}
 .seg button{min-height:46px;padding:6px 15px;border-radius:99px;font-weight:600;color:var(--soft)}
 .seg button[aria-pressed=true]{background:var(--sky);color:var(--dark)}
 .pays{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 12px;color:var(--ink)}.pays b{font-size:30px;color:var(--mint);letter-spacing:-.02em}.pays small{grid-column:span 2;color:var(--soft);font-size:14px}
@@ -107,7 +107,7 @@ main{flex:1;padding:12px 16px 20px;display:flex;flex-direction:column;gap:12px}
 .rows .opt{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 6px;border:0;border-radius:14px;background:none;font-size:18px;font-weight:500;text-align:start}
 .rows .opt span{flex:1}.rows .opt svg:first-child{color:var(--mint)}.rows .opt svg:last-child{width:20px;height:20px;color:var(--soft)}.rows .opt.held svg:first-child{color:var(--purple)}
 .rows .opt+.opt{border-top:1px solid var(--line2);border-radius:0}.rows.many .opt{min-height:52px}
-.pair{display:flex;gap:8px}.pair .opt{flex:none;min-height:58px;padding:8px 20px}
+.pair{display:flex;flex-wrap:wrap;gap:8px}.pair .main{flex:2 1 auto}.pair .opt{flex:none;min-height:58px;padding:8px 20px}
 .main{flex:2;min-height:58px;padding:8px 16px;border-radius:99px;background:linear-gradient(135deg,var(--mint),#3FDDA4);color:var(--dark);font-weight:700;font-size:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px rgba(16,185,129,.3)}
 .pill{display:flex;align-items:center;gap:2px;padding:4px;border-radius:99px;background:var(--field);border:1px solid var(--line2)}
 .pill:focus-within{border-color:var(--mint);box-shadow:0 0 0 3px rgba(114,240,172,.18)}
@@ -252,3 +252,13 @@ main:empty+#boxes:has(.front){justify-content:flex-start;padding-block:4px 10px}
 @media(min-width:760px){.boxes.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.boxes.cards .opt:last-child{grid-column:auto;min-height:112px}}
 .sos{display:flex;align-items:center;gap:12px;min-height:104px;margin:0 0 14px;padding:14px 16px;border-radius:24px;border:2px solid var(--peach);background:var(--glass);color:var(--ink);text-decoration:none}.sos .e{font-size:40px}.sos b{font-size:40px;flex:none}.sos small{flex:1;overflow-wrap:anywhere;font-size:17px;color:var(--soft)}
 .rm{flex:none;min-width:48px;min-height:48px;margin:0}.rxpic img{display:block;width:100%;border-radius:16px;margin-top:12px}
+/* the ready message, as it will go out */
+.letter{display:block;white-space:pre-wrap;unicode-bidi:plaintext;overflow-wrap:anywhere;line-height:1.55}
+/* every button carries its own small picture (owner, 23 Dec 2026, 12:09 AM); in a row of small buttons it stands before the words */
+.opt>.e:only-of-type,.main>.e{flex:none}#opts .opt>.e,.pair .opt>.e,.main>.e{font-size:1.12em;margin-inline-end:7px;vertical-align:-1px}#opts.rows .opt>.e{margin:0}
+.lite>.e,.seg .e,.step+.e{margin-inline-end:6px}
+[dir=rtl] .item .n,[dir=rtl] .rec dd{unicode-bidi:plaintext;text-align:right}[dir=rtl] .item .n{text-align:left}
+/* one request: what it is about, large */
+.reqword{margin:4px 0 0;padding:20px;border-radius:24px;background:var(--glass);border:1px solid var(--line);font-size:26px;font-weight:700;overflow-wrap:anywhere;unicode-bidi:plaintext}
+/* the three loops (loops/) */
+.side{margin:0 0 2px;font-size:16px;font-weight:600;color:var(--mint)}.boxes.loops{grid-template-columns:1fr}.boxes.loops .opt{min-height:104px;flex-direction:row;font-size:20px;gap:16px}
