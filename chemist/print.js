@@ -28,7 +28,7 @@
   const printers = () => { try { const l = JSON.parse(store.get(LIST) || '[]'); return Array.isArray(l) ? l.filter(x => x && x.id && SIZES[x.paper] && SIZES[x.paper].dots) : []; } catch (e) { return []; } };
   const chosen = () => printers().filter(x => x.id === store.get(USE))[0] || null;
   const choose = id => { store.set(USE, id || ''); return chosen(); };
-  function keep(p) { const l = printers(), old = l.filter(x => (p.id ? x.id === p.id : x.way === p.way && x.name === p.name))[0], n = Object.assign({ id: 'W' + (l.reduce((a, x) => Math.max(a, +x.id.slice(1)), 0) + 1) }, old, p, old ? { id: old.id } : {}); store.set(LIST, JSON.stringify(old ? l.map(x => (x === old ? n : x)) : l.concat(n))); choose(n.id); return n; }
+  function keep(p) { const l = printers(), old = l.filter(x => (p.id ? x.id === p.id : x.way === p.way && (p.addr ? x.addr === p.addr : x.name === p.name)))[0], n = Object.assign({ id: 'W' + (l.reduce((a, x) => Math.max(a, +x.id.slice(1)), 0) + 1) }, old, p, old ? { id: old.id } : {}); store.set(LIST, JSON.stringify(old ? l.map(x => (x === old ? n : x)) : l.concat(n))); choose(n.id); return n; }
   function drop(id) { store.set(LIST, JSON.stringify(printers().filter(x => x.id !== id))); if (store.get(USE) === id) choose(''); }
   const of = key => read().filter(x => x.key === key), last = l => l[l.length - 1];
   /* 'asked': no answer yet; 'yes': came out at least once; 'none': never, or it did not come out */
@@ -76,12 +76,14 @@
     } return { w, h, line, bits };
   }
   /* ESC/POS: start, the picture in bands (empty paper is only moved, not sent), feed, cut */
+  /* three pairs of bytes inside a picture can be taken for a live command (state, start again, open the drawer): one dot more makes them harmless */
+  const calm = b => { for (let i = 0; i + 1 < b.length; i++) if (b[i] === 16 && (b[i + 1] === 4 || b[i + 1] === 5 || b[i + 1] === 20)) b[i + 1] |= 2; return b; };
   function escpos(pages, copies, cut) {
     const out = []; for (let c = 0; c < (copies || 1); c++) {
       out.push(new Uint8Array([27, 64]));
       pages.forEach(p => {
         const blank = y => { for (let i = y * p.line; i < (y + 1) * p.line; i++) if (p.bits[i]) return false; return true; };
-        let y = 0; while (y < p.h) { let e = y; if (blank(y)) { while (e < p.h && blank(e)) e++; if (e - y >= 24 || e === p.h) { let n = e - y; while (n > 0) { const k = Math.min(n, 255); out.push(new Uint8Array([27, 74, k])); n -= k; } y = e; continue; } } e = Math.min(p.h, y + 128); for (let k = y + 1; k + 24 < e; k++) { let z = 0; while (z < 24 && blank(k + z)) z++; if (z === 24) { e = k; break; } } const n = e - y; out.push(new Uint8Array([29, 118, 48, 0, p.line & 255, p.line >> 8, n & 255, n >> 8]), p.bits.subarray(y * p.line, e * p.line)); y = e; }
+        let y = 0; while (y < p.h) { let e = y; if (blank(y)) { while (e < p.h && blank(e)) e++; if (e - y >= 24 || e === p.h) { let n = e - y; while (n > 0) { const k = Math.min(n, 255); out.push(new Uint8Array([27, 74, k])); n -= k; } y = e; continue; } } e = Math.min(p.h, y + 128); for (let k = y + 1; k + 24 < e; k++) { let z = 0; while (z < 24 && blank(k + z)) z++; if (z === 24) { e = k; break; } } const n = e - y; out.push(new Uint8Array([29, 118, 48, 0, p.line & 255, p.line >> 8, n & 255, n >> 8]), calm(p.bits.slice(y * p.line, e * p.line))); y = e; }
       }); out.push(new Uint8Array([27, 100, 4])); if (cut) out.push(new Uint8Array([29, 86, 66, 0]));
     } return join(out);
   }

@@ -1,13 +1,14 @@
 /* The three ways a web page can reach a thermal printer by itself (Chrome only, on the person's own tap):
    'ble' Bluetooth low energy, 'spp' a paired ordinary Bluetooth printer (Web Serial: Chrome on a computer; on Android from Chrome 137), 'usb' a cable.
    A page can not open a raw Wi-Fi connection and can not look for printers on the Wi-Fi.
+   In the Android app (window.Phone) the phone itself does it: 'net' Wi-Fi, 'bt' paired Bluetooth, 'usb' a cable.
    'try' is the sample printer: it keeps the bytes and shows the paper on the screen. */
 (function (root) {
   'use strict';
   const nav = root.navigator || {}, long = s => (s.length === 4 ? '0000' + s + '-0000-1000-8000-00805f9b34fb' : s), wait = ms => new Promise(r => setTimeout(r, ms));
   /* services seen on low-energy receipt printers; a page may use only the ones it names */
   const BLE = ['18f0', 'ff00', 'ffe0', 'fff0', 'ae30', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2', '49535343-fe7d-4ae5-8fa9-9fafd205e455', '6e400001-b5a3-f393-e0a9-e50e24dcca9e'].map(long), live = {}, cut = {};
-  const can = { ble: () => !!nav.bluetooth, spp: () => !!nav.serial, usb: () => !!nav.usb, try: () => true };
+  const ph = root.Phone, can = { net: () => !!ph, bt: () => !!ph, ble: () => !ph && !!nav.bluetooth, spp: () => !ph && !!nav.serial, usb: () => !!(ph || nav.usb), try: () => true };
   const no = m => { throw Object.assign(new Error(m), { say: m }); };
   async function parts(b, n, f) { for (let i = 0; i < b.length; i += n) await f(b.slice(i, i + n)); }
   const late = (p, ms) => Promise.race([p, wait(ms).then(() => no('The printer did not answer'))]);
@@ -39,11 +40,15 @@
     }
   };
   /* connect first (the tap counts only for a few seconds), then make the bytes, then send them. Gives the paper back for the sample printer */
-  async function print(p, make, tick) { if (p.way === 'try') { const b = await make(); await wait(200); return { paper: root.Print.paperOf(b), bytes: b.length }; } if (!can[p.way]()) no('This browser cannot do it'); const k = p.way + p.name, d = await find(p); let b = await make();
+  async function print(p, make, tick) { if (p.way === 'try') { const b = await make(); await wait(200); return { paper: root.Print.paperOf(b), bytes: b.length }; } if (!can[p.way]()) no('This browser cannot do it'); const k = p.way + (p.addr || p.name), d = ph ? null : await find(p); let b = await make();
     /* the last print stopped half way: the printer may still be waiting for the rest of a picture. Empty bytes finish it, and a printer that is not waiting skips them */
     if (cut[k]) { const x = new Uint8Array(9216 + b.length); x.set(b, 9216); b = x; }
-    try { await send[p.way](d, b, tick || (() => { })); cut[k] = false; } catch (e) { cut[k] = true; delete live[k]; throw e; } return { bytes: b.length }; }
+    try { if (ph) await ph.send(p, b, tick || (() => { })); else await send[p.way](d, b, tick || (() => { })); cut[k] = false; } catch (e) { cut[k] = true; delete live[k]; throw e; } return { bytes: b.length }; }
+  /* the phone's own list: Wi-Fi printers near by, paired Bluetooth, what hangs on the cable */
+  const near = async (way, tick) => (await ph.near(way, tick)).map(x => ({ way, name: x.name, addr: x.addr, odd: x.odd }));
+  /* a printer's number on the shop's own Wi-Fi */
+  const number = s => { const m = String(s).trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/), [a, b] = m ? [+m[1], +m[2]] : []; return m && m.slice(1).every(v => +v < 256) && (a === 10 || (a === 192 && b === 168) || (a === 172 && b > 15 && b < 32) || (a === 169 && b === 254)) ? m.slice(1).map(Number).join('.') : ''; };
   /* plain words for what went wrong */
   const why = e => (e && e.say) || (/NotFound/.test(e && e.name) ? 'No printer was chosen' : /Security|NotAllowed|Access/.test(e && (e.name + e.message)) ? 'The phone or computer did not allow it' : 'The printer did not answer');
-  root.Wire = { can, add, print, why, known, named };
+  root.Wire = { can, add, near, number, phone: () => !!ph, print, why, known, named };
 })(window);
