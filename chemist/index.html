@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Chemist app</title>
+<meta name="theme-color" content="#0B3A2E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="top"><nav id="menu" aria-label="Menu"></nav></header>
+<div id="side"><span id="badge"></span><button id="ear"></button><button id="lang"></button></div>
+<main id="main" tabindex="-1"></main>
+<footer id="low"><div id="toast" role="status" aria-live="polite" hidden></div><div id="dock"></div></footer>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden>
+<input id="up" type="file" accept="image/*" multiple hidden>
+<script src="stock.js"></script>
+<script src="shortage.js"></script>
+<script src="purchase.js"></script>
+<script src="sale.js"></script>
+<script src="marks.js"></script>
+<script src="bill.js"></script>
+<script src="reg.js"></script>
+<script src="acc.js"></script>
+<script src="orders.js"></script>
+<script src="back.js"></script>
+<script src="erp.js"></script>
+<script src="reader.js"></script>
+<script src="voice.js"></script>
+<script src="shell.js"></script>
+<script src="part-stock.js"></script>
+<script src="part-shortage.js"></script>
+<script src="part-purchase.js"></script>
+<script src="part-sale.js"></script>
+<script src="part-back.js"></script>
+<script src="part-review.js"></script>
+<script src="part-bill.js"></script>
+<script src="part-reg.js"></script>
+<script src="part-acc.js"></script>
+<script src="part-orders.js"></script>
+<script src="part-pc.js"></script>
+<script src="part-erp.js"></script>
+<script>App.start(); if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>

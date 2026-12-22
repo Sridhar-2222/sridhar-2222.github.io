@@ -1,0 +1,26 @@
+/* Function 11: the received invoices, made for the shop computer. Reads the same purchase bills; saves nothing of its own but which ones were opened here. */
+{
+  const { h, t, rs, day, screen, home } = App;
+  const KEY = 'chemist.seen'; let seen = []; try { seen = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { }
+  const wide = () => matchMedia('(min-width:900px)').matches, left = b => (Acc.due('out').filter(d => d.ref === b.id)[0] || { left: 0 }).left;
+  const fresh = () => Purchase.list().filter(b => !seen.includes(b.id + b.at)).length;
+  let now = { kind: 'date', q: '', id: null };
+  const opts = () => { const k = fresh(); return [[t('By date') + (k ? ' (' + k + ' ' + t('new') + ')' : ''), () => list('date'), 'bydate'], ['By distributor', () => list('who'), 'bywho'], ['Not paid', () => list('due'), 'notpaid']]; };
+  const amount = l => (l.rate === '' ? '' : (l.qty * l.rate).toFixed(2));
+  function sheet(b) {
+    const due = left(b), n = b.lines.reduce((a, l) => a + l.qty + (+l.free || 0), 0);
+    return h('section', { class: 'paper inv', id: 'invoice' }, h('h2', {}, b.who || t('Distributor')), h('p', {}, [b.no, day(b.date)].filter(Boolean).join(' · ')), h('div', { class: 'wide' }, h('table', {}, h('thead', {}, h('tr', {}, ['Medicine', 'Pack', 'Batch', 'Expiry', 'Quantity', 'Free', 'Rate', 'MRP', 'Amount'].map(x => h('th', {}, t(x))))), h('tbody', {}, b.lines.map(l => h('tr', {}, [h('b', {}, l.name), l.pack, l.batch, Stock.showExp(l.exp), l.qty, l.free || '', l.rate === '' ? t('Buying price pending') : (+l.rate).toFixed(2), l.mrp === '' ? '' : (+l.mrp).toFixed(2), amount(l)].map(c => h('td', {}, c == null ? '' : c))))))),
+      h('dl', {}, h('div', {}, h('dt', {}, b.lines.length + ' ' + t('medicines')), h('dd', {}, n)), h('div', { class: 'pay' }, h('dt', {}, t('Bill total')), h('dd', {}, rs(b.total))), h('div', {}, h('dt', {}, t(due ? 'Still to pay' : 'Paid')), h('dd', {}, due ? rs(due) : '✓'))));
+  }
+  function open(id) { const b = Purchase.get(id); if (!b) return; if (!seen.includes(b.id + b.at)) { seen.push(b.id + b.at); try { localStorage.setItem(KEY, JSON.stringify(seen.slice(-2000))); } catch (e) { } } now.id = id; if (wide()) list(now.kind, now.q, id); else screen([sheet(b)], [['Back', () => list(now.kind, now.q), 'back'], !window.claude && ['Print', () => window.print(), 'print']]); }
+  function list(kind, q, id) {
+    now = { kind, q: q || '', id: id || null }; let l = Purchase.list(q); if (kind === 'due') l = l.filter(b => left(b) > 0); if (kind === 'who') l = l.slice().sort((a, b) => (a.who || '').localeCompare(b.who || ''));
+    if (wide() && !id && l.length) { now.id = id = l[0].id; seen.includes(l[0].id + l[0].at) || setTimeout(() => now.id === id && open(id), 0); }
+    let last = null; const rows = l.map(b => { const g = kind === 'who' ? b.who : null, head = g !== null && g !== last; last = g; const k = left(b); return [head && h('div', { class: 'count' }, h('span', {}, g || t('Distributor')), h('b', {}, rs(l.filter(x => x.who === g).reduce((a, x) => a + x.total, 0)))), h('button', { class: 'item', 'data-id': b.id, 'aria-current': String(b.id === id), onclick: () => open(b.id) }, h('span', {}, h('b', {}, b.who || t('Distributor')), h('small', {}, [b.no, day(b.date)].filter(Boolean).join(' · ')), (k > 0 || !seen.includes(b.id + b.at)) && h('small', {}, !seen.includes(b.id + b.at) && h('span', { class: 'chip done' }, t('New')), ' ', k > 0 && h('span', { class: 'chip' }, t('Not paid')))), h('span', { class: 'n' }, rs(b.total)))]; });
+    const body = [h('div', { class: 'count' }, h('span', {}, t('Invoices') + ' · ' + l.length), h('b', {}, rs(l.reduce((a, b) => a + b.total, 0)))), l.length ? rows : h('div', { class: 'say' }, t('Nothing here'))];
+    screen([q && h('div', { class: 'me' }, q), wide() && l.length ? h('div', { class: 'two' }, h('div', {}, body), sheet(Purchase.get(id))) : body], [...opts(), !window.claude && wide() && l.length > 0 && ['Print', () => window.print(), 'print'], ['Close', home, 'close']]);
+  }
+  App.part({ key: 'pc', title: 'Invoices', color: 'sky', ask: 'Distributor, number or medicine', options: opts, words: s => list('date', s), again: () => document.getElementById('invoice') || document.querySelector('main .item') ? (now.id && !wide() ? open(now.id) : list(now.kind, now.q, now.id)) : home() }, {
+    Invoices: 'వచ్చిన బిల్లులు', 'Distributor, number or medicine': 'డిస్ట్రిబ్యూటర్, నంబర్ లేదా మందు', 'By date': 'తేదీ ప్రకారం', 'By distributor': 'డిస్ట్రిబ్యూటర్ ప్రకారం', 'Not paid': 'చెల్లించనివి', new: 'కొత్తవి', New: 'కొత్తది', Amount: 'మొత్తం', 'Bill total': 'బిల్లు మొత్తం', 'Still to pay': 'ఇంకా ఇవ్వాలి', Paid: 'చెల్లించారు'
+  });
+}

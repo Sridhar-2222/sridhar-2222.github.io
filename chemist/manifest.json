@@ -1,0 +1,2 @@
+{ "id": "/chemist/", "name": "Chemist app (sample)", "short_name": "Chemist", "description": "Sample chemist app. Sample data only.", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any", "lang": "te", "background_color": "#0B3A2E", "theme_color": "#0B3A2E",
+  "icons": [ { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }, { "src": "icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" } ] }
