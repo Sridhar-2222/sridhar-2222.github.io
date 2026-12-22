@@ -855,7 +855,7 @@ App.words({
   "Customer dues": "ग्राहकों का बाकी",
   "Special drug details": "खास दवाओं का विवरण",
   "Home": "होम",
-  "Patient first. Say no to expiry.": "पहले मरीज़। एक्सपायरी को ना!",
+  "Patient First. Chemist Stock Book.": "पेशेंट फर्स्ट. केमिस्ट स्टॉक बुक.",
   "See what came in and what is short": "क्या आया, क्या कम है, देखें",
   "See what is being sold": "क्या बिक रहा है, देखें",
   "See what is left and what will expire": "स्टॉक और एक्सपायरी देखें",
