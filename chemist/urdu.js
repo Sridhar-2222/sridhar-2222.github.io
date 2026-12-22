@@ -857,6 +857,7 @@ App.words({
   "Home": "ہوم",
   "Chemist Book": "کیمسٹ بک",
   "Patient First": "پیشنٹ فرسٹ",
+  "Patients, stock and expiry": "پیشنٹ، اسٹاک اور ایکسپائری",
   "See what came in and what is short": "کیا آیا، کیا کم ہے، دیکھیں",
   "See what is being sold": "کیا بک رہا ہے، دیکھیں",
   "See what is left and what will expire": "اسٹاک اور ایکسپائری دیکھیں",
