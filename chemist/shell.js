@@ -9,10 +9,11 @@ const App = (() => {
   /* the small picture in front of each option */
   Object.assign(ICON, { doc: 'M7 3h7l4 4v14H7zM14 3v5h4M10 13h4M10 17h4', list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', day: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', add: 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 9v6M9 12h6', held: 'M6 4h12v16l-6-4-6 4z', lock: 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3', two: 'M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4', next: 'M9 6l6 6-6 6', send: 'M12 19V5M6 11l6-6 6 6', ok: 'M5 12.5l4.5 4.5L19 7.5' });
   /* owner, 22 Dec 2026, 11:04 AM: no rows; every function and option is an emoji box, one beside the other and the next ones below */
-  const EMO = { stock: '📦', short: '📉', buy: '🛒', sale: '💰', exp: '⏰', slow: '🐌', bill: '🧾', reg: '🔐', acc: '📒', order: '🚚', pat: '🧑‍⚕️', pc: '📥', erp: '🔗', all: '🔲',
+  const EMO = { stock: '📦', short: '📉', buy: '🛒', sale: '💰', exp: '⏰', slow: '🐌', bill: '🧾', reg: '🔐', acc: '📒', order: '🚚', pat: '🧑‍⚕️', pc: '📥', erp: '🔗', all: '🔲', dord: '🚚', dbill: '🧾', dmoney: '💰', dret: '↩️',
     'Take photo': '📷', 'Upload photo': '🖼️', 'Photo or PDF': '📄', 'Upload document': '📄', 'Sample photo': '🧪', speak: '🎤', held: '📝', 'See stock': '📋', 'See shortage': '📋', 'See bills': '🧾', 'See sales': '📋',
     'x-expired': '⛔', 'x-soon': '⏳', 'x-missing': '❓', 'x-all': '📅', 'x-3': '🕒', 'x-6': '🕕', 'x-12': '🕛', marked: '✅', today: '☀️', month: '📅', dues: '💳', expense: '💸', closeday: '🌙', neworder: '🆕', openorders: '📤', oldorders: '🗂️',
-    people: '👥', refills: '🔁', bydate: '📅', bywho: '🏭', notpaid: '💳', missing: '❓', reglist: '📖', 'r-h1': '💊', 'r-x': '🚫', ready: '📄', wrong: '⚠️', compare: '⚖️', entered: '✅' };
+    people: '👥', refills: '🔁', bydate: '📅', bywho: '🏭', notpaid: '💳', missing: '❓', reglist: '📖', 'r-h1': '💊', 'r-x': '🚫', ready: '📄', wrong: '⚠️', compare: '⚖️', entered: '✅',
+    coming: '📨', neworders: '🆕', allorders: '📋', other: '🏢', billsent: '📤', due: '💳', allmoney: '📋', toanswer: '📨', allreturns: '📋' };
   const emo = k => h('span', { class: 'e', 'aria-hidden': 'true' }, EMO[k] || '📋');
   const icon = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', ICON[n]); s.append(p); return s; };
   const show = (el, ...kids) => el.replaceChildren(...kids.flat(9).filter(k => k != null && k !== false));
@@ -44,10 +45,11 @@ const App = (() => {
   let all = false; const TOP = 4;
   function menu() {
     const b = (id, k, title, lit, tap) => h('button', { id, 'aria-current': String(lit), onclick: tap }, emo(k), h('span', {}, t(title)));
-    show($('menu'), PARTS.slice(0, TOP).map(p => b('m-' + p.key, p.key, p.key === 'stock' ? 'Stock' : p.title, p === P, () => (p === P && bare() ? plain() : open(p)))), b('m-all', 'all', 'All', all || PARTS.indexOf(P) >= TOP, () => (all ? plain() : every())));
+    show($('menu'), PARTS.slice(0, TOP).map(p => b('m-' + p.key, p.key, p.key === 'stock' ? 'Stock' : p.title, p === P, () => (p === P && bare() ? plain() : open(p)))), PARTS.length > TOP && b('m-all', 'all', 'All', all || PARTS.indexOf(P) >= TOP, () => (all ? plain() : every()))); $('menu').className = PARTS.length > TOP ? '' : 'few';
   }
   const bare = () => !$('main').childElementCount;
   const mark = () => { try { if (!history.state) history.pushState({ o: 1 }, ''); } catch (e) { } };
+  PARTS.wake = p => { p.resume = () => { const w = p.held; if (!w) return; shots = w.shots || []; meta = w.meta; openDrafts(w.drafts); }; };
   function open(p) { if (P) park(); all = false; P = p; mark(); menu(); home(); }
   function plain() { if (P) park(); all = false; P = null; menu(); home(); }
   function every() { if (P) park(); all = true; P = null; mark(); menu(); home(); }
@@ -76,7 +78,7 @@ const App = (() => {
   /* a half-checked list waits when he goes Back or taps the menu; nothing typed is lost */
   function park() { busy++; camStop(); Voice.drop(); if (drafts.length && !editId) P.held = { drafts, shots, meta }; else freeShots(); full = null; if (asking) { asking = null; typed = ''; } drafts = []; meta = null; shots = []; editId = null; tried = false; }
   /* the plain screen: nothing in the middle, the function's options below */
-  function home() { clear(); show($('main')); dock(P ? (P.options ? P.options() : [held(), ...ways(), ['Speak', () => speak($('mic')), 'speak'], see()]) : []); scrollTo(0, 0); }
+  function home() { clear(); show($('main')); dock(P ? (P.options ? P.options() : [held(), P.first && P.first(), ...ways(), ['Speak', () => speak($('mic')), 'speak'], see()]) : []); scrollTo(0, 0); }
   function clear() { camStop(); full = null; if (asking) { asking = null; typed = ''; } try { speechSynthesis.cancel(); } catch (e) { } if (drafts.length || editId) { drafts = []; editId = null; freeShots(); } meta = null; tried = false; $('toast').hidden = true; if (P) keep(); }
   /* a reply in the middle, with the next choices below */
   function reply(text, next, asked) { clear(); show($('main'), asked && h('div', { class: 'me' }, asked), h('div', { class: 'say', id: 'reply' }, [].concat(text).map(x => (x && x.nodeType ? x : h('p', {}, t(x)))))); dock(next || [see(), ...ways()]); scrollTo(0, 0); speakOut($('reply').textContent); }
@@ -346,5 +348,5 @@ const App = (() => {
   }
   /* go to another function; with a list already filled if there is one */
   function go(key, list, head) { open(PARTS.filter(p => p.key === key)[0]); if (list) { meta = head ? Object.assign({ ask: {} }, P.blankHead, head) : null; openDrafts(P.held ? P.held.drafts.concat(list) : list); } }
-  return { words: w => Object.assign(W, w), go, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, ways, see, undoSave };
+  return { takePhoto, pick, words: w => Object.assign(W, w), go, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, ways, see, undoSave };
 })();

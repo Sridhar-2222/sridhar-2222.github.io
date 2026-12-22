@@ -15,11 +15,13 @@
     const c = S.map(cost), gone = [], home = [], bk = R.filter(x => x.fit).reduce((a, x) => a + x.lines.reduce((v, q) => { const s = sales().filter(z => z.id === x.sale)[0], f = s.lines[q.i].from[q.j]; if (f.cost == null) home.push({ item: f.item, name: s.lines[q.i].name, pack: f.pack, u: q.units, s: s.id }); return v + (f.cost || 0) * q.units; }, 0), 0);
     /* price not known: asked only when some of it is really sold in these days */
     const open = {}; S.forEach(s => s.lines.forEach(l => l.from.forEach(f => { if (f.cost == null) { const o = open[f.item] = open[f.item] || { item: f.item, name: l.name, pack: f.pack, u: 0 }; o.u += f.units; } }))); home.forEach(g => { const o = open[g.item] = open[g.item] || { item: g.item, name: g.name, pack: g.pack, u: 0 }; o.u -= g.u; }); Object.values(open).forEach(o => { if (o.u !== 0) gone.push({ item: o.item, name: o.name, pack: o.pack }); });
-    const o = { sales: add(S, s => s.total), buys: add(B, x => x.total), expense: k('expense'), got: k('in'), paid: k('out'), cash: by('cash'), upi: by('upi'), credit: by('credit'), nSales: S.length, nBuys: B.length, back: add(R, x => x.total), list: { back: R, sales: S, buys: B, expense: P.filter(p => p.kind === 'expense'), got: P.filter(p => p.kind === 'in'), paid: P.filter(p => p.kind === 'out') }, gone };
+    const o = { sales: add(S, s => s.total), buys: add(B, x => x.total), expense: k('expense'), got: k('in'), paid: k('out'), cash: by('cash'), upi: by('upi'), credit: by('credit'), nSales: S.length, nBuys: B.length, back: add(R, x => x.total), taken: add(credits().filter(inside), u => u.amount), list: { taken: credits().filter(inside), back: R, sales: S, buys: B, expense: P.filter(p => p.kind === 'expense'), got: P.filter(p => p.kind === 'in'), paid: P.filter(p => p.kind === 'out') }, gone };
     o.net = r2(o.sales - o.back); o.cost = r2(add(c, x => x.cost) - bk); o.profit = gone.length ? null : r2(o.net - o.cost - o.expense);
     o.cashIn = r2(o.cash + k('in', 'cash')); o.cashOut = r2(k('expense', 'cash') + k('out', 'cash') + gave('cash')); o.upiNet = r2(o.upi - gave('upi') + k('in', 'upi') - k('expense', 'upi') - k('out', 'upi'));
     o.wrong = S.filter(s => Math.abs(add(s.lines, l => l.amount) - (s.off || 0) + (s.round || 0) - s.total) > 0.01); return o;
   }
+  /* money the distributors took off for returned goods */
+  const credits = () => Stock.book('drets').reduce((a, g) => a.concat((g.used || []).map(u => Object.assign({ who: g.who, no: g.no, name: g.name }, u))), []);
   const local = iso => { const d = new Date(iso), p = v => ('0' + v).slice(-2); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
   function pay(kind, what, amount, by, ref) {
     const m = money(amount); if (!(m > 0) || !['cash', 'upi'].includes(by) || (kind === 'expense' ? !/[^\s\d]{2}/.test(what || '') : !due(kind).some(d => d.ref === ref && m <= d.left + 0.001))) return { ok: false };
@@ -28,7 +30,7 @@
   /* 'in' = customers who still owe, 'out' = distributors still to be paid; oldest first */
   function due(kind) {
     const src = kind === 'in' ? sales().filter(s => s.pay === 'credit') : buys();
-    return src.map(x => ({ ref: x.id, who: x.who || '', no: x.no || '', date: x.date, total: x.total, left: r2(x.total - add(pays().filter(p => p.kind === kind && p.ref === x.id), p => p.amount) - (kind === 'in' ? add(backs().filter(b => b.sale === x.id), b => b.cut) : 0)) })).filter(d => d.left > 0.004).sort((a, b) => (a.date < b.date ? -1 : 1));
+    return src.map(x => ({ ref: x.id, who: x.who || '', no: x.no || '', date: x.date, total: x.total, left: r2(x.total - add(pays().filter(p => p.kind === kind && p.ref === x.id), p => p.amount) - (kind === 'in' ? add(backs().filter(b => b.sale === x.id), b => b.cut) : root.Dist ? root.Dist.creditOn(x.id) : 0)) })).filter(d => d.left > 0.004).sort((a, b) => (a.date < b.date ? -1 : 1));
   }
   const paidOn = (kind, ref) => add(pays().filter(p => p.kind === kind && p.ref === ref), p => p.amount);
   /* a wrong expense or payment is corrected, never rubbed out: the old value stays with it. amount 0 = cancelled */
@@ -55,7 +57,7 @@
   }
   const closed = d => { const c = closes().filter(x => x.date === d)[0]; return c ? Object.assign({ changed: c.sign !== sign(d) }, c) : null; };
   /* the days of a month that have anything in them, newest first */
-  function days(month) { const o = new Set(); [...sales(), ...pays(), ...backs(), ...closes()].forEach(x => { if (x.date.startsWith(month)) o.add(x.date); }); buys().forEach(b => { const d = local(b.at); if (d.startsWith(month)) o.add(d); }); return [...o].sort().reverse(); }
-  root.Acc = { paidOn, fix, get: id => pays().filter(p => p.id === id)[0], money, sums, pay, due, owed, setCost, last, should, close, closed, days, local, cost };
+  function days(month) { const o = new Set(); [...sales(), ...pays(), ...backs(), ...credits(), ...closes()].forEach(x => { if (x.date.startsWith(month)) o.add(x.date); }); buys().forEach(b => { const d = local(b.at); if (d.startsWith(month)) o.add(d); }); return [...o].sort().reverse(); }
+  root.Acc = { credits, paidOn, fix, get: id => pays().filter(p => p.id === id)[0], money, sums, pay, due, owed, setCost, last, should, close, closed, days, local, cost };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Acc;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -35,6 +35,7 @@
   const lineOf = (x, d, cost, more) => Object.assign({ item: x.id, name: x.name, strength: x.strength, pack: x.pack, batch: d.batch || '', exp: d.exp || '', qty: +d.qty, free: money(d.free), rate: money(d.rate), mrp: money(d.mrp), cost }, more);
   function save(list, h) {
     if (h.fix) return change(h.fix, list, h);
+    const sent = h.from && root.Dist ? root.Dist.bill(h.from) : null; if (h.from) { if (!sent || sent.state !== 'sent') return { ok: false, bad: [], why: 'The distributor took this bill back' }; h = Object.assign({}, h, { who: sent.who }); }
     const bad = list.map(check), hb = checkHead(h, list);
     if (!list.length || Object.keys(hb).length || bad.some(b => Object.keys(b).length)) return { ok: false, bad, head: hb };
     if (twice(h, list)) return { ok: false, bad, head: { no: true }, why: 'This bill is already saved' };
@@ -45,7 +46,7 @@
         if (c !== null) x.cost = r4(had && was > 0 ? (had * was + c * need(d)) / (was + need(d)) : c);
         b.lines.push(lineOf(x, d, c, { first: !old, short: unshort(S, d) }));
       });
-      (S.buys = S.buys || []).push(b); return b.id;
+      (S.buys = S.buys || []).push(b); if (sent) root.Dist.accepted(S, sent.id, b.id); return b.id;
     });
     return { ok: true, kept, ids: [r] };
   }
@@ -67,7 +68,7 @@
     const b = bills().filter(x => x.id === id)[0]; if (!b) return { ok: false, bad: [], why: 'Its bill is not there' };
     const bad = list.map(check), hb = checkHead(h, list); if (!list.length || Object.keys(hb).length || bad.some(x => Object.keys(x).length)) return { ok: false, bad, head: hb };
     if (twice(h, list, id)) return { ok: false, bad, head: { no: true }, why: 'This bill is already saved' };
-    const total = h.total === '' ? sum(list) : +h.total, paid = root.Acc ? root.Acc.paidOn('out', id) : 0; if (total < paid - 0.004) return { ok: false, bad, head: { total: true }, why: 'You have already paid more than this' };
+    const total = h.total === '' ? sum(list) : +h.total, paid = root.Acc ? root.Acc.paidOn('out', id) + (root.Dist ? root.Dist.creditOn(id) : 0) : 0; if (total < paid - 0.004) return { ok: false, bad, head: { total: true }, why: 'You have already paid more than this' };
     const p = planChange(b, list); if (p.why) return { ok: false, bad: p.bad, why: p.why };
     const { kept } = Stock.change(S => {
       const at = new Date().toISOString(), oldC = costs(b.lines, b.total), C = costs(list, total), row = i => S.items.filter(x => x.id === i)[0], from = b.lines.map(l => row(l.item));

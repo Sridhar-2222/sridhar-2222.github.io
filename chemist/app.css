@@ -156,3 +156,5 @@ main:empty{flex:0;padding:0}#boxes{display:none}main:empty+#boxes{flex:1;display
 .boxes .e{font-size:40px}.boxes.all{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.boxes.all .opt{min-height:74px;font-size:14px;line-height:1.15;gap:4px;padding:4px 3px;border-radius:18px}.boxes.all .e{font-size:27px}#boxes:has(.all){padding-block:4px}
 #opts.boxes.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible!important;margin:0!important;padding:4px!important;-webkit-mask:none!important;mask:none!important}.boxes.four .opt{min-height:88px;font-size:13px;gap:5px;padding:6px 2px;border-radius:16px;box-shadow:none}.boxes.four .e{font-size:28px}#opts[hidden]{display:none!important}
 @media(min-width:760px){#menu{max-width:720px;grid-template-columns:repeat(5,minmax(0,1fr))}.boxes{grid-template-columns:repeat(3,minmax(0,1fr))}.boxes.all{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#menu.few{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:400px){#menu button{font-size:12px;letter-spacing:-.02em}}
