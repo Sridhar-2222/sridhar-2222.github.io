@@ -4,7 +4,7 @@
   'use strict';
   const Stock = root.Stock, n = Stock.norm, bills = () => Stock.book('buys');
   const money = v => (v === '' || v == null ? '' : +v), sum = l => Math.round(l.reduce((a, d) => a + (+d.qty || 0) * (+d.rate || 0), 0) * 100) / 100;
-  const HEAD = { who: '', no: '', date: '', total: '' };
+  const HEAD = { who: '', no: '', date: '', total: '', gstin: '' };
   /* the bill's own details from the words above and below the table */
   function head(page) {
     const L = (page.rows && page.rows.length ? page.rows : page.lines || []).map(l => l.text), all = L.join('\n'), h = Object.assign({ ask: {} }, HEAD); let m;
@@ -14,6 +14,7 @@
     if ((m = /\b(\d{1,2})\s?[\/\-.]\s?(\d{1,2})\s?[\/\-.]\s?(20\d\d|\d\d)\b/.exec(all)) && +m[2] <= 12 && +m[1] <= 31) h.date = (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
     const T = L.filter(t => /total|net\s*(amt|amount|payable)|bill\s*amount|payable/i.test(t)).map(t => (t.match(/\d[\d,]*\.\d{2}/g) || []).map(x => +x.replace(/,/g, ''))).flat();
     if (T.length) h.total = Math.max.apply(null, T);
+    if (root.Gst) { const g = root.Gst.findGstin(all).filter(x => x !== root.Gst.shop().gstin); if (g.length === 1) h.gstin = g[0]; } /* two numbers on a bill are his and ours */
     return h;
   }
   const need = d => (+d.qty || 0) + (+d.free || 0);
@@ -26,7 +27,7 @@
   /* not = the bill that is being changed now */
   function twice(h, list, not) { const no = n(h.no), who = n(h.who); return bills().filter(b => b.id !== not && (no ? n(b.no) === no && (!who || !n(b.who) || n(b.who) === who) : b.date === h.date && +b.total === +h.total && sign(b.lines) === sign(list)))[0] || null; }
   function check(d) { const b = Stock.check(Object.assign({}, d, { how: 'add' })); if (+d.qty < 1) b.qty = true; ['rate', 'free'].forEach(k => { if (d[k] !== '' && d[k] != null && !(+d[k] >= 0 && +d[k] <= 200000)) b[k] = true; }); if (Number.isNaN(d.rate) || Number.isNaN(d.free)) b.rate = true; return b; }
-  function checkHead(h, list) { const b = {}; if (!h.date) b.date = true; if (h.total === '' ? list.some(d => d.rate === '' || d.rate == null) : !(+h.total > 0)) b.total = true; return b; }
+  function checkHead(h, list) { const b = {}; if (!h.date) b.date = true; if (h.total === '' ? list.some(d => d.rate === '' || d.rate == null) : !(+h.total > 0)) b.total = true; if (h.gstin && root.Gst && !root.Gst.okGstin(h.gstin)) b.gstin = true; return b; }
   /* what one pack really cost: its share of the bill total, free packs counted; null when its price is missing */
   function costs(list, total) { const all = sum(list), full = list.every(d => +d.rate > 0), part = full && all > 0 && total / all > 0.7 && total / all < 1.3 ? total / all : 1; return list.map(d => (+d.rate > 0 ? d.rate * part * d.qty / need(d) : null)); }
   const r4 = v => Math.round(v * 10000) / 10000, per = d => Stock.per(d) || 1;
@@ -37,6 +38,7 @@
     if (h.fix) return change(h.fix, list, h);
     const sent = h.from && root.Dist ? root.Dist.bill(h.from) : null; if (h.from) { if (!sent || sent.state !== 'sent') return { ok: false, bad: [], why: 'The distributor took this bill back' }; h = Object.assign({}, h, { who: sent.who }); }
     const bad = list.map(check), hb = checkHead(h, list);
+    if (hb.gstin) return { ok: false, bad, head: hb, why: 'This GST number is not right' };
     if (!list.length || Object.keys(hb).length || bad.some(b => Object.keys(b).length)) return { ok: false, bad, head: hb };
     if (twice(h, list)) return { ok: false, bad, head: { no: true }, why: 'This bill is already saved' };
     const { kept, r } = Stock.change(S => {
@@ -46,6 +48,7 @@
         if (c !== null) x.cost = r4(had && was > 0 ? (had * was + c * need(d)) / (was + need(d)) : c);
         b.lines.push(lineOf(x, d, c, { first: !old, short: unshort(S, d) }));
       });
+      if (root.Gst) b.tax = root.Gst.buy(b.lines, { total: b.total, date: b.date, who: b.who, gstin: h.gstin });
       (S.buys = S.buys || []).push(b); if (sent) root.Dist.accepted(S, sent.id, b.id); return b.id;
     });
     return { ok: true, kept, ids: [r] };
@@ -91,7 +94,7 @@
       });
       /* a batch written wrongly before, now empty, leaves the stock list */
       from.forEach((x, k) => { if (x && !Stock.units(x) && !b.lines.some(l => l.item === x.id) && !S.buys.some(q => q !== b && q.lines.some(z => z.item === x.id))) S.items = S.items.filter(i => i !== x); });
-      Object.assign(b, { who: String(h.who || '').trim(), no: String(h.no || '').trim(), date: h.date, total });
+      Object.assign(b, { who: String(h.who || '').trim(), no: String(h.no || '').trim(), date: h.date, total }); if (root.Gst) b.tax = root.Gst.buy(b.lines, { total, date: h.date, who: b.who, gstin: h.gstin });
     });
     return { ok: true, kept, ids: [id] };
   }

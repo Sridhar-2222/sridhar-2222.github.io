@@ -1,6 +1,6 @@
 /* Customer returns and cancelled bills (correction to functions 4, 7, 8, 9, 10 and 12). The saved bill is never changed: a return is a new record beside it, dated today.
-   S.backs: { id, no: 'R-1', sale, bill, who, date, at, kind: 'return'|'cancel', why, fit, by: 'cash'|'upi'|'', total, cut, lines: [{ i, j, units, amount }] }
-   i, j = line of the sale and batch of that line; cut = taken off what a credit customer owes, the rest (total - cut) is money given back */
+   S.backs: { id, no: 'CN/26-27/0001' (a GST credit note) or 'R/26-27/0001', sale, bill, who, date, at, kind: 'return'|'cancel', why, fit, by: 'cash'|'upi'|'', total, cut, lines: [{ i, j, units, amount }] }
+   tax = the GST taken back, made from the bill's own copy (gst.js), with at = line of the bill. i, j = line of the sale and batch of that line; cut = taken off what a credit customer owes, the rest (total - cut) is money given back */
 (function (root) {
   'use strict';
   const Stock = root.Stock, Sale = root.Sale, n = Stock.norm, r2 = v => Math.round(v * 100) / 100, add = (l, f) => r2(l.reduce((a, x) => a + f(x), 0));
@@ -33,10 +33,20 @@
     const d = { name: l.name, strength: l.strength, pack: f.pack || '', batch: f.batch || '', exp: f.exp || '', mrp: f.mrp }; x = Stock.same(d); if (x) return x;
     x = Object.assign({ id: 'M' + S.next++, since: new Date().toISOString(), at: '', qty: 0 }, d); S.items.push(x); return x;
   }
+  /* the GST that comes back: each line's share of what the bill had; the last of a line gives exactly what is left, so a bill returned in full comes to nothing */
+  function taxOf(s, m) {
+    if (!root.Gst) return null; const T = root.Gst.tax(s), rs = rows(s), had = of(s.id).filter(b => b.tax).reduce((a, b) => a.concat(b.tax.lines), []), KS = ['net', 'taxable', 'c', 's', 'i'];
+    const lines = [...new Set(m.lines.map(q => q.i))].map(at => {
+      const l = T.lines[at], P = m.lines.filter(q => q.i === at), R = rs.filter(r => r.i === at), left = {}; KS.forEach(k => { left[k] = r2(l[k] - had.filter(x => x.at === at).reduce((a, x) => a + x[k], 0)); });
+      if (R.every(r => r.left === P.filter(q => q.j === r.j).reduce((a, q) => a + q.units, 0))) return Object.assign({ at, hsn: l.hsn, rate: l.rate }, left);
+      const net = Math.min(left.net, r2(l.net * P.reduce((a, q) => { const r = R.filter(x => x.j === q.j)[0]; return a + r.worth * q.units / r.units; }, 0) / (s.lines[at].amount || 1))); return Object.assign({ at, hsn: l.hsn, rate: l.rate, net }, root.Gst.split(net, l.rate, T.inter));
+    });
+    return Object.assign({ kind: T.kind, pos: T.pos, inter: T.inter, gstin: T.gstin || '', lines, round: r2(m.total - lines.reduce((a, l) => a + l.net, 0)) }, root.Gst.total(lines));
+  }
   function save(id, picks, o) {
     const s = Sale.get(id), m = s && money(s, picks); if (!m || (m.give > 0 && !['cash', 'upi'].includes(o.by)) || (o.kind === 'cancel' && !m.whole)) return { ok: false };
     const { kept, r } = Stock.change(S => {
-      const at = new Date().toISOString(), k = S.nextBack = (S.nextBack || 0) + 1, b = { id: 'RT' + k, no: 'R-' + k, sale: id, bill: s.no || '', who: s.who || '', date: Sale.today(), at, kind: o.kind === 'cancel' ? 'cancel' : 'return', why: String(o.why || '').trim(), fit: o.fit !== false, by: m.give > 0 ? o.by : '', total: m.total, cut: m.cut, lines: m.lines };
+      const at = new Date().toISOString(), k = S.nextBack = (S.nextBack || 0) + 1, b = { id: 'RT' + k, no: root.Gst ? root.Gst.number(S, root.Gst.tax(s).kind === 'regular' ? 'CN' : 'R', Sale.today()) : 'R-' + k, tax: taxOf(s, m), sale: id, bill: s.no || '', who: s.who || '', date: Sale.today(), at, kind: o.kind === 'cancel' ? 'cancel' : 'return', why: String(o.why || '').trim(), fit: o.fit !== false, by: m.give > 0 ? o.by : '', total: m.total, cut: m.cut, lines: m.lines };
       (S.backs = S.backs || []).push(b);
       if (b.fit) b.lines.forEach(q => { const l = s.lines[q.i], f = l.from[q.j], x = place(S, l, f), was = x.qty, u = Stock.units(x); if (f.cost != null) x.cost = u > 0 && x.cost > 0 ? Math.round((x.cost * u + f.cost * per(f) * q.units) / (u + q.units) * 10000) / 10000 : r2(f.cost * per(f)); Stock.setUnits(x, u + q.units); Stock.note('back', x, was); });
       const left = rows(s), gone = s.lines.map((l, i) => left.every(r => r.i !== i || r.left === 0));

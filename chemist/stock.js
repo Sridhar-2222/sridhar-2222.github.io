@@ -82,6 +82,8 @@
   }
   /* 'H', 'H1' or 'X' from the medicine list; '?' when the list is not sure; '' when it is in none of them */
   function schedule(name) { if (!M) return ''; const i = exact.get(norm(name)); return i === undefined ? '' : M.f[M.b[i][2]][3] || ''; }
+  /* one row of the medicine list by its name: { salt, strength, form, mark } or null */
+  const med = name => { const i = M ? exact.get(norm(name)) : undefined; if (i === undefined) return null; const f = M.f[M.b[i][2]]; return { salt: f[0], strength: f[1], form: f[2], mark: f[3] || '' }; };
   const banned = name => { const i = M && exact.get(norm(name)); return i != null && M.b[i][4] === 1; }; /* on an official list of banned mixtures */
   const known = name => !!M && exact.get(norm(name)) !== undefined;
   function suggest(q, max) {
@@ -103,7 +105,31 @@
     const look = k => M.b.forEach((b, i) => { const p = norm(b[0]).indexOf(k); if (p === 0) at[0].push(i); else if (p > 0) at[1].push(i); else if (salt[b[2]]) at[2].push(i); });
     look(q); if (!at.some(l => l.length)) { const k = near(q); if (k) look(k); else if (q.length > 4) [...base.keys()].filter(w => w.length > 4 && edit1(w, q)).slice(0, 3).forEach(look); }
     const by = (x, y) => M.b[x][0].length - M.b[y][0].length || M.b[x][0].localeCompare(M.b[y][0]); at[0].sort(by); at[1].sort(by); at[2].sort((x, y) => M.b[x][0].localeCompare(M.b[y][0]));
-    return at[0].concat(at[1], at[2]).map(i => { const b = M.b[i], f = M.f[b[2]]; return { id: i, name: clean(b[0]), company: none(b[1]), salt: none(f[0]), strength: none(f[1]), form: none(f[2]), mark: f[3] || '', banned: b[4] === 1 }; });
+    return at[0].concat(at[1], at[2]).map(brand);
+  }
+  const brand = i => { const b = M.b[i], f = M.f[b[2]]; return { id: i, name: clean(b[0]), company: none(b[1]), salt: none(f[0]), strength: none(f[1]), form: none(f[2]), rel: f[4] || '', mark: f[3] || '', checked: b[3] === 1, banned: b[4] === 1, doubt: b[4] === 2 }; };
+
+  /* ---- substitutes: the same ingredients, each with the same strength, the same form and the same release type. When any of these is not clear in the list there is no key, so nothing is offered ---- */
+  const UNIT = { g: ['mg', 1000], gm: ['mg', 1000], mg: ['mg', 1], mcg: ['mg', 0.001], 'µg': ['mg', 0.001], iu: ['iu', 1], '%': ['%', 1], '%w/w': ['%w/w', 1], '%w/v': ['%w/v', 1], '%v/v': ['%v/v', 1], meq: ['meq', 1], mmol: ['mmol', 1] };
+  function dose(s) { const m = /^([\d,]*\.?\d+)\s*(%\s*w\/w|%\s*w\/v|%\s*v\/v|%|mcg|µg|mg|gm|g|iu|meq|mmol)(?:\s*(?:\/|per)\s*(\d*\.?\d*)\s*(ml|g|gm|dose|puff|actuation))?$/i.exec(s.trim()); if (!m) return null; const u = UNIT[m[2].toLowerCase().replace(/\s/g, '')], v = +m[1].replace(/,/g, '') * u[1], per = m[4] ? +(m[3] || 1) : 0; return +(per ? v / per : v).toPrecision(6) + u[0] + (per ? '/' + m[4].toLowerCase().replace('gm', 'g') : ''); }
+  const CLEAR = /^(tablet|capsule|injection|syrup|oral (suspension|solution|drops)|dry syrup|cream|gel|ointment|lotion|ear drops|eye drops|inhaler|powder \/ sachet|rotacap \/ inhalation capsule|vaginal tablet \/ pessary|suppository|patch|lozenge|shampoo|respules \(nebuliser\)|(dispersible|effervescent|chewable|mouth dissolving) tablet|expectorant)$/i;
+  function keyOf(f) {
+    if (!CLEAR.test(f[2]) || !f[0] || !f[1]) return ''; let s = f[1], end = ''; const m = /^(.*\+.*?)\s+(per\s+\d*\s*ml)$/i.exec(s); if (m) { s = m[1]; end = ' ' + m[2]; } /* "8 mg + 5 mg per 5 ml": the 5 ml is for all */
+    const a = f[0].split(' + '), d = s.split(' + ').map(x => dose(x + (end && !/\/|per/i.test(x) ? end : ''))); if (a.length !== d.length || d.includes(null)) return '';
+    return a.map((x, i) => norm(x) + '=' + d[i]).sort().join('+') + '|' + f[2].toLowerCase() + '|' + (f[4] || '');
+  }
+  /* a number in the brand's name must fit its strength: "Ampoclav 625" written in the list as 500 mg of one medicine cannot be right, so it gets no substitutes and is nobody's substitute */
+  function fits(name, f) {
+    const v = (f[1].match(/\d[\d,]*\.?\d*/g) || []).map(x => +x.replace(/,/g, '')), d = f[1].split(' + ').map(dose), mg = d.map(x => (x && /mg$/.test(x) ? parseFloat(x) : null)), sum = mg.includes(null) ? null : mg.reduce((a, x) => a + x, 0), ok = [...v, ...mg.filter(x => x), sum, sum && sum / 1000, ...v.map(x => x / 1000), ...v.map(x => x * 1000)];
+    return (clean(name).replace(/\b[a-z]+\d*[a-z]+\b/gi, w => (/^\d/.test(w) ? w : ' ')).match(/\d+(?:\.\d+)?/g) || []).every(x => ok.some(y => y != null && Math.abs(y - x) < 1e-6));
+  }
+  let same4 = null, sameOf = null;
+  const word = s => norm(String(s).split(/[\s\-\/(.]/)[0]).replace(/\d+$/, '');
+  /* { clear: false } when the list is not exact enough for this medicine; otherwise its other brands, checked ones first. Never one that is banned or held back, never the same brand written twice */
+  function others(id) {
+    if (!M) return { clear: false, list: [] }; if (sameOf !== M) { same4 = new Map(); sameOf = M; const K = M.f.map(keyOf); M.b.forEach((b, i) => { const k = K[b[2]]; if (k && !b[4] && fits(b[0], M.f[b[2]])) (same4.get(k) || same4.set(k, []).get(k)).push(i); }); }
+    const me = M.b[id], k = keyOf(M.f[me[2]]); if (!k || me[4] || !fits(me[0], M.f[me[2]])) return { clear: false, list: [] }; const seen = new Set([norm(me[0])]), l = [];
+    (same4.get(k) || []).slice().sort((x, y) => (M.b[y][3] === 1) - (M.b[x][3] === 1) || M.b[x][0].localeCompare(M.b[y][0])).forEach(i => { const b = M.b[i], n1 = norm(clean(b[0])); if (i === id || seen.has(n1) || (word(b[0]) === word(me[0]) && word(b[1]) === word(me[1]))) return; seen.add(n1); l.push(brand(i)); }); return { clear: true, list: l };
   }
 
   /* ---------- reading one piece of text ---------- */
@@ -411,7 +437,7 @@
   function change(fn) { load(); last = JSON.stringify(S); const r = fn(S); return { kept: write(), r }; }
 
   const blank = () => ({ name: '', strength: '', pack: '', qty: '', mrp: '', exp: '', batch: '', rate: '', free: '', ask: {} });
-  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, schedule, banned, known, fromText, fromPhoto, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; }, _: { fields, dates, brandAt } };
+  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, banned, known, fromText, fromPhoto, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; }, _: { fields, dates, brandAt } };
   root.Stock = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

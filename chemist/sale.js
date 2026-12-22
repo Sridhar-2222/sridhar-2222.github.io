@@ -50,6 +50,7 @@
   function post(S, list, extra) {
     const p = plan(list), s = Object.assign({ id: 'B' + (S.nextSale = (S.nextSale || 0) + 1), date: today(), at: new Date().toISOString() }, extra);
     s.lines = list.map((d, i) => ({ before: S.items.filter(x => n(x.name) === n(d.name)).reduce((a, x) => (x.sold && x.sold > a ? x.sold : a), ''), name: d.name.trim(), strength: d.strength || '', qty: +d.qty, unit: d.unit, amount: r2(+d.amount), from: p[i].from.map(f => { const x = S.items.filter(q => q.id === f.item)[0]; return Object.assign({}, f, { cost: x && x.cost > 0 ? x.cost / (Stock.per(x) || 1) : null }); }) }));
+    if (!s.tax && root.Gst) s.tax = root.Gst.sum(s.lines, { date: s.date });
     s.total = s.total == null ? r2(s.lines.reduce((a, l) => a + l.amount, 0)) : s.total;
     p.forEach(l => l.from.forEach(f => { const x = S.items.filter(i => i.id === f.item)[0], was = x.qty; Stock.setUnits(x, Stock.units(x) - f.units); Stock.note('sale', x, was); S.items.forEach(i => { if (n(i.name) === n(x.name)) i.sold = s.at; }); }));
     (S.sales = S.sales || []).push(s); if (root.Reg) root.Reg.write(S, s, rxOf(list, s)); if (root.Orders) root.Orders.onBill(S, s); return s.id;
