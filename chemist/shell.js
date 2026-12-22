@@ -1,5 +1,5 @@
 /* The shared plain screen: sliding menu, middle, one ask box, photo, voice and the correction list.
-   Owner's sequence (22 Dec 2026): tap a menu button on top, its options show in the middle as emoji boxes, he works in the bottom box, the reply shows in the middle. Otherwise the middle stays empty.
+   Owner's sequence (22 Dec 2026): tap a menu button on top, its options come down to the bottom box, he works there, the reply shows in the middle. Otherwise the middle stays empty.
    Each function is a part (part-*.js) that says what to list, how to read words and photos, and how to save.
    All rules are in stock.js and shortage.js. A new design can replace this file and app.css. */
 const App = (() => {
@@ -7,13 +7,8 @@ const App = (() => {
   const h = (tag, props, ...kids) => { const e = document.createElement(tag); for (const k in props || {}) { const v = props[k]; if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'class') e.className = v; else if (k in e && k !== 'list' && typeof v !== 'string') e[k] = v; else e.setAttribute(k, v === true ? '' : v); } kids.flat(9).forEach(c => c != null && c !== false && e.append(c.nodeType ? c : String(c))); return e; };
   const ICON = { back: 'M15 5l-7 7 7 7', cam: 'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7', up: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01', on: 'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11', off: 'M4 9h4l5-4v14l-5-4H4zM17 10l4 4M21 10l-4 4', mic: 'M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v4', try: 'M7 3h10v18H7zM10 7h4M10 11h4M10 15h2', go: 'M5 12h14M13 6l6 6-6 6', plus: 'M12 5v14M5 12h14', stock: 'M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9', short: 'M12 4l9 16H3zM12 10v4M12 17h.01', buy: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', exp: 'M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9', slow: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 3', bill: 'M7 3h7l4 4v14H7zM10 11h6M10 15h6', reg: 'M6 3h13v18H6zM6 8H3M6 13H3M6 18H3M10 8h5M10 12h5', acc: 'M4 20V10M10 20V4M16 20v-8M21 20H3', pat: 'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-5 4-7 8-7s8 2 8 7', order: 'M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19h.01M17 19h.01', pc: 'M3 5h18v11H3zM9 20h6M12 16v4', erp: 'M8 8L4 12l4 4M16 8l4 4-4 4M13 6l-2 12', sale: 'M4 5h2l2 10h10l2-7H7M10 19h.01M17 19h.01' };
   /* the small picture in front of each option */
-  Object.assign(ICON, { doc: 'M7 3h7l4 4v14H7zM14 3v5h4M10 13h4M10 17h4', list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', day: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', add: 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 9v6M9 12h6', held: 'M6 4h12v16l-6-4-6 4z', lock: 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3', two: 'M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4', next: 'M9 6l6 6-6 6', send: 'M12 19V5M6 11l6-6 6 6', ok: 'M5 12.5l4.5 4.5L19 7.5' });
-  /* owner, 22 Dec 2026, 11:04 AM: no rows; every function and option is an emoji box, one beside the other and the next ones below */
-  const EMO = { stock: '📦', short: '📉', buy: '🛒', sale: '💰', exp: '⏰', slow: '🐌', bill: '🧾', reg: '🔐', acc: '📒', order: '🚚', pat: '🧑‍⚕️', pc: '📥', erp: '🔗', all: '🔲',
-    'Take photo': '📷', 'Upload photo': '🖼️', 'Photo or PDF': '📄', 'Upload document': '📄', 'Sample photo': '🧪', speak: '🎤', held: '📝', 'See stock': '📋', 'See shortage': '📋', 'See bills': '🧾', 'See sales': '📋',
-    'x-expired': '⛔', 'x-soon': '⏳', 'x-missing': '❓', 'x-all': '📅', 'x-3': '🕒', 'x-6': '🕕', 'x-12': '🕛', marked: '✅', today: '☀️', month: '📅', dues: '💳', expense: '💸', closeday: '🌙', neworder: '🆕', openorders: '📤', oldorders: '🗂️',
-    people: '👥', refills: '🔁', bydate: '📅', bywho: '🏭', notpaid: '💳', missing: '❓', reglist: '📖', 'r-h1': '💊', 'r-x': '🚫', ready: '📄', wrong: '⚠️', compare: '⚖️', entered: '✅' };
-  const emo = k => h('span', { class: 'e', 'aria-hidden': 'true' }, EMO[k] || '📋');
+  Object.assign(ICON, { dord: 'M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19h.01M17 19h.01', dbill: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', dmoney: 'M4 20V10M10 20V4M16 20v-8M21 20H3', dret: 'M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-3', doc: 'M7 3h7l4 4v14H7zM14 3v5h4M10 13h4M10 17h4', list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', day: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', add: 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 9v6M9 12h6', held: 'M6 4h12v16l-6-4-6 4z', lock: 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3', two: 'M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4', next: 'M9 6l6 6-6 6', send: 'M12 19V5M6 11l6-6 6 6', ok: 'M5 12.5l4.5 4.5L19 7.5' });
+  const OPT = { 'Take photo': 'cam', 'Upload photo': 'up', 'Photo or PDF': 'doc', 'Upload document': 'doc', 'Sample photo': 'try', held: 'held', 'x-expired': 'exp', 'x-soon': 'slow', 'x-missing': 'short', 'x-all': 'day', 'x-3': 'slow', 'x-6': 'slow', 'x-12': 'slow', marked: 'ok', today: 'day', month: 'day', bydate: 'day', dues: 'bill', notpaid: 'bill', expense: 'add', neworder: 'add', closeday: 'lock', people: 'pat', bywho: 'order', openorders: 'order', refills: 'day', missing: 'short', compare: 'two', wrong: 'short', ready: 'doc', entered: 'ok' };
   const icon = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', ICON[n]); s.append(p); return s; };
   const show = (el, ...kids) => el.replaceChildren(...kids.flat(9).filter(k => k != null && k !== false));
   const rs = n => '₹' + (+n).toLocaleString('en-IN', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
@@ -25,7 +20,7 @@ const App = (() => {
     Check: 'చూడండి', Fill: 'నింపండి', 'Check the purple boxes': 'ఊదా గడులు చూడండి', 'Fill the peach boxes': 'పీచ్ రంగు గడులు నింపండి', Expired: 'గడువు ముగిసింది', 'Expiring soon': 'త్వరలో గడువు', 'No expiry': 'గడువు రాయలేదు', Exp: 'గడువు', 'In stock': 'స్టాక్‌లో',
     'Leave out': 'తీసేయండి', Remove: 'తొలగించండి', 'Tap again to remove': 'మళ్లీ నొక్కండి', Undo: 'వెనక్కి', 'Reading photo': 'ఫోటో చదువుతోంది', Photo: 'ఫోటో', 'Could not read this photo. Type it here.': 'ఫోటో చదవలేకపోయాను. ఇక్కడ టైప్ చేయండి.', 'photo not read': 'ఫోటో చదవలేదు',
     saved: 'సేవ్ అయింది', removed: 'తొలగించాను', 'Saved until you close this page': 'ఈ పేజీ మూసే వరకు సేవ్', 'Type the medicine name': 'మందు పేరు టైప్ చేయండి', 'Voice does not work here. Tap the mic on your keyboard and speak': 'ఇక్కడ వాయిస్ పనిచేయదు. కీబోర్డ్‌లో మైక్ నొక్కి మాట్లాడండి', 'Nothing heard. Speak again': 'ఏమీ వినిపించలేదు. మళ్లీ చెప్పండి', Camera: 'కెమెరా', 'Phone camera': 'ఫోన్ కెమెరా', 'The camera does not open here': 'ఇక్కడ కెమెరా తెరుచుకోదు', 'Take the photo with your phone camera, then choose it here': 'ఫోన్ కెమెరాతో ఫోటో తీసి, ఇక్కడ ఎంచుకోండి', 'Sample photo did not open. Try again.': 'ఫోటో తెరవలేదు. మళ్లీ నొక్కండి.',
-    Stock: 'స్టాక్', All: 'అన్నీ', Send: 'పంపండి', 'Photo or file': 'ఫోటో లేదా ఫైల్', Undone: 'వెనక్కి తీసుకున్నాను', 'Not found': 'దొరకలేదు', 'Nothing here yet': 'ఇంకా ఏమీ లేదు', 'Unsaved list': 'సేవ్ చేయని జాబితా', 'Sample stock is back': 'నమూనా స్టాక్ మళ్లీ వచ్చింది', Close: 'మూసేయండి', 'Is this name right?': 'ఈ మందు పేరు సరైనదేనా?', 'How many packs?': 'ఎన్ని ప్యాక్‌లు ఉన్నాయి?', 'What is the MRP?': 'MRP ఎంత?', 'What is the expiry?': 'గడువు ఎప్పటి వరకు?', 'What was the buying price?': 'కొన్న ధర ఎంత?', 'How much money?': 'ఎంత డబ్బు?', 'Is everything right?': 'అన్నీ సరిగ్గా ఉన్నాయా?', Yes: 'అవును', Next: 'తర్వాత', Skip: 'తెలియదు', No: 'కాదు', 'Is this a special drug?': 'ఇది ప్రత్యేక మందా?', "What is the patient's name?": 'రోగి పేరు ఏమిటి?', "Patient's name": 'రోగి పేరు', 'Which doctor wrote it?': 'ఏ డాక్టర్ రాశారు?', "Doctor's name": 'డాక్టర్ పేరు', "What is the doctor's address?": 'డాక్టర్ చిరునామా ఏమిటి?', "Doctor's address": 'డాక్టర్ చిరునామా', Back: 'వెనుకకు', 'Type it in the box below': 'కింద గడిలో టైప్ చేయండి', 'Fill this first': 'ముందు ఇది నింపండి', 'Medicine list did not open. Try again.': 'మందుల జాబితా తెరవలేదు. మళ్లీ నొక్కండి.', Done: 'అయింది', 'All boxes': 'అన్నీ మార్చండి', 'Change name': 'పేరు మార్చండి', 'Add to shortage': 'కొరతలో చేర్చండి', 'added to shortage': 'కొరతలో చేర్చాను', 'Not on the pack': 'ప్యాక్‌పై లేదు', 'What is the strength?': 'శక్తి ఎంత?', 'How many tablets in one pack?': 'ఒక ప్యాక్‌లో ఎన్ని?', 'What is the batch number?': 'బ్యాచ్ నంబర్ ఏమిటి?', Edit: 'మార్చు', 'Use these words': 'ఇది సరైనది', 'Say again': 'మళ్లీ చెప్పండి', 'Sample data': 'నమూనా', 'Reading medicine names': 'మందు పేర్లు చదువుతోంది', 'Checking strength and pack': 'శక్తి, ప్యాక్ చూస్తోంది', 'Reading price and expiry': 'ధర, గడువు చదువుతోంది', 'Preparing your list': 'జాబితా తయారవుతోంది', 'Fill this first': 'ముందు ఇది నింపండి', 'Read aloud': 'చదివి వినిపించు', 'This phone has no Telugu voice': 'ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు', 'Tap a button on top': 'పైన ఒక బటన్ నొక్కండి', tablets: 'మాత్రలు', packs: 'ప్యాక్‌లు', Amount: 'మొత్తం', 'Make photo bigger': 'ఫోటో పెద్దగా', 'Your photo': 'మీ ఫోటో', Less: 'తగ్గించు', More: 'పెంచు', 'List cleared': 'జాబితా తీసేశాను'
+    Send: 'పంపండి', 'Photo or file': 'ఫోటో లేదా ఫైల్', Undone: 'వెనక్కి తీసుకున్నాను', 'Not found': 'దొరకలేదు', 'Nothing here yet': 'ఇంకా ఏమీ లేదు', 'Unsaved list': 'సేవ్ చేయని జాబితా', 'Sample stock is back': 'నమూనా స్టాక్ మళ్లీ వచ్చింది', Close: 'మూసేయండి', 'Is this name right?': 'ఈ మందు పేరు సరైనదేనా?', 'How many packs?': 'ఎన్ని ప్యాక్‌లు ఉన్నాయి?', 'What is the MRP?': 'MRP ఎంత?', 'What is the expiry?': 'గడువు ఎప్పటి వరకు?', 'What was the buying price?': 'కొన్న ధర ఎంత?', 'How much money?': 'ఎంత డబ్బు?', 'Is everything right?': 'అన్నీ సరిగ్గా ఉన్నాయా?', Yes: 'అవును', Next: 'తర్వాత', Skip: 'తెలియదు', No: 'కాదు', 'Is this a special drug?': 'ఇది ప్రత్యేక మందా?', "What is the patient's name?": 'రోగి పేరు ఏమిటి?', "Patient's name": 'రోగి పేరు', 'Which doctor wrote it?': 'ఏ డాక్టర్ రాశారు?', "Doctor's name": 'డాక్టర్ పేరు', "What is the doctor's address?": 'డాక్టర్ చిరునామా ఏమిటి?', "Doctor's address": 'డాక్టర్ చిరునామా', Back: 'వెనుకకు', 'Type it in the box below': 'కింద గడిలో టైప్ చేయండి', 'Fill this first': 'ముందు ఇది నింపండి', 'Medicine list did not open. Try again.': 'మందుల జాబితా తెరవలేదు. మళ్లీ నొక్కండి.', Done: 'అయింది', 'All boxes': 'అన్నీ మార్చండి', 'Change name': 'పేరు మార్చండి', 'Add to shortage': 'కొరతలో చేర్చండి', 'added to shortage': 'కొరతలో చేర్చాను', 'Not on the pack': 'ప్యాక్‌పై లేదు', 'What is the strength?': 'శక్తి ఎంత?', 'How many tablets in one pack?': 'ఒక ప్యాక్‌లో ఎన్ని?', 'What is the batch number?': 'బ్యాచ్ నంబర్ ఏమిటి?', Edit: 'మార్చు', 'Use these words': 'ఇది సరైనది', 'Say again': 'మళ్లీ చెప్పండి', 'Sample data': 'నమూనా', 'Reading medicine names': 'మందు పేర్లు చదువుతోంది', 'Checking strength and pack': 'శక్తి, ప్యాక్ చూస్తోంది', 'Reading price and expiry': 'ధర, గడువు చదువుతోంది', 'Preparing your list': 'జాబితా తయారవుతోంది', 'Fill this first': 'ముందు ఇది నింపండి', 'Read aloud': 'చదివి వినిపించు', 'This phone has no Telugu voice': 'ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు', 'Tap a button on top': 'పైన ఒక బటన్ నొక్కండి', tablets: 'మాత్రలు', packs: 'ప్యాక్‌లు', Amount: 'మొత్తం', 'Make photo bigger': 'ఫోటో పెద్దగా', 'Your photo': 'మీ ఫోటో', Less: 'తగ్గించు', More: 'పెంచు', 'List cleared': 'జాబితా తీసేశాను'
   };
   let L = 'te'; try { L = localStorage.getItem('chemist.lang') || 'te'; } catch (e) { }
   const t = s => (L === 'te' && W[s]) || s;
@@ -40,17 +35,9 @@ const App = (() => {
   let extra = [], drafts = [], meta = null, shots = [], editId = null, busy = 0, tryNo = 0, typed = '', tried = false, full = null, asking = null; /* asking = a question answered in the bottom box; full = the one medicine opened with all its boxes */
   const slot = p => 'chemist.draft.' + p.key;
   function keep() { if (!P) return; const l = drafts.length && !editId ? { drafts, meta } : P.held && { drafts: P.held.drafts, meta: P.held.meta }; try { l ? localStorage.setItem(slot(P), JSON.stringify(l)) : localStorage.removeItem(slot(P)); } catch (e) { } }
-  /* four functions on top and "All", which shows every function as boxes in the middle. Tapping the lit button again makes the screen plain. */
-  let all = false; const TOP = 4;
-  function menu() {
-    const b = (id, k, title, lit, tap) => h('button', { id, 'aria-current': String(lit), onclick: tap }, emo(k), h('span', {}, t(title)));
-    show($('menu'), PARTS.slice(0, TOP).map(p => b('m-' + p.key, p.key, p.key === 'stock' ? 'Stock' : p.title, p === P, () => (p === P && bare() ? plain() : open(p)))), b('m-all', 'all', 'All', all || PARTS.indexOf(P) >= TOP, () => (all ? plain() : every())));
-  }
-  const bare = () => !$('main').childElementCount;
-  const mark = () => { try { if (!history.state) history.pushState({ o: 1 }, ''); } catch (e) { } };
-  function open(p) { if (P) park(); all = false; P = p; mark(); menu(); home(); }
-  function plain() { if (P) park(); all = false; P = null; menu(); home(); }
-  function every() { if (P) park(); all = true; P = null; mark(); menu(); home(); }
+  function menu() { show($('menu'), PARTS.map(p => h('button', { id: 'm-' + p.key, class: 'c-' + p.color, 'aria-current': String(p === P), onclick: () => { open(p); $('m-' + p.key).scrollIntoView({ inline: 'center', block: 'nearest' }); } }, icon(p.key), h('span', {}, t(p.title))))); }
+  PARTS.wake = p => { p.resume = () => { const w = p.held; if (!w) return; shots = w.shots || []; meta = w.meta; openDrafts(w.drafts); }; };
+  function open(p) { if (P) park(); P = p; menu(); home(); }
 
   /* ---------- the phone's own free voice reads the reply or the question ---------- */
   let aloud = false, words = ''; try { aloud = localStorage.getItem('chemist.aloud') === '1'; } catch (e) { }
@@ -76,7 +63,7 @@ const App = (() => {
   /* a half-checked list waits when he goes Back or taps the menu; nothing typed is lost */
   function park() { busy++; camStop(); Voice.drop(); if (drafts.length && !editId) P.held = { drafts, shots, meta }; else freeShots(); full = null; if (asking) { asking = null; typed = ''; } drafts = []; meta = null; shots = []; editId = null; tried = false; }
   /* the plain screen: nothing in the middle, the function's options below */
-  function home() { clear(); show($('main')); dock(P ? (P.options ? P.options() : [held(), ...ways(), ['Speak', () => speak($('mic')), 'speak'], see()]) : []); scrollTo(0, 0); }
+  function home() { clear(); show($('main')); dock(P ? (P.options ? P.options() : [held(), P.first && P.first(), ...ways(), see()]) : []); scrollTo(0, 0); }
   function clear() { camStop(); full = null; if (asking) { asking = null; typed = ''; } try { speechSynthesis.cancel(); } catch (e) { } if (drafts.length || editId) { drafts = []; editId = null; freeShots(); } meta = null; tried = false; $('toast').hidden = true; if (P) keep(); }
   /* a reply in the middle, with the next choices below */
   function reply(text, next, asked) { clear(); show($('main'), asked && h('div', { class: 'me' }, asked), h('div', { class: 'say', id: 'reply' }, [].concat(text).map(x => (x && x.nodeType ? x : h('p', {}, t(x)))))); dock(next || [see(), ...ways()]); scrollTo(0, 0); speakOut($('reply').textContent); }
@@ -118,30 +105,23 @@ const App = (() => {
     if (options) extra = [options, main]; const [opts, big] = extra; let plus = false;
     const inp = h('input', { id: 'say', type: 'text', inputmode: asking && asking.num ? 'decimal' : null, placeholder: t(asking ? asking.hint : P && P.ask ? P.ask : 'Type medicine'), autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'go', 'aria-label': t(asking ? asking.hint : 'Type medicine') });
     const mic = h('button', { type: 'button', id: 'mic', 'aria-label': t('Speak'), onclick: e => speak(e.currentTarget) }, icon('mic')), go = h('button', { id: 'go', class: 'go', 'aria-label': t('Send') }, icon('send')), chips = h('div', { id: 'opts' }), title = h('p', { id: 'name' });
-    let rows = false; /* plain middle: the function's options stand in the middle as emoji boxes; otherwise they are small buttons in the bottom box */
-    const chip = o => h('button', { type: 'button', id: o[2] || null, class: 'opt' + (o[2] === 'held' ? ' held' : ''), onclick: o[1] }, rows && emo(EMO[o[2]] ? o[2] : o[0]), h('span', {}, t(o[0])));
-    const paint = () => {
-      const every = all && !P && !plus, l0 = (opts || []).filter(Boolean), lone = big && l0.length === 1; rows = plus || (!big && !asking && bare());
-      const l = plus ? [['Take photo', takePhoto], ['Upload photo', () => pick('image/*')], ['Upload document', () => pick('application/pdf')], ['Sample photo', samplePhoto]] : lone ? [] : l0;
-      const made = every ? PARTS.map(p => h('button', { type: 'button', id: 'a-' + p.key, class: 'opt', onclick: () => open(p) }, emo(p.key), h('span', {}, t(p.title)))) : l.map(chip), mid = rows && bare();
-      show(title, P && emo(P.key), P && t(P.title)); title.hidden = !mid || !P || !l.length;
-      show($('boxes'), mid && made.length > 0 && [title, h('div', { class: 'boxes' + (every ? ' all' : '') }, made)]); show(chips, mid ? [] : made); chips.hidden = mid || !made.length; chips.className = rows ? 'boxes four' : '';
-      if (lone && pair.childNodes.length === 1) pair.prepend(chip(l0[0]));
-    };
+    let rows = false; /* plain middle: the function's options stand in the bottom box one under the other; otherwise they are small buttons */
+    const chip = o => h('button', { type: 'button', id: o[2] || null, class: 'opt' + (o[2] === 'held' ? ' held' : ''), onclick: o[1] }, rows && icon(OPT[o[2]] || OPT[o[0]] || 'list'), h('span', {}, t(o[0])), rows && icon('next'));
+    const paint = () => { const all = (opts || []).filter(Boolean), lone = big && all.length === 1, l = (rows = plus || (!big && !asking && !$('main').childElementCount), plus) ? [['Take photo', takePhoto], ['Upload photo', () => pick('image/*')], ['Upload document', () => pick('application/pdf')], ['Sample photo', samplePhoto]] : lone ? [] : all; show(chips, l.map(chip)); chips.hidden = !l.length; chips.className = rows ? 'rows' + (l.length > 4 ? ' many' : '') : ''; show(title, P && icon(P.key), P && t(P.title)); title.hidden = !rows || !P || !l.length; if (lone && pair.childNodes.length === 1) pair.prepend(chip(all[0])); };
     const face = () => { go.hidden = !inp.value.trim(); };
     inp.value = typed; inp.addEventListener('input', () => { typed = inp.value; face(); });
     const send = async e => {
       e.preventDefault(); if (Voice.on) { Voice.drop(); mic.classList.remove('on'); } const said = inp.value.trim(); if (!said) { inp.focus(); return; }
       if (asking) { asking.answer(said); return; }
-      if (!P) { P = PARTS[0]; all = false; menu(); }
+      if (!P) { P = PARTS[0]; menu(); }
       const mine = P; await meds(); if (P !== mine) return; if (P.words) { typed = ''; P.words(said); return; } if (P.typed) { typed = ''; const x = Stock.fromText(said)[0]; P.typed(Stock.list(said).length || !x ? said : x.name, said); return; } const d = P.fromText(said); if (!d.length) { toast('Type the medicine name'); return; }
       typed = ''; inp.value = ''; face(); inp.blur();
       if (drafts.length && !editId) { openDrafts(drafts.filter(x => x.name || x.exp).concat(d), '', true); return; }
       if (P.answer && !P.held && P.answer(d, said)) return;
       freeShots(); editId = null; drafts = []; if (P.held) meta = P.held.meta; openDrafts(P.held ? P.held.drafts.concat(d) : d);
     };
-    const add = h('button', { type: 'button', id: 'plus', 'aria-label': t('Photo or file'), 'aria-expanded': 'false', onclick: () => { if (!P) { P = PARTS[0]; all = false; menu(); } plus = !plus; add.setAttribute('aria-expanded', String(plus)); add.classList.toggle('on', plus); paint(); } }, icon('plus'));
-    const pair = h('div', { class: 'pair' }, big); show($('dock'), chips, big && pair, h('form', { class: 'pill', onsubmit: send }, add, inp, mic, go)); paint(); face();
+    const add = h('button', { type: 'button', id: 'plus', 'aria-label': t('Photo or file'), 'aria-expanded': 'false', onclick: () => { if (!P) { P = PARTS[0]; menu(); } plus = !plus; add.setAttribute('aria-expanded', String(plus)); add.classList.toggle('on', plus); paint(); } }, icon('plus'));
+    const pair = h('div', { class: 'pair' }, big); show($('dock'), title, chips, big && pair, h('form', { class: 'pill', onsubmit: send }, add, inp, mic, go)); paint(); face();
   }
 
   /* ---------- voice ---------- */
@@ -161,7 +141,7 @@ const App = (() => {
   function camStop() { camTurn++; if (cam) { cam.getTracks().forEach(k => k.stop()); cam = null; } }
   const camBack = kept => () => { const w = kept && held(); if (w) w[1](); else home(); };
   async function takePhoto() {
-    if (!P) { P = PARTS[0]; all = false; menu(); } const md = navigator.mediaDevices, kept = drafts.length > 0 && !editId, turn = ++camTurn; if (camShut || !md || !md.getUserMedia) { noCam(kept); return; }
+    if (!P) { P = PARTS[0]; menu(); } const md = navigator.mediaDevices, kept = drafts.length > 0 && !editId, turn = ++camTurn; if (camShut || !md || !md.getUserMedia) { noCam(kept); return; }
     let s; try { s = await md.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } }); }
     catch (e) { if (turn !== camTurn) return; camShut = /NotAllowed|Security|NotFound/.test(e && e.name); noCam(kept); return; }
     if (turn !== camTurn) { s.getTracks().forEach(k => k.stop()); return; }
@@ -186,7 +166,7 @@ const App = (() => {
     const s = (P.samples || ['strip', 'box', 'list']), f = s[tryNo++ % s.length]; try { const r = await fetch('samples/' + (/\./.test(f) ? f : f + '.jpg')); if (!r.ok) throw 0; const b = await r.blob(); photos([/pdf$/.test(f) ? new Blob([b], { type: 'application/pdf' }) : b]); } catch (e) { toast('Sample photo did not open. Try again.'); }
   }
   async function photos(files) {
-    files = [...files].filter(Boolean).slice(0, 20); if (!files.length) return; camStop(); if (asking) { asking = null; typed = ''; } if (!P) { P = PARTS[0]; all = false; menu(); }
+    files = [...files].filter(Boolean).slice(0, 20); if (!files.length) return; camStop(); if (asking) { asking = null; typed = ''; } if (!P) { P = PARTS[0]; menu(); }
     const waiting = drafts.length && !editId ? drafts : P.held && P.held.drafts, wasMeta = drafts.length && !editId ? meta : P.held && P.held.meta, run = ++busy; if (waiting) P.held = { drafts: waiting, meta: wasMeta }; drafts = []; editId = null; freeShots(); shots = files.map(f => ({ url: URL.createObjectURL(f), blob: true }));
     const img = h('img', { alt: t('Your photo') }), bar = h('i'), txt = h('span'), stage = h('small');
     show($('main'), h('div', { class: 'wait' }, img, h('div', { class: 'bar' }, bar), stage, txt));
@@ -210,7 +190,7 @@ const App = (() => {
   /* ---------- the correction list ---------- */
   function openDrafts(list, msg, end) { $('toast').hidden = true; P.held = null; if (P.head && !meta && !editId) meta = Object.assign({ ask: {} }, P.blankHead); if (!drafts.length) try { history.pushState({ check: 1 }, ''); } catch (e) { } drafts = list; tried = false; full = null; if (P.auto && !editId) drafts.forEach(d => { if (d.name) P.auto(d, '', drafts); }); drawDrafts(msg); keep(); $('main').focus({ preventScroll: true }); scrollTo(0, end ? document.body.scrollHeight : 0); }
   function cancel() { const d = drafts, m = meta, was = editId; if (!was && d.some(x => x.name)) reply('List cleared', [['Undo', () => { meta = m; openDrafts(d); }, 'undo'], ...ways(), see()]); else if (was && !P.view) listView(); else home(); }
-  window.addEventListener('popstate', () => { if (drafts.length) park(); else if (bare()) { plain(); return; } home(); });
+  window.addEventListener('popstate', () => { if (drafts.length) park(); home(); });
   function edit(id) { const x = P.get(id); if (!x) return; park(); editId = id; const held = P.held; openDrafts([Object.assign({}, x, { ask: {} })]); P.held = held; keep(); }
   /* the bill's own details, above its medicines */
   function headCard() {
@@ -345,6 +325,6 @@ const App = (() => {
     setTimeout(() => { meds(); Reader.warm(); }, 1200);
   }
   /* go to another function; with a list already filled if there is one */
-  function go(key, list, head) { open(PARTS.filter(p => p.key === key)[0]); if (list) { meta = head ? Object.assign({ ask: {} }, P.blankHead, head) : null; openDrafts(P.held ? P.held.drafts.concat(list) : list); } }
-  return { words: w => Object.assign(W, w), go, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, ways, see, undoSave };
+  function go(key, list, head) { open(PARTS.filter(p => p.key === key)[0]); $('m-' + key).scrollIntoView({ inline: 'center', block: 'nearest' }); if (list) { meta = head ? Object.assign({ ask: {} }, P.blankHead, head) : null; openDrafts(P.held ? P.held.drafts.concat(list) : list); } }
+  return { takePhoto, pick, words: w => Object.assign(W, w), go, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, ways, see, undoSave };
 })();

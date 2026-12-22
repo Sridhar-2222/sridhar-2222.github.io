@@ -143,16 +143,3 @@ main{flex:1;padding:12px 16px 20px;display:flex;flex-direction:column;gap:12px}
 /* Gemini, 22 Dec 10:52 AM: with nothing asked, only the menu, the language button and the bottom box stay */
 #side #lang{width:auto;display:flex;gap:2px;padding:0 5px;border-radius:99px;margin-left:auto}#lang span{padding:7px 11px;border-radius:99px;color:var(--soft)}#lang .now{background:var(--mint);color:var(--dark)}
 #badge{margin-right:0}body:has(main:empty) #badge,body:has(main:empty) #ear{display:none}
-
-/* owner, 22 Dec 11:04 AM: no rows. Emoji boxes, one beside the other and the next ones below; four functions and All on top */
-.e{font-style:normal;line-height:1;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
-#menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:2px 10px}
-#menu button{max-width:none;min-height:72px;justify-content:center;gap:5px;padding:6px 1px;border-radius:18px;font-weight:600;color:var(--ink);background:var(--glass);border:1px solid var(--line);box-shadow:var(--shine)}
-#menu .e{font-size:26px}#menu button[aria-current=true]{color:var(--dark);border-color:transparent;background:linear-gradient(135deg,var(--mint),#3FDDA4)}
-main:empty{flex:0;padding:0}#boxes{display:none}main:empty+#boxes{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:10px 14px}
-#boxes #name{justify-content:center;padding:0;font-size:20px}#name .e{font-size:22px}
-.boxes{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.boxes .opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:112px;padding:10px 6px;border-radius:22px;font-size:17px;line-height:1.25;text-align:center;overflow-wrap:anywhere;background:var(--glass);box-shadow:var(--shine),0 8px 22px rgba(0,0,0,.18)}
-.boxes .e{font-size:40px}.boxes.all{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.boxes.all .opt{min-height:74px;font-size:14px;line-height:1.15;gap:4px;padding:4px 3px;border-radius:18px}.boxes.all .e{font-size:27px}#boxes:has(.all){padding-block:4px}
-#opts.boxes.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible!important;margin:0!important;padding:4px!important;-webkit-mask:none!important;mask:none!important}.boxes.four .opt{min-height:88px;font-size:13px;gap:5px;padding:6px 2px;border-radius:16px;box-shadow:none}.boxes.four .e{font-size:28px}#opts[hidden]{display:none!important}
-@media(min-width:760px){#menu{max-width:720px;grid-template-columns:repeat(5,minmax(0,1fr))}.boxes{grid-template-columns:repeat(3,minmax(0,1fr))}.boxes.all{grid-template-columns:repeat(5,minmax(0,1fr))}}

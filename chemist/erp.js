@@ -39,6 +39,11 @@
       }
       o.push(e);
     });
+    /* money taken off by a distributor for returned goods: a debit note on his bill, by value */
+    root.Acc.credits().forEach(u => {
+      const src = buys.filter(b => b.id === u.ref)[0], ref = 'ch-' + u.id; o.push({ ref, src: 'Returned goods', what: u.who, no: u.no, date: u.date, amount: u.amount, bad: src ? [] : ['Its bill is not there'], lines: [L('Creditors: ' + u.who, u.amount), L('Cost of Goods Sold', 0, u.amount)],
+        req: [['purchase', { ref, supplier: u.who, bill_no: u.no, date: u.date, gst: false, stock: false, return_against: src ? buyRef(src) : '', items: [{ item: 'CH-BOUGHT', qty: -1, rate: u.amount }] }]] });
+    });
     /* debit and credit must be the same */
     o.forEach(e => { if (Math.abs(e.lines.reduce((a, l) => a + l.dr - l.cr, 0)) > 0.004) e.bad.push('Debit and credit differ'); });
     return o.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -56,13 +61,13 @@
     const { kept } = Stock.change(S => { S.erp = S.erp && S.erp.length ? S.erp : [{ sent: {} }]; const b = S.erp[0].sent; st.ready.forEach(e => { b[e.ref] = { at, src: e.src, amount: e.amount, lines: e.lines }; }); st.back.forEach(r => { b[r].back = at; }); }); return { ok: true, n: st.ready.length, back: st.back.length, kept };
   }
   /* documents to reverse in ERPNext for entries that are not valid any more: money first, then the bill */
-  const DOC = { Purchase: ['Purchase Invoice'], Sales: ['Payment Entry-pay', 'Sales Invoice'], Returns: ['Journal Entry-bank', 'Payment Entry-pay', 'Sales Invoice'], Expenses: ['Journal Entry'], 'Money received': ['Payment Entry'], 'Money paid': ['Journal Entry-bank', 'Payment Entry'] };
+  const DOC = { Purchase: ['Purchase Invoice'], 'Returned goods': ['Purchase Invoice'], Sales: ['Payment Entry-pay', 'Sales Invoice'], Returns: ['Journal Entry-bank', 'Payment Entry-pay', 'Sales Invoice'], Expenses: ['Journal Entry'], 'Money received': ['Payment Entry'], 'Money paid': ['Journal Entry-bank', 'Payment Entry'] };
   const backs = () => { const s = box().sent; return status().back.concat(Object.keys(s).filter(r => s[r].back)).map(r => DOC[s[r].src].map(d => { const k = d.split('-'); return [k[0], r + (k[1] ? '-' + k[1] : '')]; })).flat(); };
   /* balance of each account in the test book */
   function book() { const o = {}, s = box().sent; Object.keys(s).filter(r => !s[r].back).forEach(r => s[r].lines.forEach(l => { o[l.acc] = r2((o[l.acc] || 0) + l.dr - l.cr); })); return o; }
   function compare() {
     const b = book(), sum = f => r2(Object.keys(b).filter(f).reduce((a, k) => a + b[k], 0)), A = root.Acc.sums('0000', '9999'), off = b['Round Off'] || 0, all = Object.values(box().sent).filter(x => !x.back);
-    const rows = [['Sales', A.net, -sum(k => k === 'Sales' || k === 'Output GST')], ['Purchase', A.buys, b['Cost of Goods Sold'] || 0], ['Expenses', A.expense, sum(k => ['Office Rent', 'Salary', 'Utility Expenses', 'Miscellaneous Expenses'].includes(k))], ['To receive', root.Acc.owed('in'), sum(k => /^Debtors/.test(k))], ['To pay to distributors', root.Acc.owed('out'), -sum(k => /^Creditors/.test(k))], ['Cash', r2(A.cashIn - A.cashOut), b.Cash || 0], ['UPI', A.upiNet, b[BANK] || 0]].map(r => ({ name: r[0], app: r2(r[1]), book: r2(r[2]), diff: r2(r[2] - r[1]) }));
+    const rows = [['Sales', A.net, -sum(k => k === 'Sales' || k === 'Output GST')], ['Purchase', r2(A.buys - A.taken), b['Cost of Goods Sold'] || 0], ['Expenses', A.expense, sum(k => ['Office Rent', 'Salary', 'Utility Expenses', 'Miscellaneous Expenses'].includes(k))], ['To receive', root.Acc.owed('in'), sum(k => /^Debtors/.test(k))], ['To pay to distributors', root.Acc.owed('out'), -sum(k => /^Creditors/.test(k))], ['Cash', r2(A.cashIn - A.cashOut), b.Cash || 0], ['UPI', A.upiNet, b[BANK] || 0]].map(r => ({ name: r[0], app: r2(r[1]), book: r2(r[2]), diff: r2(r[2] - r[1]) }));
     /* the only difference allowed is the paise ERPNext rounds, worked out entry by entry */
     const paise = {}; all.forEach(x => { const o = x.lines.filter(l => l.acc === 'Round Off')[0]; if (!o) return; const k = x.src === 'Purchase' ? 'To pay to distributors' : /^Debtors/.test(x.lines[0].acc) ? 'To receive' : x.lines[0].acc === BANK ? 'UPI' : 'Cash'; paise[k] = r2((paise[k] || 0) + (x.src === 'Purchase' ? o.dr - o.cr : o.cr - o.dr)); });
     rows.forEach(r => { r.round = paise[r.name] || 0; r.ok = Math.abs(r.diff - r.round) < 0.005; });

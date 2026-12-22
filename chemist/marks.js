@@ -15,7 +15,7 @@
   const slow = n => Stock.list().filter(x => has(x) && moved(x) <= ago(n) && !(x.keep && x.keep > ago(3))).sort((a, b) => (moved(a) < moved(b) ? -1 : 1));
   /* return, discard and clear take it out of stock; discount and keep leave it there */
   /* units = how much of it (tablets, or packs when there are no tablets); left out = all of it. A part for discount becomes a row of its own */
-  function mark(id, kind, why, pct, units) {
+  function mark(id, kind, why, pct, units, to) {
     const x = Stock.get(id); if (!x) return { ok: false }; const all = Stock.units(x), u = units == null ? all : +units, part = u !== all;
     if (part && (!['return', 'discard', 'clear', 'discount'].includes(kind) || !Number.isInteger(u) || u < 1 || u > all)) return { ok: false, why: 'Not more than what is there' };
     if (kind === 'discount' && (Stock.state(x.exp) === 'expired' || !(pct > 0 && pct < 100))) return { ok: false, why: 'Expired medicine cannot be sold' };
@@ -26,6 +26,7 @@
       if (part) { const own = i; i = Object.assign({}, own, { id: 'M' + S.next++ }); Stock.setUnits(i, u); Stock.setUnits(own, all - u); if (kind === 'discount') { S.items.push(i); Stock.note('split', own, was); } else Stock.note(kind, own, was); }
       const m = { id: 'K' + (S.nextMark = (S.nextMark || 0) + 1), item: part && kind === 'discount' ? i.id : id, name: i.name, strength: i.strength, pack: i.pack, batch: i.batch || '', exp: i.exp || '', qty: i.qty, loose: i.loose || 0, value: worth(i), kind, pct: kind === 'discount' ? pct : 0, why, at: new Date().toISOString() };
       (S.marks = S.marks || []).push(m);
+      if (kind === 'return' && to && root.Dist) root.Dist.make(S, m, Object.assign({}, i, { id }), to); /* waits for that distributor's answer */
       if (why === 'expiry') i.mk = kind;
       if (kind === 'discount') i.off = pct; else if (kind === 'keep') { if (why === 'slow') i.keep = m.at; } else if (kind === 'first') i.first = true; else if (kind === 'fill') { i.exp = pct; m.exp = pct; delete i.mk; } else if (kind !== 'review') { if (!part) { Stock.setUnits(i, 0); Stock.note(kind, i, was); } if (!part) S.items = S.items.filter(q => q.id !== id); }
       return m.id;
