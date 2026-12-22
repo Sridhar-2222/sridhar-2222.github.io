@@ -134,7 +134,7 @@ const App = (() => {
     const w = alike(said); if (!w) return false;
     const b = [...document.querySelectorAll('#dock .opt,#boxes .opt,#prboxes .opt,.pair button')].filter(e => { const s = e.querySelector('span:not(.e)') || e; return e.offsetParent && alike(s.textContent) === w; })[0]; if (b) { typed = ''; $('say').value = ''; b.click(); return true; }
     if (drafts.length) return false; const is = s => [s, ...Object.values(DICT).map(d => d[s])].some(x => x && alike(x) === w);
-    const g = GROUPS && GROUPS.filter(x => is(x.title))[0], p = PARTS.filter(x => is(x.title) || (x.listLabel && is(x.listLabel)))[0]; if (!g && !p) return false; typed = ''; g ? group(g) : open(p); if (!g && !is(p.title)) listView(); return true;
+    const g = GROUPS && GROUPS.filter(x => is(x.title))[0], p = PARTS.filter(x => is(x.title) || (x.also && is(x.also)) || (x.listLabel && is(x.listLabel)))[0]; if (!g && !p) return false; typed = ''; g ? group(g) : open(p); if (!g && !is(p.title) && !(p.also && is(p.also))) listView(); return true;
   }
   /* a tap anywhere else, or Escape, closes the + menu */
   let shutUps = () => { };
@@ -161,6 +161,7 @@ const App = (() => {
     const send = async e => {
       e.preventDefault(); if (Voice.on) { Voice.drop(); mic.classList.remove('on'); } const said = inp.value.trim(); if (!said) { inp.focus(); return; }
       if (asking) { asking.answer(asking.num ? Say.nums(said).trim() : said); return; }
+      if (App.said && App.said(said)) { typed = ''; inp.value = ''; face(); return; } /* the owner's pencil, notes.js */
       if (tapped(said)) return;
       if (!P) begin();
       const mine = P; await meds(); if (P !== mine) return; if (P.words) { typed = ''; const en = Say.en(said), who = Stock.norm(said), known = ['sales', 'orders', 'buys', 'refills'].some(k => Stock.book(k).some(x => Stock.norm(x.who).includes(who))); P.words(Say.hit && !known ? en : Say.nums(said)); return; } if (P.typed) { typed = ''; const x = Stock.fromText(said)[0], w = Say.en(said); P.typed(Stock.list(w).length || !x ? w : x.name, said); return; } const d = P.fromText(said); if (!d.length) { toast('Type the medicine name'); return; }
@@ -238,7 +239,7 @@ const App = (() => {
   /* ---------- the correction list ---------- */
   function openDrafts(list, msg, end) { $('toast').hidden = true; P.held = null; if (P.head && !meta && !editId) meta = Object.assign({ ask: {} }, P.blankHead); if (!drafts.length) try { history.pushState({ check: 1 }, ''); } catch (e) { } drafts = list; tried = false; full = null; if (P.auto && !editId) drafts.forEach(d => { if (d.name) P.auto(d, '', drafts); }); drawDrafts(msg); keep(); $('main').focus({ preventScroll: true }); scrollTo(0, end ? document.body.scrollHeight : 0); }
   function cancel() { const d = drafts, m = meta, was = editId; if (!was && d.some(x => x.name)) reply('List cleared', [['Undo', () => { meta = m; openDrafts(d); }, 'undo'], see()]); else if (was && !P.view) listView(); else home(); }
-  window.addEventListener('popstate', () => { if (drafts.length) park(); else if (bare()) { if (P && GROUPS) group(groupOf(P)); else plain(); return; } home(); });
+  window.addEventListener('popstate', () => { if (App.shut && App.shut()) return; if (drafts.length) park(); else if (bare()) { if (P && GROUPS) group(groupOf(P)); else plain(); return; } home(); });
   function edit(id) { const x = P.get(id); if (!x) return; park(); editId = id; const held = P.held; openDrafts([Object.assign({}, x, { ask: {} })]); P.held = held; keep(); }
   /* the bill's own details, above its medicines */
   function headCard() {
@@ -375,5 +376,7 @@ const App = (() => {
   }
   /* go to another function; with a list already filled if there is one */
   function go(key, list, head) { open(PARTS.filter(p => p.key === key)[0]); if (list) { meta = head ? Object.assign({ ask: {} }, P.blankHead, head) : null; openDrafts(P.held ? P.held.drafts.concat(list) : list); } }
-  return { opener: {}, takePhoto, pick, words: (w, l) => { DICT[l || 'te'] = Object.assign(DICT[l || 'te'] || {}, w); }, dict: DICT, pk, groups: g => { GROUPS = g; g.forEach(x => { EMO[x.key] = x.emo; }); }, groupOf: k => GROUPS && groupOf(part(k)).key, go, plus: () => { const b = $('plus'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, see, undoSave };
+  /* the names of the page he is on, in English: the button on top and the function */
+  const where = () => { const g = grp || groupOf(P); return [g && g.title, P && P.title].filter(Boolean); };
+  return { where, opener: {}, takePhoto, pick, words: (w, l) => { DICT[l || 'te'] = Object.assign(DICT[l || 'te'] || {}, w); }, dict: DICT, pk, groups: g => { GROUPS = g; g.forEach(x => { EMO[x.key] = x.emo; }); }, groupOf: k => GROUPS && groupOf(part(k)).key, go, plus: () => { const b = $('plus'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, see, undoSave };
 })();

@@ -832,5 +832,18 @@ App.words({
   "Paid to": "کسے دیا",
   "Paid for": "کس لیے دیا",
   "To": "کو",
-  "For": "کس لیے"
+  "For": "کس لیے",
+  "Write a change": "تبدیلی لکھیں",
+  "What to change?": "کیا بدلنا ہے؟",
+  "My changes": "میری تبدیلیاں",
+  "First page": "پہلا صفحہ",
+  "Copy all": "سب کاپی کریں",
+  "Copied": "کاپی ہو گیا",
+  "Removed all": "سب ہٹا دیے",
+  "Removed": "ہٹا دیا",
+  "The pencil is here": "پنسل آ گئی",
+  "The pencil is hidden": "پنسل چھپا دی",
+  "Press and hold the words to copy": "کاپی کرنے کے لیے الفاظ کو دبا کر رکھیں",
+  "Orders to distributor": "ڈسٹری بیوٹر کو آرڈر",
+  "Chemist app": "کیمسٹ ایپ"
 }, 'ur');

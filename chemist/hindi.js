@@ -516,7 +516,7 @@ App.words({
   "Download ZIP": "ZIP डाउनलोड",
   "Download photos": "सब फोटो डाउनलोड",
   "Download photo": "फोटो डाउनलोड",
-  "Remove all": "सब हटाएँ",
+  "Remove all": "सब हटाएं",
   "Open the app from its own link to print": "प्रिंट के लिए ऐप को उसके अपने लिंक से खोलें",
   "photo": "फोटो",
   "photos": "फोटो",
@@ -832,5 +832,18 @@ App.words({
   "Paid to": "किसे दिया",
   "Paid for": "किस लिए दिया",
   "To": "को",
-  "For": "किस लिए"
+  "For": "किस लिए",
+  "Write a change": "बदलाव लिखें",
+  "What to change?": "क्या बदलना है?",
+  "My changes": "मेरे बदलाव",
+  "First page": "पहला पेज",
+  "Copy all": "सब कॉपी करें",
+  "Copied": "कॉपी हो गया",
+  "Removed all": "सब हटा दिए",
+  "Removed": "हटा दिया",
+  "The pencil is here": "पेंसिल आ गई",
+  "The pencil is hidden": "पेंसिल छिपा दी",
+  "Press and hold the words to copy": "कॉपी करने के लिए शब्दों को दबाकर रखें",
+  "Orders to distributor": "डिस्ट्रीब्यूटर को ऑर्डर",
+  "Chemist app": "केमिस्ट ऐप"
 }, 'hi');
