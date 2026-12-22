@@ -14376,5 +14376,5 @@ self.MEDS={
 ["Clavam Forte Dry Syrup","Alkem",3243,0],
 ["Moxikind-CV Forte Dry Syrup","Mankind",3243,0],
 ["Nefacool","Mankind Pharmaceuticals Ltd.",3244,0],
-["Podoxim CV","Cadila Pharmaceuticals",9,0]
+["Podoxim CV","Dr. Reddy's Laboratories",9,0]
 ]};
