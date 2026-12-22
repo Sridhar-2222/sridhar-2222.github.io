@@ -647,5 +647,15 @@ App.words({
   "How much will you take off the bill?": "بل میں سے کتنا گھٹائیں گے؟",
   "More than what the goods cost": "مال کی قیمت سے زیادہ",
   "The shop will take it off its due": "دکان اسے اپنے ادھار میں سے گھٹائے گی",
-  "Medicine or number": "دوا یا نمبر"
+  "Medicine or number": "دوا یا نمبر",
+  "Data bank": "ڈیٹا بینک",
+  "Medicines": "دوائیں",
+  "Company": "کمپنی",
+  "Company not known": "کمپنی معلوم نہیں",
+  "Medicine inside": "اندر کی دوا",
+  "Type": "قسم",
+  "No special mark": "کوئی خاص نشان نہیں",
+  "Prescription needed, write in the register": "پرچی چاہیے، رجسٹر میں لکھیں",
+  "On the banned list": "ممنوعہ فہرست میں ہے",
+  "Show more": "مزید دیکھیں"
 }, 'ur');

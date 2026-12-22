@@ -647,5 +647,15 @@ App.words({
   "Saved in Downloads": "डाउनलोड में सेव हो गया",
   "Download again": "फिर डाउनलोड करें",
   "Sample": "नमूना",
-  "This phone has no Urdu voice": "इस फोन में उर्दू आवाज़ नहीं है"
+  "This phone has no Urdu voice": "इस फोन में उर्दू आवाज़ नहीं है",
+  "Data bank": "डेटा बैंक",
+  "Medicines": "दवाएँ",
+  "Company": "कंपनी",
+  "Company not known": "कंपनी पता नहीं",
+  "Medicine inside": "अंदर की दवा",
+  "Type": "प्रकार",
+  "No special mark": "कोई खास निशान नहीं",
+  "Prescription needed, write in the register": "पर्ची चाहिए, रजिस्टर में लिखें",
+  "On the banned list": "प्रतिबंधित सूची में है",
+  "Show more": "और देखें"
 }, 'hi');

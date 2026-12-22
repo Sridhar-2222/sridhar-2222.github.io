@@ -95,6 +95,17 @@
     return a.concat(b).slice(0, max || 5).map(i => ({ name: clean(M.b[i][0]), strength: strengthOf(i), company: M.b[i][1] }));
   }
 
+  /* the data bank: every row that has these letters. Names that start with them first, then names with them inside, then the medicine inside the pack. Nothing found: one letter may be wrong */
+  const none = v => (/^(not (stated|shown in source)|company not shown)$/i.test(v || '') ? '' : v || '');
+  function bank(q) {
+    if (root.Say && root.Say.indic(q)) q = root.Say.en(q); q = norm(q); if (!M || q.length < 2) return [];
+    const at = [[], [], []], salt = q.length > 3 ? M.f.map(f => norm(f[0]).includes(q)) : [];
+    const look = k => M.b.forEach((b, i) => { const p = norm(b[0]).indexOf(k); if (p === 0) at[0].push(i); else if (p > 0) at[1].push(i); else if (salt[b[2]]) at[2].push(i); });
+    look(q); if (!at.some(l => l.length)) { const k = near(q); if (k) look(k); else if (q.length > 4) [...base.keys()].filter(w => w.length > 4 && edit1(w, q)).slice(0, 3).forEach(look); }
+    const by = (x, y) => M.b[x][0].length - M.b[y][0].length || M.b[x][0].localeCompare(M.b[y][0]); at[0].sort(by); at[1].sort(by); at[2].sort((x, y) => M.b[x][0].localeCompare(M.b[y][0]));
+    return at[0].concat(at[1], at[2]).map(i => { const b = M.b[i], f = M.f[b[2]]; return { id: i, name: clean(b[0]), company: none(b[1]), salt: none(f[0]), strength: none(f[1]), form: none(f[2]), mark: f[3] || '', banned: b[4] === 1 }; });
+  }
+
   /* ---------- reading one piece of text ---------- */
   const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
   const pad = n => ('0' + n).slice(-2);
@@ -400,7 +411,7 @@
   function change(fn) { load(); last = JSON.stringify(S); const r = fn(S); return { kept: write(), r }; }
 
   const blank = () => ({ name: '', strength: '', pack: '', qty: '', mrp: '', exp: '', batch: '', rate: '', free: '', ask: {} });
-  const api = { FIELDS, setMeds, ready: () => !!M, suggest, schedule, banned, known, fromText, fromPhoto, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; }, _: { fields, dates, brandAt } };
+  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, schedule, banned, known, fromText, fromPhoto, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; }, _: { fields, dates, brandAt } };
   root.Stock = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
