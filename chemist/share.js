@@ -83,7 +83,7 @@
   }
   async function run() {
     if (!URL || !root.Keep.own) return; if (busy) { again = true; return; } busy = true; clearTimeout(timer); let wait = 0;
-    const work = async () => { if (!await fresh()) { say(sync && sync.out ? 'out' : 'off'); return; } try { if (navigator.onLine === false) throw Object.assign(new Error('NET'), { net: true }); await push(); await pull(); say(moved ? 'wait' : 'ok'); if (moved) again = true; } catch (e) { if (e.message === 'GONE') { sync = null; await root.Keep.drop(); say('off'); told('gone'); return; } if (e.message === 'OUT') { sync.out = true; await save(); say('out'); } else { moved = true; say('wait'); wait = 20000; if (!e.net) { console.error('share', e.message); wait = 60000; } } } };
+    const work = async () => { if (!await fresh()) { say(sync && sync.out ? 'out' : 'off'); return; } try { if (navigator.onLine === false) throw Object.assign(new Error('NET'), { net: true }); await push(); await pull(); say(moved ? 'wait' : 'ok'); if (moved) again = true; } catch (e) { if (!sync) return; /* he signed out while this was on its way */ if (e.message === 'GONE') { sync = null; await root.Keep.drop(); say('off'); told('gone'); return; } if (e.message === 'OUT') { sync.out = true; await save(); say('out'); } else { moved = true; say('wait'); wait = 20000; if (!e.net) { console.error('share', e.message); wait = 60000; } } } };
     try { if (root.navigator.locks) await root.navigator.locks.request('cb-sync', work); else await work(); } catch (e) { console.error('share', e); say('wait'); } finally { busy = false; }
     if (again) { again = false; soon(300); } else if (sync && !sync.out) soon(wait || (document.hidden ? 60000 : Date.now() - lastUse > 300000 ? 60000 : 8000));
   }
