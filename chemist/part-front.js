@@ -32,7 +32,7 @@
   const tile = ([k, w, pic]) => h('button', { type: 'button', class: 'opt', id: 'h-' + k, onclick: () => App.inside(k) }, pic ? pic() : emo(k), h('span', {}, t(w)));
   
   App.front = () => {
-    const l = news(), now = [App.reqNews && App.reqNews(), App.pileNews && App.pileNews(), App.due && App.due(), ...l.map(([k]) => h('button', { type: 'button', class: 'opt', id: 'news-' + k, onclick: () => { if (A[k]) { A[k].seen = today(); keep(); } WHAT[k][2](); } }, emo(k), h('span', {}, t(WHAT[k][0]))))].filter(Boolean), small = (id, k, w, f) => h('button', { type: 'button', class: 'corner', id, onclick: f }, emo(k), ' ', t(w));
+    const l = news(), now = [App.heldNews && App.heldNews(), App.reqNews && App.reqNews(), App.pileNews && App.pileNews(), App.due && App.due(), ...l.map(([k]) => h('button', { type: 'button', class: 'opt', id: 'news-' + k, onclick: () => { if (A[k]) { A[k].seen = today(); keep(); } WHAT[k][2](); } }, emo(k), h('span', {}, t(WHAT[k][0]))))].filter(Boolean), small = (id, k, w, f) => h('button', { type: 'button', class: 'corner', id, onclick: f }, emo(k), ' ', t(w));
     return [h('div', { class: 'front' }, h('div', { class: 'lead' }, h('h1', {}, t('Chemist Book')), h('p', {}, t('Patient First')), h('small', {}, t('Care for patient and stock expiry'))),
       now.length > 0 && h('div', { class: 'news' }, now),
       h('button', { type: 'button', class: 'opt big', id: 'h-pat', onclick: () => App.inside('g-pat') }, h('span', { class: 'e', 'aria-hidden': 'true' }, '🧑', h('i', {}, '❤️')), h('b', {}, t('Patients'))),

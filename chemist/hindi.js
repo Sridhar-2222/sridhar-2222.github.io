@@ -1411,7 +1411,6 @@ App.words({
   "Check MRP on the strip": "स्ट्रिप पर MRP देखें",
   "Send to distributor": "डिस्ट्रीब्यूटर को भेजें",
   "Bills received, PDF": "मिले हुए बिल, PDF",
-  "Enter bill in Chemist Bill Book": "Chemist Bill Book में बिल लिखें",
   "Check not supplied": "न आई दवाएँ देखें",
   "Make bills with my Chemist Book": "मेरी Chemist Book से बिल बनाएँ",
   "Enter handwritten bills": "हाथ से लिखे बिल दर्ज करें",
@@ -1552,5 +1551,11 @@ App.words({
   "Handwritten bills": "हाथ के बिल",
   "Bills received": "आए हुए बिल",
   "Family health": "परिवार की सेहत",
-  "Enter bill": "बिल लिखें"
+  "Enter distributor's bill": "डिस्ट्रीब्यूटर का बिल चढ़ाएं",
+  "Medicines in this bill come into your stock": "इस बिल की दवाएं आपके स्टॉक में आती हैं",
+  "This does not look like a bill": "यह बिल जैसा नहीं लगता",
+  "Another photo": "दूसरी फोटो",
+  "It is a bill": "यह बिल ही है",
+  "Finish the unsaved bill": "जो बिल सेव नहीं हुआ उसे पूरा करें",
+  "Distributor's bill": "डिस्ट्रीब्यूटर का बिल"
 }, 'hi');

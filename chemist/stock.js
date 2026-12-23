@@ -290,6 +290,8 @@
     const rows = lines.filter((l, i) => i > head && /[a-z]{3}/i.test(l.text) && rowish(l) >= 2 && !label(l) && !/total|invoice|gstin|phone/i.test(l.text));
     return head >= 0 && rows.length ? rows.map(l => row(l, cols)).filter(Boolean) : rows.length >= 2 ? rows.map(l => row(l, [])).filter(Boolean) : product(own, page);
   }
+  /* a picture is taken for a bill when the reader found a printed table, a medicine it knows, or a line with a batch or a rate and one more figure. Words of a phone screen are not medicines (owner's picture, 23 Dec 2026, 1:59 PM) */
+  const billish = (page, list) => !!(page.paper && page.table && page.table.rows.length) || list.some(d => (d.name && !d.ask.name) || ((d.batch || d.rate !== '') && ['batch', 'rate', 'mrp', 'exp', 'pack'].filter(k => d[k] !== '' && d[k] != null).length >= 2));
   function row(l, cols) {
     let ws = l.words.slice(); while (ws.length > 1 && !/[a-z]{2}/i.test(ws[0].t)) ws.shift(); /* serial number */
     while (ws.length > 1 && /^(tab|cap|syp|inj|syr)\.?$/i.test(ws[0].t)) ws.shift();
@@ -470,7 +472,7 @@
   function group(fn) { load(); if (deep) return { kept: true, r: fn() }; last = JSON.stringify(S); deep = 1; let r; try { r = fn(); } finally { deep = 0; } return { kept: write(), r }; }
 
   const blank = () => ({ name: '', strength: '', pack: '', qty: '', mrp: '', exp: '', batch: '', rate: '', free: '', ask: {} });
-  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, inside, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, known, price, fromText, fromPhoto, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; fresh = []; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt, digits } };
+  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, inside, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, known, price, fromText, fromPhoto, billish, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; fresh = []; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt, digits } };
   root.Stock = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

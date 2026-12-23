@@ -51,12 +51,12 @@ const App = (() => {
   const groupOf = p => p && GROUPS && (GROUPS.filter(g => g.list.includes(p.key))[0] || GROUPS[GROUPS.length - 1]);
   const members = g => [...g.list.filter(k => !(g.off || []).includes(k)).map(k => part(k) || GROUPS.filter(x => x.key === k)[0]).filter(Boolean), ...PARTS.filter(p => groupOf(p) === g && !g.list.includes(p.key))];
   /* a long name on top is never more than two lines: its letters get a little smaller */
-  function fitTitle() { const b = document.querySelector('#here b'); if (!b) return; for (const s of [20, 17.5, 15.5, 14]) { b.style.fontSize = s + 'px'; if (b.getBoundingClientRect().height <= s * 1.2 * 2 + 2) break; } }
+  function fitTitle() { const b = document.querySelector('#here b'); if (!b) return; for (const s of [20, 17.5, 15.5, 14]) { b.style.fontSize = s + 'px'; if (b.getBoundingClientRect().height <= s * (L === 'te' ? 1.36 : 1.2) * 2 + 2) break; } }
   function menu() {
     const b = (id, k, title, lit, tap) => h('button', { id, 'aria-current': String(lit), onclick: tap }, emo(k), h('span', {}, t(title)));
     const front = !!GROUPS && !!App.front && !grp && !P, at = P || grp; document.body.classList.toggle('front', front); /* the front page has its own large boxes instead */
     /* owner, 22 Dec 2026, 10:56 PM: "One option is chosen, the rest of page should get cleaned up." In a work only its name, one Back and a small Home stay on top */
-    document.body.classList.toggle('work', !!at);
+    document.body.classList.toggle('work', !!at); { const g = grp || (P && groupOf(P)); document.body.classList.toggle('buying', !!g && g.key === 'g-buy'); } /* buying is blue, selling stays green */
     if (at) { const small = (id, k, w, f) => { const e = h('button', { type: 'button', id, 'aria-label': t(w), onclick: f }, k === 'back' ? icon('back') : emo(k)); return e; }; show($('menu'), small('goup', 'back', 'Back', back), h('span', { id: 'here' }, TAG[at.key] ? h('i', { class: 'tag t' + TAG[at.key], id: 'tag', 'data-raw': '' }, TAG[at.key]) : null, emo(at.key), h('b', {}, t(at.name || at.title))), small('m-home', 'home', 'Home', plain)); $('menu').className = 'wbar'; fitTitle(); return; }
     const up = groupOf(P), top = grp || (P && P.from) || up, lit = top && top.hid ? GROUPS[GROUPS.length - 1] : top;
     show($('menu'), GROUPS ? [App.front && b('m-home', 'home', 'Home', front, plain), ...GROUPS.filter(g => !g.hid).map(g => b('m-' + g.key, g.key, g.title, lit === g, () => (grp === g ? plain() : group(g))))].filter(Boolean) : PARTS.map(p => b('m-' + p.key, p.key, p.title, p === P, () => (p === P && bare() ? plain() : open(p))))); $('menu').className = 'few' + ((GROUPS && App.front) || (!GROUPS && PARTS.length === 5) ? ' five' : '');
@@ -108,13 +108,15 @@ const App = (() => {
   function apart(then, same) {
     const w = P && P.apart && !drafts.length && !asking && P.held; if (!w) return false; const m = w.meta || {}, n = w.drafts.filter(x => x.name).length || w.drafts.length, open = held()[1];
     clear(); show($('main'), h('p', { class: 'q', id: 'q' }, t('An earlier bill is not saved yet')), h('div', { class: 'item', id: 'earlier' }, h('span', {}, h('b', { 'data-raw': '' }, m.who || w.drafts[0].name || ''), h('small', {}, [m.no, n + ' ' + t(n === 1 ? 'medicine' : 'medicines')].filter(Boolean).join(' · ')))));
-    dock([['Back', home, 'back'], ['Remove it', () => { const p = P; P.held = null; keep(); home(); then(); toast('Removed', () => { if (p !== P || drafts.length || p.held) return; p.held = w; keep(); home(); }, 9000); }, 'dropheld'], same && ['It is the same bill', same, 'sameheld']], yes('openheld', 'Open and save it', open)); scrollTo(0, 0); return true;
+    dock([['Back', home, 'back'], ['Remove it', () => dropHeld(then), 'dropheld'], same && ['It is the same bill', same, 'sameheld']], yes('openheld', 'Open and save it', open)); scrollTo(0, 0); return true;
   }
+  /* the unsaved items go away with one tap; Undo brings them back */
+  function dropHeld(then) { const p = P, w = P.held; P.held = null; keep(); home(); if (then) then(); toast('Removed', () => { if (p !== P || drafts.length || p.held) return; p.held = w; keep(); home(); }, 9000); }
   const openPlus = () => { const b = $('plus'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }, newBill = () => { if (!apart(openPlus)) openPlus(); };
   /* a half-checked list waits when he goes Back or taps the menu; nothing typed is lost */
   function park() { busy++; camStop(); Voice.drop(); if (drafts.length && !editId) P.held = { drafts, shots, meta }; else freeShots(); full = null; if (asking) { asking = null; typed = ''; } drafts = []; meta = null; shots = []; editId = null; tried = false; }
   /* the plain screen: nothing in the middle, the function's options below */
-  function home() { clear(); show($('main')); dock(P ? (P.options ? P.options() : [P.apart && ['New bill', newBill, 'newb'], held(), P.first && P.first(), see(), P.last && P.last()]) : []); scrollTo(0, 0); }
+  function home() { clear(); show($('main')); dock(P ? (P.options ? P.options() : [P.apart && ['New bill', newBill, 'newb'], held(), P.apart && P.held && ['Remove all', () => dropHeld(), 'dropall'], P.first && P.first(), see(), P.last && P.last()]) : []); scrollTo(0, 0); }
   function clear() { camStop(); full = null; if (asking) { asking = null; typed = ''; } try { speechSynthesis.cancel(); } catch (e) { } if (drafts.length || editId) { drafts = []; editId = null; freeShots(); } meta = null; tried = false; $('toast').hidden = true; if (P) keep(); }
   /* a reply in the middle, with the next choices below */
   function reply(text, next, asked) { const nx = next && next.some(o => o && o[2] === 'undo') && leads(); clear(); show($('main'), asked && h('div', { class: 'me' }, asked), h('div', { class: 'say', id: 'reply' }, [].concat(text).map(x => (x && x.nodeType ? x : h('p', {}, t(x)))))); dock(next || [see()], nx && yes('nextstep', t('Next step') + ': ' + t(nx.title), () => open(nx))); scrollTo(0, 0); speakOut($('reply').textContent); }
@@ -262,7 +264,7 @@ const App = (() => {
     const img = h('img', { alt: t('Your photo') }), bar = h('i'), txt = h('span'), stage = h('small');
     show($('main'), h('div', { class: 'wait' }, img, h('div', { class: 'bar' }, bar), stage, txt));
     $('toast').hidden = true; dock([['Cancel', () => { busy++; freeShots(); home(); }]]);
-    let all = [], failed = 0, top = P.head ? Object.assign({ ask: {} }, P.blankHead, wasMeta) : null; await meds();
+    let all = [], failed = 0, bill = !P.apart, top = P.head ? Object.assign({ ask: {} }, P.blankHead, wasMeta) : null; await meds();
     for (let i = 0; i < files.length; i++) {
       if (run !== busy) return;
       if (/pdf/i.test(files[i].type)) img.removeAttribute('src'); else img.src = shots[i].url; img.hidden = !img.getAttribute('src'); txt.textContent = files.length > 1 ? t('Photo') + ' ' + (i + 1) + ' / ' + files.length : t('Reading photo'); bar.style.width = '4%';
@@ -270,12 +272,20 @@ const App = (() => {
         const got = await Reader.read(files[i], p => { bar.style.width = Math.max(4, p * 100) + '%'; stage.textContent = t(['Reading medicine names', 'Checking strength and pack', 'Reading price and expiry', 'Preparing your list'][Math.min(3, Math.floor(p * 4))]); }, r => { const d = (P.fromPhoto || Stock.fromPhoto)(r); return d.length > 0 && d.every(x => (P.whole ? P.whole(x, d.length) : !x.ask.name)); });
         if (run !== busy) return;
         if (got.shot) { URL.revokeObjectURL(shots[i].url); shots[i].url = URL.createObjectURL(got.shot); }
-        const list = got.pages || [got]; let d = []; list.forEach(p => { d = d.concat((P.fromPhoto || Stock.fromPhoto)(p)); if (top) { const m = P.readHead(p); Object.keys(P.blankHead).forEach(k => { if (m[k] !== '' && (top[k] === '' || top[k] == null || (k === 'total' && m[k] > top[k]))) { top[k] = m[k]; if (m.ask[k]) top.ask[k] = true; } }); } });
+        const list = got.pages || [got]; let d = []; list.forEach(p => { const o = (P.fromPhoto || Stock.fromPhoto)(p); if (!bill && Stock.billish(p, o)) bill = true; d = d.concat(o); if (top) { const m = P.readHead(p); Object.keys(P.blankHead).forEach(k => { if (m[k] !== '' && (top[k] === '' || top[k] == null || (k === 'total' && m[k] > top[k]))) { top[k] = m[k]; if (m.ask[k]) top.ask[k] = true; } }); } });
         d.forEach(x => { x.photo = i; }); if (d.length) all = all.concat(d); else failed++;
       } catch (e) { if (run !== busy) return; failed++; console.warn('photo', e && e.message); }
     }
-    if (run !== busy) return; if (P.words) { freeShots(); reply('Type it in the box below', P.options()); return; } if (P.typed) { freeShots(); if (all.length) P.typed(all[0].name, ''); else reply('Could not read this photo. Type it here.', P.options()); return; } meta = top; all = P.head ? all : Stock.join(all); if (waiting) all = waiting.concat(all);
+    if (run !== busy) return; if (P.words) { freeShots(); reply('Type it in the box below', P.options()); return; } if (P.typed) { freeShots(); if (all.length) P.typed(all[0].name, ''); else reply('Could not read this photo. Type it here.', P.options()); return; } meta = top; all = P.head ? all : Stock.join(all); if (!bill && all.length) { notBill(all, waiting, top, wasMeta); return; } if (waiting) all = waiting.concat(all);
     openDrafts(all.length ? all : [Stock.blank()], failed ? (all.length ? failed + ' ' + t('photo not read') : t('Could not read this photo. Type it here.')) : '');
+  }
+
+  /* the picture has no line of a bill: nothing is made from its words unless he says that it is one */
+  function notBill(all, waiting, top, wasMeta) {
+    const pic = shots[0]; meta = wasMeta || null; const kept = shots; shots = [];
+    show($('main'), pic && h('div', { class: 'shots one' }, h('img', { src: pic.url, alt: t('Your photo') })), h('p', { class: 'q', id: 'q' }, t('This does not look like a bill')));
+    const off = f => () => { kept.forEach(s => s.blob && URL.revokeObjectURL(s.url)); home(); if (f) f(); };
+    dock([['Back', off(), 'back'], ['It is a bill', () => { shots = kept; meta = top; openDrafts(waiting ? waiting.concat(all) : all); }, 'isbill'], ['Type it', off(() => $('say').focus()), 'typebill']], [yes('nbphoto', 'Another photo', off(openPlus))]); scrollTo(0, 0); speakOut(t('This does not look like a bill'));
   }
 
   /* ---------- the correction list ---------- */
@@ -321,7 +331,7 @@ const App = (() => {
       const go = () => { if (empty(d[a.k]) || P.check(d, false, drafts)[a.k]) { tried = true; drawDrafts(); fixFirst(); toast(P.whyBad ? P.whyBad(d, drafts) : 'Fill this first'); return; } past(); };
       const box = card(d, a.i, [a.k], true); box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); go(); } });
       show($('main'), msg && h('div', { class: 'say' }, msg), h('div', { class: 'what' }, pic && h('button', { class: 'pic', 'aria-label': t('Make photo bigger'), onclick: e => e.currentTarget.classList.toggle('big') }, h('img', { src: pic.url, alt: t('Your photo') })), h('div', {}, drafts.length > 1 && h('small', {}, (a.i + 1) + ' / ' + drafts.length), a.k !== 'name' && h('b', {}, d.name || t('Medicine')), facts(d) && h('span', {}, facts(d)))), h('p', { class: 'q', id: 'q' }, ask), box);
-      dock([['Cancel', cancel, 'cancel'], may(a.k) && [P.skipLabel || 'Not on the pack', () => { d[a.k] = ''; past(); }, 'skip'], ['All boxes', () => { full = d; drawDrafts(); }, 'all'], drafts.length > 1 && ['Leave out', () => { drafts.splice(a.i, 1); keep(); drawDrafts(); }, 'leave']], [yes('next', a.k === 'name' && d.name ? 'Yes' : 'Next', go)]);
+      dock([[P.apart && drafts.length > 1 ? 'Remove all' : 'Cancel', cancel, 'cancel'], may(a.k) && [P.skipLabel || 'Not on the pack', () => { d[a.k] = ''; past(); }, 'skip'], ['All boxes', () => { full = d; drawDrafts(); }, 'all'], drafts.length > 1 && ['Leave out', () => { drafts.splice(a.i, 1); keep(); drawDrafts(); }, 'leave']], [yes('next', a.k === 'name' && d.name ? 'Yes' : 'Next', go)]);
       speakOut((d.name ? d.name + '. ' : '') + ask); return;
     }
     const all = drafts.reduce((n, d) => n + (+d.qty || 0) + (+d.free || 0), 0);
@@ -421,14 +431,31 @@ const App = (() => {
     lang(L); 
     /* saved in another window of this app: read it again, so that nothing is overwritten and the screen is right */
     addEventListener('storage', e => { if (e.key === 'chemist.mode' && !window.SAMPLE_ONLY) { location.reload(); return; } if (Keep.own || (e.key && e.key !== 'chemist.stock.v1')) return; fresh(); });
-    P = null; const wait = PARTS.filter(p => p.held); menu(); if (wait.length) { P = wait[0]; menu(); } home(); if (App.hello) App.hello();
+    P = null; const wait = PARTS.filter(p => p.held); menu(); if (wait.length && !wait[0].apart) { P = wait[0]; menu(); } home(); if (App.hello) App.hello();
     setTimeout(() => { meds(); Reader.warm(); }, 1200);
   }
   /* go to another function; with a list already filled if there is one */
   function go(key, list, head, pics) { open(PARTS.filter(p => p.key === key)[0]); if (list) { meta = head ? Object.assign({ ask: {} }, P.blankHead, head) : null; if (pics) { freeShots(); shots = pics; } openDrafts(P.held ? P.held.drafts.concat(list) : list); } }
   /* the names of the page he is on, in English: the button on top and the function */
+  /* the one thing to do next blinks slowly, on every page inside: the empty box he must fill, else the main button, else the line to add a medicine, else the box for typing and speaking
+     (owner, 23 Dec 2026, 2:00 PM: "nothing changes on the screen, it is not blinking, there is no flow") */
+  function cue() {
+    const at = e => e && e.getClientRects().length > 0, first = (r, s) => [...(r ? r.querySelectorAll(s) : [])].filter(at)[0], m = $('main'), say = $('say'), pill = say && say.closest('.pill'), work = document.body.classList.contains('work');
+    let x = null; const no = e => e && !e.value.trim(), need = s => [...m.querySelectorAll(s)].filter(e => at(e) && no(e))[0];
+    if (work && m) {
+      const card = $('qcard') || $('handcard') || $('stripcard');
+      x = first($('ups'), 'button') || first($('near'), 'button') || need('.f.bad input') || (card ? need('#bqty,#wname,#wmrp,#wqty,#stripcard input') : need('.bare input'));
+      if (!x && asking) x = say.value.trim() ? $('go') : first($('dock'), '.main') || pill;
+      if (!x) x = say && say.value.trim() ? $('go') : first($('dock'), '.main') || (document.activeElement === say ? pill : first(m, '.add button')) || (first($('boxes'), '.opt') ? null : pill);
+    }
+    document.querySelectorAll('.cue').forEach(e => { if (e !== x) e.classList.remove('cue'); }); if (x) x.classList.add('cue');
+  }
+  let cued = 0; const soon = () => { if (!cued) cued = requestAnimationFrame(() => { cued = 0; cue(); }); };
+  new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); ['input', 'focusin', 'focusout', 'click'].forEach(e => document.addEventListener(e, soon));
+  /* the front page says that a bill waits, in place of opening on that bill's page */
+  const heldNews = () => { const p = PARTS.filter(x => x.held && x.apart)[0]; return p && h('button', { type: 'button', class: 'opt', id: 'news-held', onclick: () => open(p) }, emo('news-held'), h('span', {}, t('Finish the unsaved bill'))); };
   const where = () => { const g = grp || groupOf(P); return [g && g.title, P && P.title].filter(Boolean); };
   /* a list on its last check waits again while one more medicine is added to it */
   const hold = () => { if (drafts.length && !editId) { P.held = { drafts, shots: [], meta }; drafts = []; full = null; tried = false; freeShots(); } };
-  return { plain, hold, photos, where, fresh, opener: {}, emo, pic, takePhoto, pick, words: (w, l) => { DICT[l || 'te'] = Object.assign(DICT[l || 'te'] || {}, w); }, dict: DICT, pk, groups: g => { GROUPS = g; g.forEach(x => { EMO[x.key] = x.emo; }); }, groupOf: k => { if (!GROUPS) return GROUPS; const g = groupOf(part(k)); return g && (g.hid && !g.cards ? GROUPS[GROUPS.length - 1] : g).key; }, inside: k => { const g = GROUPS.filter(x => x.key === k)[0]; g ? group(g) : open(part(k)); }, has: k => !!part(k), go, plus: () => { const b = $('plus'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, see, undoSave, meds, voice: x => { words = x; return 'speechSynthesis' in window ? voice() : null; }, read: x => { const was = aloud; aloud = true; speakOut(x); aloud = was; } };
+  return { plain, hold, heldNews, photos, where, fresh, opener: {}, emo, pic, takePhoto, pick, words: (w, l) => { DICT[l || 'te'] = Object.assign(DICT[l || 'te'] || {}, w); }, dict: DICT, pk, groups: g => { GROUPS = g; g.forEach(x => { EMO[x.key] = x.emo; }); }, groupOf: k => { if (!GROUPS) return GROUPS; const g = groupOf(part(k)); return g && (g.hid && !g.cards ? GROUPS[GROUPS.length - 1] : g).key; }, inside: k => { const g = GROUPS.filter(x => x.key === k)[0]; g ? group(g) : open(part(k)); }, has: k => !!part(k), go, plus: () => { const b = $('plus'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, see, undoSave, meds, voice: x => { words = x; return 'speechSynthesis' in window ? voice() : null; }, read: x => { const was = aloud; aloud = true; speakOut(x); aloud = was; } };
 })();

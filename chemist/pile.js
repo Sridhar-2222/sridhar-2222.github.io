@@ -35,7 +35,7 @@
   /* what Reader gave: { pages } or one page. lines and the bill's own details, as for a single bill */
   async function took(k, got, small, no) {
     const e = get(k); if (!e) return; const list = got ? got.pages || [got] : []; let lines = [], meta = Object.assign({ ask: {} }, root.Purchase.HEAD);
-    list.forEach(p => { lines = lines.concat(Stock.fromPhoto(p)); meta = head(meta, root.Purchase.head(p)); });
+    list.forEach(p => { const l = Stock.fromPhoto(p); if (!Stock.billish(p, l)) return; lines = lines.concat(l); meta = head(meta, root.Purchase.head(p)); });
     if (!e.sure) { const v = no || list.map(p => printed(p, D.want)).filter(Boolean)[0]; if (v) { e.no = v; e.sure = true; e.how = 'read'; } }
     lines.forEach(d => { d.photo = 0; }); e.lines = lines; e.meta = meta; e.st = lines.length ? 'read' : 'fail'; number(); await keep(small ? { [NAME + '-t-' + k]: small } : null); told();
   }
