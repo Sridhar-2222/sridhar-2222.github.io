@@ -2,7 +2,7 @@
    The name is the button's id, or its English words. No two functions have the same one, and no two buttons on one screen (tests/emo.mjs looks). Only pictures that phones from 2018 have. */
 const EMO = {
   mine: '🏪', morephones: '📲', signin: '🔑', forgot: '🤔', staff: '👥', signout: '🚪', bksave: '💾', bkopen: '📂', myshop: '📇', tosample: '🧪', bkundo: '⏪', empty: '🧹', begin: '🌱', toown: '🏪', home: '🏠', bell: '🔔', topay: '🗓️', reghave: '🧮', 
-  rare: '💎', stock: '📦', apk: '📱', desks: '🖥️', getapk: '⬇️', short: '📉', buy: '📥', many: '📚', pnew: '➕', pmiss: '🕳️', ptwice: '👯', pcheck: '🔍', pok: '✅', pin: '📦', pnum: '🔢', pprint: '🖨️', sale: '🏷️', exp: '⌛', slow: '🐌', bill: '🧾', 
+  rare: '💎', stock: '📦', apk: '📱', desks: '🖥️', getapk: '⬇️', short: '📉', buy: '📥', many: '📚', pnew: '➕', pmiss: '🕳️', ptwice: '👯', pcheck: '🔍', pok: '✅', pin: '📦', pnum: '🔢', pprint: '🖨️', sale: '🏷️', exp: '⌛', slow: '🐌', bill: '🗒️', mkb: '🧾', nextitem: '➕', finish: '✅', toshort3: '📉', mkbsample: '🧪', 
   reg: '🔐', acc: '📒', order: '🚚', pat: '⏰', pc: '🗃️', erp: '🔗', clr: '🧺', cret: '🔄', dback: '📤', bank: 'ℹ️', gst: '🧮', gshop: '📇', gask: '🔎', gsale: '🏷️', gbuy: '📥', gmonth: '📅', newback: '🆕', backlist: '📋', dord: '🚚', dbill: '🧾', 
   dmoney: '💰', dret: '🔄', 'Take photo': '📷', 'Upload photo': '🖼️', 'Upload file': '📄', held: '📝', 'See stock': '📋', 'See shortage': '📋', 'See bills': '🧾', 'See sales': '📋', 'x-expired': '⛔', 'x-soon': '⏳', 'x-missing': '❔', 
   'x-all': '🗓️', 'x-3': '🕒', 'x-6': '🕕', 'x-12': '🕛', marked: '🏷️', today: '☀️', month: '📅', dues: '🤲', expense: '💸', closeday: '🌙', neworder: '🆕', openorders: '🏃', oldorders: '🗂️', people: '👫', refills: '🔁', fam: '👨‍👩‍👧', 

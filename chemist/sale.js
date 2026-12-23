@@ -6,7 +6,9 @@
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
   const alike = (a, b) => !a || !b || n(a) === n(b);
   /* batches he may sell, first to expire first; expired ones never; no expiry written goes last */
-  const batches = d => Stock.list().filter(x => n(x.name) === n(d.name) && alike(x.strength, d.strength) && Stock.state(x.exp) !== 'expired' && Stock.units(x) > 0).sort((a, b) => (!!a.first !== !!b.first ? (a.first ? -1 : 1) : (a.exp || '9') !== (b.exp || '9') ? ((a.exp || '9') < (b.exp || '9') ? -1 : 1) : !!b.off - !!a.off)); /* one he marked "Sell first" goes before the others */
+  /* pick = the batch he chose himself on Make bill: then only that one, never another in its place */
+  const picked = d => { const x = d.pick && Stock.get(d.pick); return !d.pick || (x && n(x.name) !== n(d.name)) ? '' : d.pick; };
+  const batches = (d, pick = picked(d)) => Stock.list().filter(x => (!pick || x.id === pick) && n(x.name) === n(d.name) && alike(x.strength, d.strength) && Stock.state(x.exp) !== 'expired' && Stock.units(x) > 0).sort((a, b) => (!!a.first !== !!b.first ? (a.first ? -1 : 1) : (a.exp || '9') !== (b.exp || '9') ? ((a.exp || '9') < (b.exp || '9') ? -1 : 1) : !!b.off - !!a.off)); /* one he marked "Sell first" goes before the others */
   const loose = d => batches(d).some(x => Stock.per(x));
   /* where each line comes from, counting the lines above it too: {from, amount, short, left} */
   function plan(list) {
@@ -49,7 +51,7 @@
   /* put a checked sale into S; extra = customer details for a bill */
   function post(S, list, extra) {
     const p = plan(list), s = Object.assign({ id: 'B' + (S.nextSale = (S.nextSale || 0) + 1), date: today(), at: new Date().toISOString() }, extra);
-    s.lines = list.map((d, i) => ({ before: S.items.filter(x => n(x.name) === n(d.name)).reduce((a, x) => (x.sold && x.sold > a ? x.sold : a), ''), name: d.name.trim(), strength: d.strength || '', co: Stock.maker(d.name), qty: +d.qty, unit: d.unit, amount: r2(+d.amount), from: p[i].from.map(f => { const x = S.items.filter(q => q.id === f.item)[0]; return Object.assign({}, f, { cost: x && x.cost > 0 ? x.cost / (Stock.per(x) || 1) : null }); }) }));
+    s.lines = list.map((d, i) => ({ before: S.items.filter(x => n(x.name) === n(d.name)).reduce((a, x) => (x.sold && x.sold > a ? x.sold : a), ''), name: d.name.trim(), strength: d.strength || '', co: Stock.maker(d.name), qty: +d.qty, unit: d.unit, amount: r2(+d.amount), ...(picked(d) ? { pick: true } : {}), from: p[i].from.map(f => { const x = S.items.filter(q => q.id === f.item)[0]; return Object.assign({}, f, { cost: x && x.cost > 0 ? x.cost / (Stock.per(x) || 1) : null }); }) }));
     if (!s.tax && root.Gst) s.tax = root.Gst.sum(s.lines, { date: s.date });
     s.total = s.total == null ? r2(s.lines.reduce((a, l) => a + l.amount, 0)) : s.total;
     p.forEach(l => l.from.forEach(f => { const x = S.items.filter(i => i.id === f.item)[0], was = x.qty; Stock.setUnits(x, Stock.units(x) - f.units); Stock.note('sale', x, was); S.items.forEach(i => { if (n(i.name) === n(x.name)) i.sold = s.at; }); }));
@@ -62,7 +64,7 @@
   }
   const all = () => Stock.book('sales');
   const list = q => { q = n(q); return all().filter(s => !q || s.lines.some(l => n(l.name).includes(q)) || n((s.who || '') + (s.no || '')).includes(q)).sort((a, b) => (a.at < b.at ? 1 : -1)); };
-  root.Sale = { rxOf, plan, auto, check, post, save, list, loose, settle, today, get: id => all().filter(s => s.id === id)[0], day: d => r2(all().filter(s => s.date === d).reduce((a, s) => a + s.total, 0) - Stock.book('backs').filter(b => b.date === d).reduce((a, b) => a + b.total, 0)),
+  root.Sale = { rxOf, batches, plan, auto, check, post, save, list, loose, settle, today, get: id => all().filter(s => s.id === id)[0], day: d => r2(all().filter(s => s.date === d).reduce((a, s) => a + s.total, 0) - Stock.book('backs').filter(b => b.date === d).reduce((a, b) => a + b.total, 0)),
     fromText: s => Stock.fromText(s).map(d => settle(d, true)), fromPhoto: p => Stock.fromPhoto(p).map(d => settle(d, false)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Sale;
 })(typeof window !== 'undefined' ? window : globalThis);

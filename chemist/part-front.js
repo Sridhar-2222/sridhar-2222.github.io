@@ -35,6 +35,7 @@
     return [h('div', { class: 'front' }, h('div', { class: 'lead' }, h('h1', {}, t('Chemist Book')), h('p', {}, t('Patient First')), h('small', {}, t('Care for patient and stock expiry'))),
       now.length > 0 && h('div', { class: 'news' }, now),
       h('button', { type: 'button', class: 'opt big', id: 'h-pat', onclick: () => App.inside('g-pat') }, h('span', { class: 'e', 'aria-hidden': 'true' }, '🧑', h('i', {}, '❤️')), h('b', {}, t('Patients'))),
+      h('section', { class: 'vbox', id: 'v-bill' }, h('div', { class: 'tiles t1' }, tile(['mkb', 'Make bill']))), /* owner, 23 Dec 2026, 8:24 AM */
       h('section', { class: 'vbox', id: 'v-stock' }, h('h2', {}, t('Stock')), h('div', { class: 'tiles t4' }, [['g-buy', 'Bought'], ['g-sold', 'Sold'], ['g-shop', 'In shop'], ['exp', 'Expiry']].map(tile))),
       h('section', { class: 'vbox', id: 'v-med' }, h('div', { class: 'tiles t1' }, [['bank', 'Medicine information'], ['reg', 'Sell and bill your special category drugs']].map(tile))),
       h('section', { class: 'vbox', id: 'v-acc' }, h('h2', {}, t('Use your mobile like a computer')), h('p', {}, t('All data in your mobile, any part, any time')), h('div', { class: 'tiles t2' }, [['g-acc', 'Accounts', phonePic], ['prn', 'Print bills with your phone']].map(tile))),

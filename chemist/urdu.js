@@ -1351,5 +1351,14 @@ App.words({
   "Order for a patient": "مریض کے لیے آرڈر",
   "Nice purchase": "بہترین خریداری",
   "Mobile computer: your mobile with the efficiency of a computer": "موبائل کمپیوٹر: آپ کا موبائل، کمپیوٹر جیسی صلاحیت کے ساتھ",
-  "GST billing": "GST بلنگ"
+  "GST billing": "GST بلنگ",
+  "Type it, say it, or take a photo with +": "ٹائپ کریں، بولیں، یا + سے تصویر لیں",
+  "Finish the bill": "بل مکمل کریں",
+  "Which batch?": "کون سا بیچ؟",
+  "No batch number": "بیچ نمبر نہیں ہے",
+  "Only expired stock": "صرف ایکسپائرڈ اسٹاک ہے",
+  "Left": "باقی",
+  "Strips or tablets?": "اسٹرپ یا گولیاں؟",
+  "Add sample purchase bills": "نمونہ خریداری بل شامل کریں",
+  "2 sample purchase bills added": "2 نمونہ خریداری بل شامل کر دیے"
 }, 'ur');
