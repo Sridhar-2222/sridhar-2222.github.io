@@ -177,10 +177,18 @@
     try { return (await within(w.recognize(c), 60000)).data.text.trim().replace(/^[A-Za-z.: ]+/, ''); } finally { await w.setParameters({ tessedit_char_whitelist: '' }); }
   }
   /* PDF bills: use the words inside the file; a scanned page is read like a photo. -> {pages, shot} */
-  async function pdf(file, onProgress, enough) {
+  async function pdfDoc(file) {
     if (!root.pdfjsLib) await script('pdf/pdf.min.js');
     root.pdfjsLib.GlobalWorkerOptions.workerSrc = url('pdf/pdf.worker.min.js');
-    const doc = await within(root.pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise, 60000), pages = []; let shot = null;
+    return within(root.pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise, 60000);
+  }
+  /* each page of a PDF as a picture, to be kept */
+  async function sheets(file, most) {
+    const doc = await pdfDoc(file), o = []; for (let i = 1; i <= Math.min(doc.numPages, most); i++) { const p = await doc.getPage(i), v = p.getViewport({ scale: 1 }), vv = p.getViewport({ scale: 1600 / Math.max(v.width, v.height) }), c = document.createElement('canvas'); c.width = vv.width; c.height = vv.height; await p.render({ canvasContext: c.getContext('2d'), viewport: vv }).promise; o.push(await new Promise(ok => c.toBlob(ok, 'image/jpeg', .8))); c.width = 1; }
+    return { list: o, left: Math.max(0, doc.numPages - most) };
+  }
+  async function pdf(file, onProgress, enough) {
+    const doc = await pdfDoc(file), pages = []; let shot = null;
     const n = Math.min(doc.numPages, 10);
     for (let i = 1; i <= n; i++) {
       const p = await doc.getPage(i), v = p.getViewport({ scale: 1 }), c = document.createElement('canvas'), k = 1800 / Math.max(v.width, v.height), vv = p.getViewport({ scale: k });
@@ -199,5 +207,5 @@
   }
   /* large words anywhere on the paper, also away from the lines: the number stuck on a bill */
   const big = (file, turn, max) => { const r = line_.then(async () => (await pass(await start(), prepare(await open(file), turn || 0, max || 1400, 'plain'), '11')).flat()); line_ = r.catch(() => { }); return r; };
-  root.Reader = { big, paper: async (f, t) => paper(await start(), await open(f), t || 0, g => g()), read, warm: () => start().catch(() => {}) };
+  root.Reader = { big, sheets, paper: async (f, t) => paper(await start(), await open(f), t || 0, g => g()), read, warm: () => start().catch(() => {}) };
 })(window);

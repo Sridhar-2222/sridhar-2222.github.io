@@ -49,13 +49,13 @@ const App = (() => {
      Without groups (the distributor's page) each function is a button. Tapping the lit button again makes the screen plain. */
   let GROUPS = null, grp = null; const part = k => PARTS.filter(p => p.key === k)[0];
   const groupOf = p => p && GROUPS && (GROUPS.filter(g => g.list.includes(p.key))[0] || GROUPS[GROUPS.length - 1]);
-  const members = g => [...g.list.map(part).filter(Boolean), ...PARTS.filter(p => groupOf(p) === g && !g.list.includes(p.key))];
+  const members = g => [...g.list.map(k => part(k) || GROUPS.filter(x => x.key === k)[0]).filter(Boolean), ...PARTS.filter(p => groupOf(p) === g && !g.list.includes(p.key))];
   function menu() {
     const b = (id, k, title, lit, tap) => h('button', { id, 'aria-current': String(lit), onclick: tap }, emo(k), h('span', {}, t(title)));
     const front = !!GROUPS && !!App.front && !grp && !P, at = P || grp; document.body.classList.toggle('front', front); /* the front page has its own large boxes instead */
     /* owner, 22 Dec 2026, 10:56 PM: "One option is chosen, the rest of page should get cleaned up." In a work only its name, one Back and a small Home stay on top */
     document.body.classList.toggle('work', !!at);
-    if (at) { const small = (id, k, w, f) => { const e = h('button', { type: 'button', id, 'aria-label': t(w), onclick: f }, k === 'back' ? icon('back') : emo(k)); return e; }; show($('menu'), small('goup', 'back', 'Back', back), h('span', { id: 'here' }, emo(at.key), h('b', {}, t(at.title))), small('m-home', 'home', 'Home', plain)); $('menu').className = 'wbar'; return; }
+    if (at) { const small = (id, k, w, f) => { const e = h('button', { type: 'button', id, 'aria-label': t(w), onclick: f }, k === 'back' ? icon('back') : emo(k)); return e; }; show($('menu'), small('goup', 'back', 'Back', back), h('span', { id: 'here' }, emo(at.key), h('b', {}, t(at.name || at.title))), small('m-home', 'home', 'Home', plain)); $('menu').className = 'wbar'; return; }
     const up = groupOf(P), top = grp || (P && P.from) || up, lit = top && top.hid ? GROUPS[GROUPS.length - 1] : top;
     show($('menu'), GROUPS ? [App.front && b('m-home', 'home', 'Home', front, plain), ...GROUPS.filter(g => !g.hid).map(g => b('m-' + g.key, g.key, g.title, lit === g, () => (grp === g ? plain() : group(g))))].filter(Boolean) : PARTS.map(p => b('m-' + p.key, p.key, p.title, p === P, () => (p === P && bare() ? plain() : open(p))))); $('menu').className = 'few' + ((GROUPS && App.front) || (!GROUPS && PARTS.length === 5) ? ' five' : '');
   }
@@ -67,7 +67,7 @@ const App = (() => {
   function up() {
     if (asking && ($('back') || $('cancel'))) { ($('back') || $('cancel')).click(); return; } if (drafts.length) { if (full) { full = null; tried = false; drawDrafts(); return; } park(); home(); return; } if (busyNow()) { busy++; freeShots(); home(); return; }
     const b = $('back') || $('close'); if (b && b.closest('#dock') && !$('live')) { b.click(); return; } if (!bare()) { home(); return; }
-    if (P && GROUPS && P.from !== null) group(P.from || groupOf(P)); else plain();
+    if (P && GROUPS && P.from !== null) group(P.from || groupOf(P)); else if (!P && grp && grp.up) group(GROUPS.filter(g => g.key === grp.up)[0]); else plain();
   }
   const back = () => { shutUps(); up(); base(); };
   PARTS.wake = p => { p.resume = () => { const w = p.held; if (!w) return; shots = w.shots || []; meta = w.meta; openDrafts(w.drafts); }; };
@@ -166,10 +166,10 @@ const App = (() => {
     const paint = () => {
       const every = grp && !P, l0 = (opts || []).filter(Boolean), lone = big && l0.length === 1; rows = !big && !asking && bare();
       const l = lone ? [] : l0;
-      const made = every ? members(grp).map((p, i) => h('button', { type: 'button', id: 'a-' + p.key, class: 'opt', onclick: () => open(p) }, emo(p.key), h('span', {}, t(p.title)), grp.cards && p.pics && h('i', { class: 'pics', 'aria-hidden': 'true' }, p.pics.map((e, j) => h('i', { style: `--x:${[-150, 120, -60, 170, 60, -120, 140][(i + j * 3) % 7]}px;--y:${[180, -120, 90, 200, -160, -60, 130][(i * 2 + j) % 7]}px;--r:${[90, -140, 160, -70][(i + j) % 4]}deg;animation-delay:${i * 70 + j * 60}ms` }, e))))) : l.map(chip), mid = rows && bare();
+      const made = every ? members(grp).map((p, i) => h('button', { type: 'button', id: 'a-' + p.key, class: 'opt', onclick: () => (p.list ? group(p) : open(p)) }, emo(p.key), h('span', {}, t(p.title)), grp.cards && p.line && h('small', {}, t(p.line)), grp.cards && p.pics && h('i', { class: 'pics', 'aria-hidden': 'true' }, p.pics.map((e, j) => h('i', { style: `--x:${[-150, 120, -60, 170, 60, -120, 140][(i + j * 3) % 7]}px;--y:${[180, -120, 90, 200, -160, -60, 130][(i * 2 + j) % 7]}px;--r:${[90, -140, 160, -70][(i + j) % 4]}deg;animation-delay:${i * 70 + j * 60}ms` }, e))))) : l.map(chip), mid = rows && bare();
       show(title, P && emo(P.key), P && t(P.title)); title.hidden = !mid || !P || !l.length; const fr = mid && !P && !grp && GROUPS && App.front;
       if (every && grp.note) made.push(h('p', { class: 'gnote' }, t(grp.note)));
-      show($('boxes'), fr ? App.front() : mid && made.length > 0 && [title, h('div', { class: 'boxes' + (every && grp.cards ? ' cards' : every && made.length > 6 ? ' all' : '') }, made)]); show(chips, mid ? [] : made); chips.hidden = mid || !made.length; 
+      show($('boxes'), fr ? App.front() : mid && made.length > 0 && [title, every && grp.head && h('h2', { class: 'ghead' }, t(grp.head)), h('div', { class: 'boxes' + (every && grp.cards ? ' cards' : every && made.length > 6 ? ' all' : '') }, made)]); show(chips, mid ? [] : made); chips.hidden = mid || !made.length; 
       if (lone && pair.childNodes.length === 1) pair.prepend(chip(l0[0]));
     };
     const face = () => { go.hidden = !inp.value.trim(); };

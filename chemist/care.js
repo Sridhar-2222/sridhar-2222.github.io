@@ -1,5 +1,5 @@
 /* What a patient gets from this shop, on the chemist's side (owner, 22 Dec 2026, 11:05 PM: "those benefits pertaining to patient all has to reflect here"; the full list is in functions/26-patients.md).
-   S.care: one record for a patient, made only when something is written about them: { id, at, who, phone, home, allergy: [text], reads: [{ at, date, k: 'bp'|'sugar'|'weight', v }], shots: [{ id, name, due, done }], dose: [{ name, strength, m, n, e, food: 'after'|'before'|'' }] } ; home = the same word for all of one family
+   S.care: one record for a patient, made only when something is written about them: { id, at, who, phone, home, allergy: [text], docs: [{ id, at, date, kind, name, pics: [key on this phone] }] (made with the first paper), reads: [{ at, date, k: 'bp'|'sugar'|'weight', v }], shots: [{ id, name, due, done }], dose: [{ name, strength, m, n, e, food: 'after'|'before'|'' }] } ; home = the same word for all of one family
    S.jobs: { id, no, at, date, kind, who, phone, what, qty, due, how, addr, when, rx, pic, state, log } ; kind: want (not available), ready (pack it for them), rent, home (service at home), old (old medicines taken back)
    Nothing here is medical advice: what to take and which vaccine on which day is only what the chemist writes from the prescription or the card. The allergy check compares names, no more. No message leaves the app. Stock and money do not change here. */
 (function (root) {
@@ -35,6 +35,12 @@
   /* ---- vaccination dates, from the child's or the mother's own card ---- */
   const shot = (p, name, due) => (tidy(name).length > 1 && /^20\d\d-\d\d-\d\d$/.test(due) ? put(p, x => { x.shots.push({ id: 'v' + Date.now().toString(36) + x.shots.length, name: tidy(name), due, done: '' }); }) : { ok: false }), shotDone = (p, id) => put(p, x => { x.shots.forEach(s => { if (s.id === id) s.done = today(); }); }), noShot = (p, id) => put(p, x => { x.shots = x.shots.filter(s => s.id !== id); });
   const shots = () => all().flatMap(x => x.shots.filter(s => !s.done).map(s => ({ p: x, s }))).sort((a, b) => (a.s.due < b.s.due ? -1 : 1));
+  /* ---- family papers: what it is and its date are in the record, the pictures stay on the phone that took them ---- */
+  const DOCS = { lab: 'Lab report', rx: 'Prescription', scan: 'Scan or X-ray', hosp: 'Hospital paper', ins: 'Insurance paper', bill: 'Medical bill', other: 'Other paper' };
+  function paperDay(t) { const m = /^\s*(\d{1,2})\s*[\/\-. ]\s*(\d{1,2})\s*[\/\-. ]\s*(20\d\d|19\d\d|\d\d)\s*$/.exec(t || ''); if (!m) return null; const d = (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2), x = new Date(d + 'T00:00:00Z'); return !isNaN(x) && x.toISOString().slice(0, 10) === d && d <= today() ? d : null; }
+  const papers = x => x.docs || [], doc = (p, d) => (DOCS[d.kind] && d.pics && d.pics.length && /^\d{4}-\d\d-\d\d$/.test(d.date) ? put(p, x => { (x.docs = x.docs || []).push({ id: 'd' + Date.now().toString(36) + x.docs.length, at: now(), date: d.date, kind: d.kind, name: tidy(d.name), pics: d.pics.slice() }); }) : { ok: false }), morePages = (p, id, l) => put(p, x => { papers(x).forEach(d => { if (d.id === id) d.pics.push(...l); }); }), noDoc = (p, id) => put(p, x => { x.docs = papers(x).filter(d => d.id !== id); });
+  /* this patient's and the whole family's, the newest paper first */
+  const docs = p => [of(p), ...family(p)].flatMap(x => papers(x).map(d => ({ p: x, d }))).sort((a, b) => (b.d.date + b.d.at < a.d.date + a.d.at ? -1 : 1)), keptPics = () => new Set(all().flatMap(papers).flatMap(d => d.pics));
   /* ---- how to take it ---- */
   const NUM = { '½': .5, '1/2': .5 }, num = s => (s in NUM ? NUM[s] : +s);
   function times(v) { const m = /^\s*(½|1\/2|\d(?:\.5)?)\s*[-, ]\s*(½|1\/2|\d(?:\.5)?)\s*[-, ]\s*(½|1\/2|\d(?:\.5)?)\s*$/.exec(v || ''); if (!m) return null; const l = m.slice(1).map(num); return l.some(x => x > 0) && l.every(x => x <= 4) ? l : null; }
@@ -66,6 +72,6 @@
   const seen = id => { const { kept } = Stock.change(S => { S.jobs.filter(q => q.id === id)[0].rx = true; }); return { ok: true, kept }; };
   /* the wanted medicine has come: found by itself in the stock */
   const here = x => x.kind === 'want' && x.state === 'wait' && Stock.list(x.what).filter(i => (n(i.name) === n(x.what) || n(i.name + i.strength) === n(x.what)) && Stock.units(i) > 0 && Stock.state(i.exp) !== 'expired')[0] || null;
-  root.Care = { all, of, add, family, join, leave, allergy, noAllergy, clash, hit, read, readOk, unread, shot, shotDone, noShot, shots, times, setDose, noDose, need, batch, cheaper, STEPS, list, get, over, job, step, seen, here, phoneOk, text };
+  root.Care = { all, of, add, family, join, leave, allergy, noAllergy, clash, hit, read, readOk, unread, shot, shotDone, noShot, shots, DOCS, paperDay, doc, docs, morePages, noDoc, keptPics, times, setDose, noDose, need, batch, cheaper, STEPS, list, get, over, job, step, seen, here, phoneOk, text };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Care;
 })(typeof window !== 'undefined' ? window : globalThis);
