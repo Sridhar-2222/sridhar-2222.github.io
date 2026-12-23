@@ -31,7 +31,7 @@
   App.front = () => {
     const chose = news().map(([k]) => h('button', { type: 'button', class: 'opt', id: 'news-' + k, onclick: () => { if (A[k]) { A[k].seen = today(); keep(); } WHAT[k][2](); } }, emo(k), h('span', {}, t(WHAT[k][0]))));
     /* only one small line, and only when something waits: a request, an unsaved bill, the pile, a backup, or what he chose himself */
-    const now = [App.reqNews && App.reqNews(), App.heldNews && App.heldNews(), App.pileNews && App.pileNews(), App.due && App.due(), ...chose].filter(Boolean)[0], small = (id, k, w, f) => h('button', { type: 'button', class: 'corner', id, onclick: f }, emo(k), ' ', t(w));
+    const now = [App.reqNews && App.reqNews(), App.heldNews && App.heldNews(), App.pileNews && App.pileNews(), App.licNews && App.licNews(), App.due && App.due(), ...chose].filter(Boolean)[0], small = (id, k, w, f) => h('button', { type: 'button', class: 'corner', id, onclick: f }, emo(k), ' ', t(w));
     return [h('div', { class: 'front' }, h('div', { class: 'lead' }, h('h1', {}, t('Chemist Book')), h('p', {}, t('Patient First'))),
       h('div', { class: 'sells' }, SELL.map(([k, w, line], i) => h('button', { type: 'button', class: 'sell', id: k === 'g-pat' ? 'h-pat' : 'h-' + k, style: '--i:' + i, onclick: () => App.inside(k) }, emo(k), h('span', {}, h('b', {}, t(w)), h('small', {}, t(line)))))),
       now && h('div', { class: 'news' }, now),
