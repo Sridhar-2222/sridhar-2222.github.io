@@ -39,8 +39,9 @@
     const lines = [...new Set(m.lines.map(q => q.i))].map(at => {
       const l = T.lines[at], P = m.lines.filter(q => q.i === at), R = rs.filter(r => r.i === at), left = {}; KS.forEach(k => { left[k] = r2(l[k] - had.filter(x => x.at === at).reduce((a, x) => a + x[k], 0)); });
       if (R.every(r => r.left === P.filter(q => q.j === r.j).reduce((a, q) => a + q.units, 0))) return Object.assign({ at, hsn: l.hsn, rate: l.rate }, left);
-      const net = Math.min(left.net, r2(l.net * P.reduce((a, q) => { const r = R.filter(x => x.j === q.j)[0]; return a + r.worth * q.units / r.units; }, 0) / (s.lines[at].amount || 1))); return Object.assign({ at, hsn: l.hsn, rate: l.rate, net }, root.Gst.split(net, l.rate, T.inter));
+      const net = Math.min(left.net, r2(l.net * P.reduce((a, q) => { const r = R.filter(x => x.j === q.j)[0]; return a + r.worth * q.units / r.units; }, 0) / (s.lines[at].amount || 1))); return Object.assign({ at, hsn: l.hsn, rate: l.rate, net }, root.Gst.split(net, l.rate, T.inter), { fresh: true });
     });
+    if (lines.every(l => l.fresh) && T.kind === 'regular') root.Gst.once(lines, T.inter); lines.forEach(l => { delete l.fresh; });
     return Object.assign({ kind: T.kind, pos: T.pos, inter: T.inter, gstin: T.gstin || '', lines, round: r2(m.total - lines.reduce((a, l) => a + l.net, 0)) }, root.Gst.total(lines));
   }
   function save(id, picks, o) {

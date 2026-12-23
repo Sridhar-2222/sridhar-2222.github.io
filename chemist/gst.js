@@ -84,12 +84,18 @@
   /* ---------- the sum of a bill. Prices have GST inside (MRP); it is taken out line by line after the discount ----------
      half = central part and state part, always the same; the whole paise stay with the taxable value, so taxable + tax is exactly what he pays before rounding to a rupee */
   function split(net, rate, inter) { const raw = net - net * 100 / (100 + rate), h = r2(raw / 2), tax = inter ? r2(raw) : r2(h * 2); return { taxable: r2(net - tax), c: inter ? 0 : h, s: inter ? 0 : h, i: inter ? tax : 0 }; }
+  /* the tax is worked out once for the whole paper, as accounting software does, not rounded on every line (ERP test, 23 Dec 2026: 555.00 at 5% is 26.42, not 26.44). The paise that differ stand on the biggest rate and its biggest line, so the lines still add up. What he pays does not change */
+  function once(lines, inter) {
+    const K = inter ? ['i'] : ['c', 's'], sum1 = (l, k) => l.reduce((a, x) => a + x[k], 0), G = [...new Set(lines.map(l => l.rate))].filter(r => r > 0).map(r => { const L = lines.filter(l => l.rate === r), net = sum1(L, 'net'), raw = net - net * 100 / (100 + r); return { L, raw, tax: r2(inter ? raw : raw / 2) }; }); if (!G.length) return lines;
+    const big = G.reduce((a, g) => (g.raw > a.raw ? g : a)), all = G.reduce((a, g) => a + g.raw, 0); big.tax = r2(big.tax + r2(inter ? all : all / 2) - G.reduce((a, g) => a + g.tax, 0));
+    G.forEach(g => { const l = g.L.reduce((a, x) => (x.net > a.net ? x : a)); K.forEach(k => { l[k] = r2(l[k] + g.tax - sum1(g.L, k)); }); l.taxable = r2(l.net - l.c - l.s - l.i); }); return lines;
+  }
   const add = (l, k) => r2(l.reduce((a, x) => a + x[k], 0));
   function total(lines) { const by = []; lines.forEach(l => { let x = by.filter(q => q.rate === l.rate)[0]; if (!x) by.push(x = { rate: l.rate, taxable: 0, c: 0, s: 0, i: 0 }); ['taxable', 'c', 's', 'i'].forEach(k => { x[k] = r2(x[k] + l[k]); }); }); by.sort((a, b) => a.rate - b.rate); const o = { by, taxable: add(lines, 'taxable'), c: add(lines, 'c'), s: add(lines, 's'), i: add(lines, 'i') }; o.tax = r2(o.c + o.s + o.i); return o; }
   /* list = [{ name, amount }], o = { disc (%), date, gstin, pos } */
   function sum(list, o) {
     const sh = shop(), pos = o.pos || (okGstin(o.gstin) ? tidy(o.gstin).slice(0, 2) : sh.state), inter = sh.kind === 'regular' && pos !== sh.state, gross = r2(list.reduce((a, d) => a + (+d.amount || 0), 0)), exact = r2(gross - r2(gross * (+o.disc || 0) / 100)); let rest = exact;
-    const lines = list.map((d, k) => { const net = k === list.length - 1 ? rest : r2((+d.amount || 0) * (100 - (+o.disc || 0)) / 100); rest = r2(rest - net); if (sh.kind !== 'regular') return { hsn: of(d.name, o.date).hsn, rate: 0, net, taxable: net, c: 0, s: 0, i: 0 }; const x = of(d.name, o.date), rate = x.rate == null ? 0 : x.rate; return Object.assign({ hsn: x.hsn, rate, net, ask: x.ask }, split(net, rate, inter)); });
+    const lines = list.map((d, k) => { const net = k === list.length - 1 ? rest : r2((+d.amount || 0) * (100 - (+o.disc || 0)) / 100); rest = r2(rest - net); if (sh.kind !== 'regular') return { hsn: of(d.name, o.date).hsn, rate: 0, net, taxable: net, c: 0, s: 0, i: 0 }; const x = of(d.name, o.date), rate = x.rate == null ? 0 : x.rate; return Object.assign({ hsn: x.hsn, rate, net, ask: x.ask }, split(net, rate, inter)); }); if (sh.kind === 'regular') once(lines, inter);
     return Object.assign({ kind: sh.kind, pos, inter, lines }, total(lines));
   }
   /* rule 46(e): from this value an unregistered buyer's name, address and state must be on the bill */
@@ -166,6 +172,6 @@
       ['8-goods-sent-back.csv', [['Distributor', 'Return no', 'For bill', 'Date', 'Medicine', 'Value', 'Still missing', ...R]].concat(o.gone.map(x => [x.who, x.no, x.bill, D(x.date), x.name, x.total, x.hold, x.rate, x.taxable, x.c, x.s, x.i]))]].map(([name, rows]) => ({ name, text: csv(rows) }));
   }
 
-  root.Gst = { inWords, grid, seller, buy, buyTax, hold, setBuy, months, month, files, STATES, RATES, BIG, unsure, half, stateOf, okGstin, findGstin, tidy, shop, setShop, okPre, fy, number, classify, of, setTax, okHsn, split, total, sum, need, buyer, tax, title, checkOf };
+  root.Gst = { once, inWords, grid, seller, buy, buyTax, hold, setBuy, months, month, files, STATES, RATES, BIG, unsure, half, stateOf, okGstin, findGstin, tidy, shop, setShop, okPre, fy, number, classify, of, setTax, okHsn, split, total, sum, need, buyer, tax, title, checkOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Gst;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -162,7 +162,7 @@ const App = (() => {
   /* always there: + for photo or file, the words, the mic; while checking a list, what he types joins the list */
   function dock(options, main) {
     if (options) extra = [options, main]; const [opts, big] = extra;
-    const inp = h('input', { id: 'say', type: 'text', inputmode: asking && asking.num ? 'decimal' : null, placeholder: t(asking ? asking.hint : P && P.ask ? P.ask : 'Type medicine'), autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'go', 'aria-label': t(asking ? asking.hint : 'Type medicine') });
+    const inp = h('input', { id: 'say', type: 'text', inputmode: asking && asking.num ? 'decimal' : null, placeholder: t(asking ? asking.hint : P && P.ask ? P.ask : !P && !grp && App.question ? 'Medicine name, or ask how' : 'Type medicine'), autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'go', 'aria-label': t(asking ? asking.hint : 'Type medicine') });
     const mic = h('button', { type: 'button', id: 'mic', 'aria-label': t('Speak'), onclick: e => speak(e.currentTarget) }, icon('mic')), go = h('button', { id: 'go', class: 'go', 'aria-label': t('Send') }, icon('send')), chips = h('div', { id: 'opts' }), title = h('p', { id: 'name' });
     let rows = false; /* plain middle: the function's options stand in the middle as emoji boxes; otherwise they are small buttons in the bottom box */
     const chip = o => h('button', { type: 'button', id: o[2] || null, class: 'opt' + (o[2] === 'held' ? ' held' : ''), onclick: o[1] }, pic(o[2], o[0]) || (rows && emo('')), h('span', {}, t(o[0])));
@@ -187,6 +187,7 @@ const App = (() => {
       e.preventDefault(); if (Voice.on) { Voice.drop(); mic.classList.remove('on'); } const said = inp.value.trim(); if (!said) { inp.focus(); return; }
       if (asking) { asking.answer(asking.num ? Say.nums(said).trim() : said); return; }
       if (App.said && App.said(said)) { typed = ''; inp.value = ''; face(); return; } /* the owner's pencil, notes.js */
+      if (App.question && App.question(said)) { typed = ''; inp.value = ''; return; } /* a question about the app, part-help.js */
       if (tapped(said)) return;
       if (!P) begin();
       const mine = P, land = fly(); try { await meds(); } finally { land(); } if (P !== mine) return; if (P.words) { typed = ''; const en = Say.en(said), who = Stock.norm(said), known = ['sales', 'orders', 'buys', 'refills'].some(k => Stock.book(k).some(x => Stock.norm(x.who).includes(who))); P.words(Say.hit && !known ? en : Say.nums(said)); return; } if (P.typed) { typed = ''; const x = Stock.fromText(said)[0], w = Say.en(said); P.typed(Stock.list(w).length || !x ? w : x.name, said); return; } const d = P.fromText(said); if (!d.length) { toast('Type the medicine name'); return; }
@@ -205,7 +206,7 @@ const App = (() => {
   /* the mic needs the internet on most phones; typing, stock, bills and saving do not. One small line, only while that is so (owner, 23 Dec 2026, 10:47 AM) */
   let deaf = false; const net = v => { deaf = v; const e = $('nonet'); if (e) e.hidden = !(deaf || navigator.onLine === false); }; addEventListener('offline', () => net(deaf)); addEventListener('online', () => net(false));
   function speak(btn) {
-    const inp = $('say'); if (Voice.on) { Voice.stop(); return; }
+    try { speechSynthesis.cancel(); } catch (e) { } const inp = $('say'); if (Voice.on) { Voice.stop(); return; }
     let done = inp.value ? inp.value.trim() + ' ' : '';
     const noVoice = () => { inp.focus(); toast('Voice does not work here. Tap the mic on your keyboard and speak', null, 9000); };
     const off = why => { btn.classList.remove('on'); btn.setAttribute('aria-label', t('Speak')); typed = inp.value.trim(); if (why === 'net') { net(true); inp.focus(); return; } net(false); if (why === 'no') noVoice(); else if (!typed && why !== 'hidden') toast('Nothing heard. Speak again'); else if (typed && inp.isConnected) { inp.dispatchEvent(new Event('input')); $('go').hidden = false; const c = $('opts'); c.hidden = false; show(c, h('button', { class: 'opt', id: 'use', onclick: () => inp.form.requestSubmit() }, t('Use these words')), h('button', { class: 'opt', onclick: () => { inp.value = typed = ''; dock(); } }, t('Say again'))); } };
@@ -415,5 +416,5 @@ const App = (() => {
   const where = () => { const g = grp || groupOf(P); return [g && g.title, P && P.title].filter(Boolean); };
   /* a list on its last check waits again while one more medicine is added to it */
   const hold = () => { if (drafts.length && !editId) { P.held = { drafts, shots: [], meta }; drafts = []; full = null; tried = false; freeShots(); } };
-  return { plain, hold, photos, where, fresh, opener: {}, emo, pic, takePhoto, pick, words: (w, l) => { DICT[l || 'te'] = Object.assign(DICT[l || 'te'] || {}, w); }, dict: DICT, pk, groups: g => { GROUPS = g; g.forEach(x => { EMO[x.key] = x.emo; }); }, groupOf: k => { if (!GROUPS) return GROUPS; const g = groupOf(part(k)); return g && (g.hid && !g.cards ? GROUPS[GROUPS.length - 1] : g).key; }, inside: k => { const g = GROUPS.filter(x => x.key === k)[0]; g ? group(g) : open(part(k)); }, has: k => !!part(k), go, plus: () => { const b = $('plus'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, see, undoSave, meds, read: x => { const was = aloud; aloud = true; speakOut(x); aloud = was; } };
+  return { plain, hold, photos, where, fresh, opener: {}, emo, pic, takePhoto, pick, words: (w, l) => { DICT[l || 'te'] = Object.assign(DICT[l || 'te'] || {}, w); }, dict: DICT, pk, groups: g => { GROUPS = g; g.forEach(x => { EMO[x.key] = x.emo; }); }, groupOf: k => { if (!GROUPS) return GROUPS; const g = groupOf(part(k)); return g && (g.hid && !g.cards ? GROUPS[GROUPS.length - 1] : g).key; }, inside: k => { const g = GROUPS.filter(x => x.key === k)[0]; g ? group(g) : open(part(k)); }, has: k => !!part(k), go, plus: () => { const b = $('plus'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, see, undoSave, meds, voice: x => { words = x; return 'speechSynthesis' in window ? voice() : null; }, read: x => { const was = aloud; aloud = true; speakOut(x); aloud = was; } };
 })();

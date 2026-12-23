@@ -56,8 +56,10 @@
     o.forEach(e => { if (Math.abs(e.lines.reduce((a, l) => a + l.dr - l.cr, 0)) > 0.004) e.bad.push('Debit and credit differ'); });
     return o.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   }
+  /* ERPNext with India Compliance takes 6 numbers or more. 300490 is only for the test book: penicillins and antibiotics have other codes, so an accountant must settle this before real books (23 Dec 2026) */
+  const HSN = '300490';
   /* accounts that must be there first; safe to repeat */
-  const setup = () => [['account', { name: BANK, parent: 'Bank Accounts', root_type: 'Asset', account_type: 'Bank' }], ['mode', { name: 'UPI' }], ...['SOLD', 'BOUGHT'].map(k => Gst.RATES.map(q => ['item', { code: code(k, q), name: (k === 'SOLD' ? 'Medicines sold' : 'Medicines bought') + ', GST ' + q + '%', stock: false, gst: q, hsn: '3004' }])).flat()];
+  const setup = () => [['account', { name: BANK, parent: 'Bank Accounts', root_type: 'Asset', account_type: 'Bank' }], ['mode', { name: 'UPI' }], ...['SOLD', 'BOUGHT'].map(k => Gst.RATES.map(q => ['item', { code: code(k, q), name: (k === 'SOLD' ? 'Medicines sold' : 'Medicines bought') + ', GST ' + q + '%', stock: false, gst: q, hsn: HSN }])).flat()];
   const box = () => (Stock.book('erp')[0] || { sent: {} });
   function status() {
     const now = entries(), sent = box().sent, open = r => sent[r] && !sent[r].back;

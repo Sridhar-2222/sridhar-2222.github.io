@@ -1468,5 +1468,21 @@ App.words({
   "Clear this list": "یہ فہرست ہٹائیں",
   "Cleared": "ہٹا دیا",
   "Kept in To print": "پرنٹ والی فہرست میں رکھا",
-  "No network, type here": "نیٹ ورک نہیں ہے، یہاں ٹائپ کریں"
+  "No network, type here": "نیٹ ورک نہیں ہے، یہاں ٹائپ کریں",
+  "Help": "مدد",
+  "Ask: how to make a bill?": "پوچھیں: بل کیسے بناؤں؟",
+  "Ask how to do any work": "کوئی بھی کام کیسے کریں، پوچھیں",
+  "Hear again": "پھر سنیں",
+  "Open and show me": "کھول کر دکھاؤ",
+  "Now tap": "اب دبائیں",
+  "Type or speak here": "یہاں لکھیں یا بولیں",
+  "Tap + here": "یہاں + دبائیں",
+  "Tap the mic here": "یہاں مائیک دبائیں",
+  "Tap the speaker here": "یہاں اسپیکر دبائیں",
+  "Tap your language here": "یہاں اپنی زبان دبائیں",
+  "For dose and treatment, ask the pharmacist or doctor": "خوراک اور علاج کے لیے فارماسسٹ یا ڈاکٹر سے پوچھیں",
+  "I have no ready answer for this. Is it one of these?": "اس کا تیار جواب نہیں ہے۔ کیا یہ ان میں سے ایک ہے؟",
+  "I have no ready answer for this": "اس کا تیار جواب نہیں ہے",
+  "This phone has no voice for this language. To hear it: phone Settings, Text to speech, Google, add the voice": "اس فون میں اس زبان کی آواز نہیں ہے۔ سننے کے لیے: فون کی Settings، Text to speech، Google، آواز شامل کریں",
+  "Medicine name, or ask how": "دوا کا نام، یا پوچھیں کیسے"
 }, 'ur');

@@ -40,6 +40,6 @@
       h('section', { class: 'vbox', id: 'v-stock' }, h('h2', {}, t('Stock and expenses')), /* owner, 23 Dec 2026, 9:23 AM: the present box, with expenses and random bills in it */ h('div', { class: 'tiles t3' }, [['g-buy', 'Bought'], ['g-sold', 'Sold'], ['g-shop', 'In shop'], ['exp', 'Expiry'], ['xpn', 'Expenses'], ['rand', 'Random bills']].map(tile))),
       h('section', { class: 'vbox', id: 'v-med' }, h('div', { class: 'tiles t1' }, [['bank', 'Medicine information'], ['reg', 'Sell and bill your special category drugs']].map(tile))),
       h('section', { class: 'vbox', id: 'v-acc' }, h('h2', {}, t('Use your mobile like a computer')), h('p', {}, t('All data in your mobile, any part, any time')), h('div', { class: 'tiles t2' }, [['g-acc', 'Accounts', phonePic], ['prn', 'Print bills with your phone']].map(tile))),
-      h('div', { class: 'corners' }, App.mine && App.mine(), App.door && !Keep.own && App.door(), small('h-g-all', 'g-all', 'All', () => App.inside('g-all'))))];
+      h('div', { class: 'corners' }, small('h-help', 'help', 'Help', () => App.go('help')), App.mine && App.mine(), App.door && !Keep.own && App.door(), small('h-g-all', 'g-all', 'All', () => App.inside('g-all'))))];
   };
 }

@@ -297,3 +297,6 @@ main:empty+#boxes:has(.front){justify-content:flex-start;padding-block:4px 10px}
 #toast.up{position:fixed;z-index:5;top:calc(9px + env(safe-area-inset-top));left:70px;right:70px;width:fit-content;max-width:520px;margin:0 auto;gap:2px;min-height:52px;padding:4px 4px 4px 14px;border-radius:22px;font-size:14px;line-height:1.25}#toast.up span{min-width:0;overflow-wrap:anywhere}#toast.up:not(:has(button)){padding-right:14px}#toast.up button{flex:none;padding:4px 10px}
 .waitbar{display:flex;flex-wrap:wrap;gap:8px}.wpill{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--peach);background:rgba(255,178,135,.1);color:var(--ink);font-weight:600;font-size:15px}
 #nonet{margin:0 0 6px;text-align:center;font-size:14px;font-weight:600;color:var(--peach)}#nonet[hidden]{display:none}
+/* voice help */
+.card.answer{display:block}.answer p{margin:0;overflow-wrap:anywhere;font-size:20px;line-height:1.55}.answer b{color:var(--mint);font-weight:700}
+@keyframes point{0%,100%{box-shadow:0 0 0 3px var(--peach)}50%{box-shadow:0 0 0 9px rgba(255,178,135,.35)}}.point{position:relative;z-index:2;animation:point 1s ease-in-out infinite!important}@media(prefers-reduced-motion:reduce){.point{animation:none!important;box-shadow:0 0 0 4px var(--peach)}}
