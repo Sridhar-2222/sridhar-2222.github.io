@@ -193,7 +193,7 @@ const App = (() => {
       if (every && grp.flow && mid) { const f = made.splice(0, grp.flow.length); made.unshift(h('div', { class: 'flow' }, f.map((b, i) => { b.prepend(h('i', { class: 'num', 'data-raw': '' }, String(i + 1))); return h('div', { class: 'st' }, b, i < f.length - 1 && h('i', { class: 'arr', 'aria-hidden': 'true' })); }))); }
       /* the one box to do now moves softly; the others stand still */
       const now = mid && (every ? grp.now && 'a-' + grp.now() : P && (l.some(o => o[2] === 'held') ? 'held' : 'newb')); if (now) (every && grp.flow ? made[0].querySelectorAll('.opt') : made).forEach(b => { if (b.id === now) b.classList.add('now'); });
-      if (every && grp.note) made.push(h('p', { class: 'gnote' }, t(grp.note)));
+      if (every && grp.note) made.push(h('p', { class: 'gnote' }, t(grp.note))); const foot = !every && mid && P && P.note && P.note(); if (foot && l.length) made.push(h('p', { class: 'gnote', id: 'pnote' }, foot));
       show($('boxes'), fr ? App.front() : mid && made.length > 0 && [title, P && P.top && l.length > 0 && h('h2', { class: 'ghead' }, t(P.top)), every && grp.head && h('h2', { class: 'ghead' }, t(grp.head)), h('div', { class: 'boxes' + (every && grp.cards ? ' cards' : every && grp.box ? ' long' : every && made.length > 6 ? ' all' : '') }, made, every && grp.box && h('p', { class: 'ltop' }, t(grp.box)))]); show(chips, mid ? [] : made); chips.hidden = mid || !made.length; 
       if (lone && pair.childNodes.length === 1) pair.prepend(chip(l0[0]));
     };
@@ -442,7 +442,7 @@ const App = (() => {
   /* go to another function; with a list already filled if there is one */
   function go(key, list, head, pics) { open(PARTS.filter(p => p.key === key)[0]); if (list) { meta = head ? Object.assign({ ask: {} }, P.blankHead, head) : null; if (pics) { freeShots(); shots = pics; } openDrafts(P.held ? P.held.drafts.concat(list) : list); } }
   /* the names of the page he is on, in English: the button on top and the function */
-  /* the one thing to do next blinks slowly, on every page inside: the empty box he must fill, else the main button, else the line to add a medicine, else the box for typing and speaking
+  /* the one thing to do next has a thin, still edge, on every page inside: the empty box he must fill, else the main button, else the line to add a medicine, else the box for typing and speaking
      (owner, 23 Dec 2026, 2:00 PM: "nothing changes on the screen, it is not blinking, there is no flow") */
   function cue() {
     const at = e => e && e.getClientRects().length > 0, first = (r, s) => [...(r ? r.querySelectorAll(s) : [])].filter(at)[0], m = $('main'), say = $('say'), pill = say && say.closest('.pill'), work = document.body.classList.contains('work');

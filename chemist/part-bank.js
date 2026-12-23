@@ -29,7 +29,7 @@
   }
   function draw(m) {
     const k = mark(m), dl = (a, b, raw) => b && h('div', {}, h('dt', {}, t(a)), h('dd', raw ? { 'data-raw': '' } : {}, b)), have = Stock.list(m.name).reduce((a, x) => a + x.qty, 0), last = Purchase.list(m.name).filter(b => b.who && b.lines.some(l => Stock.norm(l.name) === Stock.norm(m.name)))[0], g = Gst.of(m.name, Sale.today());
-    const o = Stock.others(m.id), rx = ['H', 'H1', 'X'].includes(k), jump = id => () => document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const o = Stock.others(m.id), rx = ['H', 'H1', 'X'].includes(k), jump = id => () => document.getElementById(id).scrollIntoView({ block: 'start' });
     screen([back && back.top && h('p', { class: 'q', id: 'q' }, t(back.top)), h('section', { class: 'card plain rec', id: 'bankone' }, h('h2', { 'data-raw': '' }, m.name), m.banned && h('p', {}, chips(m)), h('dl', {}, dl('Company', m.company || t('Company not known'), true), dl('Medicine inside', m.salt, true), dl('Strength', m.strength, true), dl('Type', [m.form, m.rel].filter(Boolean).join(' · '), true), dl('Schedule', (k && k !== '?' ? k + ' · ' : '') + t(says(k))), dl('In stock', String(have)), last && dl('Last bought from', last.who, true), dl('GST', (g.rate == null ? '?' : g.rate + '%') + ' · HSN ' + g.hsn + (g.ask ? ' · ' + t(g.ask === 'rate' ? 'GST rate to check' : 'Same GST, HSN to check') : '')))),
       m.banned || m.doubt ? h('div', { class: 'say warn' }, t(m.banned ? 'On the banned list' : 'This medicine is being checked, so no substitutes')) : [
         title('Uses and advice', 'uses'), !window.GUIDE && guide ? h('div', { class: 'say' }, t('Opening')) : advice(m),

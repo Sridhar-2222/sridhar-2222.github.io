@@ -12,7 +12,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;font:16px/1.4
 body>*{width:100%;max-width:720px;margin-inline:auto}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-button:active{transform:scale(.98)}
+button:active{opacity:.75}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 main:focus{outline:0}
 [hidden]{display:none!important}
@@ -92,7 +92,7 @@ main{flex:1;padding:12px 16px 20px;display:flex;flex-direction:column;gap:12px}
 .shots{display:flex;gap:10px;overflow-x:auto}.shots button{padding:0;flex:none;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
 .shots img{display:block;height:130px;width:100px;object-fit:cover}.shots button.big{flex:1 0 100%}.shots .big img{width:100%;height:auto;max-width:none}
 .wait{display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px 0;font-size:19px;font-weight:600}.wait img{max-width:70%;max-height:40vh;border-radius:24px;border:1px solid var(--line)}.wait small{color:var(--soft);font-weight:400;font-size:16px;margin-top:-8px}
-.bar{width:80%;height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}.bar i{display:block;height:100%;width:4%;border-radius:9px;background:linear-gradient(90deg,var(--teal),var(--mint));transition:width .3s}
+.bar{width:80%;height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}.bar i{display:block;height:100%;width:4%;border-radius:9px;background:linear-gradient(90deg,var(--teal),var(--mint))}
 
 /* the bottom box: options, the main button and the ask line in one glass sheet */
 #low{position:sticky;bottom:0;z-index:3;padding:14px 12px calc(12px + var(--safe));background:linear-gradient(180deg,transparent,var(--bg-c) 45%);display:flex;flex-direction:column;gap:10px}
@@ -113,7 +113,7 @@ main{flex:1;padding:12px 16px 20px;display:flex;flex-direction:column;gap:12px}
 .pill:focus-within{border-color:var(--mint);box-shadow:0 0 0 3px rgba(114,240,172,.18)}
 .pill input{flex:1;border:0;background:none;outline:0;min-height:48px;font-size:17px}
 .pill button{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
-.pill #plus svg{transition:transform .2s}.pill #plus.on{color:var(--mint)}#plus.on svg{transform:rotate(45deg)}
+.pill #plus.on{color:var(--mint)}#plus.on svg{transform:rotate(45deg)}
 .pill .go{background:linear-gradient(135deg,var(--mint),#3FDDA4);color:var(--dark)}.pill .on:not(#plus){background:var(--peach);color:var(--dark)}
 #live{width:100%;flex:1;min-height:0;max-height:calc(100dvh - 330px);object-fit:contain;border-radius:24px;border:1px solid var(--line);background:#04140F}.note{margin:0;font-size:18px;color:var(--soft)}
 #toast{align-self:center;display:flex;align-items:center;gap:12px;max-width:100%;min-height:50px;padding:6px 8px 6px 20px;border-radius:99px;background:var(--ink);color:var(--dark);font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.5)}
@@ -132,7 +132,8 @@ main{flex:1;padding:12px 16px 20px;display:flex;flex-direction:column;gap:12px}
 @media(min-width:900px){main:has(.two){max-width:1320px;padding-top:4px}.two .paper{font-size:14px}.two .paper h2{padding-top:12px;font-size:19px}.two .paper h2+p{padding-bottom:9px}.two .paper td{padding-block:6px}.two .paper th{padding-block:6px}.two .paper table{margin:4px 0}.two .paper dl{padding-top:6px}body:has(.two) #low{max-width:374px;margin-inline-start:calc((100% - min(1320px,100%))/2 + 4px)}body:has(main .two) #dock #opts:not(.rows){flex-wrap:wrap;overflow:visible;margin:0;padding:4px 4px 0;-webkit-mask:none;mask:none}.two{display:grid;grid-template-columns:350px minmax(0,1fr);gap:24px;align-items:start}.two>div{display:flex;flex-direction:column;gap:12px}.two .item[aria-current=true]{border-color:var(--mint);background:linear-gradient(135deg,rgba(16,185,129,.42),rgba(20,184,166,.32))}}
 /* small phone with the keyboard open: only the question, its box and Next stay */
 @media(max-height:520px){.typing #dock .pill,.typing #opts,.typing #name,.typing #toast,.typing #top,.typing #side{display:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
+/* nothing slides, flies or grows (owner, 23 Dec 2026, 4:41 PM: "move too much", 5:53 PM: "Still moves too much"). What still moves: one sentence of the front page at a time (.sell small), and the small pictures while the app works (#fly, .pics) */
+*:not(#fly),*::before,*::after{transition:none!important;scroll-behavior:auto!important}
 @media print{html,body{background:#fff}#top,#low,#side{display:none!important}main{padding:0}.paper{border-radius:0;box-shadow:none}.two{display:block}.two>div:first-child{display:none}}
 
 /* customer return, cancel bill */
@@ -202,7 +203,7 @@ main:empty+#boxes:has(.front){justify-content:flex-start;padding-block:4px 10px}
 .news{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.news .opt{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 15px;border-color:rgba(255,157,138,.55)}.news .e{font-size:20px}
 .corner{align-self:flex-end;margin:0;min-height:36px;padding:4px 8px;font-size:13px;color:var(--soft)}button.corner{text-decoration:underline;text-underline-offset:3px;min-height:44px}.gnote{grid-column:1/-1;margin:4px 0 0;text-align:center;font-size:15px;color:var(--soft)}
 @media(min-width:760px){div.front{max-width:900px;width:100%;margin:0 auto}}
-/* pictures that fly over the page during a search */
+/* pictures that fly over the page during a search. Kept on the owner's word (23 Dec 2026, 5:54 PM: "all smile files during operations has to be kept. Don't remove them") */
 #fly{position:fixed;inset:0;max-width:none;overflow:hidden;pointer-events:none;z-index:20;transition:opacity .25s}#fly.end{opacity:0}
 #fly i{position:absolute;inset-inline-start:0;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;font-style:normal;font-size:27px;background:#12443a;border:1.5px solid var(--mint);box-shadow:0 0 18px rgba(114,240,172,.35);will-change:transform;transform:translateX(-70px);animation:fly 1.15s linear infinite}
 @keyframes fly{to{transform:translate(calc(100vw + 20px),var(--up)) rotate(24deg)}}[dir=rtl] #fly i{animation-name:flyr;transform:translateX(70px)}@keyframes flyr{to{transform:translate(calc(-100vw - 20px),var(--up)) rotate(-24deg)}}
@@ -238,7 +239,7 @@ main:empty+#boxes:has(.front){justify-content:flex-start;padding-block:4px 10px}
 .work #side{position:fixed;z-index:4;top:calc(10px + env(safe-area-inset-top));inset-inline-end:68px;padding:0;width:auto}.work #side>:not(#pen){display:none!important}.work:has(#pen:not([hidden])) #here{margin-inline-end:52px}@media(min-width:900px){.work #side{inset-inline-end:calc((100vw - 900px)/2 + 68px)}}
 .work #boxes #name,.work #dock #back,.work #dock #close{display:none}.work #opts:not(:has(.opt:not(#back,#close))){display:none}
 .front #ear{display:grid!important;width:40px;height:40px}
-/* the seven picture cards of Patients: small pictures fly in from everywhere and settle */
+/* the seven picture cards of Patients: small pictures fly in from everywhere and settle (kept on the owner's word, 23 Dec 2026, 5:54 PM) */
 #boxes:has(.cards){overflow:clip}.boxes.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.boxes.cards .opt{min-height:112px;gap:4px;padding:8px 6px}.boxes.cards #a-fam,.boxes.cards #a-g-med{grid-column:1/-1}.boxes.cards #a-g-med{min-height:150px;font-size:20px;border-color:rgba(114,240,172,.6);background:linear-gradient(120deg,rgba(114,240,172,.3),rgba(59,130,246,.18))}.boxes.cards #a-g-med .pics{font-size:25px;gap:14px}.boxes.cards>.opt>.e{font-size:38px;line-height:1.2}
 .pics{display:flex;gap:8px;font-style:normal;font-size:19px;line-height:1.3}.pics i{font-style:normal;animation:settle 1.3s cubic-bezier(.2,.8,.3,1) both}@keyframes settle{from{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.7)}55%{transform:translate(calc(var(--x)*.4),calc(var(--y)*-.25)) rotate(calc(var(--r)*-.4)) scale(1.5)}to{transform:none}}@media(prefers-reduced-motion:reduce){.pics i{animation:none}}
 @media(min-width:760px){.boxes.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -260,23 +261,17 @@ main:empty+#boxes:has(.front){justify-content:flex-start;padding-block:4px 10px}
 .arr{position:absolute;z-index:1;width:22px;height:20px;pointer-events:none}.st:nth-child(odd)>.arr{inset-inline-end:-24px;top:calc(50% - 10px);transform:rotate(-90deg)}.st:nth-child(even)>.arr{inset-inline-start:-24px;bottom:-23px;transform:rotate(45deg)}[dir=rtl] .st:nth-child(odd)>.arr{transform:rotate(90deg)}[dir=rtl] .st:nth-child(even)>.arr{transform:rotate(-45deg)}.arr::before{content:"";position:absolute;left:9.5px;top:1px;width:3px;height:15px;border-radius:2px;background:var(--mint)}.arr::after{content:"";position:absolute;left:6px;top:7px;width:7px;height:7px;border:solid var(--mint);border-width:0 3px 3px 0;transform:rotate(45deg)}@media(min-width:760px){.flow{max-width:680px;width:100%;margin:0 auto}}
 /* one long box: accounts, GST and ERP together, what it is stands below */
 .boxes.long{grid-template-columns:1fr;gap:8px;padding:12px;border-radius:28px;border:1px solid rgba(114,240,172,.6);background:linear-gradient(120deg,rgba(114,240,172,.22),rgba(59,130,246,.16));box-shadow:var(--shine),0 8px 22px rgba(0,0,0,.18)}.boxes.long .opt{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:2px 14px;min-height:78px;padding:10px 18px;font-size:20px;text-align:start}.boxes.long .e{font-size:34px}.boxes.long small{flex:1;text-align:end;font-size:14.5px;font-weight:400;color:var(--soft)}.ltop{margin:8px 4px 2px;text-align:center;font-size:18px;line-height:1.35;font-weight:600;color:var(--mint);text-wrap:balance}
-/* the important boxes ask for attention one after the other, softly, every fifteen seconds (owner, 23 Dec 2026, 7:43 AM). Still where the phone asks for less movement */
-/* the front page: five small boxes and empty space. Only a thin edge blinks softly, on one box at a time, from the first to the fifth, then a rest (owner, 23 Dec 2026, 4:41 PM: "the home page screens move too much. Only those important selling points has to blink ... as empty as possible. Use small letters") */
+/* the front page: five small boxes and empty space (owner, 23 Dec 2026, 4:41 PM: "Only those important selling points has to blink ... as empty as possible. Use small letters"). Nothing changes its place or size.
+   The sentence of one box gets softly brighter and back in 3 seconds, 3 seconds of rest, then the next box; after one round it is still until the page is opened again (5:53 PM) */
 .sells{display:flex;flex-direction:column;gap:9px}.sell{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:62px;padding:8px 15px;border-radius:20px;border:1px solid var(--line2);background:rgba(255,255,255,.045);text-align:start}.sell .e{flex:none;width:30px;text-align:center;font-size:23px;line-height:1.2}.sell>span:last-child{flex:1;min-width:0}.sell b{display:block;font-size:16px;line-height:1.3;font-weight:650}.sell small{display:block;margin-top:1px;font-size:13px;line-height:1.35;color:var(--soft)}
-.sell::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:1.5px solid var(--mint);opacity:0;pointer-events:none;animation:sell 15s ease-in-out infinite;animation-delay:calc(var(--i)*2.4s + .6s)}@keyframes sell{0%,16%,100%{opacity:0}8%{opacity:.9}}
+.sell small{animation:glow 3s ease-in-out 1;animation-delay:calc(var(--i)*6s + 1.5s)}@keyframes glow{50%{color:#fff}}@media(prefers-reduced-motion:reduce){.sell small{animation:none}}
 div.front{gap:14px}.lead{border:0;background:none;box-shadow:none;padding:2px 12px 4px}.lead h1{font-size:14px}.lead p{font-size:19px;line-height:1.3}.news{display:flex;justify-content:center}.news .opt{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border-radius:99px;font-size:13.5px;border:1px solid color-mix(in srgb,var(--peach) 55%,transparent);background:none}.news .opt .e{font-size:16px}.corners .corner{font-size:13px}.front #dock{opacity:.96}
 :lang(te) .sell b{line-height:1.42}:lang(te) .sell small{line-height:1.45}:lang(ur) .sell b,:lang(ur) .sell small{line-height:1.6}
 @media(min-width:760px){div.front{display:flex;max-width:620px}.sell{min-height:72px}}
 @media(max-height:690px) and (max-width:500px){div.front{gap:9px}.sells{gap:7px}.sell{min-height:56px;padding-block:6px}}
-/* inside: the one thing to do next (shell.js, cue) and the next step's box (.now) blink slowly; a new page comes in from the side, so that he sees that something changed */
-.opt.now,.cue{animation:cue 2.4s ease-in-out infinite!important}.cue{position:relative;z-index:1}
-@keyframes cue{0%,100%{box-shadow:0 0 0 0 var(--mint)}50%{box-shadow:0 0 0 2.5px var(--mint),0 0 12px 2px color-mix(in srgb,var(--mint) 35%,transparent)}}
-.main.cue{--ring:#fff}@keyframes cuemain{0%,100%{box-shadow:0 0 0 0 #EFFFF6}50%{box-shadow:0 0 0 2.5px #EFFFF6,0 0 12px 2px color-mix(in srgb,var(--mint) 35%,transparent)}}.main.cue{animation-name:cuemain!important}
-.paper .cue,.paper .add .cue{animation-name:cuepaper!important}@keyframes cuepaper{0%,100%{box-shadow:0 0 0 0 #2F9E74;background:#fff}50%{box-shadow:0 0 0 2.5px #0B8A5F;background:#DDF6E9}}
-#qsheet thead+.blank td,#qsheet .row+.blank td{animation:line 2.4s ease-in-out infinite}@keyframes line{0%,100%{background:none}50%{background:#DDF6E9}}@media(prefers-reduced-motion:reduce){#qsheet .blank td{animation:none!important}#qsheet thead+.blank td,#qsheet .row+.blank td{background:#DDF3E7}}
-@keyframes come{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}.work #main>*,.work #boxes>*{animation:come .25s ease-out}[dir=rtl] .work #main>*,[dir=rtl] .work #boxes>*{animation-name:comer}@keyframes comer{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}.work #main,.work #boxes{overflow-x:clip;overflow-clip-margin:20px}
-/* a phone with animations off or the battery saver on: nothing moves, the same boxes keep a still, bright edge */
-@media(prefers-reduced-motion:reduce){.sell::after,.work #main>*,.work #boxes>*{animation:none!important}.opt.now,.cue,.main.cue{animation:none!important;box-shadow:0 0 0 3px var(--mint),0 0 14px color-mix(in srgb,var(--mint) 45%,transparent)}.main.cue{box-shadow:0 0 0 3px #EFFFF6}.paper .cue{animation:none!important;box-shadow:0 0 0 3px #0B8A5F}}
+/* inside: the one thing to do next (shell.js, cue) and the next step's box (.now) have a thin, still edge. Nothing blinks */
+.opt.now,.cue{box-shadow:0 0 0 1.5px var(--mint)}.cue{position:relative;z-index:1}.main.cue{box-shadow:0 0 0 1.5px #EFFFF6}.paper .cue,.paper .add .cue{box-shadow:0 0 0 1.5px #0B8A5F}
+.work #main,.work #boxes{overflow-x:clip;overflow-clip-margin:20px}
 /* buying is blue all through, so that the distributor's bill never looks like the customer's bill (owner, 23 Dec 2026, 2:00 PM) */
 .buying{--mint:#7CC7F5;--line:rgba(148,205,245,.34)}.buying .main,.buying .pill .go{background:linear-gradient(135deg,#8FD3FA,#5AAEEA)}.buying #top{background:linear-gradient(180deg,#12395A calc(100% - 8px),transparent)}.buying .num{color:#062338}
 /* Telugu letters stand taller and hang lower than English ones: more room in headings and boxes */
@@ -316,7 +311,7 @@ div.front{gap:14px}.lead{border:0;background:none;box-shadow:none;padding:2px 12
 #nonet{margin:0 0 6px;text-align:center;font-size:14px;font-weight:600;color:var(--peach)}#nonet[hidden]{display:none}
 /* voice help */
 .card.answer{display:block}.answer p{margin:0;overflow-wrap:anywhere;font-size:20px;line-height:1.55}.answer b{color:var(--mint);font-weight:700}
-@keyframes point{0%,100%{box-shadow:0 0 0 3px var(--peach)}50%{box-shadow:0 0 0 9px rgba(255,178,135,.35)}}.point{position:relative;z-index:2;animation:point 1s ease-in-out infinite!important}@media(prefers-reduced-motion:reduce){.point{animation:none!important;box-shadow:0 0 0 4px var(--peach)}}
+.point{position:relative;z-index:2;box-shadow:0 0 0 4px var(--peach)!important}
 /* one short answer about the shop's numbers, part-nums.js */
 .nums .nh{font-size:16px;font-weight:600;line-height:1.4;color:var(--soft)}.nums .nh small{display:block;font-size:14px;font-weight:500}.nums .nb{margin:6px 0 2px;font-size:34px;font-weight:700;line-height:1.25;color:var(--mint)}.nums .nn{margin:8px 0 2px}.nums dl{display:block;margin:10px 0 0}.nums .nr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1)}.nums dt{flex:1 1 auto;min-width:0;width:auto;overflow-wrap:anywhere;font-size:17px}.nums dt small{display:block;font-size:14px;color:var(--soft)}.nums dd{flex:0 0 auto;width:auto;max-width:62%;overflow-wrap:anywhere;margin:0;text-align:end;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}.nums .more{font-size:15px;color:var(--soft)}
 #here.tight{gap:4px}#here.tight .e{display:none}#here.tight .tag{margin:0}

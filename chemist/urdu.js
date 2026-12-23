@@ -1646,5 +1646,6 @@ App.words({
   "Yes, it is the same": "ہاں، یہی ہے",
   "It is banned": "یہ ممنوع ہے",
   "May be banned. Check first": "ممنوع ہو سکتی ہے۔ پہلے دیکھیں",
-  "See": "دیکھیں"
+  "See": "دیکھیں",
+  "App version": "ایپ ورژن"
 }, 'ur');
