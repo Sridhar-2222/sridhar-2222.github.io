@@ -24,6 +24,7 @@
     inp.pack.focus({ preventScroll: true }); typed = s => { const q = String(s).match(/\d+/g) || []; if (q[0]) inp.pack.value = q[0]; if (q[1] && p) inp.loose.value = q[1]; }; $('countcard').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
   }
   let typed = null;
+  App.countItem = id => run([id]);
   function end(ok, off) { if (!ok && !off) { page(); return; } screen([h('div', { class: 'say' }, h('p', {}, t('Right') + ': ' + ok), h('p', {}, t('To check') + ': ' + off)), off > 0 && h('div', { class: 'say' }, t('Stock is not changed. Look again at the shelf, then decide'))], [['Back', page, 'back']], off > 0 && ['See what to check', () => App.go('rand'), 'seecheck']); }
 
   const me = { key: 'bst', title: 'Closing stock', color: 'mint', ask: 'Type medicine', options: () => { queueMicrotask(() => { if (!$('main').childElementCount && document.body.classList.contains('work') && App.where()[1] === 'Closing stock') page(); }); return []; }, words: s => { if ($('countcard')) { typed(Say.digits(s)); return; } page(Say.indic(s) ? Say.en(s) : s); } };

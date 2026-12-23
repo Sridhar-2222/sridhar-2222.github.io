@@ -51,7 +51,12 @@ const App = (() => {
   const groupOf = p => p && GROUPS && (GROUPS.filter(g => g.list.includes(p.key))[0] || GROUPS[GROUPS.length - 1]);
   const members = g => [...g.list.filter(k => !(g.off || []).includes(k)).map(k => part(k) || GROUPS.filter(x => x.key === k)[0]).filter(Boolean), ...PARTS.filter(p => groupOf(p) === g && !g.list.includes(p.key))];
   /* a long name on top is never more than two lines: its letters get a little smaller */
-  function fitTitle() { const b = document.querySelector('#here b'); if (!b) return; for (const s of [20, 17.5, 15.5, 14]) { b.style.fontSize = s + 'px'; if (b.getBoundingClientRect().height <= s * (L === 'te' ? 1.36 : 1.2) * 2 + 2) break; } }
+  function fitTitle() {
+    const b = document.querySelector('#here b'); if (!b) return; const box = b.parentNode, two = L === 'te' ? 2.72 : 2.4; b.style.overflowWrap = 'normal';
+    /* a title breaks only between words; when its letters would get small, the picture beside it gives its place */
+    for (const [tight, sizes] of [[false, [20, 17.5, 15.5]], [true, [20, 17.5, 15.5, 14, 13, 12]]]) { box.classList.toggle('tight', tight); for (const s of sizes) { b.style.fontSize = s + 'px'; if (b.scrollWidth <= b.clientWidth + 1 && b.getBoundingClientRect().height <= s * two + 2) return; } }
+    b.style.overflowWrap = '';
+  }
   function menu() {
     const b = (id, k, title, lit, tap) => h('button', { id, 'aria-current': String(lit), onclick: tap }, emo(k), h('span', {}, t(title)));
     const front = !!GROUPS && !!App.front && !grp && !P, at = P || grp; document.body.classList.toggle('front', front); /* the front page has its own large boxes instead */

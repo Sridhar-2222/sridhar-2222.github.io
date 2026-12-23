@@ -121,7 +121,7 @@
   App.pileDone = (k, id) => { Pile.done(k, id); const r = Pile.now && Pile.report().check.filter(x => x.k !== k)[0]; return r ? [t('Next to check') + ': ' + r.no, () => { go('many'); one(r.k, 'check'); }, 'pnext'] : ['Report', () => go('many'), 'preport']; };
   /* the reminder on the front page */
   App.pileNews = () => { const D = Pile.now; if (!D) return null; const r = Pile.report(), n = r.check.length + r.twice.length + (r.unsure ? 0 : r.miss.length), w = r.wait.length ? t('Reading the bills') : r.unsure ? t('Check the numbers') : n ? t('Bills to check') : r.ok.length ? t('Bills ready') : ''; return w && h('button', { type: 'button', class: 'opt', id: 'news-pile', onclick: () => go('many') }, App.emo('many'), h('span', {}, w)); };
-  const opens = async () => { await Pile.load(); if (!$('main').childElementCount) { Pile.now ? report() : start(); } if (Pile.next()) run(); };
+  const opens = async () => { await Pile.load(); if (App.where().slice(-1)[0] === 'Bills received, PDF' && !$('main').childElementCount) { /* he may have gone to another page while it was loading */ Pile.now ? report() : start(); } if (Pile.next()) run(); };
   App.part({
     key: 'many', title: 'Bills received, PDF', name: 'Bills received', also: 'Many bills', color: 'sky', ask: 'Number on the bill', take, files: true, opens, options: () => [Pile.now && ['Report', report, 'preport'], ['New pile', fresh, 'pnew']].filter(Boolean),
     words(s) { const v = Pile.now && /^\d+$/.test(s.trim()) && Pile.judge().filter(r => r.no === +s)[0]; if (v) one(v.k); else App.reply('Not found', [['Report', report, 'preport']]); }

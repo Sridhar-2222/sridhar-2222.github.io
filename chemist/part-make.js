@@ -22,6 +22,7 @@
     return () => { Stock.undo(); Stock.undo(); cart(); };
   }
 
+  App.sampleBuys = () => { const back = sample(); return () => { Stock.undo(); Stock.undo(); }; };
   /* ---- the suggestions while he types ---- */
   const en = s => String(Say.indic(s) ? Say.en(s) : s).trim();
   function bought(q) {

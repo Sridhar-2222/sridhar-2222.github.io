@@ -57,6 +57,12 @@
     const m = money(price); if (!(m > 0)) return { ok: false };
     const { kept } = Stock.change(S => { const x = S.items.filter(i => i.id === item)[0]; if (x) x.cost = m; (S.sales || []).forEach(s => s.lines.forEach(l => l.from.forEach(f => { if (f.item === item && f.cost == null) f.cost = m / (Stock.per({ pack: f.pack }) || 1); }))); }); return { ok: true, kept };
   }
+  /* a salary is an expense with a mark of its own, so it is counted once */
+  const isPay = p => p.kind === 'expense' && (p.ref === 'salary' || /salar|\bwages?\b|జీతం|जीत|वेतन|तनख|تنخواہ/i.test(p.what)), paidTo = p => (p.ref === 'salary' ? p.what.replace(/^Salary: /, '') : p.what);
+  function salary(who, amount, by) { who = String(who || '').trim(); return /[^\s\d]{2}/.test(who) ? pay('expense', 'Salary: ' + who, amount, by, 'salary') : { ok: false }; }
+  const staff = () => [...new Map(pays().filter(p => p.ref === 'salary' && !p.off).reverse().map(p => [Stock.norm(paidTo(p)), paidTo(p)])).values()];
+  /* what is really left: sales less returns, less what the sold medicines cost, less expenses, less salaries */
+  function real(a, b) { const s = sums(a, b), sal = add(s.list.expense.filter(isPay), p => p.amount); return { net: s.net, back: s.back, sales: s.sales, nSales: s.nSales, cost: s.cost, salary: sal, expense: r2(s.expense - sal), left: s.profit, gone: s.gone, quick: s.quick, pays: s.list.expense.filter(isPay), other: s.list.expense.filter(p => !isPay(p)) }; }
   const sign = d => { const s = sums(d); return [s.sales, s.nSales, s.cashIn, s.cashOut, s.upiNet].concat(s.back ? [s.back] : []).join('|'); };
   const last = d => closes().filter(c => c.date < d).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
   /* cash that should be in the drawer */
@@ -68,6 +74,6 @@
   const closed = d => { const c = closes().filter(x => x.date === d)[0]; return c ? Object.assign({ changed: c.sign !== sign(d) }, c) : null; };
   /* the days of a month that have anything in them, newest first */
   function days(month) { const o = new Set(); [...sales(), ...pays(), ...backs(), ...credits(), ...closes()].forEach(x => { if (x.date.startsWith(month)) o.add(x.date); }); buys().forEach(b => { const d = local(b.at); if (d.startsWith(month)) o.add(d); }); return [...o].sort().reverse(); }
-  root.Acc = { term, toPay, setTerm, setPayBy, credits, paidOn, fix, get: id => pays().filter(p => p.id === id)[0], money, sums, pay, due, owed, setCost, last, should, close, closed, days, local, cost };
+  root.Acc = { isPay, paidTo, salary, staff, real, term, toPay, setTerm, setPayBy, credits, paidOn, fix, get: id => pays().filter(p => p.id === id)[0], money, sums, pay, due, owed, setCost, last, should, close, closed, days, local, cost };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Acc;
 })(typeof window !== 'undefined' ? window : globalThis);

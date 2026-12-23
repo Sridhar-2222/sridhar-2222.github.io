@@ -1,13 +1,14 @@
 /* Function 9: Accounts */
 {
   const { h, t, rs, day, screen, reply, home, ask, undoSave, toast, saleLine } = App;
+  App.spentOn = p => (p.ref === 'salary' ? t('Salary') + ': ' + Acc.paidTo(p) : p.what);
   const today = () => Sale.today(), month = () => today().slice(0, 7), M = v => (Acc.money(v) === null || !(Acc.money(v) > 0) ? '' : v), any = v => Acc.money(v) !== null;
   const opts = () => [['Today', () => one(today()), 'today'], ['This month', months, 'month'], ['Payments to make', topay, 'topay'], ['Dues', dues, 'dues'], ['Add expense', () => expense(), 'expense'], ['Close the day', close, 'closeday'], App.books && ['Books', App.books, 'books']].filter(Boolean);
   const row = (id, name, small, n, go) => h(go ? 'button' : 'div', { class: 'item', id: id && 'a-' + id, onclick: go }, h('span', {}, h('b', {}, t(name)), small && h('small', {}, small)), h('span', { class: 'n' }, n));
-  const payRow = back => p => row('', p.what || t('Money'), [day(p.date), t(p.by === 'upi' ? 'UPI' : 'Cash'), p.off ? t('Cancelled') : p.was && t('Changed')].filter(Boolean).join(' · '), rs(p.amount), () => entry(p.id, back));
+  const payRow = back => p => row('', App.spentOn(p) || t('Money'), [day(p.date), t(p.by === 'upi' ? 'UPI' : 'Cash'), p.off ? t('Cancelled') : p.was && t('Changed')].filter(Boolean).join(' · '), rs(p.amount), () => entry(p.id, back));
   /* one expense or payment; it can be corrected, and the old value stays with it */
   function entry(id, back) {
-    const p = Acc.get(id), name = p.what || t('Money'), out = r => { if (!r.ok) { toast(r.why || 'Fill this first'); return; } if (r.same) { entry(id, back); return; } const x = Acc.get(id); done(x.off ? name + ': ' + t('Cancelled') : x.what + ': ' + rs(x.amount) + ' ' + t('saved'), r); };
+    const p = Acc.get(id), name = App.spentOn(p) || t('Money'), out = r => { if (!r.ok) { toast(r.why || 'Fill this first'); return; } if (r.same) { entry(id, back); return; } const x = Acc.get(id); done(x.off ? name + ': ' + t('Cancelled') : x.what + ': ' + rs(x.amount) + ' ' + t('saved'), r); };
     const again = () => entry(id, back);
     screen([h('p', { class: 'q', id: 'q' }, name), row('', p.off ? 'Cancelled' : p.by === 'upi' ? 'UPI' : 'Cash', day(p.date), rs(p.amount)), (p.was || []).slice().reverse().map(w => row('', t('Before') + ': ' + (w.what || t('Money')), [day(w.at.slice(0, 10)), t(w.by === 'upi' ? 'UPI' : 'Cash'), t(w.why)].join(' · '), rs(w.amount)))], [['Back', back, 'back'],
       !p.off && ['Change', () => ask(name, [App.WHY1, p.kind === 'expense' && { k: 'what', q: 'What was the money spent on?', hint: 'Tea, rent, electricity', ok: x => /[^\s\d]{2}/.test(x) }, { k: 'amount', q: 'How much?', hint: '₹', num: true, ok: M }, BY].filter(Boolean), { what: p.what, amount: p.amount }, v => out(Acc.fix(id, v)), again), 'changepay'],
@@ -18,7 +19,7 @@
   const buyRow = b => row('', b.who || t('Distributor'), [b.no, day(b.date), b.lines.length + ' ' + t('medicines')].filter(Boolean).join(' · '), rs(b.total));
   const byName = l => { const o = []; l.forEach(p => { const k = Stock.norm(p.what), x = o.filter(q => q.k === k)[0]; if (x) { x.sum += p.amount; x.l.push(p); } else o.push({ k, what: p.what, sum: p.amount, l: [p] }); }); return o.sort((a, b) => b.sum - a.sum); };
   /* the same expense added up; a tap shows each one */
-  function groups(l, back) { screen([h('div', { class: 'count' }, h('span', {}, t('Expenses') + ' · ' + l.length), h('b', {}, rs(l.reduce((a, x) => a + x.amount, 0)))), l.length ? byName(l).map(g => row('', g.what, g.l.length > 1 ? String(g.l.length) : '', rs(g.sum), () => records('Expenses', g.l, payRow(() => groups(l, back)), () => groups(l, back)))) : h('div', { class: 'say' }, t('Nothing here'))], [['Back', back, 'back']]); }
+  function groups(l, back) { screen([h('div', { class: 'count' }, h('span', {}, t('Expenses') + ' · ' + l.length), h('b', {}, rs(l.reduce((a, x) => a + x.amount, 0)))), l.length ? byName(l).map(g => row('', App.spentOn(g.l[0]), g.l.length > 1 ? String(g.l.length) : '', rs(g.sum), () => records('Expenses', g.l, payRow(() => groups(l, back)), () => groups(l, back)))) : h('div', { class: 'say' }, t('Nothing here'))], [['Back', back, 'back']]); }
   function records(name, l, draw, back) { screen([h('div', { class: 'count' }, h('span', {}, t(name) + ' · ' + l.length), h('b', {}, rs(l.reduce((a, x) => a + (x.total == null ? x.amount : x.total), 0)))), l.length ? l.map(draw) : h('div', { class: 'say' }, t('Nothing here'))], [['Back', back, 'back']]); }
   /* the five totals; each opens the records it was added from */
   function totals(s, back) {
@@ -72,7 +73,7 @@
       [['Back', topay, 'back'], d.who && ['Days he gives' + '', () => ask(d.who, [{ k: 'days', q: 'In how many days must this distributor be paid?', hint: '21', num: true, ok: v => /^\d{1,3}$/.test(v), picks: () => [7, 15, 21, 30, 45].map(k => [String(k), k + ' ' + t('days'), null, 'd' + k]) }], { days: n === null ? '' : n }, v => { Acc.setTerm(d.who, v.days); back(); }, back), 'termdays'],
         ['Another date', () => ask([d.who, d.no].filter(Boolean).join(' · '), [{ k: 'date', q: 'Pay this bill by which day?', hint: 'DD/MM/YYYY', ok: v => !!Orders.readDay(v), bad: 'Write the day like 25/01/2027' }], {}, v => { Acc.setPayBy(ref, Orders.readDay(v.date)); back(); }, back), 'paydate']], ['I paid', () => settle('out', d, back), 'ipaid']);
   }
-  App.topay = topay; App.expense = expense; App.settle = settle;
+  App.costs = prices; App.payGroups = groups; App.topay = topay; App.expense = expense; App.settle = settle;
   function settle(kind, d, from) {
     ask(d.who || d.no, [{ k: 'amount', q: kind === 'in' ? 'How much did you receive?' : 'How much did you pay?', hint: '₹', num: true, ok: v => M(v) && Acc.money(v) <= d.left, bad: 'This is more than what is due' }, BY], { amount: d.left }, v => { const r = Acc.pay(kind, d.who, v.amount, v.by, d.ref); if (r.ok) done(d.who + ': ' + rs(Acc.money(v.amount)) + ' ' + t('saved'), r); }, from || dues);
   }

@@ -35,10 +35,20 @@
     const x = get(id); if (!x || x.off || KEYS.some(k => !okText(v[k]))) return { ok: false }; const ch = KEYS.filter(k => String(v[k]).trim() !== x[k]); if (!ch.length) return { ok: true, same: true, ids: [id] };
     const { kept } = Stock.change(S => { const y = S.reg.filter(r => r.id === id)[0], at = new Date().toISOString(); ch.forEach(k => { y.was.push({ at, k, v: y[k] }); y[k] = String(v[k]).trim(); }); }); return { ok: true, kept, ids: [id] };
   }
+  /* H, H1 and X medicines that came in a purchase bill and that the app still has in stock: bought, not billed. The newest purchase holds what is left. A reminder only: nothing is sold here
+     (owner, 23 Dec 2026, 4:37 PM: "chemist tend to buy the stock and forget ... That stock is not billed") */
+  const watch = name => kind(name) || (showH(name) ? 'H' : ''), gap = d => Math.round((Date.parse(root.Sale.today()) - Date.parse(d)) / 864e5);
+  function notBilled() {
+    const left = {}, out = []; Stock.list().forEach(x => { left[x.id] = Stock.units(x); });
+    Stock.book('buys').slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.at < b.at ? 1 : -1)).forEach(b => b.lines.forEach((l, i) => {
+      const k = watch(l.name) || (unknown(l.name) ? '?' : ''); /* '?' = the medicine list does not say: he decides, nothing is hidden */ if (!k || !(left[l.item] > 0)) return; const per = Stock.per(l) || 1, came = (+l.qty + (+l.free || 0)) * per, u = Math.min(left[l.item], came); left[l.item] -= u;
+      if (u > 0) out.push({ id: b.id + '-' + i, kind: k, name: l.name, strength: l.strength, batch: l.batch, exp: l.exp, item: l.item, units: u, per, came, who: b.who, no: b.no, date: b.date, days: Math.max(0, gap(b.date)) });
+    })); const R = { X: 0, H1: 1, H: 2, '?': 3 }; return out.sort((a, b) => R[a.kind] - R[b.kind] || b.days - a.days);
+  }
   const get = id => Stock.book('reg').filter(r => r.id === id)[0];
   const list = q => { const w = n(q || ''); return Stock.book('reg').filter(r => !w || n([r.name, r.patient, r.doctor, r.kind].join(' ')).includes(w)).sort((a, b) => b.no - a.no || (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)); };
   /* doctors already written, newest first */
   const doctors = () => { const o = []; list().forEach(r => { if (!r.off && !o.some(d => n(d.doctor) === n(r.doctor))) o.push({ doctor: r.doctor, docAt: r.docAt }); }); return o.slice(0, 4); };
-  root.Reg = { showH, KEYS, KINDS, kind, unknown, need, gate, write, setKind, missing, add, correct, get, list, doctors, okText };
+  root.Reg = { watch, notBilled, showH, KEYS, KINDS, kind, unknown, need, gate, write, setKind, missing, add, correct, get, list, doctors, okText };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Reg;
 })(typeof window !== 'undefined' ? window : globalThis);

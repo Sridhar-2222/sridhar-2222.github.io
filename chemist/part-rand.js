@@ -64,7 +64,7 @@
   /* ---- Expenses: this month's, and one line to add ---- */
   function spent() {
     const T = Sale.today(), l = Stock.book('pays').filter(p => p.kind === 'expense' && p.date.slice(0, 7) === T.slice(0, 7) && !p.off).sort((a, b) => (a.at < b.at ? 1 : -1)); const add = () => App.expense(null, after);
-    screen([h('div', { class: 'count' }, h('span', {}, t('This month') + ' · ' + l.length), h('b', {}, rs(l.reduce((a, p) => a + p.amount, 0)))), l.length ? l.map(p => h('button', { class: 'item', 'data-id': p.id, onclick: () => App.onePay(p.id, spent) }, h('span', {}, h('b', {}, tag('expense'), raw(p.what)), h('small', {}, [day(p.date), t(p.by === 'upi' ? 'UPI' : 'Cash')].join(' · '))), h('span', { class: 'n small' }, rs(p.amount)))) : h('div', { class: 'say' }, t('Type or say it: tea 40'))], [['Back', leave(X), 'back']], ['Add expense', add, 'addx']);
+    screen([h('div', { class: 'count' }, h('span', {}, t('This month') + ' · ' + l.length), h('b', {}, rs(l.reduce((a, p) => a + p.amount, 0)))), l.length ? l.map(p => h('button', { class: 'item', 'data-id': p.id, onclick: () => App.onePay(p.id, spent) }, h('span', {}, h('b', {}, tag('expense'), raw(App.spentOn(p))), h('small', {}, [day(p.date), t(p.by === 'upi' ? 'UPI' : 'Cash')].join(' · '))), h('span', { class: 'n small' }, rs(p.amount)))) : h('div', { class: 'say' }, t('Type or say it: tea 40'))], [['Back', leave(X), 'back']], ['Add expense', add, 'addx']);
   }
   const after = (w, r) => { spent(); toast(w, () => { Stock.undo(); spent(); }); };
   const X = { key: 'xpn', title: 'Expenses', color: 'peach', ask: 'Tea 40', options: bare('Expenses'), words: s => { const o = Rand.split(Say.digits(s)); App.expense({ what: /[^\s\d]{2}/.test(o.text) ? o.text : '', amount: o.amount || '' }, after); } };
