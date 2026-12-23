@@ -123,7 +123,7 @@
   App.pileNews = () => { const D = Pile.now; if (!D) return null; const r = Pile.report(), n = r.check.length + r.twice.length + (r.unsure ? 0 : r.miss.length), w = r.wait.length ? t('Reading the bills') : r.unsure ? t('Check the numbers') : n ? t('Bills to check') : r.ok.length ? t('Bills ready') : ''; return w && h('button', { type: 'button', class: 'opt', id: 'news-pile', onclick: () => go('many') }, App.emo('many'), h('span', {}, w)); };
   const opens = async () => { await Pile.load(); if (!$('main').childElementCount) { Pile.now ? report() : start(); } if (Pile.next()) run(); };
   App.part({
-    key: 'many', title: 'Bills received, PDF', also: 'Many bills', color: 'sky', ask: 'Number on the bill', take, files: true, opens, options: () => [Pile.now && ['Report', report, 'preport'], ['New pile', fresh, 'pnew']].filter(Boolean),
+    key: 'many', title: 'Bills received, PDF', name: 'Bills received', also: 'Many bills', color: 'sky', ask: 'Number on the bill', take, files: true, opens, options: () => [Pile.now && ['Report', report, 'preport'], ['New pile', fresh, 'pnew']].filter(Boolean),
     words(s) { const v = Pile.now && /^\d+$/.test(s.trim()) && Pile.judge().filter(r => r.no === +s)[0]; if (v) one(v.k); else App.reply('Not found', [['Report', report, 'preport']]); }
   }, {
     'Many bills': 'చాలా బిల్లులు', 'Bills received, PDF': 'వచ్చిన బిల్లులు, PDF', 'How many bills?': 'ఎన్ని బిల్లులు?', 'From 1 to 100': '1 నుంచి 100 వరకు', 'Number on the bill': 'బిల్లు మీద నంబర్', 'Keeping the photos': 'ఫోటోలు దాస్తోంది', 'Reading the bills': 'బిల్లులు చదువుతోంది', 'Minutes left': 'ఇంకా నిమిషాలు', 'Keep the app open. You can do other work in it.': 'యాప్ తెరిచే ఉంచండి. అందులో వేరే పని చేసుకోవచ్చు.',

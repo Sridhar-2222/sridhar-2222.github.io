@@ -50,12 +50,14 @@ const App = (() => {
   let GROUPS = null, grp = null; const part = k => PARTS.filter(p => p.key === k)[0];
   const groupOf = p => p && GROUPS && (GROUPS.filter(g => g.list.includes(p.key))[0] || GROUPS[GROUPS.length - 1]);
   const members = g => [...g.list.filter(k => !(g.off || []).includes(k)).map(k => part(k) || GROUPS.filter(x => x.key === k)[0]).filter(Boolean), ...PARTS.filter(p => groupOf(p) === g && !g.list.includes(p.key))];
+  /* a long name on top is never more than two lines: its letters get a little smaller */
+  function fitTitle() { const b = document.querySelector('#here b'); if (!b) return; for (const s of [20, 17.5, 15.5, 14]) { b.style.fontSize = s + 'px'; if (b.getBoundingClientRect().height <= s * 1.2 * 2 + 2) break; } }
   function menu() {
     const b = (id, k, title, lit, tap) => h('button', { id, 'aria-current': String(lit), onclick: tap }, emo(k), h('span', {}, t(title)));
     const front = !!GROUPS && !!App.front && !grp && !P, at = P || grp; document.body.classList.toggle('front', front); /* the front page has its own large boxes instead */
     /* owner, 22 Dec 2026, 10:56 PM: "One option is chosen, the rest of page should get cleaned up." In a work only its name, one Back and a small Home stay on top */
     document.body.classList.toggle('work', !!at);
-    if (at) { const small = (id, k, w, f) => { const e = h('button', { type: 'button', id, 'aria-label': t(w), onclick: f }, k === 'back' ? icon('back') : emo(k)); return e; }; show($('menu'), small('goup', 'back', 'Back', back), h('span', { id: 'here' }, TAG[at.key] ? h('i', { class: 'tag t' + TAG[at.key], id: 'tag', 'data-raw': '' }, TAG[at.key]) : null, emo(at.key), h('b', {}, t(at.name || at.title))), small('m-home', 'home', 'Home', plain)); $('menu').className = 'wbar'; return; }
+    if (at) { const small = (id, k, w, f) => { const e = h('button', { type: 'button', id, 'aria-label': t(w), onclick: f }, k === 'back' ? icon('back') : emo(k)); return e; }; show($('menu'), small('goup', 'back', 'Back', back), h('span', { id: 'here' }, TAG[at.key] ? h('i', { class: 'tag t' + TAG[at.key], id: 'tag', 'data-raw': '' }, TAG[at.key]) : null, emo(at.key), h('b', {}, t(at.name || at.title))), small('m-home', 'home', 'Home', plain)); $('menu').className = 'wbar'; fitTitle(); return; }
     const up = groupOf(P), top = grp || (P && P.from) || up, lit = top && top.hid ? GROUPS[GROUPS.length - 1] : top;
     show($('menu'), GROUPS ? [App.front && b('m-home', 'home', 'Home', front, plain), ...GROUPS.filter(g => !g.hid).map(g => b('m-' + g.key, g.key, g.title, lit === g, () => (grp === g ? plain() : group(g))))].filter(Boolean) : PARTS.map(p => b('m-' + p.key, p.key, p.title, p === P, () => (p === P && bare() ? plain() : open(p))))); $('menu').className = 'few' + ((GROUPS && App.front) || (!GROUPS && PARTS.length === 5) ? ' five' : '');
   }
@@ -101,14 +103,23 @@ const App = (() => {
   const held = () => P.held && [t('Unsaved list') + ' (' + P.held.drafts.length + ')', () => { const w = P.held; shots = w.shots || []; meta = w.meta; openDrafts(w.drafts); }, 'held'];
   const pick = a => { $('up').accept = a; $('up').click(); };
   /* what the + opens. A page that takes only photos (P.take) has no file choice */
-  const ways = () => P && P.accept ? [['Choose the file', () => pick(P.accept)]] : [['Take photo', takePhoto], ['Upload photo', () => pick('image/*')], !(P && P.take && !P.files) && ['Upload file', () => pick('application/pdf,image/*')]].filter(Boolean);
+  const ways = () => P && P.accept ? [['Choose the file', () => pick(P.accept)]] : [['Take photo', takePhoto], ['Upload photo', () => pick('image/*')], !(P && P.take && !P.files) && ['Upload file', () => pick('application/pdf,image/*')], P && P.apart && ['Type it', () => $('say').focus()]].filter(Boolean);
+  /* a page of bills: a new bill never mixes with the items of an earlier bill that wait unsaved. then = what he wanted to do, same = the case that it is the same bill */
+  function apart(then, same) {
+    const w = P && P.apart && !drafts.length && !asking && P.held; if (!w) return false; const m = w.meta || {}, n = w.drafts.filter(x => x.name).length || w.drafts.length, open = held()[1];
+    clear(); show($('main'), h('p', { class: 'q', id: 'q' }, t('An earlier bill is not saved yet')), h('div', { class: 'item', id: 'earlier' }, h('span', {}, h('b', { 'data-raw': '' }, m.who || w.drafts[0].name || ''), h('small', {}, [m.no, n + ' ' + t(n === 1 ? 'medicine' : 'medicines')].filter(Boolean).join(' · ')))));
+    dock([['Back', home, 'back'], ['Remove it', () => { const p = P; P.held = null; keep(); home(); then(); toast('Removed', () => { if (p !== P || drafts.length || p.held) return; p.held = w; keep(); home(); }, 9000); }, 'dropheld'], same && ['It is the same bill', same, 'sameheld']], yes('openheld', 'Open and save it', open)); scrollTo(0, 0); return true;
+  }
+  const openPlus = () => { const b = $('plus'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }, newBill = () => { if (!apart(openPlus)) openPlus(); };
   /* a half-checked list waits when he goes Back or taps the menu; nothing typed is lost */
   function park() { busy++; camStop(); Voice.drop(); if (drafts.length && !editId) P.held = { drafts, shots, meta }; else freeShots(); full = null; if (asking) { asking = null; typed = ''; } drafts = []; meta = null; shots = []; editId = null; tried = false; }
   /* the plain screen: nothing in the middle, the function's options below */
-  function home() { clear(); show($('main')); dock(P ? (P.options ? P.options() : [held(), P.first && P.first(), see(), P.last && P.last()]) : []); scrollTo(0, 0); }
+  function home() { clear(); show($('main')); dock(P ? (P.options ? P.options() : [P.apart && ['New bill', newBill, 'newb'], held(), P.first && P.first(), see(), P.last && P.last()]) : []); scrollTo(0, 0); }
   function clear() { camStop(); full = null; if (asking) { asking = null; typed = ''; } try { speechSynthesis.cancel(); } catch (e) { } if (drafts.length || editId) { drafts = []; editId = null; freeShots(); } meta = null; tried = false; $('toast').hidden = true; if (P) keep(); }
   /* a reply in the middle, with the next choices below */
-  function reply(text, next, asked) { clear(); show($('main'), asked && h('div', { class: 'me' }, asked), h('div', { class: 'say', id: 'reply' }, [].concat(text).map(x => (x && x.nodeType ? x : h('p', {}, t(x)))))); dock(next || [see()]); scrollTo(0, 0); speakOut($('reply').textContent); }
+  function reply(text, next, asked) { const nx = next && next.some(o => o && o[2] === 'undo') && leads(); clear(); show($('main'), asked && h('div', { class: 'me' }, asked), h('div', { class: 'say', id: 'reply' }, [].concat(text).map(x => (x && x.nodeType ? x : h('p', {}, t(x)))))); dock(next || [see()], nx && yes('nextstep', t('Next step') + ': ' + t(nx.title), () => open(nx))); scrollTo(0, 0); speakOut($('reply').textContent); }
+  /* the step that comes after this one, where the group's page is a row of steps (menu.js, leads) */
+  function leads() { const g = groupOf(P), k = g && g.leads && g.leads(P.key); return k ? part(k) : null; }
   function listView(q, asked) {
     clear(); const items = P.items(q || ''), unit = P.unit || ['medicine', 'medicines'];
     if (!items.length) { reply(q ? 'Not found' : 'Nothing here yet', [], asked); return; }
@@ -171,8 +182,10 @@ const App = (() => {
       const l = lone ? [] : l0;
       const made = every ? members(grp).map((p, i) => h('button', { type: 'button', id: 'a-' + p.key, class: 'opt', onclick: () => (p.list ? group(p) : open(p)) }, emo(p.key), h('span', {}, t((grp.names || {})[p.key] || p.title)), (grp.cards || grp.box) && p.line && h('small', {}, t(p.line)), grp.cards && p.pics && h('i', { class: 'pics', 'aria-hidden': 'true' }, p.pics.map((e, j) => h('i', { style: `--x:${[-150, 120, -60, 170, 60, -120, 140][(i + j * 3) % 7]}px;--y:${[180, -120, 90, 200, -160, -60, 130][(i * 2 + j) % 7]}px;--r:${[90, -140, 160, -70][(i + j) % 4]}deg;animation-delay:${i * 70 + j * 60}ms` }, e))))) : l.map(chip), mid = rows && bare();
       show(title, P && emo(P.key), P && t(P.title)); title.hidden = !mid || !P || !l.length; const fr = mid && !P && !grp && GROUPS && App.front;
-      /* the steps of one work, joined by arrows; what is not a step stands below them */
-      if (every && grp.flow && mid) { const f = made.splice(0, grp.flow.length); made.unshift(h('div', { class: 'flow' }, f.flatMap((b, i) => [i > 0 && h('i', { class: 'arr', 'aria-hidden': 'true' }), b]))); }
+      /* the steps of one work: numbered boxes, two in a row, each with an arrow to the next (owner, 23 Dec 2026, 1:04 PM); what is not a step stands below them */
+      if (every && grp.flow && mid) { const f = made.splice(0, grp.flow.length); made.unshift(h('div', { class: 'flow' }, f.map((b, i) => { b.prepend(h('i', { class: 'num', 'data-raw': '' }, String(i + 1))); return h('div', { class: 'st' }, b, i < f.length - 1 && h('i', { class: 'arr', 'aria-hidden': 'true' })); }))); }
+      /* the one box to do now moves softly; the others stand still */
+      const now = mid && (every ? grp.now && 'a-' + grp.now() : P && (l.some(o => o[2] === 'held') ? 'held' : 'newb')); if (now) (every && grp.flow ? made[0].querySelectorAll('.opt') : made).forEach(b => { if (b.id === now) b.classList.add('now'); });
       if (every && grp.note) made.push(h('p', { class: 'gnote' }, t(grp.note)));
       show($('boxes'), fr ? App.front() : mid && made.length > 0 && [title, P && P.top && l.length > 0 && h('h2', { class: 'ghead' }, t(P.top)), every && grp.head && h('h2', { class: 'ghead' }, t(grp.head)), h('div', { class: 'boxes' + (every && grp.cards ? ' cards' : every && grp.box ? ' long' : every && made.length > 6 ? ' all' : '') }, made, every && grp.box && h('p', { class: 'ltop' }, t(grp.box)))]); show(chips, mid ? [] : made); chips.hidden = mid || !made.length; 
       if (lone && pair.childNodes.length === 1) pair.prepend(chip(l0[0]));
@@ -194,10 +207,11 @@ const App = (() => {
       typed = ''; inp.value = ''; face(); inp.blur();
       if (drafts.length && !editId) { openDrafts(drafts.filter(x => x.name || x.exp).concat(d), '', true); return; }
       if (P.answer && !P.held && P.answer(d, Say.en(said))) return;
+      if (apart(() => openDrafts(d), () => { meta = P.held.meta; openDrafts(P.held.drafts.concat(d)); })) return;
       freeShots(); editId = null; drafts = []; if (P.held) meta = P.held.meta; openDrafts(P.held ? P.held.drafts.concat(d) : d);
     };
     const add = h('button', { type: 'button', id: 'plus', 'aria-label': t('Photo or file'), 'aria-expanded': 'false', 'aria-haspopup': 'menu', onclick: () => ups(add.getAttribute('aria-expanded') !== 'true') }, icon('plus'));
-    const menuUp = h('div', { id: 'ups', hidden: true }), ups = on => { add.setAttribute('aria-expanded', String(on)); add.classList.toggle('on', on); menuUp.hidden = !on; if (on) show(menuUp, ways().map(o => h('button', { type: 'button', onclick: () => { ups(false); if (!P) begin(); o[1](); } }, emo(o[0]), h('span', {}, t(o[0]))))); };
+    const menuUp = h('div', { id: 'ups', hidden: true }), ups = on => { add.setAttribute('aria-expanded', String(on)); add.classList.toggle('on', on); menuUp.hidden = !on; if (on) show(menuUp, ways().map(o => h('button', { type: 'button', onclick: () => { ups(false); if (!P) begin(); if (o[0] === 'Type it' || !apart(o[1], () => o[1]())) o[1](); } }, emo(o[0]), h('span', {}, t(o[0]))))); };
     shutUps = () => ups(false);
     const pair = h('div', { class: 'pair' }, big); show($('dock'), chips, big && pair, h('div', { class: 'askbox' }, menuUp, near, h('p', { id: 'nonet', hidden: !(deaf || navigator.onLine === false) }, t('No network, type here')), h('form', { class: 'pill', onsubmit: send }, add, inp, mic, go))); paint(); face();
   }

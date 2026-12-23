@@ -1541,5 +1541,16 @@ App.words({
   "MRP not written": "MRP नहीं लिखा",
   "Last came": "पिछली बार आए",
   "Stock left now": "अभी स्टॉक में",
-  "Stock over": "ख़त्म"
+  "Stock over": "ख़त्म",
+  "Next step": "अगला काम",
+  "New bill": "नया बिल",
+  "Type it": "टाइप करें",
+  "An earlier bill is not saved yet": "पहले का बिल अभी सेव नहीं हुआ",
+  "Remove it": "उसे हटाएँ",
+  "It is the same bill": "यह वही बिल है",
+  "Open and save it": "खोलकर सेव करें",
+  "Handwritten bills": "हाथ के बिल",
+  "Bills received": "आए हुए बिल",
+  "Family health": "परिवार की सेहत",
+  "Enter bill": "बिल लिखें"
 }, 'hi');

@@ -12,7 +12,7 @@
   /* a saved sale, with what can still be done to it */
   const show = s => App.screen([h('section', { class: 'card plain' }, h('h2', {}, [s.no, s.who, day(s.date)].filter(Boolean).join(' · ')), h('p', { class: 'sum' }, rs(s.total)), App.saleChip(s)), App.saleBacks(s), s.lines.map(App.saleLine)], [App.see(), ...App.saleActs(s, () => show(s))]);
   App.part({
-    key: 'sale', title: 'Enter handwritten bills', color: 'purple', saveLabel: 'Accept sale', listLabel: 'See sales', after: r => [rs(Sale.get(r.ids[0]).total), Reg.list().some(x => x.sale === r.ids[0]) && t('Written in the register')].filter(Boolean), unit: ['sale', 'sales'], samples: ['strip', 'box'],
+    key: 'sale', title: 'Enter handwritten bills', name: 'Handwritten bills', apart: true, color: 'purple', saveLabel: 'Accept sale', listLabel: 'See sales', after: r => [rs(Sale.get(r.ids[0]).total), Reg.list().some(x => x.sale === r.ids[0]) && t('Written in the register')].filter(Boolean), unit: ['sale', 'sales'], samples: ['strip', 'box'],
     fields: ['name', 'qty', 'amount'], need: ['qty'], steps: ['name', 'qty', 'amount'], asks: { qty: 'How many were sold?' }, whyBad: App.saleWhy, gone: App.saleGone, rx: true,
     items: q => Sale.list(q), get: Sale.get, check: Sale.check, save: Sale.save, auto: Sale.auto, fromText: Sale.fromText, fromPhoto: Sale.fromPhoto,
     whole: d => !d.ask.name, foot: App.saleFoot,
