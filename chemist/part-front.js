@@ -37,7 +37,7 @@
       h('button', { type: 'button', class: 'opt big', id: 'h-pat', onclick: () => App.inside('g-pat') }, h('span', { class: 'e', 'aria-hidden': 'true' }, '🧑', h('i', {}, '❤️')), h('b', {}, t('Patients'))),
       h('section', { class: 'vbox', id: 'v-stock' }, h('h2', {}, t('Stock')), h('div', { class: 'tiles t4' }, [['g-buy', 'Bought'], ['g-sold', 'Sold'], ['g-shop', 'In shop'], ['exp', 'Expiry']].map(tile))),
       h('section', { class: 'vbox', id: 'v-med' }, h('div', { class: 'tiles t1' }, [['bank', 'Medicine information'], ['reg', 'Sell and bill your special category drugs']].map(tile))),
-      h('section', { class: 'vbox', id: 'v-acc' }, h('h2', {}, t('Use your mobile like a computer')), h('p', {}, t('All data in your mobile, any part, any time')), h('div', { class: 'tiles t2' }, [['g-acc', 'Accounts and GST', phonePic], ['prn', 'Print bills with your phone']].map(tile))),
+      h('section', { class: 'vbox', id: 'v-acc' }, h('h2', {}, t('Use your mobile like a computer')), h('p', {}, t('All data in your mobile, any part, any time')), h('div', { class: 'tiles t2' }, [['g-acc', 'Accounts', phonePic], ['prn', 'Print bills with your phone']].map(tile))),
       h('div', { class: 'corners' }, App.mine && App.mine(), App.door && !Keep.own && App.door(), small('h-g-all', 'g-all', 'All', () => App.inside('g-all'))))];
   };
 }

@@ -20,6 +20,23 @@
   App.part({ key: 'clr', title: 'Shortage clearance', color: 'mint', ask: 'Type medicine', again: () => clear(), options: () => [['Shortages now', () => clear(), 'clearlist']], words: s => clear(s) }, {
     'Shortage clearance': 'కొరత తీర్చడం', 'Shortages now': 'ఇప్పటి కొరతలు', 'In stock now': 'స్టాక్‌లోకి వచ్చింది', 'Partly ordered': 'కొంత ఆర్డర్ చేశారు', 'Not ordered': 'ఆర్డర్ చేయలేదు', 'Take off the list': 'జాబితా నుంచి తీసేయండి', 'taken off the shortage list': 'కొరత జాబితా నుంచి తీసేశాను', 'Purchase bill': 'కొనుగోలు బిల్లు', Order: 'ఆర్డర్' });
 
+  /* ---- ordered, but not on the distributor's bill ---- */
+  const key = m => ({ id: m.id, i: m.i }), missRow = (m, tap) => line(m.name, [[m.who, m.no, day(m.date)].filter(Boolean).join(' · '), t('Ordered') + ' ' + m.qty + ' · ' + t('Came') + ' ' + m.got], String(m.miss), tap);
+  const ways = () => [['Purchase bill', () => go('buy'), 'tobuy'], ['Order', () => go('order'), 'toorder']];
+  function missing(q) {
+    const l = Orders.missing().filter(m => has(q, m.name + m.who + m.no));
+    screen([said(q), head('Not supplied', l.length), l.length ? l.map(m => missRow(m, () => missOne(m))) : h('div', { class: 'say' }, t('Everything you ordered came, or its bill is not entered yet'))], [...(l.length ? [] : ways()), ['Back', () => App.inside('g-buy'), 'back']], l.length ? ['Order from another distributor', () => elsewhere(l, () => missing(q)), 'reorder'] : null);
+  }
+  function missOne(m) { screen([h('p', { class: 'q', id: 'q' }, m.name), missRow(m)], [['Back', () => missing(), 'back'], ['Not needed', () => { const r = Orders.enough([key(m)]); if (r.ok) { missing(); App.toast('Saved', () => { Stock.undo(); missing(); }); } }, 'drop']], ['Order from another distributor', () => elsewhere([m], () => missOne(m)), 'reorder']); }
+  function elsewhere(l, back) {
+    const was = l.map(m => Stock.norm(m.who)); ask(t('Not supplied'), [{ k: 'who', q: 'To which distributor?', hint: "Distributor's name", ok: v => /[^\s\d]{2}/.test(v), picks: () => Orders.distributors().filter(w => !(was.every(x => x === was[0]) && Stock.norm(w) === was[0])).map(w => [w, w]) }], {}, v => {
+      const r = Orders.again(l.map(key), v.who); if (!r.ok) { back(); return; } reply([v.who + ': ' + t('order sent'), l.length + ' ' + t(l.length === 1 ? 'medicine' : 'medicines'), Keep.own ? 'Nothing was sent. Print it, or give the PDF.' : 'Sample only. No message went out.'], [['Undo', undoSave, 'undo'], ['Open orders', () => { go('order'); document.getElementById('openorders').click(); }, 'openorders'], ['Not supplied', () => missing(), 'nosupl']]);
+    }, back);
+  }
+  App.notSupplied = () => { go('nosup'); };
+  App.part({ key: 'nosup', title: 'Not supplied', color: 'peach', ask: 'Medicine or distributor', again: () => missing(), options: () => [], opens: () => missing(), words: s => missing(s) }, {
+    'Not supplied': 'రాని మందులు', 'Order from another distributor': 'వేరే డిస్ట్రిబ్యూటర్‌కు ఆర్డర్', 'Everything you ordered came, or its bill is not entered yet': 'ఆర్డర్ చేసినవన్నీ వచ్చాయి, లేదా బిల్లు ఇంకా రాయలేదు', Came: 'వచ్చింది', 'Medicine or distributor': 'మందు లేదా డిస్ట్రిబ్యూటర్' });
+
   /* ---- a customer brings medicine back: choose his bill or sale ---- */
   function bills(q) {
     const l = Sale.list(q || '').filter(s => !['return', 'cancel'].includes(Back.state(s))).slice(0, 100);

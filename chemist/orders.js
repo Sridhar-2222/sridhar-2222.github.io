@@ -26,6 +26,23 @@
     const o = get(id); if (!o || !open(o) || !['closed', 'cancelled'].includes(state) || (state === 'closed' && o.state !== 'answered')) return { ok: false };
     const { kept } = Stock.change(S => { const x = S.orders.filter(q => q.id === id)[0]; x.state = state; x.log.push({ at: now(), state }); }); return { ok: true, kept, ids: [id] };
   }
+  /* ---- what the distributor did not supply (owner, 23 Dec 2026, 7:17 AM): the order against the purchase bills entered after it. Goods that came, from him first and then from anybody, are given to the oldest order first. An order without any bill yet is still waiting, unless he has already said that less will come */
+  function missing() {
+    const from = inDays(-60), L = orders().filter(o => o.state !== 'cancelled' && o.date >= from), B = root.Purchase.list(), came = B.flatMap(b => b.lines.map(l => ({ n: n(l.name), who: n(b.who || ''), at: b.at, left: (+l.qty || 0) + (+l.free || 0) }))).sort((a, b) => (a.at < b.at ? -1 : 1)), out = [];
+    L.slice().sort((a, b) => (a.at < b.at ? -1 : 1)).forEach(o => {
+      const w = n(o.who), mine = new Set(o.lines.map(l => n(l.name))), billed = came.some(c => c.at > o.at && (c.who === w || mine.has(c.n)));
+      o.lines.forEach((l, i) => {
+        const k = n(l.name); let got = 0; [true, false].forEach(same => came.forEach(c => { if (c.n === k && c.at > o.at && (c.who === w) === same && got < l.qty) { const u = Math.min(c.left, l.qty - got); c.left -= u; got += u; } }));
+        const miss = billed ? l.qty - got : l.got !== null ? Math.max(0, l.qty - Math.max(l.got, got)) : 0;
+        if (miss > 0 && !l.off && !L.some(p => p.at > o.at && p.lines.some(z => n(z.name) === k))) out.push({ id: o.id, i, no: o.no, who: o.who, date: o.date, name: l.name, strength: l.strength || '', qty: l.qty, got: l.qty - miss, miss });
+      });
+    }); return out.reverse();
+  }
+  /* these lines are settled: what came is written as the answer, so that the shortage is free to be ordered again */
+  const settled = (S, list, all) => list.forEach(m => { const o = S.orders.filter(q => q.id === m.id)[0], l = o.lines[m.i], at = now(); l.off = true; l.got = m.got; if (o.state === 'sent') { o.state = 'answered'; o.lines.forEach(z => { if (z.got === null) { const y = all.filter(q => q.id === m.id && o.lines[q.i] === z)[0]; z.got = y ? y.got : z.qty; } }); o.log.push({ at, state: 'answered' }); } if (o.state === 'answered') { o.state = 'closed'; o.log.push({ at, state: 'closed' }); } });
+  const pickMiss = keys => { const m = missing(); return keys.map(k => m.filter(x => x.id === k.id && x.i === k.i)[0]).filter(Boolean); };
+  function again(keys, who) { const l = pickMiss(keys); if (!l.length || !/[^\s\d]{2}/.test(who || '')) return { ok: false }; const all = missing(); const { kept, r } = Stock.change(S => { settled(S, l, all); return put(S, who, l.map(x => ({ name: x.name, strength: x.strength, qty: x.miss }))); }); return { ok: true, kept, ids: [r] }; }
+  function enough(keys) { const l = pickMiss(keys), all = missing(); if (!l.length) return { ok: false }; const { kept } = Stock.change(S => settled(S, l, all)); return { ok: true, kept }; }
   const reply = o => (o.state === 'sent' ? 'sent' : o.state === 'cancelled' ? 'cancelled' : o.lines.every(l => l.got === 0) ? 'none' : o.lines.every(l => l.got >= l.qty) ? 'full' : 'short');
   const list = (q, isOpen) => { q = n(q || ''); return orders().filter(o => (isOpen == null || open(o) === isOpen) && (!q || n(o.who + o.no).includes(q) || o.lines.some(l => n(l.name).includes(q)))).sort((a, b) => (a.at < b.at ? 1 : -1)); };
 
@@ -53,6 +70,6 @@
   function settle(id, state) { const x = refills().filter(y => y.id === id)[0]; if (!x || x.state !== 'open' || !['given', 'dropped'].includes(state)) return { ok: false }; const { kept } = Stock.change(S => { const y = S.refills.filter(z => z.id === id)[0]; y.state = state; y.done = now(); }); return { ok: true, kept, ids: [id] }; }
   /* a bill to the same patient for the same medicine closes the refill by itself */
   const onBill = (S, s) => (S.refills || []).forEach(x => { if (x.state === 'open' && s.who && (one(x, s) || (!s.phone && n(x.who) === n(s.who))) && s.lines.some(l => n(l.name) === n(x.name))) { x.state = 'given'; x.done = now(); x.bill = s.id; } });
-  root.Orders = { put, one, wanted, distributors, send, answer, finish, reply, list, get, open, patients, bought, readDay, inDays, refill, due, settle, onBill, refills };
+  root.Orders = { missing, again, enough, put, one, wanted, distributors, send, answer, finish, reply, list, get, open, patients, bought, readDay, inDays, refill, due, settle, onBill, refills };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Orders;
 })(typeof window !== 'undefined' ? window : globalThis);

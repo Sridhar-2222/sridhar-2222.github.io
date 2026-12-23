@@ -166,10 +166,12 @@ const App = (() => {
     const paint = () => {
       const every = grp && !P, l0 = (opts || []).filter(Boolean), lone = big && l0.length === 1; rows = !big && !asking && bare();
       const l = lone ? [] : l0;
-      const made = every ? members(grp).map((p, i) => h('button', { type: 'button', id: 'a-' + p.key, class: 'opt', onclick: () => (p.list ? group(p) : open(p)) }, emo(p.key), h('span', {}, t(p.title)), grp.cards && p.line && h('small', {}, t(p.line)), grp.cards && p.pics && h('i', { class: 'pics', 'aria-hidden': 'true' }, p.pics.map((e, j) => h('i', { style: `--x:${[-150, 120, -60, 170, 60, -120, 140][(i + j * 3) % 7]}px;--y:${[180, -120, 90, 200, -160, -60, 130][(i * 2 + j) % 7]}px;--r:${[90, -140, 160, -70][(i + j) % 4]}deg;animation-delay:${i * 70 + j * 60}ms` }, e))))) : l.map(chip), mid = rows && bare();
+      const made = every ? members(grp).map((p, i) => h('button', { type: 'button', id: 'a-' + p.key, class: 'opt', onclick: () => (p.list ? group(p) : open(p)) }, emo(p.key), h('span', {}, t(p.title)), (grp.cards || grp.box) && p.line && h('small', {}, t(p.line)), grp.cards && p.pics && h('i', { class: 'pics', 'aria-hidden': 'true' }, p.pics.map((e, j) => h('i', { style: `--x:${[-150, 120, -60, 170, 60, -120, 140][(i + j * 3) % 7]}px;--y:${[180, -120, 90, 200, -160, -60, 130][(i * 2 + j) % 7]}px;--r:${[90, -140, 160, -70][(i + j) % 4]}deg;animation-delay:${i * 70 + j * 60}ms` }, e))))) : l.map(chip), mid = rows && bare();
       show(title, P && emo(P.key), P && t(P.title)); title.hidden = !mid || !P || !l.length; const fr = mid && !P && !grp && GROUPS && App.front;
+      /* the steps of one work, joined by arrows; what is not a step stands below them */
+      if (every && grp.flow && mid) { const f = made.splice(0, grp.flow.length); made.unshift(h('div', { class: 'flow' }, f.flatMap((b, i) => [i > 0 && h('i', { class: 'arr', 'aria-hidden': 'true' }), b]))); }
       if (every && grp.note) made.push(h('p', { class: 'gnote' }, t(grp.note)));
-      show($('boxes'), fr ? App.front() : mid && made.length > 0 && [title, every && grp.head && h('h2', { class: 'ghead' }, t(grp.head)), h('div', { class: 'boxes' + (every && grp.cards ? ' cards' : every && made.length > 6 ? ' all' : '') }, made)]); show(chips, mid ? [] : made); chips.hidden = mid || !made.length; 
+      show($('boxes'), fr ? App.front() : mid && made.length > 0 && [title, P && P.top && l.length > 0 && h('h2', { class: 'ghead' }, t(P.top)), every && grp.head && h('h2', { class: 'ghead' }, t(grp.head)), h('div', { class: 'boxes' + (every && grp.cards ? ' cards' : every && grp.box ? ' long' : every && made.length > 6 ? ' all' : '') }, made, every && grp.box && h('p', { class: 'ltop' }, t(grp.box)))]); show(chips, mid ? [] : made); chips.hidden = mid || !made.length; 
       if (lone && pair.childNodes.length === 1) pair.prepend(chip(l0[0]));
     };
     const face = () => { go.hidden = !inp.value.trim(); };
@@ -373,7 +375,7 @@ const App = (() => {
     if (P.done) { P.done(r); return; }
     const more = meta && meta.pile && App.pileDone ? App.pileDone(meta.pile, r.ids[0]) : null, n = drafts.length, nm = drafts[0].name, id = r.ids[0], w = [(n > 1 ? n + ' ' + t('medicines') : nm) + ' ' + t('saved')];
     if (P.after) w.push(...[].concat(P.after(r))); w.push(day(Sale.today()) + ' · ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })); if (!r.kept) w.push('Saved until you close this page');
-    reply(w, [['Undo', undoSave, 'undo'], more, see()]);
+    reply(w, [['Undo', undoSave, 'undo'], more, P.next && P.next(r), see()]);
   }
 
   /* small phone with the keyboard open: only the question, its box and Next stay */

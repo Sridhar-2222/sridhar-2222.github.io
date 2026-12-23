@@ -109,6 +109,8 @@
     const by = (x, y) => M.b[x][0].length - M.b[y][0].length || M.b[x][0].localeCompare(M.b[y][0]); at[0].sort(by); at[1].sort(by); at[2].sort((x, y) => M.b[x][0].localeCompare(M.b[y][0]));
     return at[0].concat(at[1], at[2]).map(brand);
   }
+  /* the brands that hold each of these medicines, in one look through the list. ok = which forms */
+  function inside(names, ok) { const o = names.map(k => ({ name: k, list: [] })), K = names.map(norm), by = new Map(); if (!M) return o; M.f.forEach((f, i) => { if (ok && !ok.test(f[2] + ' ' + f[1])) return; const s = norm(f[0].split('(')[0]), z = norm(f[0]); const k = K.findIndex(x => s === x || z === x); if (k >= 0) by.set(i, k); }); M.b.forEach((b, i) => { const k = by.get(b[2]); if (k !== undefined && !b[4]) o[k].list.push(brand(i)); }); return o; }
   const brand = i => { const b = M.b[i], f = M.f[b[2]]; return { id: i, name: clean(b[0]), company: none(b[1]), salt: none(f[0]), strength: none(f[1]), form: none(f[2]), rel: f[4] || '', mark: f[3] || '', checked: b[3] === 1, banned: b[4] === 1, doubt: b[4] === 2 }; };
 
   /* ---- substitutes: the same ingredients, each with the same strength, the same form and the same release type. When any of these is not clear in the list there is no key, so nothing is offered ---- */
@@ -466,7 +468,7 @@
   function group(fn) { load(); if (deep) return { kept: true, r: fn() }; last = JSON.stringify(S); deep = 1; let r; try { r = fn(); } finally { deep = 0; } return { kept: write(), r }; }
 
   const blank = () => ({ name: '', strength: '', pack: '', qty: '', mrp: '', exp: '', batch: '', rate: '', free: '', ask: {} });
-  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, known, fromText, fromPhoto, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; fresh = []; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt } };
+  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, inside, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, known, fromText, fromPhoto, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; fresh = []; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt } };
   root.Stock = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
