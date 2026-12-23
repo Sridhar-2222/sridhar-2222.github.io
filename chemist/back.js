@@ -11,7 +11,7 @@
     const bs = of(s.id), o = [];
     s.lines.forEach((l, i) => {
       const w = f => f.units * (f.mrp === '' || f.mrp == null ? 1 : f.mrp / per(f)), tot = l.from.reduce((a, f) => a + w(f), 0) || 1;
-      l.from.forEach((f, j) => { const back = bs.reduce((a, b) => a + b.lines.filter(x => x.i === i && x.j === j).reduce((c, x) => c + x.units, 0), 0); o.push({ i, j, name: l.name, strength: l.strength, batch: f.batch, exp: f.exp, pack: f.pack, per: per(f), units: f.units, back, left: f.units - back, worth: l.amount * w(f) / tot }); });
+      l.from.forEach((f, j) => { const back = bs.reduce((a, b) => a + b.lines.filter(x => x.i === i && x.j === j).reduce((c, x) => c + x.units, 0), 0); o.push({ i, j, hand: !!l.hand, name: l.name, strength: l.strength, batch: f.batch, exp: f.exp, pack: f.pack, per: per(f), units: f.units, back, left: f.units - back, worth: l.amount * w(f) / tot }); });
     });
     return o;
   }
@@ -46,9 +46,9 @@
   function save(id, picks, o) {
     const s = Sale.get(id), m = s && money(s, picks); if (!m || (m.give > 0 && !['cash', 'upi'].includes(o.by)) || (o.kind === 'cancel' && !m.whole)) return { ok: false };
     const { kept, r } = Stock.change(S => {
-      const at = new Date().toISOString(), k = S.nextBack = (S.nextBack || 0) + 1, b = { id: 'RT' + k, no: root.Gst ? root.Gst.number(S, root.Gst.tax(s).kind === 'regular' ? 'CN' : 'R', Sale.today()) : 'R-' + k, tax: taxOf(s, m), sale: id, bill: s.no || '', who: s.who || '', date: Sale.today(), at, kind: o.kind === 'cancel' ? 'cancel' : 'return', why: String(o.why || '').trim(), fit: o.fit !== false, by: m.give > 0 ? o.by : '', total: m.total, cut: m.cut, lines: m.lines };
+      const at = new Date().toISOString(), k = S.nextBack = (S.nextBack || 0) + 1, b = { id: 'RT' + k, no: root.Gst ? root.Gst.number(S, root.Gst.tax(s).kind === 'regular' ? 'CN' : 'R', Sale.today()) : 'R-' + k, tax: taxOf(s, m), sale: id, bill: s.no || '', who: s.who || '', date: Sale.today(), at, kind: o.kind === 'cancel' ? 'cancel' : 'return', why: String(o.why || '').trim(), fit: o.fit !== false && m.lines.some(q => !s.lines[q.i].hand), /* written by hand: it never came from the stock, so it does not go back to it */ by: m.give > 0 ? o.by : '', total: m.total, cut: m.cut, lines: m.lines };
       (S.backs = S.backs || []).push(b);
-      if (b.fit) b.lines.forEach(q => { const l = s.lines[q.i], f = l.from[q.j], x = place(S, l, f), was = x.qty, u = Stock.units(x); if (f.cost != null) x.cost = u > 0 && x.cost > 0 ? Math.round((x.cost * u + f.cost * per(f) * q.units) / (u + q.units) * 10000) / 10000 : r2(f.cost * per(f)); Stock.setUnits(x, u + q.units); Stock.note('back', x, was); });
+      if (b.fit) b.lines.filter(q => !s.lines[q.i].hand).forEach(q => { const l = s.lines[q.i], f = l.from[q.j], x = place(S, l, f), was = x.qty, u = Stock.units(x); if (f.cost != null) x.cost = u > 0 && x.cost > 0 ? Math.round((x.cost * u + f.cost * per(f) * q.units) / (u + q.units) * 10000) / 10000 : r2(f.cost * per(f)); Stock.setUnits(x, u + q.units); Stock.note('back', x, was); });
       const left = rows(s), gone = s.lines.map((l, i) => left.every(r => r.i !== i || r.left === 0));
       /* the register line is not rubbed out: cancelled, or with the returned quantity beside it */
       const seen = {}; (S.reg || []).filter(g => g.sale === id).forEach(g => { const nm = n(g.name), nth = seen[nm] = (seen[nm] || 0) + 1, i = s.lines.map((l, z) => z).filter(z => n(s.lines[z].name) === nm)[nth - 1], u = b.lines.filter(q => q.i === i).reduce((a, q) => a + q.units, 0); if (!u) return; if (b.kind === 'cancel') g.off = at; else (g.back = g.back || []).push({ at, no: b.no, units: u, per: per(s.lines[i].from[0]) }); });

@@ -177,7 +177,9 @@ const App = (() => {
     const face = () => { go.hidden = !inp.value.trim(); };
     /* the hint is made a little smaller when it does not fit, so that its end is never cut */
     queueMicrotask(() => { if (!inp.isConnected || !inp.placeholder) return; const m = h('span', { class: 'hint' }, inp.placeholder), c = getComputedStyle(inp); inp.parentNode.append(m); const w = m.getBoundingClientRect().width; m.remove(); inp.style.setProperty('--fit', Math.max(.68, Math.min(1, (inp.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - 3) / w)).toFixed(3)); });
-    inp.value = typed; inp.addEventListener('input', () => { typed = inp.value; face(); });
+    inp.value = typed; inp.addEventListener('input', () => { typed = inp.value; face(); hints(); });
+    /* suggestions above the box while he types (Make bill) */
+    const near = h('div', { id: 'near', hidden: true }), hints = () => { const l = P && P.live && !asking && inp.value.trim() ? P.live(inp.value) : []; near.hidden = !l.length; show(near, l.map(g => [h('p', {}, t(g.head)), g.rows.map(r => h('button', { type: 'button', id: r.id, onpointerdown: e => e.preventDefault(), onclick: () => { typed = ''; inp.value = ''; near.hidden = true; r.go(); } }, h('b', { 'data-raw': '' }, r.name), h('small', { 'data-raw': '' }, r.sub)))])); near.scrollTop = 0; };
     const send = async e => {
       e.preventDefault(); if (Voice.on) { Voice.drop(); mic.classList.remove('on'); } const said = inp.value.trim(); if (!said) { inp.focus(); return; }
       if (asking) { asking.answer(asking.num ? Say.nums(said).trim() : said); return; }
@@ -193,7 +195,7 @@ const App = (() => {
     const add = h('button', { type: 'button', id: 'plus', 'aria-label': t('Photo or file'), 'aria-expanded': 'false', 'aria-haspopup': 'menu', onclick: () => ups(add.getAttribute('aria-expanded') !== 'true') }, icon('plus'));
     const menuUp = h('div', { id: 'ups', hidden: true }), ups = on => { add.setAttribute('aria-expanded', String(on)); add.classList.toggle('on', on); menuUp.hidden = !on; if (on) show(menuUp, ways().map(o => h('button', { type: 'button', onclick: () => { ups(false); if (!P) begin(); o[1](); } }, emo(o[0]), h('span', {}, t(o[0]))))); };
     shutUps = () => ups(false);
-    const pair = h('div', { class: 'pair' }, big); show($('dock'), chips, big && pair, h('div', { class: 'askbox' }, menuUp, h('form', { class: 'pill', onsubmit: send }, add, inp, mic, go))); paint(); face();
+    const pair = h('div', { class: 'pair' }, big); show($('dock'), chips, big && pair, h('div', { class: 'askbox' }, menuUp, near, h('form', { class: 'pill', onsubmit: send }, add, inp, mic, go))); paint(); face();
   }
 
   /* ---------- voice ---------- */
@@ -201,7 +203,7 @@ const App = (() => {
     const inp = $('say'); if (Voice.on) { Voice.stop(); return; }
     let done = inp.value ? inp.value.trim() + ' ' : '';
     const noVoice = () => { inp.focus(); toast('Voice does not work here. Tap the mic on your keyboard and speak', null, 9000); };
-    const off = why => { btn.classList.remove('on'); btn.setAttribute('aria-label', t('Speak')); typed = inp.value.trim(); if (why === 'no') noVoice(); else if (!typed && why !== 'hidden') toast('Nothing heard. Speak again'); else if (typed && inp.isConnected) { $('go').hidden = false; const c = $('opts'); c.hidden = false; show(c, h('button', { class: 'opt', id: 'use', onclick: () => inp.form.requestSubmit() }, t('Use these words')), h('button', { class: 'opt', onclick: () => { inp.value = typed = ''; dock(); } }, t('Say again'))); } };
+    const off = why => { btn.classList.remove('on'); btn.setAttribute('aria-label', t('Speak')); typed = inp.value.trim(); if (why === 'no') noVoice(); else if (!typed && why !== 'hidden') toast('Nothing heard. Speak again'); else if (typed && inp.isConnected) { inp.dispatchEvent(new Event('input')); $('go').hidden = false; const c = $('opts'); c.hidden = false; show(c, h('button', { class: 'opt', id: 'use', onclick: () => inp.form.requestSubmit() }, t('Use these words')), h('button', { class: 'opt', onclick: () => { inp.value = typed = ''; dock(); } }, t('Say again'))); } };
     const ok = Voice.start(now().voice, (heard, final) => { inp.value = done + heard; if (final) done += heard.trim() + ' '; typed = inp.value; }, off);
     if (ok) { btn.classList.add('on'); btn.setAttribute('aria-label', t('Stop')); } else noVoice();
   }
@@ -303,8 +305,8 @@ const App = (() => {
       speakOut((d.name ? d.name + '. ' : '') + ask); return;
     }
     const all = drafts.reduce((n, d) => n + (+d.qty || 0) + (+d.free || 0), 0);
-    show($('main'), msg && h('div', { class: 'say' }, msg), pics(), h('p', { class: 'q', id: 'q' }, t('Is everything right?')), h('div', { class: 'count' }, h('span', {}, drafts.length + ' ' + t(drafts.length === 1 ? 'medicine' : 'medicines') + ' · ' + all)), meta && !P.headLast && headCard(),
-      drafts.map(d => {
+    show($('main'), msg && h('div', { class: 'say' }, msg), pics(), h('p', { class: 'q', id: 'q' }, t('Is everything right?')), !P.sheet && h('div', { class: 'count' }, h('span', {}, drafts.length + ' ' + t(drafts.length === 1 ? 'medicine' : 'medicines') + ' · ' + all)), meta && !P.headLast && headCard(),
+      P.sheet ? P.sheet(drafts, meta || {}) : drafts.map(d => {
         const foot = P.foot ? P.foot(d, false, () => { if (P.auto) P.auto(d, 'unit', drafts); keep(); drawDrafts(); }, drafts) : null;
         return h('div', { class: 'item edit' }, h('div', { class: 'in' }, h('span', {}, h('b', {}, d.name), h('small', {}, facts(d)), d.batch && h('small', {}, t('Batch') + ' ' + d.batch)), h('span', { class: 'n' }, d.qty + (d.free ? ' + ' + d.free : ''), d.loose ? h('small', {}, '+ ' + d.loose + ' ' + t('tablets')) : null)),
           h('div', { class: 'foot' }, foot, h('button', { type: 'button', class: 'lite', onclick: () => { full = d; drawDrafts(); scrollTo(0, 0); } }, pic('', 'Edit'), t('Edit')), drafts.length > 1 && h('button', { type: 'button', class: 'lite red', onclick: () => { drafts.splice(drafts.indexOf(d), 1); keep(); drawDrafts(); } }, pic('', 'Remove'), t('Remove'))));
@@ -362,6 +364,11 @@ const App = (() => {
   function askRx(need) {
     const sp = drafts.filter(d => Reg.kind(d.name)).map(d => d.name + ' (' + Reg.kind(d.name) + ')').join(', '), had = Sale.rxOf(drafts, meta);
     const first = need.filter(x => x.k === 'kind'), list = first.length ? first : need;
+    /* several names the app does not know, on the bill sheet: all on one page, not one question for each */
+    if (P.sheet && first.length > 1) {
+      const v = {}; show($('main'), h('p', { class: 'q', id: 'q' }, t('Is any of these a special drug?')), first.map(x => { v[x.name] = 'no'; const box = h('div', { class: 'item kinds' }), draw = () => show(box, h('span', {}, h('b', { 'data-raw': '' }, x.name)), choice([['no', 'No'], ['H', 'H'], ['H1', 'H1'], ['X', 'X']], v[x.name], k => { v[x.name] = k; draw(); })); draw(); return box; }));
+      dock([['Back', () => drawDrafts(), 'back']], [yes('kindsok', 'Next', () => { first.forEach(x => Reg.setKind(x.name, v[x.name])); save(); })]); scrollTo(0, 0); return;
+    }
     ask(sp, rxAsk(list, sp), had, v => {
       first.forEach(x => Reg.setKind(x.name, v['kind:' + x.name])); if (!first.length) { drafts.forEach(d => { delete d.rx; }); drafts[0].rx = { patient: v.patient, doctor: v.doctor, docAt: v.docAt }; if (meta && P.head && 'who' in P.blankHead && !meta.who) meta.who = v.patient; } keep(); save();
     }, () => drawDrafts());
