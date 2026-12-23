@@ -19,7 +19,7 @@
       const bs = batches(d), want = +d.qty || 0, from = []; let need = want, amount = 0, cap = 0, priced = true;
       bs.forEach(x => {
         const p = Stock.per(x) || 1, unit = d.unit === 'loose' ? 1 : p, free = Stock.units(x) - (used[x.id] || 0), can = Math.min(need, Math.floor(free / unit));
-        if (need > 0 && can > 0) { const u = can * unit; used[x.id] = (used[x.id] || 0) + u; need -= can; if (x.mrp === '') priced = false; else cap += (x.mrp / p) * u; amount += x.mrp === '' ? 0 : (x.mrp / p) * u * (1 - (x.off || 0) / 100); /* a marked discount applies by itself */ from.push({ item: x.id, units: u, batch: x.batch || '', exp: x.exp || '', mrp: x.mrp, pack: x.pack }); }
+        if (need > 0 && can > 0) { const u = can * unit; used[x.id] = (used[x.id] || 0) + u; need -= can; if (x.mrp === '') priced = false; else cap += (x.mrp / p) * u; amount += x.mrp === '' ? 0 : (x.mrp / p) * u * (1 - (d.disc === '' || d.disc == null ? x.off || 0 : +d.disc) / 100); /* a marked discount applies by itself, unless he chose one for this product */ from.push({ item: x.id, units: u, batch: x.batch || '', exp: x.exp || '', mrp: x.mrp, pack: x.pack }); }
       });
       const left = bs.reduce((a, x) => { const u = Stock.units(x) - (used[x.id] || 0), p = Stock.per(x); return { qty: a.qty + (p ? Math.floor(u / p) : u), loose: a.loose + (p ? u % p : 0) }; }, { qty: 0, loose: 0 });
       return { from, amount: r2(amount), cap: priced ? r2(cap) : null, short: need, left, none: !bs.length };
@@ -53,7 +53,7 @@
   /* put a checked sale into S; extra = customer details for a bill */
   function post(S, list, extra) {
     const p = plan(list), s = Object.assign({ id: 'B' + (S.nextSale = (S.nextSale || 0) + 1), date: today(), at: new Date().toISOString() }, extra);
-    s.lines = list.map((d, i) => ({ before: S.items.filter(x => n(x.name) === n(d.name)).reduce((a, x) => (x.sold && x.sold > a ? x.sold : a), ''), name: d.name.trim(), strength: d.strength || '', co: Stock.maker(d.name), qty: +d.qty, unit: d.unit, amount: r2(+d.amount), ...(d.mk ? { mk: true } : {}), ...(d.hand ? Object.assign({ hand: true }, +d.hand.disc > 0 ? { disc: +d.hand.disc } : {}) : picked(d) ? { pick: true } : {}), from: p[i].from.map(f => { const x = S.items.filter(q => q.id === f.item)[0]; return Object.assign({}, f, { cost: x && x.cost > 0 ? x.cost / (Stock.per(x) || 1) : null }); }) }));
+    s.lines = list.map((d, i) => ({ before: S.items.filter(x => n(x.name) === n(d.name)).reduce((a, x) => (x.sold && x.sold > a ? x.sold : a), ''), name: d.name.trim(), strength: d.strength || '', co: Stock.maker(d.name), qty: +d.qty, unit: d.unit, amount: r2(+d.amount), ...(d.mk ? { mk: true } : {}), ...(d.hand ? Object.assign({ hand: true }, +d.hand.disc > 0 ? { disc: +d.hand.disc } : {}) : Object.assign(picked(d) ? { pick: true } : {}, +d.disc > 0 && !d.own ? { disc: +d.disc } : {})), from: p[i].from.map(f => { const x = S.items.filter(q => q.id === f.item)[0]; return Object.assign({}, f, { cost: x && x.cost > 0 ? x.cost / (Stock.per(x) || 1) : null }); }) }));
     if (!s.tax && root.Gst) s.tax = root.Gst.sum(s.lines, { date: s.date });
     s.total = s.total == null ? r2(s.lines.reduce((a, l) => a + l.amount, 0)) : s.total;
     p.forEach((l, i) => !list[i].hand && l.from.forEach(f => { const x = S.items.filter(i => i.id === f.item)[0], was = x.qty; Stock.setUnits(x, Stock.units(x) - f.units); Stock.note('sale', x, was); S.items.forEach(i => { if (n(i.name) === n(x.name)) i.sold = s.at; }); }));

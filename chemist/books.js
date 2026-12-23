@@ -37,7 +37,7 @@
 
   /* money that came and went, in cash or by UPI (the bank) */
   function moves(w) {
-    const V = {}; vouchers().forEach(v => { V[v.id] = v.no; if (v.kind === 'debit') V[v.ref] = v.no; }); const o = [];
+    const V = {}; vouchers().forEach(v => { V[v.id] = v.no; if (v.kind === 'debit') V[v.ref] = v.no; }); const o = []; if (w === 'cash' && root.Rand) root.Rand.open().forEach(x => o.push({ date: x.date, at: x.at, what: T('Quick bill'), no: x.no, in: x.amount, out: 0 }));
     sales().filter(s => (s.pay || 'cash') === w).forEach(s => o.push({ date: s.date, at: s.at, what: s.who || T('Cash sale'), no: s.no || s.id, in: s.total, out: 0 })); backs().filter(b => b.by === w && b.total - b.cut > 0).forEach(b => o.push({ date: b.date, at: b.at, what: b.who || T('Returned'), no: b.no, in: 0, out: r2(b.total - b.cut) }));
     pays().filter(p => p.by === w).forEach(p => o.push({ date: p.date, at: p.at, what: p.what || T(p.kind === 'in' ? 'Customer' : 'Distributor'), no: V[p.id], in: p.kind === 'in' ? p.amount : 0, out: p.kind === 'in' ? 0 : p.amount })); return o.sort(by);
   }
@@ -74,7 +74,7 @@
   function lines(kind) {
     const V = {}; vouchers().forEach(v => { V[v.id] = v.no; if (v.kind === 'debit') V[v.ref] = v.no; }); const o = [], put = (who, x) => o.push(Object.assign({ who: String(who || '').trim() }, x));
     if (kind === 'out') { buys().forEach(b => put(b.who, { date: b.date, at: b.at, what: 'Purchase', no: b.no || b.id, dr: 0, cr: b.total })); pays().filter(p => p.kind === 'out').forEach(p => { const b = buys().filter(x => x.id === p.ref)[0]; put(b ? b.who : p.what, { date: p.date, at: p.at, what: 'Payment', no: V[p.id], dr: p.amount, cr: 0 }); }); Acc().credits().forEach(c => { const b = buys().filter(x => x.id === c.ref)[0]; put(b ? b.who : c.who, { date: c.date, at: c.date + 'T23:59:59', what: 'Debit note', no: V[c.no] || c.no, dr: c.amount, cr: 0 }); }); }
-    else { const S = sales().filter(s => s.pay === 'credit'), one = id => S.filter(s => s.id === id)[0]; S.forEach(s => put(s.who, { date: s.date, at: s.at, what: 'Sales', no: s.no || s.id, dr: s.total, cr: 0 })); pays().filter(p => p.kind === 'in').forEach(p => { const s = one(p.ref); put(s ? s.who : p.what, { date: p.date, at: p.at, what: 'Receipt', no: V[p.id], dr: 0, cr: p.amount }); }); backs().filter(b => b.cut > 0).forEach(b => { const s = one(b.sale); put(s ? s.who : b.who, { date: b.date, at: b.at, what: 'Credit note', no: b.no, dr: 0, cr: b.cut }); }); }
+    else { const S = sales().filter(s => s.pay === 'credit'), one = id => S.filter(s => s.id === id)[0]; S.forEach(s => put(s.who, { date: s.date, at: s.at, what: 'Sales', no: s.no || s.id, dr: s.total, cr: 0 })); if (root.Rand) root.Rand.credits().forEach(x => put(x.who, { date: x.date, at: x.at, what: 'Credit', no: x.id, dr: x.amount, cr: 0 })); pays().filter(p => p.kind === 'in').forEach(p => { const s = one(p.ref); put(s ? s.who : p.what, { date: p.date, at: p.at, what: 'Receipt', no: V[p.id], dr: 0, cr: p.amount }); }); backs().filter(b => b.cut > 0).forEach(b => { const s = one(b.sale); put(s ? s.who : b.who, { date: b.date, at: b.at, what: 'Credit note', no: b.no, dr: 0, cr: b.cut }); }); }
     return o.sort(by);
   }
   const AGE = [[0, 30], [31, 60], [61, 90], [91, 1e9]], days = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);

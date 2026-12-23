@@ -17,7 +17,8 @@
     const open = {}; S.forEach(s => s.lines.forEach(l => l.from.forEach(f => { if (f.cost == null) { const o = open[f.item] = open[f.item] || { item: f.item, name: l.name, pack: f.pack, u: 0 }; o.u += f.units; } }))); home.forEach(g => { const o = open[g.item] = open[g.item] || { item: g.item, name: g.name, pack: g.pack, u: 0 }; o.u -= g.u; }); Object.values(open).forEach(o => { if (o.u !== 0) gone.push({ item: o.item, name: o.name, pack: o.pack }); });
     const o = { sales: add(S, s => s.total), buys: add(B, x => x.total), expense: k('expense'), got: k('in'), paid: k('out'), cash: by('cash'), upi: by('upi'), credit: by('credit'), nSales: S.length, nBuys: B.length, back: add(R, x => x.total), taken: add(credits().filter(inside), u => u.amount), list: { taken: credits().filter(inside), back: R, sales: S, buys: B, expense: P.filter(p => p.kind === 'expense'), got: P.filter(p => p.kind === 'in'), paid: P.filter(p => p.kind === 'out') }, gone };
     o.net = r2(o.sales - o.back); o.cost = r2(add(c, x => x.cost) - bk); o.profit = gone.length ? null : r2(o.net - o.cost - o.expense);
-    o.cashIn = r2(o.cash + k('in', 'cash')); o.cashOut = r2(k('expense', 'cash') + k('out', 'cash') + gave('cash')); o.upiNet = r2(o.upi - gave('upi') + k('in', 'upi') - k('expense', 'upi') - k('out', 'upi'));
+    o.list.quick = root.Rand ? root.Rand.open(a, b) : []; o.quick = add(o.list.quick, x => x.amount); /* quick bills without their proper bill yet: cash in the box, not in the sales */
+    o.cashIn = r2(o.cash + o.quick + k('in', 'cash')); o.cashOut = r2(k('expense', 'cash') + k('out', 'cash') + gave('cash')); o.upiNet = r2(o.upi - gave('upi') + k('in', 'upi') - k('expense', 'upi') - k('out', 'upi'));
     o.wrong = S.filter(s => Math.abs(add(s.lines, l => l.amount) - (s.off || 0) + (s.round || 0) - s.total) > 0.01); return o;
   }
   /* money the distributors took off for returned goods */
@@ -29,7 +30,7 @@
   }
   /* 'in' = customers who still owe, 'out' = distributors still to be paid; oldest first */
   function due(kind) {
-    const src = kind === 'in' ? sales().filter(s => s.pay === 'credit') : buys(), paid = new Map(), cut = new Map(), put = (m, k, v) => m.set(k, (m.get(k) || 0) + v); pays().forEach(p => { if (p.kind === kind) put(paid, p.ref, p.amount); }); if (kind === 'in') backs().forEach(b => put(cut, b.sale, b.cut));
+    const src = kind === 'in' ? sales().filter(s => s.pay === 'credit').concat(root.Rand ? root.Rand.credits().map(x => ({ id: x.id, who: x.who, no: '', date: x.date, total: x.amount })) : []) : buys(), /* a credit he wrote in Random bills is due like one of a bill */ paid = new Map(), cut = new Map(), put = (m, k, v) => m.set(k, (m.get(k) || 0) + v); pays().forEach(p => { if (p.kind === kind) put(paid, p.ref, p.amount); }); if (kind === 'in') backs().forEach(b => put(cut, b.sale, b.cut));
     return src.map(x => ({ ref: x.id, who: x.who || '', no: x.no || '', date: x.date, total: x.total, left: r2(x.total - (paid.get(x.id) || 0) - (kind === 'in' ? cut.get(x.id) || 0 : root.Dist ? root.Dist.creditOn(x.id) : 0)) })).filter(d => d.left > 0.004).sort((a, b) => (a.date < b.date ? -1 : 1));
   }
   /* when a distributor must be paid: the days he gives (S.terms: { who, days }), or a day of its own for one bill (S.payby: { ref, date }). Nothing is guessed: with neither, payby is '' */

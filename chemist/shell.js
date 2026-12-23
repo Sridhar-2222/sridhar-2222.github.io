@@ -49,16 +49,18 @@ const App = (() => {
      Without groups (the distributor's page) each function is a button. Tapping the lit button again makes the screen plain. */
   let GROUPS = null, grp = null; const part = k => PARTS.filter(p => p.key === k)[0];
   const groupOf = p => p && GROUPS && (GROUPS.filter(g => g.list.includes(p.key))[0] || GROUPS[GROUPS.length - 1]);
-  const members = g => [...g.list.map(k => part(k) || GROUPS.filter(x => x.key === k)[0]).filter(Boolean), ...PARTS.filter(p => groupOf(p) === g && !g.list.includes(p.key))];
+  const members = g => [...g.list.filter(k => !(g.off || []).includes(k)).map(k => part(k) || GROUPS.filter(x => x.key === k)[0]).filter(Boolean), ...PARTS.filter(p => groupOf(p) === g && !g.list.includes(p.key))];
   function menu() {
     const b = (id, k, title, lit, tap) => h('button', { id, 'aria-current': String(lit), onclick: tap }, emo(k), h('span', {}, t(title)));
     const front = !!GROUPS && !!App.front && !grp && !P, at = P || grp; document.body.classList.toggle('front', front); /* the front page has its own large boxes instead */
     /* owner, 22 Dec 2026, 10:56 PM: "One option is chosen, the rest of page should get cleaned up." In a work only its name, one Back and a small Home stay on top */
     document.body.classList.toggle('work', !!at);
-    if (at) { const small = (id, k, w, f) => { const e = h('button', { type: 'button', id, 'aria-label': t(w), onclick: f }, k === 'back' ? icon('back') : emo(k)); return e; }; show($('menu'), small('goup', 'back', 'Back', back), h('span', { id: 'here' }, emo(at.key), h('b', {}, t(at.name || at.title))), small('m-home', 'home', 'Home', plain)); $('menu').className = 'wbar'; return; }
+    if (at) { const small = (id, k, w, f) => { const e = h('button', { type: 'button', id, 'aria-label': t(w), onclick: f }, k === 'back' ? icon('back') : emo(k)); return e; }; show($('menu'), small('goup', 'back', 'Back', back), h('span', { id: 'here' }, TAG[at.key] ? h('i', { class: 'tag t' + TAG[at.key], id: 'tag', 'data-raw': '' }, TAG[at.key]) : null, emo(at.key), h('b', {}, t(at.name || at.title))), small('m-home', 'home', 'Home', plain)); $('menu').className = 'wbar'; return; }
     const up = groupOf(P), top = grp || (P && P.from) || up, lit = top && top.hid ? GROUPS[GROUPS.length - 1] : top;
     show($('menu'), GROUPS ? [App.front && b('m-home', 'home', 'Home', front, plain), ...GROUPS.filter(g => !g.hid).map(g => b('m-' + g.key, g.key, g.title, lit === g, () => (grp === g ? plain() : group(g))))].filter(Boolean) : PARTS.map(p => b('m-' + p.key, p.key, p.title, p === P, () => (p === P && bare() ? plain() : open(p))))); $('menu').className = 'few' + ((GROUPS && App.front) || (!GROUPS && PARTS.length === 5) ? ' five' : '');
   }
+  /* what is being entered: P purchase, S sales bill, E expense, R random bills. On top of its page and on its saved rows (owner, 23 Dec 2026, 9:22 AM: "it should show what you are entering ... everything should keep header") */
+  const TAG = { 'g-buy': 'P', buy: 'P', many: 'P', 'g-sold': 'S', mkb: 'S', quick: 'S', bill: 'S', sale: 'S', xpn: 'E', rand: 'R' };
   const bare = () => !$('main').childElementCount;
   /* d = how many steps of ours are in the phone's Back list; at the front page they are taken out again, so that Back there closes the app */
   const push = o => { try { history.pushState(Object.assign(o, { d: ((history.state && history.state.d) || 0) + 1 }), ''); } catch (e) { } }, mark = () => { if (!history.state) push({ o: 1 }); }; let skip = false;
@@ -110,7 +112,7 @@ const App = (() => {
     clear(); const items = P.items(q || ''), unit = P.unit || ['medicine', 'medicines'];
     if (!items.length) { reply(q ? 'Not found' : 'Nothing here yet', [], asked); return; }
     show($('main'), asked && h('div', { class: 'me' }, asked), h('div', { class: 'count' }, h('span', {}, items.length + ' ' + t(unit[items.length === 1 ? 0 : 1])), P.tool && P.tool()),
-      items.slice(0, 300).map(x => { if (P.draw) return P.draw(x, () => edit(x.id)); const r = P.row(x); return h('button', { class: 'item' + (r.none ? ' none' : ''), 'data-id': x.id, onclick: () => (P.open ? P.open(x) : P.view ? look(x.id) : edit(x.id)) }, h('span', {}, h('b', {}, r.name || x.name), r.lines.map(l => h('small', {}, l))), h('span', { class: 'n' }, r.n)); }));
+      items.slice(0, 300).map(x => { if (P.draw) return P.draw(x, () => edit(x.id)); const r = P.row(x); return h('button', { class: 'item' + (r.none ? ' none' : ''), 'data-id': x.id, onclick: () => (P.open ? P.open(x) : P.view ? look(x.id) : edit(x.id)) }, h('span', {}, h('b', {}, TAG[P.key] && h('i', { class: 'tag t' + TAG[P.key], 'data-raw': '' }, TAG[P.key]), r.name || x.name), r.lines.map(l => h('small', {}, l))), h('span', { class: 'n' }, r.n)); }));
     dock([...(P.more && !q ? P.more() : []), ['Close', home, 'close']]); scrollTo(0, 0);
   }
   /* any middle and bottom, for functions that are choices and not entry */
@@ -166,7 +168,7 @@ const App = (() => {
     const paint = () => {
       const every = grp && !P, l0 = (opts || []).filter(Boolean), lone = big && l0.length === 1; rows = !big && !asking && bare();
       const l = lone ? [] : l0;
-      const made = every ? members(grp).map((p, i) => h('button', { type: 'button', id: 'a-' + p.key, class: 'opt', onclick: () => (p.list ? group(p) : open(p)) }, emo(p.key), h('span', {}, t(p.title)), (grp.cards || grp.box) && p.line && h('small', {}, t(p.line)), grp.cards && p.pics && h('i', { class: 'pics', 'aria-hidden': 'true' }, p.pics.map((e, j) => h('i', { style: `--x:${[-150, 120, -60, 170, 60, -120, 140][(i + j * 3) % 7]}px;--y:${[180, -120, 90, 200, -160, -60, 130][(i * 2 + j) % 7]}px;--r:${[90, -140, 160, -70][(i + j) % 4]}deg;animation-delay:${i * 70 + j * 60}ms` }, e))))) : l.map(chip), mid = rows && bare();
+      const made = every ? members(grp).map((p, i) => h('button', { type: 'button', id: 'a-' + p.key, class: 'opt', onclick: () => (p.list ? group(p) : open(p)) }, emo(p.key), h('span', {}, t((grp.names || {})[p.key] || p.title)), (grp.cards || grp.box) && p.line && h('small', {}, t(p.line)), grp.cards && p.pics && h('i', { class: 'pics', 'aria-hidden': 'true' }, p.pics.map((e, j) => h('i', { style: `--x:${[-150, 120, -60, 170, 60, -120, 140][(i + j * 3) % 7]}px;--y:${[180, -120, 90, 200, -160, -60, 130][(i * 2 + j) % 7]}px;--r:${[90, -140, 160, -70][(i + j) % 4]}deg;animation-delay:${i * 70 + j * 60}ms` }, e))))) : l.map(chip), mid = rows && bare();
       show(title, P && emo(P.key), P && t(P.title)); title.hidden = !mid || !P || !l.length; const fr = mid && !P && !grp && GROUPS && App.front;
       /* the steps of one work, joined by arrows; what is not a step stands below them */
       if (every && grp.flow && mid) { const f = made.splice(0, grp.flow.length); made.unshift(h('div', { class: 'flow' }, f.flatMap((b, i) => [i > 0 && h('i', { class: 'arr', 'aria-hidden': 'true' }), b]))); }
@@ -379,6 +381,7 @@ const App = (() => {
     if (!r.ok && r.need) { askRx(r.need); return; }
     if (!r.ok && r.askHead) { ask(t(P.title), P.headAsk(r.askHead, r), meta, v => { if (v.alg === 'no') { drawDrafts(); return; } Object.assign(meta, v); keep(); save(); }, () => drawDrafts()); return; } /* details this bill must have, asked one by one */
     if (!r.ok) { tried = true; const i = (r.bad || []).findIndex(b => Object.keys(b).length); if (i >= 0 && !editId) full = drafts[i]; drawDrafts(); fixFirst(); toast(r.why || 'Fill the peach boxes'); return; }
+    if (App.saved && !editId) App.saved(P.key, r);
     if (P.done) { P.done(r); return; }
     const more = meta && meta.pile && App.pileDone ? App.pileDone(meta.pile, r.ids[0]) : null, n = drafts.length, nm = drafts[0].name, id = r.ids[0], w = [(n > 1 ? n + ' ' + t('medicines') : nm) + ' ' + t('saved')];
     if (P.after) w.push(...[].concat(P.after(r))); w.push(day(Sale.today()) + ' · ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })); if (!r.kept) w.push('Saved until you close this page');
@@ -409,5 +412,5 @@ const App = (() => {
   const where = () => { const g = grp || groupOf(P); return [g && g.title, P && P.title].filter(Boolean); };
   /* a list on its last check waits again while one more medicine is added to it */
   const hold = () => { if (drafts.length && !editId) { P.held = { drafts, shots: [], meta }; drafts = []; full = null; tried = false; freeShots(); } };
-  return { plain, hold, where, fresh, opener: {}, emo, pic, takePhoto, pick, words: (w, l) => { DICT[l || 'te'] = Object.assign(DICT[l || 'te'] || {}, w); }, dict: DICT, pk, groups: g => { GROUPS = g; g.forEach(x => { EMO[x.key] = x.emo; }); }, groupOf: k => { if (!GROUPS) return GROUPS; const g = groupOf(part(k)); return g && (g.hid && !g.cards ? GROUPS[GROUPS.length - 1] : g).key; }, inside: k => { const g = GROUPS.filter(x => x.key === k)[0]; g ? group(g) : open(part(k)); }, has: k => !!part(k), go, plus: () => { const b = $('plus'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, see, undoSave, meds, read: x => { const was = aloud; aloud = true; speakOut(x); aloud = was; } };
+  return { plain, hold, photos, where, fresh, opener: {}, emo, pic, takePhoto, pick, words: (w, l) => { DICT[l || 'te'] = Object.assign(DICT[l || 'te'] || {}, w); }, dict: DICT, pk, groups: g => { GROUPS = g; g.forEach(x => { EMO[x.key] = x.emo; }); }, groupOf: k => { if (!GROUPS) return GROUPS; const g = groupOf(part(k)); return g && (g.hid && !g.cards ? GROUPS[GROUPS.length - 1] : g).key; }, inside: k => { const g = GROUPS.filter(x => x.key === k)[0]; g ? group(g) : open(part(k)); }, has: k => !!part(k), go, plus: () => { const b = $('plus'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, see, undoSave, meds, read: x => { const was = aloud; aloud = true; speakOut(x); aloud = was; } };
 })();

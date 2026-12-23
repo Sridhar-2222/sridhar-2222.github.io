@@ -87,6 +87,8 @@
   /* the company of a brand, short, as bills print it: "Glenmark Pharmaceuticals Ltd" = Glenmark */
   const maker = name => { const i = M ? exact.get(norm(name)) : undefined; return i === undefined ? '' : none(M.b[i][1]).split(/[\s,(]+/)[0].slice(0, 12); };
   const banned = name => { const i = M && exact.get(norm(name)); return i != null && M.b[i][4] === 1; }; /* on an official list of banned mixtures */
+  /* the checked MRP in the medicine list (meds.js, MEDS.p), only a starting value: { pack, mrp } or null. An official ban, a doubt or two prices: null */
+  const price = name => { const p = M && M.p && M.p[norm(String(name || '').replace(/\(.*?\)/g, ''))]; return p && !banned(name) ? { pack: p[0], mrp: p[1] } : null; };
   const known = name => !!M && exact.get(norm(name)) !== undefined;
   function suggest(q, max) {
     if (root.Say && root.Say.indic(q)) q = root.Say.en(q); q = norm(q); if (!M || q.length < 2) return [];
@@ -468,7 +470,7 @@
   function group(fn) { load(); if (deep) return { kept: true, r: fn() }; last = JSON.stringify(S); deep = 1; let r; try { r = fn(); } finally { deep = 0; } return { kept: write(), r }; }
 
   const blank = () => ({ name: '', strength: '', pack: '', qty: '', mrp: '', exp: '', batch: '', rate: '', free: '', ask: {} });
-  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, inside, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, known, fromText, fromPhoto, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; fresh = []; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt } };
+  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, inside, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, known, price, fromText, fromPhoto, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; fresh = []; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt } };
   root.Stock = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

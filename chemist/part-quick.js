@@ -1,0 +1,48 @@
+/* Quick bill (owner, 23 Dec 2026, 9:34 AM: "make another informal bill for as standby or instant. No details asked, just chemist boy would be able to make simple bill"; 9:35 AM: "go ahead with it").
+   A name and an amount, the next one, the total, print. It says "Quick bill, not a tax invoice", has its own number, and stock does not change. "Make proper bill" carries it into Make bill, and then the money counts only there (rand.js) */
+{
+  const { h, t, rs, day, screen, ask, toast } = App, n = Stock.norm, $ = id => document.getElementById(id), two = v => (+v).toFixed(2), KEY = () => Keep.key('chemist.quick');
+  const read = () => { try { const l = JSON.parse(localStorage.getItem(KEY()) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }, write = l => { try { l.length ? localStorage.setItem(KEY(), JSON.stringify(l)) : localStorage.removeItem(KEY()); } catch (e) { } };
+  const en = s => String(Say.indic(s) ? Say.en(s) : s).trim(), cap = s => (s ? s[0].toUpperCase() + s.slice(1) : s), leave = () => (me.from ? App.inside(me.from.key) : App.plain());
+  /* "dolo 650" is a name, "dolo 650 40" is Dolo 650 for 40 rupees */
+  const named = s => Stock.known(s) || Stock.list().some(x => n(x.name) === n(s));
+  const part = s => { const w = en(s); if (named(w)) return { text: w, amount: '' }; return Rand.split(w); };
+  function warn(name) { const k = Rand.strict(name); return k && h('small', { class: 'nofill' }, 'Schedule ' + k + ' · ' + t('Needs a proper bill')); }
+  function paper(l, tap) {
+    const row = (x, i) => h('tbody', { class: 'row', role: 'button', tabindex: '0', 'data-i': i, onclick: () => tap(i), onkeydown: e => { if (e.key === 'Enter') tap(i); } }, h('tr', {}, h('td', {}, h('b', { 'data-raw': '' }, (i + 1) + '. ' + x.name), h('i', { class: 'pen', 'aria-hidden': 'true' }, '✏️'), warn(x.name)), h('td', {}, String(x.qty)), h('td', {}, two(x.amount))));
+    return h('section', { class: 'paper', id: 'qsheet' }, h('h2', { 'data-raw': '' }, Gst.shop().name || t('My shop')), h('p', {}, t('Quick bill, not a tax invoice')), h('table', { class: 'three' }, h('thead', {}, h('tr', {}, ['Medicine', 'Quantity', 'Amount'].map(w => h('th', {}, t(w))))), l.map(row), Array.from({ length: Math.max(0, 3 - l.length) }, (_, k) => h('tbody', { class: 'blank' }, h('tr', {}, h('td', {}, l.length + k + 1 + '.'), h('td', {}, h('i')), h('td', {}, h('i')))))), h('dl', {}, h('div', { class: 'pay', id: 'qsum' }, h('dt', {}, t('Total')), h('dd', {}, rs(l.reduce((a, x) => a + x.amount, 0))))));
+  }
+  function page() {
+    const l = read(); screen([paper(l, edit)], [['Back', leave, 'back'], !l.length && App.see()], l.length > 0 && ['Save bill', save, 'qsave']); const e = $('qsave'); if (e) { e.lastChild.textContent = t('Save bill') + ' · ' + $('qsum').lastChild.textContent; const over = $('qsum').getBoundingClientRect().bottom + 14 - $('low').getBoundingClientRect().top; if (over > 0) scrollTo(0, over); }
+  }
+  const put = (name, amount, qty) => { write(read().concat({ name: cap(name.trim()), qty: qty || 1, amount })); };
+  /* only the money is asked; the MRP of his own stock is one tap */
+  function price(name, more) {
+    const x = Stock.list().filter(q => n(q.name) === n(name) && +q.mrp > 0)[0] || Stock.price(name), own = x && x.id;
+    ask(cap(name), [{ k: 'a', q: 'How much money?', hint: '₹', num: true, ok: v => !!Rand.money(v), bad: 'Fill this first', mid: () => x && !own && h('p', { class: 'later', id: 'strip' }, h('span', { 'data-raw': '' }, x.pack), ' · ' + t('Check MRP on the strip')), picks: () => (x ? [[String(x.mrp), 'MRP ' + rs(x.mrp), null, 'q-mrp']] : []) }], {}, v => { put(name, Rand.money(v.a)); more && more.length ? go(more) : page(); }, page); $('say').focus();
+  }
+  function go(l) { while (l.length) { const o = l.shift(); if (o.amount) put(o.text, o.amount); else { price(o.text, l); return; } } page(); }
+  function edit(i) {
+    const l = read(), x = l[i], q = h('input', { id: 'qqty', type: 'text', inputmode: 'numeric', maxlength: 4, autocomplete: 'off' }), a = h('input', { id: 'qamt', type: 'text', inputmode: 'decimal', autocomplete: 'off' }); q.value = x.qty; a.value = x.amount;
+    const ok = () => { const k = Say.digits(q.value).trim(), m = Rand.money(Say.digits(a.value)); if (!/^\d{1,4}$/.test(k) || +k < 1 || !m) { toast('Fill this first'); (m ? q : a).focus(); return; } l[i] = Object.assign({}, x, { qty: +k, amount: m }); write(l); page(); };
+    screen([h('div', { class: 'what' }, h('div', {}, h('b', { 'data-raw': '' }, x.name))), h('section', { class: 'card' }, h('div', { class: 'f' }, h('label', { for: 'qqty' }, t('Quantity')), q), h('div', { class: 'f' }, h('label', { for: 'qamt' }, t('Amount') + ' ₹'), a))], [['Back', page, 'back'], ['Remove', () => { const was = read(); write(was.filter((_, k) => k !== i)); page(); toast('Removed', () => { write(was); page(); }); }, 'rowoff']], ['Done', ok, 'handok']);
+  }
+  function save() { const r = Rand.quick(read()); if (!r.ok) { toast('Could not save. Try again.'); return; } write([]); show(r.ids[0], true); }
+  /* the paper: on the screen, on a roll, on A4 */
+  const slip = x => { const s = Gst.shop(), T = t('Quick bill, not a tax invoice'); return { key: 'quick:' + x.id + x.at, kind: 'quick', ref: x.id, no: x.no, who: '', title: s.name || t('My shop'), top: [s.addr, s.phone && t('Phone') + ' ' + s.phone, T, x.no + ' · ' + day(x.date)].filter(Boolean), void: x.state === 'off' && t('Cancelled'), cols: ['S.No', 'Medicine', 'Quantity', 'Amount'].map(t), rows: x.lines.map((l, i) => ({ name: l.name, sub: '', qty: String(l.qty), amount: two(l.amount), a4: [i + 1, l.name], cells: [String(l.qty), two(l.amount)] })), notes: [T], sums: [[t('Total'), rs(x.amount), true]], a4: { grid: null, box: [[t('Total'), rs(x.amount), true]], left: [], sign: ['For ' + (s.name || ''), ''] } }; };
+  function show(id, fresh) {
+    const x = Rand.get(id), again = () => show(id, fresh), waits = x.state === 'check';
+    screen([App.paper(slip(x)), x.state === 'done' && h('div', { class: 'say' }, t('Its proper bill is made') + (x.to && Bill.get(x.to) ? ': ' + Bill.get(x.to).no : ''))], [!fresh && ['Back', App.home, 'back'], App.print.can() && ['Print', () => App.print.start(slip(Rand.get(id)), again), 'print'], App.print.can() && ['Download PDF', () => App.print.pdf(slip(Rand.get(id)), again), 'bpdf'], App.print.send && ['Send bill', () => App.print.send(slip(Rand.get(id)), again), 'send'], fresh && ['New bill', page, 'new'], waits && ['Make proper bill', () => App.makeFrom(x), 'proper'], waits && ['Cancel bill', () => { Rand.off(id); again(); toast('Cancelled', () => { Stock.undo(); again(); }); }, 'offquick']]);
+  }
+  App.quickShow = id => { if (App.where()[1] !== 'Quick bill') App.go('quick'); show(id); };
+  App.opener.quick = ['quick', (r, only) => { const x = Rand.get(r.ref); if (!x || 'quick:' + x.id + x.at !== r.key) return false; if (!only) show(x.id); }];
+  const me = { key: 'quick', title: 'Quick bill', color: 'mint', ask: 'Name and amount: dolo 40', listLabel: 'See bills', unit: ['bill', 'bills'], items: q => Rand.list(q).filter(x => x.kind === 'quick'), get: Rand.get, open: x => show(x.id),
+    row: x => ({ name: x.lines[0].name + (x.lines.length > 1 ? ' + ' + (x.lines.length - 1) : ''), n: rs(x.amount), lines: [x.no + ' · ' + day(x.date), h('span', { class: 'chip' + (x.state === 'check' ? '' : ' done') }, t(x.state === 'check' ? 'To check' : 'Its proper bill is made'))] }),
+    options: () => { queueMicrotask(() => { if (!$('main').childElementCount && document.body.classList.contains('work') && App.where()[1] === 'Quick bill') { App.meds(); page(); } }); return []; },
+    live: s => { const o = part(s), q = o.text; if (n(q).length < 2) return []; const own = [...new Map(Stock.list().filter(x => n(x.name).includes(n(q))).sort((a, b) => n(b.name).startsWith(n(q)) - n(a.name).startsWith(n(q))).map(x => [n(x.name), x])).values()].slice(0, 5), more = Stock.suggest(q, 5).filter(m => !own.some(x => n(x.name) === n(m.name))).slice(0, 5 - Math.min(3, own.length)), pick = name => () => { if (o.amount) { put(name, o.amount); page(); } else price(name); };
+      /* "dolo 65" may be the start of Dolo 650, or Dolo for 65 rupees: both are shown */
+      const w = en(s), whole = !o.amount ? [] : [...new Map(Stock.list().filter(x => n(x.name).startsWith(n(w))).map(x => ({ name: x.name, sub: +x.mrp > 0 ? 'MRP ' + rs(x.mrp) : '' })).concat(Stock.suggest(w, 3).filter(m => n(m.name).startsWith(n(w))).map(m => ({ name: m.name, sub: m.strength || '' }))).map(x => [n(x.name), x])).values()].slice(0, 3).map((x, i) => ({ id: 'qw-' + i, name: x.name, sub: x.sub, go: () => price(x.name) }));
+      const amt = o.amount ? ' · ' + rs(o.amount) : '', rows = whole.concat(own.map((x, i) => ({ id: 'qo-' + i, name: x.name, sub: (+x.mrp > 0 ? 'MRP ' + rs(x.mrp) : '') + amt, go: pick(x.name) })), more.map((m, i) => ({ id: 'qm-' + i, name: m.name, sub: (m.strength || '') + amt, go: pick(m.name) }))); return rows.length ? [{ head: 'Medicine', rows }] : []; },
+    words: s => { const l = en(s).split(/\s*(?:,|\n|;)\s*/).filter(Boolean).map(part); if (!l.length || l.some(o => !/[^\s\d]{2}/.test(o.text))) { toast('Type the medicine name'); return; } go(l); } };
+  App.part(me, { 'Quick bill': 'త్వరిత బిల్లు', 'Quick bills': 'త్వరిత బిల్లులు', 'Quick bill, not a tax invoice': 'త్వరిత బిల్లు, ట్యాక్స్ ఇన్‌వాయిస్ కాదు', 'Needs a proper bill': 'పూర్తి బిల్లు కావాలి', 'Name and amount: dolo 40': 'పేరు, డబ్బు: dolo 40', 'Make proper bill': 'పూర్తి బిల్లు చేయండి', 'Its proper bill is made': 'పూర్తి బిల్లు చేశారు', 'Cash. No proper bill yet': 'నగదు. పూర్తి బిల్లు ఇంకా చేయలేదు', 'To check': 'చూడాలి' });
+}

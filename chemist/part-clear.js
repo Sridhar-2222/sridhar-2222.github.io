@@ -34,8 +34,8 @@
     }, back);
   }
   App.notSupplied = () => { go('nosup'); };
-  App.part({ key: 'nosup', title: 'Not supplied', color: 'peach', ask: 'Medicine or distributor', again: () => missing(), options: () => [], opens: () => missing(), words: s => missing(s) }, {
-    'Not supplied': 'రాని మందులు', 'Order from another distributor': 'వేరే డిస్ట్రిబ్యూటర్‌కు ఆర్డర్', 'Everything you ordered came, or its bill is not entered yet': 'ఆర్డర్ చేసినవన్నీ వచ్చాయి, లేదా బిల్లు ఇంకా రాయలేదు', Came: 'వచ్చింది', 'Medicine or distributor': 'మందు లేదా డిస్ట్రిబ్యూటర్' });
+  App.part({ key: 'nosup', title: 'Check not supplied', color: 'peach', ask: 'Medicine or distributor', again: () => missing(), options: () => [], opens: () => missing(), words: s => missing(s) }, {
+    'Check not supplied': 'రాని మందులు చూడండి', 'Not supplied': 'రాని మందులు', 'Order from another distributor': 'వేరే డిస్ట్రిబ్యూటర్‌కు ఆర్డర్', 'Everything you ordered came, or its bill is not entered yet': 'ఆర్డర్ చేసినవన్నీ వచ్చాయి, లేదా బిల్లు ఇంకా రాయలేదు', Came: 'వచ్చింది', 'Medicine or distributor': 'మందు లేదా డిస్ట్రిబ్యూటర్' });
 
   /* ---- a customer brings medicine back: choose his bill or sale ---- */
   function bills(q) {

@@ -24,6 +24,7 @@
   function totals(s, back) {
     return [s.wrong.length ? h('div', { class: 'say warn' }, t('These do not match') + ': ' + s.wrong.map(x => x.no || x.id).join(', ')) : null,
       row('sales', 'Sales', [s.nSales + ' ' + t(s.nSales === 1 ? 'bill' : 'bills'), s.cash && t('Cash') + ' ' + rs(s.cash), s.upi && 'UPI ' + rs(s.upi), s.credit && t('Credit') + ' ' + rs(s.credit)].filter(Boolean).join(' · '), rs(s.sales), () => records('Sales', s.list.sales, saleRow, back)),
+      s.quick > 0 && row('quicks', 'Quick bills', t('Cash. No proper bill yet'), rs(s.quick), () => records('Quick bills', s.list.quick, x => row('', x.no, x.lines.map(l => l.name).slice(0, 4).join(', '), rs(x.amount), () => App.quickShow(x.id)), back)),
       s.back > 0 && row('back', 'Returns', '', '− ' + rs(s.back), () => records('Returns', s.list.back, b => row('', b.who || b.bill || b.no, [b.no, b.bill, day(b.date), b.total > b.cut && t(b.by === 'upi' ? 'UPI' : 'Cash')].filter(Boolean).join(' · '), rs(b.total)), back)),
       row('buys', 'Purchase', s.nBuys + ' ' + t(s.nBuys === 1 ? 'bill' : 'bills'), rs(s.buys), () => records('Purchase', s.list.buys, buyRow, back)), row('exp', 'Expenses', '', rs(s.expense), () => groups(s.list.expense, back)),
       s.got > 0 && row('got', 'Money received', '', rs(s.got), () => records('Money received', s.list.got, payRow(back), back)), s.taken > 0 && row('taken', 'Taken off for returned goods', '', rs(s.taken), () => records('Taken off for returned goods', s.list.taken, u => row('', u.who, [u.no, u.name, day(u.date)].join(' · '), rs(u.amount)), back)), s.paid > 0 && row('paid', 'Money paid', '', rs(s.paid), () => records('Money paid', s.list.paid, payRow(back), back)),
@@ -39,10 +40,11 @@
     screen([h('p', { class: 'q', id: 'q' }, t('This month')), totals(s, months), h('div', { class: 'count' }, h('span', {}, t('Days'))), Acc.days(m).map(d => { const x = Acc.sums(d), c = Acc.closed(d); return row('', day(d), t(!c ? 'Not closed' : c.changed ? 'Changed after closing. Close it again.' : 'Closed'), rs(x.net), () => one(d)); })], opts().filter(o => o[2] !== 'month'));
   }
   const BY = { k: 'by', q: 'Cash or UPI?', only: true, picks: () => [['cash', 'Cash', null, 'by-cash'], ['upi', 'UPI', null, 'by-upi']] };
-  const done = (w, r) => reply([w, !r.kept && 'Saved until you close this page'].filter(Boolean), [['Undo', undoSave, 'undo'], ...opts()]);
-  function expense(v) {
+  App.onePay = (id, back) => entry(id, back);
+  const done = (w, r, then) => then ? then(w, r) : reply([w, !r.kept && 'Saved until you close this page'].filter(Boolean), [['Undo', undoSave, 'undo'], ...opts()]);
+  function expense(v, then) {
     const qs = [{ k: 'what', q: 'What was the money spent on?', hint: 'Tea, rent, electricity', ok: x => /[^\s\d]{2}/.test(x) }, { k: 'amount', q: 'How much?', hint: '₹', num: true, ok: M }, BY], ready = v ? qs.filter(q => !v[q.k]) : qs;
-    ask(t('Expense') + (v ? ': ' + [v.what, v.amount && rs(Acc.money(v.amount))].filter(Boolean).join(' ') : ''), ready, v, x => { const r = Acc.pay('expense', x.what, x.amount, x.by); if (!r.ok) { toast('Fill this first'); return; } done(x.what + ': ' + rs(Acc.money(x.amount)) + ' ' + t('saved'), r); }, home);
+    ask(t('Expense') + (v ? ': ' + [v.what, v.amount && rs(Acc.money(v.amount))].filter(Boolean).join(' ') : ''), ready, v, x => { const r = Acc.pay('expense', x.what, x.amount, x.by); if (!r.ok) { toast('Fill this first'); return; } done(x.what + ': ' + rs(Acc.money(x.amount)) + ' ' + t('saved'), r, then); }, home);
   }
   const GS = g => ({ sent: 'Waiting for the answer', agreed: 'Accepted', refused: 'Not accepted', done: 'Kept for the next bill' })[g.state];
   /* goods returned to a distributor: his answer changes the due only when the chemist taps it */
@@ -70,7 +72,7 @@
       [['Back', topay, 'back'], d.who && ['Days he gives' + '', () => ask(d.who, [{ k: 'days', q: 'In how many days must this distributor be paid?', hint: '21', num: true, ok: v => /^\d{1,3}$/.test(v), picks: () => [7, 15, 21, 30, 45].map(k => [String(k), k + ' ' + t('days'), null, 'd' + k]) }], { days: n === null ? '' : n }, v => { Acc.setTerm(d.who, v.days); back(); }, back), 'termdays'],
         ['Another date', () => ask([d.who, d.no].filter(Boolean).join(' · '), [{ k: 'date', q: 'Pay this bill by which day?', hint: 'DD/MM/YYYY', ok: v => !!Orders.readDay(v), bad: 'Write the day like 25/01/2027' }], {}, v => { Acc.setPayBy(ref, Orders.readDay(v.date)); back(); }, back), 'paydate']], ['I paid', () => settle('out', d, back), 'ipaid']);
   }
-  App.topay = topay;
+  App.topay = topay; App.expense = expense; App.settle = settle;
   function settle(kind, d, from) {
     ask(d.who || d.no, [{ k: 'amount', q: kind === 'in' ? 'How much did you receive?' : 'How much did you pay?', hint: '₹', num: true, ok: v => M(v) && Acc.money(v) <= d.left, bad: 'This is more than what is due' }, BY], { amount: d.left }, v => { const r = Acc.pay(kind, d.who, v.amount, v.by, d.ref); if (r.ok) done(d.who + ': ' + rs(Acc.money(v.amount)) + ' ' + t('saved'), r); }, from || dues);
   }

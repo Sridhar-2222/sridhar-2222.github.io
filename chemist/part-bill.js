@@ -46,6 +46,7 @@
   /* on the screen: the same words, with the medicines as on a roll */
   const paper = d => h('section', { class: 'paper', id: 'paper' }, h('h2', { 'data-raw': '' }, d.title), d.top.map(x => h('p', {}, x)), d.void && h('p', { class: 'void' }, d.void), d.five ? fives(d.five) : h('table', {}, h('tbody', {}, d.rows.map(r => h('tr', {}, h('td', {}, h('b', {}, r.name), h('small', {}, r.sub)), h('td', {}, r.qty), h('td', {}, r.amount))))),
     h('dl', {}, d.sums.filter(Boolean).map(x => h('div', x[2] ? { class: 'pay' } : {}, h('dt', {}, x[0]), h('dd', {}, x[1])))), d.notes.map(x => h('p', {}, x)));
+  App.paper = paper;
   App.opener.bill = ['bill', (r, only) => { const b = Bill.get(r.ref); if (!b || 'bill:' + b.id + b.at !== r.key) return false; if (!only) show(b); }];
   App.opener.back = ['bill', (r, only) => { const b = Back.get(r.ref); if (!b || !b.tax || 'back:' + b.id + b.at !== r.key) return false; if (!only) note(b); }];
   function note(r, back) { const again = () => note(r, back), d = backSlip(r); screen([paper(d)], [['Back', back || (() => show(Bill.get(r.sale))), 'back'], App.print.can() && ['Print', () => App.print.start(backSlip(r), again), 'print'], App.print.can() && ['Download PDF', () => App.print.pdf(backSlip(r), again), 'bpdf'], App.print.send && ['Send bill', () => App.print.send(backSlip(r), again), 'send']]); }
