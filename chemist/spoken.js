@@ -67,8 +67,8 @@
     function own1(name) {
       const s = near(name), B = Sale.batches(s, ''), M = match(name, it), per = Stock.per(B[0]), unit = it.unit === 'loose' && per ? 'loose' : 'pack', need = q => x.qty * (unit === 'loose' ? 1 : Stock.per(q) || 1); if (it.unit === 'loose' && !per) return { to: 'check', why: 'stock', name, it };
       const line = { name: s.name, strength: s.strength || '', qty: x.qty, unit, disc, mk: true };
-      if (it.mrp == null && !it.exp) return B.reduce((a, q) => a + free(q), 0) >= need(B[0]) ? { to: 'own', line } : { to: 'check', why: 'stock', name, it };
-      if (!M.length) return { to: 'check', why: 'batch', name, it }; const p = M.filter(q => free(q) >= need(q))[0]; return p ? { to: 'own', line: Object.assign(line, { pick: p.id }) } : { to: 'check', why: 'stock', name, it };
+      if (it.mrp == null && !it.exp) return free(B[0]) >= need(B[0]) ? { to: 'own', line } : B.reduce((a, q) => a + free(q), 0) >= need(B[0]) ? { to: 'check', why: 'next', name, it } : { to: 'check', why: 'stock', name, it };
+      if (!M.length) return { to: 'check', why: 'batch', name, it }; const p = M.filter(q => free(q) >= need(q))[0]; return p ? { to: 'own', line: Object.assign(line, { pick: p.id }) } : { to: 'check', why: B.reduce((a, q) => a + free(q), 0) >= need(M[0]) ? 'next' : 'stock', name, it };
     }
   }
   const near = name => { const x = Stock.list().filter(q => n(q.name) === n(name) && Sale.batches({ name: q.name, strength: q.strength }, '').length)[0]; return x ? { name: x.name, strength: x.strength } : { name, strength: '' }; };

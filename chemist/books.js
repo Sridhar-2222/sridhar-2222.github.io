@@ -91,7 +91,7 @@
   }
 
   /* stock: how much there was, came, went and is left. Counted backwards from what is in the shop now, with every change since */
-  const KIND = { buy: 'in', fix: 'in', sale: 'out', back: 'back', return: 'ret', dback: 'ret', discard: 'waste', clear: 'waste' };
+  const KIND = { buy: 'in', fix: 'in', sale: 'out', back: 'back', return: 'ret', dback: 'ret', discard: 'waste', clear: 'waste', count: 'hand' };
   function stock(P) {
     const from = Stock.flowFrom(), first = Acc().local(from), a = P.a > first ? P.a : first, m = new Map(), dayOf = x => Acc().local(x.t), row = (name, pack) => { const k = n(name) + '|' + n(pack), o = m.get(k) || { k, name, pack, now: 0, cost: 0, cu: 0, in: 0, out: 0, back: 0, ret: 0, waste: 0, hand: 0, after: 0 }; m.set(k, o); return o; };
     Stock.list().forEach(x => { const o = row(x.name, x.pack || ''), u = Stock.units(x); o.now += u; if (x.cost > 0) { o.cost += x.cost * u; o.cu += u; } });

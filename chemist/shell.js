@@ -20,7 +20,7 @@ const App = (() => {
   const rs = n => '₹' + (+n).toLocaleString('en-IN', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 
   /* ---------- words: Telugu first, English with one tap ---------- */
-  const W = {
+  const W = { 'No network, type here': 'నెట్‌వర్క్ లేదు, ఇక్కడ టైప్ చేయండి',
     'Stock Box': 'స్టాక్ బాక్స్', 'Take photo': 'ఫోటో తీయండి', 'Upload photo': 'ఫోటో ఎంచుకోండి', 'Upload file': 'ఫైల్ ఎంచుకోండి', medicine: 'మందు', medicines: 'మందులు', 'Reset sample': 'నమూనా మళ్లీ', 'Type medicine': 'మందు పేరు టైప్ చేయండి',
     Speak: 'మాట్లాడండి', Stop: 'ఆపండి', Add: 'కలపండి', 'New count': 'కొత్త లెక్క', Cancel: 'వద్దు', Save: 'సేవ్', 'Save to stock': 'స్టాక్‌లో సేవ్', Medicine: 'మందు పేరు', Strength: 'శక్తి', Pack: 'ప్యాక్', Quantity: 'పరిమాణం', Expiry: 'గడువు తేదీ', Batch: 'బ్యాచ్ నంబర్',
     Check: 'చూడండి', Fill: 'నింపండి', 'Check the purple boxes': 'ఊదా గడులు చూడండి', 'Fill the peach boxes': 'పీచ్ రంగు గడులు నింపండి', Expired: 'గడువు ముగిసింది', 'Expiring soon': 'త్వరలో గడువు', 'No expiry': 'గడువు రాయలేదు', Exp: 'గడువు', 'In stock': 'స్టాక్‌లో',
@@ -91,7 +91,8 @@ const App = (() => {
 
   function toast(text, undo, ms, label) {
     clearTimeout(toast.t); show($('toast'), h('span', {}, t(text)), undo && h('button', { onclick: () => { $('toast').hidden = true; undo(); } }, t(label || 'Undo')));
-    $('toast').hidden = false; toast.t = setTimeout(() => { $('toast').hidden = true; }, ms || (undo ? 9000 : 5000));
+    /* a short message sits on the title, between Back and Home, so it never covers the page (owner's phone picture, 23 Dec, 10:43 AM) */
+    $('toast').hidden = false; $('toast').classList.toggle('up', document.body.classList.contains('work')); if ($('toast').offsetHeight > 64) $('toast').classList.remove('up'); toast.t = setTimeout(() => { $('toast').hidden = true; }, ms || (undo ? 9000 : 5000));
   }
   const undoSave = () => { Stock.undo(); reply('Undone'); };
 
@@ -197,15 +198,17 @@ const App = (() => {
     const add = h('button', { type: 'button', id: 'plus', 'aria-label': t('Photo or file'), 'aria-expanded': 'false', 'aria-haspopup': 'menu', onclick: () => ups(add.getAttribute('aria-expanded') !== 'true') }, icon('plus'));
     const menuUp = h('div', { id: 'ups', hidden: true }), ups = on => { add.setAttribute('aria-expanded', String(on)); add.classList.toggle('on', on); menuUp.hidden = !on; if (on) show(menuUp, ways().map(o => h('button', { type: 'button', onclick: () => { ups(false); if (!P) begin(); o[1](); } }, emo(o[0]), h('span', {}, t(o[0]))))); };
     shutUps = () => ups(false);
-    const pair = h('div', { class: 'pair' }, big); show($('dock'), chips, big && pair, h('div', { class: 'askbox' }, menuUp, near, h('form', { class: 'pill', onsubmit: send }, add, inp, mic, go))); paint(); face();
+    const pair = h('div', { class: 'pair' }, big); show($('dock'), chips, big && pair, h('div', { class: 'askbox' }, menuUp, near, h('p', { id: 'nonet', hidden: !(deaf || navigator.onLine === false) }, t('No network, type here')), h('form', { class: 'pill', onsubmit: send }, add, inp, mic, go))); paint(); face();
   }
 
   /* ---------- voice ---------- */
+  /* the mic needs the internet on most phones; typing, stock, bills and saving do not. One small line, only while that is so (owner, 23 Dec 2026, 10:47 AM) */
+  let deaf = false; const net = v => { deaf = v; const e = $('nonet'); if (e) e.hidden = !(deaf || navigator.onLine === false); }; addEventListener('offline', () => net(deaf)); addEventListener('online', () => net(false));
   function speak(btn) {
     const inp = $('say'); if (Voice.on) { Voice.stop(); return; }
     let done = inp.value ? inp.value.trim() + ' ' : '';
     const noVoice = () => { inp.focus(); toast('Voice does not work here. Tap the mic on your keyboard and speak', null, 9000); };
-    const off = why => { btn.classList.remove('on'); btn.setAttribute('aria-label', t('Speak')); typed = inp.value.trim(); if (why === 'no') noVoice(); else if (!typed && why !== 'hidden') toast('Nothing heard. Speak again'); else if (typed && inp.isConnected) { inp.dispatchEvent(new Event('input')); $('go').hidden = false; const c = $('opts'); c.hidden = false; show(c, h('button', { class: 'opt', id: 'use', onclick: () => inp.form.requestSubmit() }, t('Use these words')), h('button', { class: 'opt', onclick: () => { inp.value = typed = ''; dock(); } }, t('Say again'))); } };
+    const off = why => { btn.classList.remove('on'); btn.setAttribute('aria-label', t('Speak')); typed = inp.value.trim(); if (why === 'net') { net(true); inp.focus(); return; } net(false); if (why === 'no') noVoice(); else if (!typed && why !== 'hidden') toast('Nothing heard. Speak again'); else if (typed && inp.isConnected) { inp.dispatchEvent(new Event('input')); $('go').hidden = false; const c = $('opts'); c.hidden = false; show(c, h('button', { class: 'opt', id: 'use', onclick: () => inp.form.requestSubmit() }, t('Use these words')), h('button', { class: 'opt', onclick: () => { inp.value = typed = ''; dock(); } }, t('Say again'))); } };
     const ok = Voice.start(now().voice, (heard, final) => { inp.value = done + heard; if (final) done += heard.trim() + ' '; typed = inp.value; }, off);
     if (ok) { btn.classList.add('on'); btn.setAttribute('aria-label', t('Stop')); } else noVoice();
   }

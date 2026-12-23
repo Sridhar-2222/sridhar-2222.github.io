@@ -39,6 +39,9 @@
     write(l.concat(r)); return r;
   }
   function answer(id, s) { const l = read(), x = l.filter(y => y.id === id)[0]; if (!x || x.state !== 'asked' || !['yes', 'no'].includes(s)) return false; x.state = s; write(l); return true; }
+  /* bills whose paper was asked for and is not known to have come; a PDF made afterwards settles it */
+  const waiting = () => [...new Set(read().filter(x => x.kind === 'bill' || x.kind === 'quick').map(x => x.key))].map(k => last(of(k))).filter(z => z.way === 'print' && !z.left && state(z.key) !== 'yes').reverse();
+  const leave = (ids, on) => { const l = read(); l.forEach(x => { if (ids.includes(x.id)) { if (on) x.left = true; else delete x.left; } }); write(l); };
   const list = kind => read().filter(x => !kind || x.kind === kind).reverse();
   /* where to cut a long bill: after a whole line, never through one. ends = where each line ends, all in one unit */
   function cuts(ends, total, page) { const o = [0]; let from = 0; while (total - from > page + 0.5) { const fit = ends.filter(e => e > from + 1 && e <= from + page), to = fit.length ? fit[fit.length - 1] : from + page; o.push(to); from = to; } o.push(total); return o; }
@@ -94,6 +97,6 @@
       else if (a === 29 && c === 118 && b[i + 2] === 48) { const l = b[i + 4] + b[i + 5] * 256, n = b[i + 6] + b[i + 7] * 256; if (i + 8 + l * n > b.length) throw new Error('short'); line = Math.max(line, l); strips.push({ n, l, d: b.subarray(i + 8, i + 8 + l * n) }); i += 8 + l * n; } else throw new Error('unknown ' + a + ' ' + c + ' at ' + i);
     } const h = strips.reduce((a, s) => a + s.n, 0), bits = new Uint8Array(line * h); let y = 0; strips.forEach(s => { if (s.d) for (let k = 0; k < s.n; k++) bits.set(s.d.subarray(k * s.l, (k + 1) * s.l), (y + k) * line); y += s.n; }); return { w: line * 8, h, line, bits, cuts, starts };
   }
-  root.Print = { DEF, PICK, good, settings, page, printers, chosen, choose, keep, drop, zip, crc, dots, escpos, paperOf, SIZES, store, paper, of, state, came, open, log, answer, list, cuts, pdf };
+  root.Print = { waiting, leave, DEF, PICK, good, settings, page, printers, chosen, choose, keep, drop, zip, crc, dots, escpos, paperOf, SIZES, store, paper, of, state, came, open, log, answer, list, cuts, pdf };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Print;
 })(typeof window !== 'undefined' ? window : globalThis);

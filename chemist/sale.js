@@ -16,6 +16,8 @@
     return list.map(d => {
       /* written by hand on Make bill (owner, 23 Dec 2026, 9:13 AM: "without grabbing it from purchase invoice"): the bill has his own words, and no stock is touched */
       if (d.hand) { const w = d.hand, p = Stock.per(w) || 1, u = (+d.qty || 0) * (d.unit === 'loose' ? 1 : p), full = r2((+w.mrp || 0) / p * u), a = r2(full * (1 - (+w.disc || 0) / 100)); /* the discount is this product's own */ return { from: u > 0 ? [{ item: 'H:' + n(d.name), units: u, batch: w.batch || '', exp: w.exp || '', mrp: w.mrp, pack: w.pack || '' }] : [], amount: a, cap: +w.mrp > 0 ? full : null, short: 0, left: { qty: 0, loose: 0 }, none: false }; }
+      /* another strip in his hand than the app's batch (batch.js): the bill has that strip's batch, expiry and MRP, the quantity goes out of the app's batch */
+      if (d.real) { const x = Stock.get(d.pick), R = d.real, p = x ? Stock.per(x) || 1 : 1, unit = d.unit === 'loose' ? 1 : p, want = +d.qty || 0, free = x && n(x.name) === n(d.name) ? Math.max(0, Stock.units(x) - (used[x.id] || 0)) : 0, can = Math.min(want, Math.floor(free / unit)), u = can * unit, full = r2((+R.mrp || 0) / p * u); if (x) used[x.id] = (used[x.id] || 0) + u; return { from: u > 0 ? [{ item: x.id, units: u, batch: R.batch, exp: R.exp, mrp: +R.mrp, pack: x.pack }] : [], amount: r2(full * (1 - (+d.disc || 0) / 100)), cap: full, short: want - can, left: { qty: Math.floor((free - u) / p), loose: (free - u) % p }, none: !x }; }
       const bs = batches(d), want = +d.qty || 0, from = []; let need = want, amount = 0, cap = 0, priced = true;
       bs.forEach(x => {
         const p = Stock.per(x) || 1, unit = d.unit === 'loose' ? 1 : p, free = Stock.units(x) - (used[x.id] || 0), can = Math.min(need, Math.floor(free / unit));
@@ -45,7 +47,7 @@
   }
   function check(d, edit, list) {
     const b = {}, q = +d.qty; if (!/[a-z]{2}/i.test(d.name || '')) b.name = true; if (d.qty === '' || !Number.isInteger(q) || q < 1) b.qty = true;
-    const p = plan(list || [d])[(list || [d]).indexOf(d)]; if (p.none) b.name = true; else if (p.short || (d.hand && Stock.state(d.hand.exp) === 'expired')) b.qty = true;
+    const p = plan(list || [d])[(list || [d]).indexOf(d)]; if (p.none) b.name = true; else if (p.short || (d.hand && Stock.state(d.hand.exp) === 'expired') || (d.real && Stock.state(d.real.exp) === 'expired')) b.qty = true;
     if (!(+d.amount > 0) || (p.cap !== null && !p.short && +d.amount > p.cap + 0.01)) b.amount = true; /* never above MRP */ return b;
   }
   /* patient and doctor, asked when a medicine is a special drug; kept on the first line of the list */
@@ -53,10 +55,10 @@
   /* put a checked sale into S; extra = customer details for a bill */
   function post(S, list, extra) {
     const p = plan(list), s = Object.assign({ id: 'B' + (S.nextSale = (S.nextSale || 0) + 1), date: today(), at: new Date().toISOString() }, extra);
-    s.lines = list.map((d, i) => ({ before: S.items.filter(x => n(x.name) === n(d.name)).reduce((a, x) => (x.sold && x.sold > a ? x.sold : a), ''), name: d.name.trim(), strength: d.strength || '', co: Stock.maker(d.name), qty: +d.qty, unit: d.unit, amount: r2(+d.amount), ...(d.mk ? { mk: true } : {}), ...(d.hand ? Object.assign({ hand: true }, +d.hand.disc > 0 ? { disc: +d.hand.disc } : {}) : Object.assign(picked(d) ? { pick: true } : {}, +d.disc > 0 && !d.own ? { disc: +d.disc } : {})), from: p[i].from.map(f => { const x = S.items.filter(q => q.id === f.item)[0]; return Object.assign({}, f, { cost: x && x.cost > 0 ? x.cost / (Stock.per(x) || 1) : null }); }) }));
+    s.lines = list.map((d, i) => ({ before: S.items.filter(x => n(x.name) === n(d.name)).reduce((a, x) => (x.sold && x.sold > a ? x.sold : a), ''), name: d.name.trim(), strength: d.strength || '', co: Stock.maker(d.name), qty: +d.qty, unit: d.unit, amount: r2(+d.amount), ...(d.mk ? { mk: true } : {}), ...(d.real ? { real: { why: d.real.why, was: (Stock.get(d.pick) || {}).batch || '' } } : {}), ...(d.hand ? Object.assign({ hand: true }, +d.hand.disc > 0 ? { disc: +d.hand.disc } : {}) : Object.assign(picked(d) ? { pick: true } : {}, +d.disc > 0 && !d.own ? { disc: +d.disc } : {})), from: p[i].from.map(f => { const x = S.items.filter(q => q.id === f.item)[0]; return Object.assign({}, f, { cost: x && x.cost > 0 ? x.cost / (Stock.per(x) || 1) : null }); }) }));
     if (!s.tax && root.Gst) s.tax = root.Gst.sum(s.lines, { date: s.date });
     s.total = s.total == null ? r2(s.lines.reduce((a, l) => a + l.amount, 0)) : s.total;
-    p.forEach((l, i) => !list[i].hand && l.from.forEach(f => { const x = S.items.filter(i => i.id === f.item)[0], was = x.qty; Stock.setUnits(x, Stock.units(x) - f.units); Stock.note('sale', x, was); S.items.forEach(i => { if (n(i.name) === n(x.name)) i.sold = s.at; }); }));
+    p.forEach((l, i) => !list[i].hand && l.from.forEach(f => { const x = S.items.filter(i => i.id === f.item)[0], was = x.qty; Stock.setUnits(x, Stock.units(x) - f.units); Stock.note('sale', x, was); if (list[i].real) root.Batch.swapped(S, s, list[i], x, f.units); S.items.forEach(i => { if (n(i.name) === n(x.name)) i.sold = s.at; }); }));
     (S.sales = S.sales || []).push(s); if (root.Reg) root.Reg.write(S, s, rxOf(list, s)); if (root.Orders) root.Orders.onBill(S, s); return s.id;
   }
   function save(list) {

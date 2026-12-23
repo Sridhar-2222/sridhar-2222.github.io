@@ -5,7 +5,7 @@ App.groups([
   { key: 'g-med', emo: '💊', title: 'Every help for your medicine and prescription', name: 'Medicine help', pics: ['🛡️', '⏰', '🔍', '📷'], main: 'forpt', list: ['safe', 'pat', 'want', 'forpt'], hid: true, cards: true, up: 'g-pat' },
   { key: 'g-buy', emo: '🛒', title: 'Bought', head: 'Nice purchase', main: 'buy', flow: ['short', 'order', 'many', 'buy', 'nosup', 'clr', 'dback'], list: ['short', 'order', 'many', 'buy', 'nosup', 'clr', 'dback'] }, /* flow = the steps, joined by arrows (owner, 23 Dec 2026, 7:16 to 7:25 AM; his names of 8:21 AM) */
   { key: 'g-sold', emo: '💰', title: 'Sold', main: 'mkb', list: ['mkb', 'quick', 'sale', 'cret', 'bill'], off: ['bill'], names: { mkb: 'Make bills with my Chemist Book' } }, /* owner, 8:22 AM: these boxes. Billing has no box of its own any more; its bills are in See bills of Make bill, and old links still open it */
-  { key: 'g-shop', emo: '📦', title: 'In shop', main: 'stock', list: ['stock', 'xl', 'exp', 'slow', 'bell'] },
+  { key: 'g-shop', emo: '📦', title: 'In shop', main: 'stock', list: ['stock', 'bst', 'xl', 'exp', 'slow', 'bell'] },
   { key: 'g-acc', emo: '📒', title: 'Accounts and GST', name: 'Accounts', box: 'Mobile computer: your mobile with the efficiency of a computer', main: 'acc', list: ['acc', 'gst', 'erp'], hid: true, note: 'Added only from your own saved bills' }, /* its own box on the front page; inside, one heading and one long box (owner, 23 Dec, 7:40 and 7:47 AM: "click accounts ... long box showing accounts, GST and ERP in one box, and down the description") */
   { key: 'g-all', emo: '🔲', title: 'All', main: 'stock', list: ['reqs', 'xpn', 'rand', 'bank', 'acc', 'gst', 'reg', 'prn', 'pc', 'erp', 'bell', 'apk'] }
 ]);

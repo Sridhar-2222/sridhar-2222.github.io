@@ -29,7 +29,7 @@
   }
   /* the row the goods go back to: the same one, else the same batch, else that batch is opened again */
   function place(S, l, f) {
-    let x = S.items.filter(i => i.id === f.item)[0]; if (x && (Stock.per(x) || 1) === per(f)) return x;
+    let x = S.items.filter(i => i.id === f.item)[0]; if (x && (Stock.per(x) || 1) === per(f) && ((!l.real && !x.swap) || (n(x.batch) === n(f.batch) && (x.exp || '') === (f.exp || '')))) return x; /* a strip that was not the app's batch comes back as its own batch */
     const d = { name: l.name, strength: l.strength, pack: f.pack || '', batch: f.batch || '', exp: f.exp || '', mrp: f.mrp }; x = Stock.same(d); if (x) return x;
     x = Object.assign({ id: 'M' + S.next++, since: new Date().toISOString(), at: '', qty: 0 }, d); S.items.push(x); return x;
   }

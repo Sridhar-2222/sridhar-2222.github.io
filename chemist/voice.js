@@ -16,7 +16,7 @@
     try {
       rec = new SR(); rec.lang = lang || 'en-IN'; rec.continuous = true; rec.interimResults = true;
       rec.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) words(e.results[i][0].transcript, e.results[i].isFinal); };
-      rec.onerror = e => stopNow(/not-allowed|service|capture/.test(e.error) ? 'no' : ''); rec.onend = () => stopNow('');
+      rec.onerror = e => stopNow(/not-allowed|service|capture/.test(e.error) ? 'no' : e.error === 'network' ? 'net' : ''); rec.onend = () => stopNow('');
       on = true; rec.start(); return true;
     } catch (e) { on = false; return false; }
   }

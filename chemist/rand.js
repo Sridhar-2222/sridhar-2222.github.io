@@ -4,7 +4,7 @@
    Nothing here touches the stock by itself. Money is counted once: a quick bill in the day's cash until its proper bill is made; an expense in Accounts (S.pays) and not here; a customer's credit in Dues (Acc.due) */
 (function (root) {
   'use strict';
-  const Stock = root.Stock, n = Stock.norm, r2 = v => Math.round(v * 100) / 100, all = () => Stock.book('rand'), get = id => all().filter(x => x.id === id)[0], KINDS = ['quick', 'buy', 'sale', 'stock', 'expense', 'unpaid', 'credit', 'other'];
+  const Stock = root.Stock, n = Stock.norm, r2 = v => Math.round(v * 100) / 100, all = () => Stock.book('rand'), get = id => all().filter(x => x.id === id)[0], KINDS = ['quick', 'buy', 'sale', 'stock', 'expense', 'unpaid', 'credit', 'other', 'batch', 'count'];
   /* P purchase, S sale, E expense, R random (owner, 9:22 AM: "it should show what you are entering ... everything should keep header") */
   const LETTER = { quick: 'S', sale: 'S', buy: 'P', expense: 'E', unpaid: 'E' }, letter = k => LETTER[k] || 'R';
   const money = v => { const s = String(v == null ? '' : v).replace(/[,₹\s]/g, ''); return /^\d+(\.\d{1,2})?$/.test(s) && +s > 0 ? +s : null; };
@@ -45,6 +45,6 @@
     const t = temps().filter(x => x.sale.id === sale && x.i === i)[0]; if (!t || !t.item) return { ok: false }; const id = t.item.id, u = need(t.line, t.item, t.units);
     const { kept } = Stock.change(S => { const x = S.items.filter(q => q.id === id)[0], l = S.sales.filter(q => q.id === sale)[0].lines[i], f = l.from[0], was = x.qty, k = u / t.units; Stock.setUnits(x, Stock.units(x) - u); Stock.note('sale', x, was); l.met = true; l.from.forEach(q => { q.units *= k; q.item = id; q.pack = x.pack; if (!q.batch) q.batch = x.batch || ''; if (!q.exp) q.exp = x.exp || ''; if (x.cost > 0) q.cost = x.cost / (Stock.per(x) || 1); }); }); return { ok: true, kept, ids: [id] };
   }
-  root.Rand = { KINDS, letter, money, split, add, edit, done, off, expense, quick, open, strict, credits, left, waits, list, get, temps, meet, check: () => all().filter(waits).length + temps().filter(t => t.item).length };
+  root.Rand = { KINDS, letter, money, split, add, edit, done, off, expense, quick, open, strict, credits, left, waits, list, get, temps, meet, put, check: () => all().filter(waits).length + temps().filter(t => t.item).length };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Rand;
 })(typeof window !== 'undefined' ? window : globalThis);
