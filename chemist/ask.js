@@ -31,11 +31,11 @@
     sure: W('motad|modad|doj |dos |doju|said efek|saidefek|side efek|dusprab|dusfal|garb|palice tal|pal ice tal|cikits|kurak|ilaj|hamila|haml|cati ka dud|eni sar|yeni sar|eni sal|kitni bar|kitani bar|kitne bar|kitane bar|ktni bar|ktne bar|kitni daf|ktni dfa'),
     many: W('enta|yenta|entha|eni |yeni |epud|yepud|eplagun|kitn|kitan|ktn|kab |kb '), may: W('vac|voc|icac|a |em |ey |e |ye |kya |kia |kaun|kon |kvn '),
     take: W('veyal|veya |veyac|veyoc|veyi|veyava|vesuk|vesko|veskov|vesik|vadal|vadac|vadoc|vadava|vadav|ival|ivac|ivoc|ivav|icoc|tagal|tagac|tagoc|tagic|tagin|mingal|tinal|tisuk|tisko|leni |lena |lene |lun |lum |loon |le sak|deni |dena |dene |dun |dum |doon |de sak|kani |kana |kilan|kilau|pilan|pilau|pini |pina |lini |lina |lin |dini |dina |din caiye|kla|pla'),
-    who: W('pilal|pilav|pilad|pilod|pila |papak|papa |papay|babuk|babu |bidak|bida |bidal|sisuv|cinar|cinapil|pasi|\\d+ y?el|\\d+ (samva|nela|sal|mahin|mhin|mah)|vayas|vayasu|mudus|musal|vrd|pedaval|bace |baca |baci |bacom |bacon |baco |bce |bcum |bcon |bco |bca |bci |sisu|cote b|umr|amr |bujurg|bjrg|budo|bude|sir kvar|dod pla|dud pil'),
+    who: W('pilal|pilav|pilad|pilod|pila |papak|papa |papay|babuk|babu |bidak|bida |bidal|sisuv|cinar|cinapil|pasi|\\d+ y?el|\\d+ (samva|nela|sal|mahin|mhin|mah)|vayas|vayasu|mudus|musal|vrd|pedaval|bace |ba?c[ai] (?!ha |he |hai |hua |h )|bacom |bacon |baco |bce |bcum |bcon |bco |sisu|cote b|umr|amr |bujurg|bjrg|budo|bude|sir kvar|dod pla|dud pil'),
     ill: W('jvar|jvrn|jar(am|an) |dagu|jalub|nop|vant(i|u)|virec|virac|mosan|asidi|bukar|kansi|kasi |dard|jukam|ulti|dast |sardi|bkar|kansi|drd |jkam|alti|dst |kujali|durad|gas |sugar|bipi |tala nop|tal nop|kadup|pet dard|sar dard|sir dard'),
     safe: W('suraks|pramad|hani |parvaled|nukas|nuks|nksan|mhfo|mehfu|mahfu'), with: W('kalipi|kali kad|paragad|tina tar|tin(e|i) mun|bojan|kali pet|kali pit|kane se|kane ke|dud ke sat|sarab|madyam|sat le|sat li|sat me|sat min|sat mn'), day: W('roju |rojuk|roj |din me|din mem|din min|dn min|dn mn|din mn'),
     med: W('matr|mandu|tablet|teblet|tyablet|goli|dava |davai|dva |dvai|sirap|sirp|tanik|caps|kyaps|kapsul|injek|drap|cukal|bund'),
-    shop: W('bil|bl |stok|stak|estok|am(i|a|u|e)|ama|ordar|order|ardar|ardr|kon(u|a|i|e|n)|darak|dara |dar |daralu|rayal|rayac|raya |raas|ras(e|i|u|k)|raduk|cerc|sap |sapu|sapl|tik|vyak|vaks|vyks|ted|tarik|gaduv|bac |byac|bec|bic |bica|bikr|bikri|bikau|frokt|karid|krid|dam |kimat|kimt|likn|likun|likum|likna|lik|lkn|lku|jod|samil|saml|dukan|dkan|kastam|grahak|gahk|gahak|distr|dist|dstr|diskau|disko|cut |cot |cuta|paisa|pise|pese|dabu|baki|baka|bakaya|migil|baci|bci |bka|gst|ekau|akau|kat|foto|fotu|fto|print|byak|bekap|bek ap|excel|eksel|yap |yaplo|ap |aip|aep|pyak|paik|pack|udaram|kiray|adde|vapa|vaps|sampad|kamay|cek|viluv|laba|lab |munaf|karc|krc|open|dabai|noki')
+    shop: W('bil|bl |stok|stak|estok|am(i|a|u|e)|ama|ordar|order|ardar|ardr|kon(u|a|i|e|n)|darak|dara |dar |daralu|rayal|rayac|raya |raas|ras(e|i|u|k)|raduk|cerc|sap |sapu|sapl|tik|vyak|vaks|vyks|ted|tarik|gaduv|bac |byac|bec|bic |bica|bikr|bikri|bikau|frokt|karid|krid|dam |kimat|kimt|likn|likun|likum|likna|lik|lkn|lku|jod|samil|saml|dukan|dkan|kastam|grahak|gahk|gahak|distr|dist|dstr|diskau|disko|cut |cot |cuta|paisa|pise|pese|dabu|apu|baki|baka|bakaya|migil|baci|bci |bka|gst|ekau|akau|eksp|eksap|aiksp|gadu|kyas|kas |kis |nakad|nkd|nagad|kat|foto|fotu|fto|print|byak|bekap|bek ap|excel|eksel|yap |yaplo|ap |aip|aep|pyak|paik|pack|udaram|kiray|adde|vapa|vaps|sampad|kamay|cek|viluv|laba|lab |munaf|karc|krc|open|dabai|noki')
   };
   const sound = s => ' ' + String(s).normalize('NFC').replace(/[\u200B-\u200D]/g, '').split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean).flatMap(w => (Say.indic(w) ? [core(Say.sound(w))] : w.replace(/(\d)(\p{L})/gu, '$1 $2').split(' ').map(core))).join(' ') + ' ';
   function dose(s) {
@@ -43,7 +43,7 @@
     const take = is('take'), many = is('many'), who = is('who'); if (who && take && many) return true; if (is('shop')) return false;
     const med = is('med'), safe = is('safe'); return (who && (take || many || med || safe || EN.fr.test(s))) || (is('ill') && (med || take || many || safe || is('may'))) || (many && take) || (safe && (med || take)) || (is('with') && (take || is('may')) && !/\b(open|see)\b/i.test(s)) || (many && is('day')) || (med && take && is('may')) || EN.how.test(s);
   }
-  const ASK = s => { const C = sound(s); return EN.many.test(s) || EN.may.test(s) || T.many.test(C) || /[vc][ao]c[aeo]? | sak?a?t| skt/.test(C); };
+  const ASK = s => { const C = sound(s); return EN.many.test(s) || EN.may.test(s) || T.many.test(C) || /[vc][ao]c[aeo]? | saka?t| skt/.test(C); };
   const isQ = s => { const l = String(s).trim().split(/\s+/).length > 1; return l && (Q.test(s) || (ASK(s) && dose(s))); };
 
   let IX = null;
@@ -66,5 +66,5 @@
   }
   /* the language he asked in, by its letters; English letters say nothing */
   const tongue = s => (/[\u0C00-\u0C7F]/.test(s) ? 'te' : /[\u0900-\u097F]/.test(s) ? 'hi' : /[\u0600-\u06FF]/.test(s) ? 'ur' : '');
-  root.Ask = { isQ, dose, find, rank, tongue, words }; if (typeof module !== 'undefined' && module.exports) module.exports = root.Ask;
+  root.Ask = { isQ, dose, find, rank, tongue, words, near, sound, asks: s => Q.test(s) || ASK(s) }; if (typeof module !== 'undefined' && module.exports) module.exports = root.Ask;
 })(typeof window !== 'undefined' ? window : globalThis);
