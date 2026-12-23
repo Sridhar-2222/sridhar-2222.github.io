@@ -1419,5 +1419,11 @@ App.words({
   "Make bills with my Chemist Book": "میری Chemist Book سے بل بنائیں",
   "Enter handwritten bills": "ہاتھ سے لکھے بل درج کریں",
   "Phone, GST number": "فون، GST نمبر",
-  "Discount is from 0 to 20%": "رعایت 0 سے 20% تک ہے"
+  "Discount is from 0 to 20%": "رعایت 0 سے 20% تک ہے",
+  "Speak: dolo 650, 2 strips": "بولیں: dolo 650, 2",
+  "MRP or expiry does not match any purchase": "MRP یا ایکسپائری کسی خریداری سے نہیں ملی",
+  "MRP is missing": "MRP نہیں ہے",
+  "Look at the lines marked To check": "\"دیکھنا ہے\" والی لائنیں دیکھیں",
+  "Look once, then save": "ایک بار دیکھیں، پھر محفوظ کریں",
+  "Put it on the temporary bill": "عارضی بل پر رکھیں"
 }, 'ur');
