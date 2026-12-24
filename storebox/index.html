@@ -544,7 +544,7 @@ const dataReady=(async()=>{
  try{
   const bp=fetch("block.json",{cache:"no-cache"}).then(x=>x.ok?x.json():Promise.reject(0)).then(j=>Array.isArray(j.list)?j.list:Promise.reject(0)).catch(()=>null);
   const r=await fetch("data.json");if(!r.ok)throw 0;
-  const total=+r.headers.get("content-length")||6305204,rd=r.body.getReader(),parts=[];let got=0;
+  const total=+r.headers.get("content-length")||6306516,rd=r.body.getReader(),parts=[];let got=0;
   for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;dataPct=Math.min(99,Math.round(got/total*100));progress()}
   const d=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
   const F=d.f,C=d.c;if(C)for(const r of d.b)r[1]=C[r[1]];
