@@ -62,7 +62,7 @@
     }
     if (it.disc != null && !disc && it.disc !== 0) return { to: 'check', why: 'disc', name: N, it };
     if (Sale.batches(near(N), '').length) return own1(N);
-    const w = Stock.price(N), pack = w ? w.pack : '', mrp = it.mrp != null ? it.mrp : w ? w.mrp : null, unit = it.unit || 'pack', per = Stock.per({ pack }); const h = { name: N, qty: x.qty, unit, hand: { batch: '', exp: it.exp || '', mrp, disc, pack: unit === 'loose' ? pack : it.mrp == null && w ? w.pack : '', ...(it.mrp == null && w ? { list: true } : {}) } };
+    const w = (q => (q && !q.ask ? q : null))(Stock.price(N)), pack = w ? w.pack : '', mrp = it.mrp != null ? it.mrp : w ? w.mrp : null, unit = it.unit || 'pack', per = Stock.per({ pack }); const h = { name: N, qty: x.qty, unit, hand: { batch: '', exp: it.exp || '', mrp, disc, pack: unit === 'loose' ? pack : it.mrp == null && w ? w.pack : '', ...(it.mrp == null && w ? { list: true } : {}) } };
     if (it.exp && Stock.state(it.exp) === 'expired') return { to: 'check', why: 'expired', name: N, it, line: h }; if (mrp == null || !(mrp > 0) || (unit === 'loose' && !per)) return { to: 'check', why: 'fill', name: N, it, line: h }; return { to: 'temp', line: h };
     function own1(name) {
       const s = near(name), B = Sale.batches(s, ''), M = match(name, it), per = Stock.per(B[0]), unit = it.unit === 'loose' && per ? 'loose' : 'pack', need = q => x.qty * (unit === 'loose' ? 1 : Stock.per(q) || 1); if (it.unit === 'loose' && !per) return { to: 'check', why: 'stock', name, it };

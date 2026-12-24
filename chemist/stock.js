@@ -95,8 +95,8 @@
   /* why it is to be checked: { order, twin } or null. twin = only another medicine with the same name is marked */
   const whyHeld = name => { const k = norm(name), i = M && exact.get(k), o = i != null && M.b[i][4] === 3 && M.b[i][5]; return o ? { order: o } : twins.has(k) ? { order: twins.get(k), twin: true } : null; }, notKids = name => young.has(norm(name));
   const banned = name => { const i = M && exact.get(norm(name)); return i != null && M.b[i][4] === 1; }; /* on an official list of banned mixtures */
-  /* the checked MRP in the medicine list (meds.js, MEDS.p), only a starting value: { pack, mrp } or null. An official ban, a doubt or two prices: null */
-  const price = name => { const p = M && M.p && M.p[norm(String(name || '').replace(/\(.*?\)/g, ''))]; return p && !banned(name) && !maybe(name) ? { pack: p[0], mrp: p[1] } : null; };
+  /* the checked MRP in the medicine list (meds.js, MEDS.p), only a starting value: { pack, mrp } or null. ask = in doubt (third value of the row): shown with "?", never filled into a bill (owner's yes, 24 Dec 2026, 11:11 PM). An official ban, a doubt or two prices: null */
+  const price = name => { const p = M && M.p && M.p[norm(String(name || '').replace(/\(.*?\)/g, ''))]; return p && !banned(name) && !maybe(name) ? { pack: p[0], mrp: p[1], ...(p[2] ? { ask: true } : {}) } : null; };
   const known = name => !!M && exact.get(norm(name)) !== undefined;
   function suggest(q, max) {
     if (root.Say && root.Say.indic(q)) q = root.Say.en(q); q = norm(q); if (!M || q.length < 2) return [];
