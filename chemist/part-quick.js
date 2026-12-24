@@ -19,7 +19,7 @@
   /* only the money is asked; the MRP of his own stock is one tap */
   function price(name, more) {
     const x = Stock.list().filter(q => n(q.name) === n(name) && +q.mrp > 0)[0] || Stock.price(name), own = x && x.id;
-    ask(cap(name), [{ k: 'a', q: 'How much money?', hint: '₹', num: true, ok: v => !!Rand.money(v), bad: 'Fill this first', mid: () => x && !own && h('p', { class: 'later', id: 'strip' }, h('span', { 'data-raw': '' }, x.pack + (x.ask ? ' · MRP ' + rs(x.mrp) + ' ?' : '')), ' · ' + t('Check MRP on the strip')), picks: () => (x && !x.ask ? [[String(x.mrp), 'MRP ' + rs(x.mrp), null, 'q-mrp']] : []) }], {}, v => { put(name, Rand.money(v.a)); more && more.length ? go(more) : page(); }, page); $('say').focus();
+    ask(cap(name), [{ k: 'a', q: 'How much money?', hint: '₹', num: true, ok: v => !!Rand.money(v), bad: 'Fill this first', mid: () => x && !own && h('p', { class: 'later', id: 'strip' }, h('span', { 'data-raw': '' }, x.pack + (x.ask ? ' · MRP ' + rs(x.maybe) + ' ?' : '')), ' · ' + t('Check MRP on the strip')), picks: () => (x && !x.ask ? [[String(x.mrp), 'MRP ' + rs(x.mrp), null, 'q-mrp']] : []) }], {}, v => { put(name, Rand.money(v.a)); more && more.length ? go(more) : page(); }, page); $('say').focus();
   }
   function go(l) { while (l.length) { const o = l.shift(); if (o.amount) put(o.text, o.amount); else { price(o.text, l); return; } } page(); }
   function edit(i) {
