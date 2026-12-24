@@ -21,8 +21,40 @@ const mySide = () => (HM.route().door === 'd' ? 'd' : 'c');
 const bankCard = i => { const r = BANK.b[i], ban = B(r, 'ban'); return card(ban > 1 ? '🚫' : '💊', n(r[0]), n(wording(r)), ban ? h('span', { class: 'no' }, t('Ban mark')) : h('span', { class: B(r, 'kind') === 0 ? 'ok' : '' }, n(price(r))), () => go(mySide() + '-brand-' + i)); };
 /* only when nothing at all is found, so never beside a ban, a doubt or an ask-the-doctor mark. A plain Google page in a new tab: nothing is saved */
 const web = w => h('a', { class: 'lite link', id: 'web', target: '_blank', rel: 'noopener noreferrer', href: 'https://www.google.com/search?q=' + encodeURIComponent(w.trim().slice(0, 60) + ' medicine India composition') }, '🌐 ', t('Search the web'));
-const bankPage = () => {
-  if (!bank()) return [head('📖', 'Drug Bank'), empty('Opening the Drug Bank…')]; const w = HM.q().trim(); if (w !== bankKey) { bankKey = w; bankMore = 25; } if (nk(w).length < 2) return [head('📖', 'Drug Bank'), h('p', { class: 'empty' }, t('{n} brands. Type a name below', { n: BANK.b.length.toLocaleString('en-IN') }))];
+/* ---------- The first look: glowing round buttons, one for each thing this list can do. Pictures are plain lines ---------- */
+const ORB = {
+  same: ['Same medicine, other brand', '<path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"/>'],
+  price: ['Compare prices', '<path d="M7 5h10M7 9h10M8 5c7 0 7 8 0 8l7 6.5"/>'],
+  ban: ['Banned and stopped', '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>'],
+  doc: ['Ask the doctor list', '<path d="M6 4v5a4 4 0 0 0 8 0V4M10 13v2.5a4.5 4.5 0 0 0 9 0V13"/><circle cx="19" cy="11" r="2"/>'],
+  web: ['Search the web', '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>'],
+  ask: ['Ask all distributors', '<path d="M4 10v4h3l9 5V5l-9 5zM19.5 9.5a4 4 0 0 1 0 5"/>'] };
+const line = k => { const i = h('i', { 'aria-hidden': 'true' }); i.innerHTML = '<svg viewBox="0 0 24 24">' + ORB[k][1] + '</svg>'; return i; };
+const modes = () => Object.keys(ORB).filter(k => k !== 'ask' || mySide() === 'c');
+const orbs = () => h('div', { class: 'orbs' }, modes().map((k, n) => h('button', { class: 'orb o' + (n + 1), id: 'orb-' + k, onclick: () => { HM.clearQ(); HM.$('say').value = ''; go(mySide() + '-bank-' + k); } }, line(k), h('span', {}, t(ORB[k][0])))), [1, 2, 3, 4].map(n => h('u', { class: 'spark k' + n, 'aria-hidden': 'true' })));
+let modeNow = '', listMore = 25, listKey = '';
+HM.bankBack = () => mySide() + '-bank' + (modeNow ? '-' + modeNow : '');
+const big = s => h('p', { class: 'big' }, t(s)), wide = (L, one) => [cards(L.slice(0, listMore).map(one)), L.length > listMore && lite('Show more', () => { listMore += 25; draw(); }, { id: 'list-more' })];
+const which = (o, on) => [h('p', { class: 'big', id: 'which' }, t('Which one is it?')), cards(o.L.map(x => card('💊', n(x), n(wording(BANK.b[BANK.k.indexOf(nk(x))])), '›', () => on(x))))], put = w => { HM.$('say').value = w; HM.$('say').dispatchEvent(new Event('input')); };
+/* a brand is marked when no other brand should be offered beside it without a check */
+const marked = i => { const r = BANK.b[i]; return B(r, 'ban') || B(r, 'hold') || /^[RD]/.test(colour(r)[0]) || B(r, 'use') === 2; };
+const VIEW = {
+  same: w => HM.sameView(w, false, put),
+  /* only checked prices of the same kind are compared, the lowest first; the list's own rules say which brands may stand here */
+  price: w => {
+    if (banned(w).length) return HM.sameView(w, false, put); const o = options(w), name = o.one || (o.L.length === 1 ? o.L[0] : ''); if (!name) return o.L.length ? which(o, put) : [empty('Not in the Drug Bank yet'), web(w)]; const i = closest(name), r = BANK.b[i], L = subs(i); if (B(r, 'ban') || !L.length) return HM.sameView(name, false, put);
+    const all = [i].concat(L).sort((a, b) => B(BANK.b[a], 'kind') - B(BANK.b[b], 'kind') || unitOf(BANK.b[a]) - unitOf(BANK.b[b])), col = colour(r);
+    return [h('p', { class: 'big' }, n(wording(r))), col[0] === 'D' && h('p', { class: 'big no' }, '👨‍⚕️ ', t('Ask the doctor before changing')), cards(all.map(j => { const x = BANK.b[j], pc = cheaper(x, r), c = card('💊', n(x[0]), n([BANK.c[B(x, 'co')], B(x, 'pack')].filter(Boolean).join(' · ')), [h('span', { class: B(x, 'kind') === 0 ? 'ok' : '' }, n(B(x, 'kind') === 0 && B(x, 'u') ? rs(B(x, 'u')) + ' ' : price(x)), B(x, 'kind') === 0 && B(x, 'u') ? t('each') : ''), pc > 0 && h('small', { class: 'ok' }, t('{n}% less', { n: pc }))], () => go(mySide() + '-brand-' + j)); if (j === i) c.classList.add('hot'); return c; })), h('p', {}, t('? means the price is not checked. See the MRP on the strip.'))]; },
+  ban: w => {
+    const k = nk(w), hit = r => !k || nk(r[0]).includes(k) || BANK.s[B(r, 'g')].includes(k), X = BANK.x.filter(x => !k || nk(x[0] + x[2]).includes(k)).map(x => ['🚫', x[0], x[1] + ' · ' + x[2], 'Banned', 'no']), R = BANK.b.map((r, i) => [r, i]).filter(([r]) => (B(r, 'ban') || B(r, 'hold')) && hit(r)).sort((a, b) => B(b[0], 'ban') - B(a[0], 'ban')).map(([r, i]) => { const b = B(r, 'ban'); return [b > 1 ? '🚫' : b ? '⚠️' : '⏸️', r[0], wording(r), b === 3 ? 'Banned' : b === 2 ? 'May be banned' : b ? 'Doubtful' : B(r, 'hold') === 1 ? 'Stopped' : 'Being checked', b > 1 ? 'no' : 'low', i]; }), L = X.concat(R);
+    return L.length ? wide(L, x => card(x[0], n(x[1]), n(x[2]), h('span', { class: x[4] }, t(x[3])), x[5] === undefined ? null : () => go(mySide() + '-brand-' + x[5]))) : empty('Not in this list'); },
+  doc: w => { const k = nk(w), G = k ? new Set(look(w, 1).map(i => B(BANK.b[i], 'g'))) : null, L = {}; BANK.f.forEach((f, g) => { if (!/^[RD]/.test(f[5] || '') || (G && !G.has(g) && !BANK.s[g].includes(k))) return; const y = f[0] + f[5]; (L[y] = L[y] || [f[0], f[5].slice(2), []])[2].push(f[1]); }); const A = Object.values(L).sort((a, b) => (a[0] < b[0] ? -1 : 1)); return A.length ? wide(A, a => card('👨‍⚕️', n(a[0]), n(a[1]), '', null)) : empty('Not in this list'); },
+  web: w => { const X = banned(w), L = look(w, 1).slice(0, 3); return [cards(X.slice(0, 3).map(x => card('🚫', n(x[0]), n(x[1] + ' · ' + x[2]), h('span', { class: 'no' }, t('Banned')))), L.map(i => bankCard(i))), !X.length && !L.some(marked) && web(w)]; },
+  ask: w => { const X = banned(w), L = look(w).filter(i => !B(BANK.b[i], 'ban')), put1 = s => { HM.setDraft({ text: s.slice(0, 60) }); go('c-askall-x'); }; return [cards(X.slice(0, 3).map(x => card('🚫', n(x[0]), n(x[1] + ' · ' + x[2]), h('span', { class: 'no' }, t('Banned')))), L.slice(0, 12).map(i => card('💊', n(BANK.b[i][0]), n(wording(BANK.b[i])), h('span', { class: 'ok' }, t('Ask')), () => put1(BANK.b[i][0])))), !X.length && !L.length && !look(w, 1).length && main('Ask all distributors: {w}', () => put1(w), { x: { w }, id: 'bank-askall' })]; } };
+const modePage = m => { const w = HM.q().trim(), top = h('div', { class: 'orbtop o' + (modes().indexOf(m) + 1) }, line(m), h('h2', {}, t(ORB[m][0]))); if (!bank()) return [top, empty('Opening the Drug Bank…')]; if (listKey !== m + w) { listKey = m + w; listMore = 25; } return [top, nk(w).length > 1 || m === 'ban' || m === 'doc' ? VIEW[m](w) : big('Type a medicine name below')]; };
+const bankPage = m => {
+  modeNow = modes().includes(m) ? m : ''; if (modeNow) return modePage(m); if (nk(HM.q()).length < 2) { const b = bank(); return [h('h2', { class: 'mid' }, t('Drug Bank')), h('p', { class: 'pill' }, b ? t('{n} brands', { n: b.b.length.toLocaleString('en-IN') }) : t(bankOff ? 'The Drug Bank did not open. Try again.' : 'Opening the Drug Bank…')), orbs()]; }
+  if (!bank()) return [head('📖', 'Drug Bank'), empty('Opening the Drug Bank…')]; const w = HM.q().trim(); if (w !== bankKey) { bankKey = w; bankMore = 25; }
   const X = banned(w), xk = X.map(x => nk(x[0])), L = look(w).filter(i => !xk.includes(BANK.k[i]));
   return [cards(X.slice(0, 5).map(x => card('🚫', n(x[0]), n(x[1] + ' · ' + x[2]), h('span', { class: 'no' }, t('Banned'))))), cards(L.slice(0, bankMore).map(i => bankCard(i))), L.length > bankMore && lite('Show more', () => { bankMore += 25; draw(); }, { id: 'bank-more' }), !L.length && !X.length && (look(w, 1).length ? empty('Type the full name') : [empty('Not in the Drug Bank yet'), web(w)]), L.length > 0 && h('p', {}, t('? means the price is not checked. See the MRP on the strip.'))];
 };
@@ -57,6 +89,6 @@ HM.sameView = (w, mine, on) => {
 };
 PAGES['c-bank'] = bankPage; PAGES['c-brand'] = brandPage;
 /* the same list for a medicine distributor. The other three trader kinds use the same pages, so they are sent home */
-PAGES['d-bank'] = () => (HM.route().door === 'd' ? bankPage() : PAGES.d()); PAGES['d-brand'] = i => (HM.route().door === 'd' ? brandPage(i) : PAGES.d());
+PAGES['d-bank'] = m => (HM.route().door === 'd' ? bankPage(m) : PAGES.d()); PAGES['d-brand'] = i => (HM.route().door === 'd' ? brandPage(i) : PAGES.d());
 
 }
