@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Voice reply sample</title>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#05231b;--card:#0a3328;--ink:#effcf5;--dim:#a9cfc0;--mint:#7df0c0;--sky:#86ccff;--purple:#c3a9ff;--peach:#ffb98f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 'Anek Telugu','Noto Sans Telugu',system-ui,sans-serif;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;min-height:44px;cursor:pointer;border-radius:14px;padding:7px 14px 1px;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+input{padding-top:5px}
+@supports(text-box:trim-both cap alphabetic){button{padding:12px 14px;text-box:trim-both cap alphabetic}}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+[hidden]{display:none!important}
+header,main>div,footer>div{width:100%;max-width:640px;margin-inline:auto}
+header{padding:10px 16px 6px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:800}
+h1 small{display:block;font-size:13px;font-weight:400;color:var(--dim);margin-top:3px}
+#lang{border:1.5px solid var(--purple);font-weight:600}
+nav{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+nav button{border:1.5px solid #2a5a4a;color:var(--dim);font-weight:600}
+nav button[aria-pressed=true]{border-color:var(--mint);color:var(--ink);box-shadow:0 0 14px #7df0c055}
+main{overflow-y:auto;padding:12px 16px 20px}
+.big{font-size:32px;line-height:1.1;font-weight:800;margin:8vh 0 18px;text-wrap:balance}
+.said{color:var(--dim);font-size:15px;line-height:1.35;margin:0 0 10px;overflow-wrap:anywhere}
+.ex{display:flex;justify-content:flex-start;width:100%;text-align:start;border:1.5px solid var(--sky);padding-block:14px;margin-bottom:10px;line-height:1.35}
+.ex:nth-of-type(2){border-color:var(--purple)}.ex:nth-of-type(3){border-color:var(--peach)}
+.line{--c:var(--mint);background:var(--card);border:1.5px solid var(--c);border-radius:18px;padding:2px 8px 8px 14px;margin-bottom:8px}
+.line.low{--c:var(--peach)}.line.out,.line.nolist,.line.unknown{--c:var(--purple)}.line.unclear,.line.noqty{--c:var(--sky)}
+.line.now{box-shadow:0 0 0 2px var(--c),0 0 24px var(--c)}
+.top,.qty{display:flex;align-items:center;gap:6px}
+.top input{flex:1;background:none;border:0;text-decoration:underline dashed #4c8a74 1.5px;text-underline-offset:6px;font-weight:800;font-size:19px;padding:5px 0 0;min-height:40px;border-radius:0}
+.x{width:44px;padding:0;color:var(--dim);font-size:24px;flex:none}
+.qty button{width:42px;min-height:40px;padding:0;border:1.5px solid #3d7562;font-size:22px;line-height:1;flex:none}
+.qty input{width:46px;text-align:center;background:none;border:0;font-weight:800;font-size:19px;min-height:40px}
+.st{flex:1;color:var(--c);font-weight:600;text-align:end;padding-inline-end:6px;line-height:1.2}
+.salt{font-size:14px;color:var(--dim);margin:6px 0 0}.salt+.opts{margin-top:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.opts button{border:1.5px solid var(--c);font-weight:600;line-height:1.2;padding-block:8px}
+.say{margin:4px 0 12px;font-weight:600;font-size:18px;overflow-wrap:anywhere}
+#ask{display:flex;align-items:center;gap:10px;margin-bottom:6px}#ask:empty{display:none}
+#ask p{flex:1;font-size:18px;line-height:1.2;font-weight:800;margin:0;text-wrap:balance}
+#ask .row{gap:8px;flex:none}#ask button{min-height:44px;min-width:58px}
+.yes{background:var(--mint);color:#04261b;font-weight:800;flex:1}
+.no{border:1.5px solid #4c8a74;flex:1}
+.row{display:flex;gap:10px}
+.play{color:var(--mint);font-weight:600;padding-inline:0;margin-top:6px;display:inline-flex;gap:8px;align-items:center}
+footer{padding:7px 16px 10px;background:var(--bg);border-top:1px solid #174436}
+.note{font-size:14.5px;line-height:1.35;color:var(--peach);margin:0 0 8px}
+.box{display:flex;align-items:center;gap:4px;border:1.5px solid var(--mint);border-radius:26px;padding:3px 4px 3px 16px;background:var(--card);box-shadow:0 0 16px #7df0c033}
+.box input{flex:1;background:none;border:0;min-height:46px;outline:0}
+.box input::placeholder{color:var(--dim);opacity:1}
+.box button{width:46px;height:46px;padding:0;border-radius:50%;flex:none;display:grid;place-items:center}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mic{color:var(--mint)}#mic.on{background:var(--peach);color:#3a1300;animation:p 1.2s infinite}
+#go{background:var(--mint);color:#04261b}
+@keyframes p{50%{box-shadow:0 0 0 8px #ffb98f33}}
+h2{font-size:20px;margin:18px 0 8px;font-weight:800}h2:first-child{margin-top:2px}
+.card{background:var(--card);border:1.5px solid var(--mint);border-radius:18px;padding:12px 14px;margin-bottom:10px}
+.card.m{border-color:var(--peach)}.card b{font-weight:800}
+.card time{float:inline-end;color:var(--dim);font-size:14px}
+.card ul,.list{list-style:none;padding:0;margin:6px 0 0}
+.card li,.list li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid #1c4d3e}
+.card li span:last-child,.list span:last-child{color:var(--dim);text-align:end;flex:none;max-width:60%}
+summary{min-height:44px;display:flex;align-items:center;color:var(--sky);font-weight:600;cursor:pointer}
+summary::before{content:'+';font-size:24px;margin-inline-end:8px}details[open] summary::before{content:'−'}
+.empty{color:var(--dim);margin:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header><h1><span id="title"></span><small id="sub"></small></h1><button id="lang"></button>
+<nav><button id="tabC" aria-pressed="true"></button><button id="tabD" aria-pressed="false"></button></nav></header>
+<main><div><p id="vnote" class="note" role="status" hidden></p></div><div id="view" aria-live="polite"></div></main>
+<footer id="foot"><div><div id="ask" aria-live="polite"></div><p id="note" class="note" role="status" hidden></p>
+<form class="box" id="form"><input id="text" autocomplete="off" enterkeyhint="send">
+<button type="button" id="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<button id="go"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div></footer>
+<script>
+/*STOCK: real brand names and salts; the stock numbers are made up. null = a real brand that is not in this sample list*/
+const STOCK=[["Augmentin 625",2224,40,0],
+["Moxikind-CV 625",2224,25,0],
+["Clavam 625",2224,0,0],
+["Moxclav 625",2224,null,0],
+["Advent 625",2224,null,0],
+["Pan 40",2283,3,0],
+["Pantocid 40",2283,30,0],
+["Pantop 40",2283,null,0],
+["Pantakind 40",2283,null,0],
+["Pan-D",1433,18,0],
+["Telma 40",307,0,0],
+["Telmikind 40",307,24,0],
+["Telsartan 40",307,null,0],
+["Tazloc 40",307,null,0],
+["Telista 40",307,null,0],
+["Telma 20",306,12,0],
+["Dolo 650",1486,60,0],
+["Calpol 650",1486,0,0],
+["Pacimol 650",1486,null,0],
+["Azithral 500",1479,4,0],
+["Azee 500",1479,20,0],
+["Azicip 500",1479,null,0],
+["Zifi 200",1480,0,0],
+["Taxim-O 200",1480,15,0],
+["Mahacef 200",1480,null,0],
+["Omez 20",1421,35,0],
+["Omee 20",1421,null,0],
+["Ocid 20",1421,null,0],
+["Razo 20",1444,19,0],
+["Cetzine",930,22,0],
+["Okacet",930,50,0],
+["Zyrtec",930,null,0],
+["Cetzine Syrup",2575,8,1],
+["Montair-LC",52,14,0],
+["Telekast-L",52,0,0],
+["Montek-LC",52,null,0],
+["Montina-L",52,null,0],
+["Amlong 5",63,30,0],
+["Stamlo 5",63,2,0],
+["Amlokind 5",63,null,0],
+["Atorva 10",106,16,0],
+["Storvas 10",106,0,0],
+["Rosuvas 10",278,0,0],
+["Crestor 10",278,null,0],
+["Shelcal 500",2383,28,0],
+["Glycomet 500",1296,45,0],
+["Glycomet-GP 1",1196,20,0],
+["Glycomet-GP 2",1200,10,0],
+["Ecosprin 75",1800,33,0]];
+const SALT={"1800":"Aspirin 75mg tablet",
+"1421":"Omeprazole 20mg capsule",
+"2575":"Cetirizine 5mg/5ml syrup",
+"1296":"Metformin 500mg tablet",
+"278":"Rosuvastatin 10mg tablet",
+"1433":"Pantoprazole + Domperidone 40mg + 30mg SR capsule",
+"930":"Cetirizine 10mg tablet",
+"1444":"Rabeprazole 20mg tablet",
+"1196":"Glimepiride + Metformin 1mg + 500mg SR tablet",
+"2224":"Amoxicillin + Clavulanic Acid 500mg + 125mg tablet",
+"1200":"Glimepiride + Metformin 2mg + 500mg SR tablet",
+"306":"Telmisartan 20mg tablet",
+"307":"Telmisartan 40mg tablet",
+"52":"Montelukast + Levocetirizine 10mg + 5mg tablet",
+"63":"Amlodipine 5mg tablet",
+"1479":"Azithromycin 500mg tablet",
+"1480":"Cefixime 200mg tablet",
+"1486":"Paracetamol 650mg tablet",
+"2383":"Calcium 500mg + Vitamin D3 250 IU tablet",
+"106":"Atorvastatin 10mg tablet",
+"2283":"Pantoprazole 40mg tablet"};
+// Works out what the chemist said and what the list says. No screen or voice code in here.
+const ITEMS=STOCK.map(([name,g,stock,syrup],i)=>{
+  const w=name.toLowerCase().replace(/-/g,' ').split(' ');
+  const s=w.find(x=>/^\d+$/.test(x)), base=w.filter(x=>!/^\d+$/.test(x));
+  return {i,name,g,stock,syrup:!!syrup,listed:stock!==null,s:s?+s:null,base:base.join(' ')};
+});
+const TE={'అ':'a','ఆ':'a','ఇ':'i','ఈ':'i','ఉ':'u','ఊ':'u','ఎ':'e','ఏ':'e','ఐ':'ai','ఒ':'o','ఓ':'o','ఔ':'au','ా':'a','ి':'i','ీ':'i','ు':'u','ూ':'u','ె':'e','ే':'e','ై':'ai','ొ':'o','ో':'o','ౌ':'au','ం':'n','్':'',
+ 'క':'k','ఖ':'k','గ':'g','ఘ':'g','చ':'c','ఛ':'c','జ':'j','ఝ':'j','ట':'t','ఠ':'t','డ':'d','ఢ':'d','ణ':'n','త':'t','థ':'t','ద':'d','ధ':'d','న':'n','ప':'p','ఫ':'f','బ':'b','భ':'b','మ':'m','య':'y','ర':'r','ల':'l','వ':'v','శ':'s','ష':'s','స':'s','హ':'h','ళ':'l','ఱ':'r'};
+function latin(t){ // Telugu letters to English letters by sound
+  let o='';const a=[...t];
+  a.forEach((c,k)=>{const m=TE[c];if(m===undefined){o+=c;return}
+    o+=m; if(c>='క'&&c<='హ'&&!(a[k+1]>='ా'&&a[k+1]<='్')) o+='a';});
+  return o;
+}
+// Spelling to sound, so "Pantosid" and "Pantocid", or Telugu script and English, meet
+const key=t=>latin(t).toLowerCase().replace(/[^a-z]/g,'').replace(/ph/g,'f').replace(/ch/g,'c').replace(/ck/g,'k').replace(/c(?=[eiy])/g,'s').replace(/[cq]/g,'k').replace(/x/g,'ks').replace(/z/g,'j').replace(/w/g,'v').replace(/y/g,'i').replace(/([a-z])h/g,'$1').replace(/au/g,'a').replace(/ee/g,'i').replace(/oo/g,'u').replace(/(.)\1+/g,'$1');
+const SPELL={d:'di',l:'el',o:'o',cv:'sivi',lc:'elsi',gp:'jipi',m:'em'};
+ITEMS.forEach(x=>{x.keys=[key(x.base),key(x.base.split(' ').map(w=>SPELL[w]||w).join(' '))]});
+const V=/[aeiou]/, NEAR=['td','bp','kg','sj','mn','vb','fp'];
+function dist(a,b){
+  const sub=(x,y)=>x===y?0:V.test(x)&&V.test(y)?.4:NEAR.some(p=>p.includes(x)&&p.includes(y))?.5:1, w=x=>V.test(x)?.4:1;
+  let p=[0];for(const c of b)p.push(p[p.length-1]+w(c));
+  for(const c of a){const q=[p[0]+w(c)];for(let j=0;j<b.length;j++)q.push(Math.min(p[j]+sub(c,b[j]),p[j+1]+w(c),q[j]+w(b[j])));p=q}
+  return p[b.length];
+}
+const score=(k,x)=>Math.max(...x.keys.map(y=>k===y?1:1-dist(k,y)/Math.max(k.length,y.length,4)*1.15));
+
+const NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fourty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100,
+ 'ఒక':1,'ఒకటి':1,'రెండు':2,'మూడు':3,'నాలుగు':4,'ఐదు':5,'అయిదు':5,'ఆరు':6,'ఏడు':7,'ఎనిమిది':8,'తొమ్మిది':9,'పది':10,'పదకొండు':11,'పన్నెండు':12,'పదిహేను':15,'ఇరవై':20,'ముప్పై':30,'నలభై':40,'యాభై':50,'అరవై':60,'డెబ్బై':70,'ఎనభై':80,'తొంభై':90,'వంద':100,'వందల':100,
+ rendu:2,moodu:3,mudu:3,nalugu:4,aidu:5,aaru:6,enimidi:8,padi:10,iravai:20};
+const UNITS=[['strip',/^(strips?|sheets?|స్ట్రిప్\S*|షీట్\S*|స్ట్రీప్\S*)$/],['bottle',/^(bottles?|బాటిల్\S*|బాటిళ్\S*|సీసా\S*)$/],['other',/^(tablets?|tabs?|capsules?|caps?|box|boxes|packs?|pieces?|మాత్ర\S*|ట్యాబ్లెట్\S*|టాబ్లెట్\S*|బాక్స్\S*|ప్యాక్\S*)$/]];
+const unitOf=w=>(UNITS.find(u=>u[1].test(w))||[])[0];
+const FILL=new Set('do you have i we need want wants would like please is there are available availability in stock any give me us send get order hello hi sir madam brother anna of the a an some more only also for to make change it its into qty quantity nos number take add yes sari okay ok this that my our with now today kavali kaavali unda undha undi unnaya ivvandi pampandi garu naku maaku no not'.split(' ').concat('కావాలి కావాలండి ఉందా ఉన్నాయా ఉంటే ఉన్నాయి ఉంది ఇవ్వండి ఇవ్వు పంపండి పంపించండి నాకు మాకు అండి గారు స్టాక్ హలో దయచేసి తీసుకోండి తీసుకో పెట్టండి మార్చండి చేయండి కి కు అవును సరే కాదు'.split(' ')));
+const DROP=new Set('duo tablet tablets tab tabs capsule capsules cap mg ట్యాబ్లెట్ టాబ్లెట్ ఎంజి ఎంజీ'.split(' '));
+const DOSE=/\b(dos(e|es|age)|how many times|times (a|per) day|(per|a) day|daily|(before|after) food|side effects?|pregnan\w*|overdose|instead of|substitute for|for (a |my |the )?(child|kid|baby|patient)|patient|is it safe|safe to|(change|switch) (the |his |her |my )?(medicine|tablet|brand))\b|డోస్|డోసు|మోతాదు|రోజుకు|రోజుకి|ఎన్ని ?సార్లు|భోజనం|బదులు|గర్భ|సైడ్ ఎఫెక్ట్|పిల్లల|పేషెంట్|రోగి/;
+const ASKP=/\b(price|rate|mrp|cost|discount|scheme|offer|credit|payment|bill|invoice|deliver\w*|van|when|why|return\w*|expir\w*|call me|phone|contact)\b|ధర|రేటు|ఎప్పుడు|డెలివరీ|స్కీమ్|ఆఫర్|బిల్|రిటర్న్|ఫోన్|ఎందుకు|డిస్కౌంట్/;
+const YES=/^((yes|yeah|yep|ok|okay|sure|send|send it|send this|send order|send the order|send this order|go ahead|confirm|correct|right|avunu|sare|pampandi|pampu|haan|ha|please|sir|అవును|సరే|ఓకే|ఎస్|యస్|పంపండి|పంపించండి|పంపు|హా|ఆర్డర్) ?)+$/;
+const NO=/^((no|nope|not now|don't send|dont send|do not send|do not|don't|stop|cancel|wait|later|vaddu|kadu|వద్దు|వద్దండి|కాదు|నో|ఆపండి|తర్వాత) ?)+$/;
+const RM=/\b(remove|delete|cancel|drop)\b|తీసేయ\S*|తీసివేయ\S*|వద్దు/;
+
+const clean=t=>t.toLowerCase().replace(/[౦-౯]/g,c=>c.charCodeAt(0)-0xC66).replace(/[-–—"'“”()]/g,m=>m==="'"?"'":' ').replace(/(\d)([^\d\s.,|])/g,'$1 $2').replace(/([^\d\s.,|])(\d)/g,'$1 $2').replace(/\s+/g,' ').trim();
+function segments(raw){
+  let t=raw.replace(/[;\n!?]+|,(?!\d{3}\b)|\.(?!\d)/g,'|').replace(/(^|\s)(and|then|next|also|&|\+|మరియు|ఇంకా|అలాగే|తర్వాత)(?=\s|$)/gi,'$1|');
+  // spoken words come with no commas: cut where a question starts after a quantity
+  t=t.replace(/((?:strips?|bottles?|\d|స్ట్రిప్\S*)\s+)(?=(what|when|how|can|could|why|which|will|should|is it)\b)/gi,'$1|');
+  return t.split('|').map(x=>x.trim()).filter(Boolean);
+}
+function numbers(words){ // number words to numbers, "twenty five" to 25, "six hundred" to 600
+  const o=[];
+  for(const w of words){
+    let n=/^\d+$/.test(w)?+w:NUM[w], spoken=!/^\d+$/.test(w);
+    if(n===undefined){o.push({w});continue}
+    const p=o[o.length-1];
+    if(spoken&&p&&p.spoken){
+      if(n===100&&p.n<10){p.n*=100;p.h=1;continue}
+      if(p.n%10===0&&p.n>=20&&p.n<100&&n<10&&n>0){p.n+=n;continue}
+      if(p.h&&p.n%100===0&&n<100){p.n+=n;continue}
+      if(p.h&&p.n%100>=20&&p.n%10===0&&n<10){p.n+=n;continue}
+    } else if(n===100&&spoken&&p&&p.n&&p.n<10){p.n*=100;continue}
+    o.push({n,spoken});
+  }
+  return o;
+}
+const strengths=ws=>{const k=key(ws.join(' '));return k?new Set(ITEMS.filter(x=>score(k,x)>=.8&&x.s).map(x=>x.s)):new Set()};
+const USUAL=new Set([20,25,75,80,125,150,200,250,300,375,400,500,625,650,1000]);
+function parse(seg){ // one stretch of speech to [{words,s,q,unit}]
+  const words=clean(seg).split(' ').filter(w=>w&&!FILL.has(w));
+  const tk=numbers(words), out=[];let c=null;
+  const flush=()=>{if(c&&(c.words.length||c.q!=null||c.s!=null))out.push(c);c=null}, open=()=>c=c||{words:[],s:null,q:null,unit:null};
+  for(let i=0;i<tk.length;i++){
+    const t=tk[i],nx=tk[i+1]||{},u=nx.w&&unitOf(nx.w);
+    if(t.n===undefined){
+      if(unitOf(t.w)&&!(t.w==='syrup')){if(c&&c.words.length&&!c.unit&&c.q!=null&&!c.lead)c.unit=unitOf(t.w);continue}
+      if(DROP.has(t.w))continue;
+      if(c&&c.words.length&&(c.done||c.s!=null)){flush()}
+      open().words.push(t.w);continue;
+    }
+    open();
+    if(!c.words.length){ if(c.q!=null)flush(),open(); c.q=t.n;c.lead=true;if(u){c.unit=u;i++}continue }
+    if(nx.w==='mg'||nx.w==='ఎంజి'){c.s=t.n;i++;continue}
+    const S=strengths(c.words), set=(q,un)=>{ if(c.lead){flush();open();c.q=q;c.lead=true}else{c.q=q;c.done=true} c.unit=un||null };
+    if(c.s==null){
+      if(t.n<10&&nx.n>=10&&nx.n<100&&S.has(t.n*100+nx.n)){c.s=t.n*100+nx.n;i++;continue} // six twenty five
+      if(S.has(t.n)){c.s=t.n;if(u)i++;continue}
+      if(!nx.n){ // "Pan 40 5" heard as 405 or 45
+        let hit=null;
+        for(const s of S){const d=t.n-s;if((s%10===0&&d>0&&d<(s%100===0?100:10)))hit=[s,d];else if(s>9&&String(t.n).startsWith(s)&&/^[1-9]\d?$/.test(String(t.n).slice(String(s).length)))hit=[s,+String(t.n).slice(String(s).length)]}
+        if(hit){c.s=hit[0];set(hit[1],u);if(u)i++;continue}
+      }
+      if(!u&&(nx.n||USUAL.has(t.n))){c.s=t.n;continue}
+    }
+    set(t.n,u);if(u)i++;
+  }
+  flush();
+  return out.map(p=>{if(p.unit==='other')p.q=null;if(p.q===0||p.q>999)p.q=null;return p});
+}
+const label=p=>p.words.map(w=>w.length<3&&/^[a-z]+$/.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(' ')+(p.s?' '+p.s:'');
+function match(p){ // -> {item} sure, {opts} ask, {known} real brand not in this list, {} no idea
+  const full=p.words.join(' '),k=key(full); if(!k)return {};
+  const all=ITEMS.map(x=>({x,v:score(k,x)})).sort((a,b)=>b.v-a.v||b.x.listed-a.x.listed), top=all[0].v;
+  const byUnit=a=>{if(!p.unit||p.unit==='other')return a;const f=a.filter(x=>x.syrup===(p.unit==='bottle'));return f.length?f:a};
+  // a short name spelt differently ("azi") that fits several brands is asked, never guessed
+  const loose=k.length<6&&!ITEMS.some(x=>x.base===full)&&!/[^\x00-\x7f]/.test(full)&&ITEMS.filter(x=>x.listed&&x.keys[0].startsWith(k)).length>1;
+  if(top>=.9&&!loose){
+    const A=all.filter(o=>o.v>=.9&&o.v>=top-.04).map(o=>o.x);
+    if(p.s!=null){
+      const B=byUnit(A.filter(x=>x.s===p.s));
+      if(B.length===1)return B[0].listed?{item:B[0].i}:{known:B[0].i};
+      if(B.length)return {opts:B.map(x=>x.i).slice(0,4)};
+      return {};
+    }
+    const more=ITEMS.filter(x=>x.listed&&!A.includes(x)&&x.keys[0].startsWith(k)&&x.base.startsWith(A[0].base+' '));
+    let C=byUnit([...A,...more]); const L=C.filter(x=>x.listed); if(L.length)C=L;
+    if(C.length===1)return C[0].listed?{item:C[0].i}:{known:C[0].i};
+    return {opts:C.map(x=>x.i).slice(0,4)};
+  }
+  const pre=k.length>=3?ITEMS.filter(x=>x.listed&&x.keys[0].startsWith(k)):[];
+  let near=[...pre,...all.filter(o=>o.v>=.62&&!pre.includes(o.x)).map(o=>o.x)];
+  if(p.s!=null){const f=near.filter(x=>x.s===p.s);near=f}
+  return near.length?{opts:near.slice(0,3).map(x=>x.i)}:{};
+}
+function altFor(g,q){ // same salt, same strength, same form, in this list and in stock
+  const a=ITEMS.filter(x=>x.listed&&x.g===g&&x.stock>0).sort((a,b)=>b.stock-a.stock);
+  return a.length?a[0].i:null;
+}
+const unitWord=l=>l.item!=null&&ITEMS[l.item].syrup||l.unit==='bottle'?'bottle':'strip';
+function settle(l){ // status of one line
+  const x=l.item!=null?ITEMS[l.item]:null; l.alt=null;
+  if(l.opts)l.st='unclear';
+  else if(x){ if(!x.stock){l.st='out';l.alt=altFor(x.g)} else l.st=l.q==null?'noqty':l.q>x.stock?'low':'ok' }
+  else if(l.known!=null){l.st='nolist';l.alt=altFor(ITEMS[l.known].g)}
+  else l.st='unknown';
+  return l;
+}
+let uid=1;
+const newState=()=>({lines:[],msgs:[],orders:[],reply:[]});
+function place(l,m,p){l.item=m.item??null;l.known=m.known??null;l.opts=m.opts||null;l.name=l.item!=null?ITEMS[l.item].name:l.known!=null?ITEMS[l.known].name:label(p);return l}
+function relook(st,id,text,q){ // a line corrected by hand on the screen
+  const l=st.lines.find(x=>x.id===id); if(!l)return;
+  if(text!=null){const p=parse(text)[0];if(p&&p.words.length){place(l,match(p),p);if(p.q!=null)l.q=p.q;if(p.unit)l.unit=p.unit}}
+  if(q!==undefined)l.q=q;
+  settle(l); st.reply=[{k:'line',id},{k:'ask'}];
+}
+function question(st){ // the one thing to ask now
+  let l=st.lines.find(x=>x.st==='unclear'); if(l)return {t:'which',id:l.id};
+  l=st.lines.find(x=>x.st==='noqty'); if(l)return {t:'qty',id:l.id};
+  if(!st.lines.length)return null;
+  return {t:'send',any:st.lines.some(x=>x.st==='ok'||x.st==='low')};
+}
+function choose(st,id,i,q){const l=st.lines.find(x=>x.id===id);if(!l)return;const swap=l.st==='out'||l.st==='nolist';l.item=ITEMS[i].listed?i:null;l.known=ITEMS[i].listed?null:i;l.opts=null;l.name=ITEMS[i].name;if(q!=null)l.q=q;settle(l);
+  const twin=st.lines.find(x=>x!==l&&l.item!=null&&x.item===l.item);if(twin){if(l.q!=null)twin.q=swap?(twin.q||0)+l.q:l.q;settle(twin);st.lines=st.lines.filter(x=>x!==l);id=twin.id}
+  st.reply=[{k:'line',id},{k:'ask'}]}
+function send(st,now){
+  const lines=st.lines.map(l=>({name:l.name,q:l.q,st:l.st,stock:l.item!=null?ITEMS[l.item].stock:null,u:unitWord(l)}));
+  st.orders.unshift({no:st.orders.length+1,at:now,lines}); st.lines=[]; st.reply=[{k:'sent'}];
+}
+function hear(st,raw,now){
+  const q=question(st), t=clean(raw).replace(/[.,?!|]/g,' ').replace(/\s+/g,' ').trim();
+  if(!t)return;
+  const cur=q&&q.id?st.lines.find(l=>l.id===q.id):null;
+  if(YES.test(t)&&q){
+    if(q.t==='send')return send(st,now);
+    if(q.t==='which'&&cur.opts.length===1)return choose(st,cur.id,cur.opts[0]);
+    st.reply=[{k:'ask'}];return;
+  }
+  if(NO.test(t)&&q){
+    if(q.t==='which'){cur.opts=null;settle(cur);st.reply=[{k:'again',id:cur.id},{k:'ask'}];return}
+    st.reply=[{k:'notsent'}];return;
+  }
+  if(cur&&q.t==='which'){
+    const o=/^(the )?(first|1st|మొదటిది)( one)?$/.test(t)?0:/^(the )?(second|2nd|రెండోది|రెండవది)( one)?$/.test(t)?1:/^(the )?(third|3rd|మూడోది)( one)?$/.test(t)?2:-1;
+    if(cur.opts[o]!==undefined)return choose(st,cur.id,cur.opts[o]);
+  }
+  const reply=[],seen=id=>{if(!reply.some(r=>r.id===id))reply.push({k:'line',id})};
+  let last=null;
+  const keep=(type,text)=>{ if(last&&last.type===type)last.text+=', '+text; else{last={type,text,at:now};st.msgs.unshift(last);reply.push({k:type})} };
+  for(const seg of segments(raw)){
+    const s=clean(seg);
+    if(DOSE.test(s)){keep('dose',seg);continue}
+    if(ASKP.test(s)){keep('ask1',seg);continue}
+    if(YES.test(s)||NO.test(s))continue;
+    const rm=RM.test(s), ps=parse(rm?s.replace(RM,' '):s);
+    if(rm){ for(const p of ps){const m=match(p),l=st.lines.find(x=>(m.item!=null&&x.item===m.item)||(m.known!=null&&x.known===m.known)||(m.opts&&m.opts.includes(x.item))||key(x.name)===key(p.words.join(' ')));
+        if(l){st.lines=st.lines.filter(x=>x!==l);reply.push({k:'gone',name:l.name})}} continue }
+    for(const p of ps){
+      last=null;
+      if(!p.words.length){ // only a number: answer to the open question, or a fix to the last line
+        const n=p.q??p.s;
+        if(cur&&q.t==='which'&&!cur.opts?.length===false){const o=cur.opts&&cur.opts.find(i=>ITEMS[i].s===n);if(o!=null){choose(st,cur.id,o);seen(cur.id);continue}}
+        const l=cur&&q.t==='qty'?cur:st.lines[st.lines.length-1];
+        if(l&&n){l.q=n;settle(l);seen(l.id)}
+        continue;
+      }
+      const m=match(p);
+      if(!m.item&&m.item!==0&&m.known==null&&!m.opts&&p.q==null&&p.s==null&&s.split(' ').length>=4){keep('ask1',seg);continue}
+      const id=m.item;
+      if(id!=null){
+        let l=st.lines.find(x=>x.item===id);
+        if(!l)l=st.lines.find(x=>x.opts&&x.opts.includes(id))||st.lines.find(x=>x.alt===id)||(cur&&q.t==='which'&&p.q==null&&cur.opts?cur:null);
+        if(l){place(l,m,p);if(p.q!=null)l.q=p.q;settle(l);seen(l.id);continue}
+      } else if(m.known!=null){const l=st.lines.find(x=>x.known===m.known);if(l){if(p.q!=null)l.q=p.q;seen(l.id);continue}}
+      const l=settle(place({id:uid++,q:p.q,unit:p.unit},m,p)); st.lines.push(l);seen(l.id);
+    }
+  }
+  if(!reply.length)reply.push({k:'huh'});
+  if(st.lines.length)reply.push({k:'ask'});
+  st.reply=reply;
+}
+
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const u=(n,w,te)=>te?(w==='bottle'?(n===1?'బాటిల్':'బాటిళ్లు'):(n===1?'స్ట్రిప్':'స్ట్రిప్పులు')):w+(n===1?'':'s');
+const T={
+en:{title:'Voice reply',sub:'Sample, made-up stock',lang:'తెలుగు',chem:'Chemist',dist:'Distributor',
+ big:'Say 2 or 3 medicines together',ph:'Medicine and strips',listen:'Listening… tap the mic when done',
+ ex:['Augmentin 625 ten strips, Pan 40 five strips, Telma 40 ten strips','Pan ten strips, Dolo 650 twenty strips','Omez 20 ten strips, and when will the van come?'],
+ yes:'Send',no:'No',play:'Hear again',see:'See distributor screen',next:'New inquiry',take:a=>`Take ${a}`,you:t=>`You said: ${t}`,
+ st:{ok:()=>'Available',noqty:()=>'Available',low:(l,s,w)=>`Only ${s} ${u(s,w)}`,out:()=>'Not in stock',nolist:()=>'Not in this list',unknown:()=>'Not in this list',unclear:()=>'Not clear'},
+ line:{ok:(n,q,s,w)=>`${n}, available, ${q} ${u(q,w)}.`,noqty:n=>`${n}, available.`,low:(n,q,s,w)=>`${n}, only ${s} ${u(s,w)} left.`,out:n=>`${n}, not in stock.`,nolist:n=>`${n}, not in this list.`,unknown:n=>`${n}, not in this list. I will pass it to the distributor.`},
+ alt:a=>` ${a} has the same salt, and it is in stock.`,
+ which:(n,o)=>o.length>1?`Which one is ${n}? ${o.slice(0,-1).join(', ')} or ${o[o.length-1]}?`:`Did you mean ${o[0]}?`,
+ qty:(n,w)=>`How many ${u(2,w)} of ${n}?`,send:'Shall I send this order?',tell:'Shall I tell the distributor you need these?',
+ sent:'Sent. It is now on the sample distributor screen.',notsent:'Not sent. You can change the list or say more.',
+ dose:'I do not answer on dose or on changing a patient’s medicine. A person must answer that. I have kept your question.',
+ ask1:'I cannot answer that. I have kept your message for the distributor.',huh:'I did not get that. Say the medicine name and how many strips.',
+ again:n=>`Then please say that name again, or I will pass ${n} to the distributor.`,gone:n=>`${n} removed.`,
+ micNo:'The mic is blocked on this screen. Open this page in Chrome, or type here.',micOff:'The mic is blocked for this page. Tap the icon beside the web address, allow the microphone, and tap the mic again. Or type here.',micAsk:'If your phone asks, tap Allow. If nothing happens, type here.',start:'Starting the mic…',speaking:'Speaking… tap to stop',vol:'No sound? Turn up the media volume.',noBoth:'This screen has no voice and no mic. Open this page in Chrome to speak and hear. Typing works here.',micLang:'This phone cannot listen in English here. Please type.',micNet:'The mic needs internet. Please type, or try again.',micNone:'I did not hear anything. Tap the mic and try again.',
+ vNone:'No voice on this screen, so the answer is in words. Open this page in Chrome to hear it.',vOff:'The voice did not start on this phone. The answer is in words. Tap Hear again to try once more.',vApp:'',
+ orders:'Orders',msgs:'Messages kept for you',noOrders:'No order yet.',noMsgs:'No message yet.',list:'Sample stock list (made-up numbers)',order:n=>`Order ${n}`,
+ d:{ok:l=>`${l.q} ${u(l.q,l.u)}`,low:l=>`${l.stock} now, ${l.q-l.stock} short`,out:l=>`Wanted ${l.q||''}, no stock`,nolist:l=>`Wanted ${l.q||''}, not in list`,unknown:l=>`Wanted ${l.q||''}, check name`},
+ kind:{dose:'Needs a person: dose or change of medicine',ask1:'Please reply'}},
+te:{title:'వాయిస్ జవాబు',sub:'నమూనా స్టాక్ మాత్రమే',lang:'English',chem:'కెమిస్ట్',dist:'డిస్ట్రిబ్యూటర్',
+ big:'2 లేదా 3 మందులు కలిపి చెప్పండి',ph:'మందు పేరు, స్ట్రిప్పులు',listen:'వింటున్నాను… అయ్యాక మైక్ నొక్కండి',
+ ex:['ఆగ్మెంటిన్ 625 పది స్ట్రిప్పులు, పాన్ 40 ఐదు స్ట్రిప్పులు, టెల్మా 40 పది స్ట్రిప్పులు','పాన్ పది స్ట్రిప్పులు, డోలో 650 ఇరవై స్ట్రిప్పులు','ఓమెజ్ 20 పది స్ట్రిప్పులు, డెలివరీ ఎప్పుడు వస్తుంది?'],
+ yes:'పంపండి',no:'వద్దు',play:'మళ్ళీ వినండి',see:'డిస్ట్రిబ్యూటర్ స్క్రీన్ చూడండి',next:'కొత్త ఎంక్వైరీ',take:a=>`${a} తీసుకోండి`,you:t=>`మీరు చెప్పింది: ${t}`,
+ st:{ok:()=>'ఉంది',noqty:()=>'ఉంది',low:(l,s,w)=>`${s} ${u(s,w,1)} మాత్రమే`,out:()=>'స్టాక్ లేదు',nolist:()=>'ఈ లిస్ట్‌లో లేదు',unknown:()=>'ఈ లిస్ట్‌లో లేదు',unclear:()=>'స్పష్టంగా లేదు'},
+ line:{ok:(n,q,s,w)=>`${n} ఉంది, ${q} ${u(q,w,1)}.`,noqty:n=>`${n} ఉంది.`,low:(n,q,s,w)=>`${n} ${s} ${u(s,w,1)} మాత్రమే ${s===1?'ఉంది':'ఉన్నాయి'}.`,out:n=>`${n} స్టాక్ లేదు.`,nolist:n=>`${n} ఈ లిస్ట్‌లో లేదు.`,unknown:n=>`${n} ఈ లిస్ట్‌లో లేదు. డిస్ట్రిబ్యూటర్‌కు చెబుతాను.`},
+ alt:a=>` అదే సాల్ట్ ఉన్న ${a} స్టాక్ ఉంది.`,
+ which:(n,o)=>o.length>1?`${n} అంటే ఏది? ${o.slice(0,-1).join(', ')} లేదా ${o[o.length-1]}?`:`మీరు అడిగింది ${o[0]}, అవునా?`,
+ qty:(n,w)=>`${n} ఎన్ని ${u(2,w,1)} కావాలి?`,send:'ఈ ఆర్డర్ పంపమంటారా?',tell:'ఇవి కావాలని డిస్ట్రిబ్యూటర్‌కు చెప్పమంటారా?',
+ sent:'పంపాను. ఇప్పుడు నమూనా డిస్ట్రిబ్యూటర్ స్క్రీన్‌లో ఉంది.',notsent:'పంపలేదు. లిస్ట్ మార్చవచ్చు, లేదా ఇంకా చెప్పవచ్చు.',
+ dose:'డోస్ గురించి, పేషెంట్ మందు మార్చడం గురించి నేను చెప్పను. ఒక మనిషే చెప్పాలి. మీ ప్రశ్న ఉంచాను.',
+ ask1:'దీనికి నేను జవాబు చెప్పలేను. మీ మెసేజ్ డిస్ట్రిబ్యూటర్ కోసం ఉంచాను.',huh:'అర్థం కాలేదు. మందు పేరు, ఎన్ని స్ట్రిప్పులో చెప్పండి.',
+ again:n=>`అయితే ఆ పేరు మళ్ళీ చెప్పండి, లేదా ${n} అని డిస్ట్రిబ్యూటర్‌కు చెబుతాను.`,gone:n=>`${n} తీసేశాను.`,
+ micNo:'ఈ స్క్రీన్‌లో మైక్ పని చేయదు. ఈ పేజీని Chrome లో తెరవండి, లేదా టైప్ చేయండి.',micOff:'ఈ పేజీకి మైక్ అనుమతి లేదు. వెబ్ అడ్రస్ పక్కన ఉన్న గుర్తు నొక్కి మైక్రోఫోన్ అనుమతించండి. లేదా టైప్ చేయండి.',micAsk:'ఫోన్ అడిగితే Allow నొక్కండి. ఏమీ జరగకపోతే టైప్ చేయండి.',start:'మైక్ మొదలవుతోంది…',speaking:'చెబుతున్నాను… ఆపడానికి నొక్కండి',vol:'శబ్దం రాకపోతే మీడియా వాల్యూమ్ పెంచండి.',noBoth:'ఈ స్క్రీన్‌లో వాయిస్, మైక్ లేవు. మాట్లాడటానికి, వినడానికి ఈ పేజీని Chrome లో తెరవండి. ఇక్కడ టైప్ చేయవచ్చు.',micLang:'ఈ ఫోన్ ఇక్కడ తెలుగు వినలేదు. టైప్ చేయండి.',micNet:'మైక్‌కు ఇంటర్నెట్ కావాలి. టైప్ చేయండి, లేదా మళ్ళీ ప్రయత్నించండి.',micNone:'ఏమీ వినిపించలేదు. మైక్ నొక్కి మళ్ళీ చెప్పండి.',
+ vNone:'ఈ స్క్రీన్‌లో వాయిస్ లేదు, జవాబు అక్షరాల్లో ఉంది. వినడానికి ఈ పేజీని Chrome లో తెరవండి.',vTe:'ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు. జవాబు అక్షరాల్లో ఉంది. (This phone has no Telugu voice.)',vOff:'వాయిస్ మొదలు కాలేదు. జవాబు అక్షరాల్లో ఉంది. మళ్ళీ వినండి నొక్కండి.',vApp:'ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు, యాప్ వాయిస్ చదువుతోంది. (This phone has no Telugu voice.)',
+ orders:'ఆర్డర్లు',msgs:'మీ కోసం ఉంచిన మెసేజ్‌లు',noOrders:'ఇంకా ఆర్డర్ లేదు.',noMsgs:'ఇంకా మెసేజ్ లేదు.',list:'నమూనా స్టాక్ లిస్ట్ (నిజమైన సంఖ్యలు కావు)',order:n=>`ఆర్డర్ ${n}`,
+ d:{ok:l=>`${l.q} ${u(l.q,l.u,1)}`,low:l=>`ఇప్పుడు ${l.stock}, ఇంకా ${l.q-l.stock} కావాలి`,out:l=>`${l.q||''} కావాలి, స్టాక్ లేదు`,nolist:l=>`${l.q||''} కావాలి, లిస్ట్‌లో లేదు`,unknown:l=>`${l.q||''} కావాలి, పేరు చూడండి`},
+ kind:{dose:'మనిషే చెప్పాలి: డోస్ లేదా మందు మార్పు',ask1:'జవాబు ఇవ్వండి'}}};
+
+let st=newState(), lang='en', tab='C', said='', byVoice=false, live=null;
+const L=()=>T[lang];
+
+/* ---------- words for each part of the reply ---------- */
+const nm=i=>ITEMS[i].name;
+function words(r){
+  const t=L(), l=r.id!=null&&st.lines.find(x=>x.id===r.id);
+  if(r.k==='line'){ if(!l||l.st==='unclear')return ''; const x=l.item!=null?ITEMS[l.item]:{};
+    return t.line[l.st](l.name,l.q,x.stock,unitWord(l))+(l.alt!=null?t.alt(nm(l.alt)):'') }
+  if(r.k==='ask'){ const q=question(st); if(!q)return ''; const c=st.lines.find(x=>x.id===q.id);
+    return q.t==='which'?t.which(c.name,c.opts.map(nm)):q.t==='qty'?t.qty(c.name,unitWord(c)):q.any?t.send:t.tell }
+  if(r.k==='again')return l?t.again(l.name):'';
+  if(r.k==='gone')return t.gone(r.name);
+  return t[r.k]||'';
+}
+const forEar=s=>lang==='en'?s.replace(/\b([1-9])(25|50|75)\b/g,'$1 $2').replace(/-/g,' ').replace(/’/g,"'"):s.replace(/-/g,' ').replace(/\(.*?\)/g,'');
+
+/* ---------- speaking: the phone's own voice first ---------- */
+const syn=window.speechSynthesis; let tts=null, turn=0, keepAlive=[];
+try{syn&&syn.getVoices();syn&&(syn.onvoiceschanged=()=>syn.getVoices())}catch{}
+
+const voiceFor=()=>{let v=[];try{v=syn?[...syn.getVoices()]:[]}catch{} const code=x=>x.lang.toLowerCase().replace('_','-');
+  const f=v.filter(x=>code(x).startsWith(lang)); return {any:v.length>0,v:f.find(x=>code(x)===lang+'-in')||f[0]}};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function glow(id){live=id;document.querySelectorAll('.line').forEach(e=>{const on=id!=null&&e.dataset.id===String(id);e.classList.toggle('now',on);if(on&&e.scrollIntoView)e.scrollIntoView({block:'nearest'})})}
+function hush(){turn++;try{syn&&syn.cancel()}catch{} try{tts&&tts.stop()}catch{} glow(null);showTalk(false)}
+let talking=false, wasTalking=false;
+const showTalk=on=>{talking=on;const p=$('play');if(p)p.textContent=on?L().speaking:L().play;const v=$('vol');if(v)v.hidden=!on};
+async function speak(){
+  const busy=syn&&(syn.speaking||syn.pending); hush(); const me=turn, parts=st.reply.map(r=>({id:r.id,t:forEar(words(r))})).filter(p=>p.t);
+  if(!parts.length)return;
+  showTalk(true);
+  if(busy){await wait(60);if(me!==turn)return}           // else speak inside the tap itself, which phones want
+  let f=voiceFor(); for(let i=0;i<8&&syn&&!f.any;i++){await wait(150);if(me!==turn)return;f=voiceFor()}
+  let ok=false,tried=false;
+  if(syn&&(f.v||!f.any)){ tried=true; // an empty voice list still often speaks with the phone's usual voice
+    ok=await new Promise(res=>{ keepAlive=[];let begun=false;const end=v=>{clearTimeout(w);res(v)}; const w=setTimeout(()=>begun||end(false),6000);
+      parts.forEach((p,i)=>{const s=new SpeechSynthesisUtterance(p.t);if(f.v)s.voice=f.v;s.lang=f.v?f.v.lang.replace('_','-'):lang+'-IN';s.rate=.95;
+        s.onstart=()=>{begun=true;if(me===turn){glow(p.id);setNote('',1)}};s.onerror=()=>end(begun);if(i===parts.length-1)s.onend=()=>end(true);keepAlive.push(s);syn.speak(s)}) });
+    if(me!==turn)return;
+    if(!ok)try{syn.cancel()}catch{}
+  }
+  const noTe=lang==='te'&&syn&&f.any&&!f.v, why=()=>!syn?L().vNone:noTe?L().vTe:L().vOff;
+  if(!ok&&tts){ setNote(noTe?L().vApp:'',1);
+    try{await tts.speak(parts.map((p,i)=>({text:p.t,id:p.id!=null?String(p.id):'p'+i})),{language:lang});ok=true}catch{if(me===turn)setNote(why(),1)} }
+  else if(!ok)setNote(why(),1);
+  if(me!==turn)return; glow(null);showTalk(false);
+  if(ok&&byVoice&&question(st)&&tab==='C')listen(true); // hands-free: listen for the answer
+}
+
+/* ---------- listening: the phone's own speech to text ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition; let rec=null, micBad=false;
+function setNote(t,voice){const e=$(voice?'vnote':'note');e.hidden=!t;e.textContent=t||''} // voice notes sit above the lines, mic notes above the box
+const framed=window.top!==window, noMic=()=>framed||!SR?L().micNo:L().micOff;
+function listen(auto){
+  hush(); if(rec){rec.live?rec.stop():rec.off();return}
+  if(!SR){if(!auto){setNote(L().micNo);$('text').focus()}return}
+  if(micBad&&(auto||framed)){if(!auto)setNote(noMic());return}
+  let heard='',timer,bad='';const r=new SR();r.lang=lang==='te'?'te-IN':'en-IN';r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
+  const quiet=ms=>{clearTimeout(timer);timer=setTimeout(()=>r.stop(),ms)};
+  const done=()=>{clearTimeout(timer);clearTimeout(r.slow);if(rec!==r)return false;rec=null;$('mic').classList.remove('on');$('text').placeholder=L().ph;return true};
+  r.off=()=>{try{r.abort()}catch{} done()};
+  r.onstart=()=>{r.live=true;micBad=false;clearTimeout(r.slow);if(rec===r){$('text').placeholder=L().listen;if(!auto)setNote('')}quiet(9000)};
+  r.onresult=e=>{ // some Android phones repeat the text so far as a new piece, so a piece that starts with the last one replaces it
+    const a=[];for(const x of e.results){const s=x[0].transcript.trim();if(!s)continue;const p=a[a.length-1];if(p&&s.toLowerCase().startsWith(p.toLowerCase()))a[a.length-1]=s;else a.push(s)}
+    heard=a.join(' ');$('text').value=heard;quiet(2600)};
+  r.onerror=e=>{bad=e.error};
+  r.onend=()=>{if(!done())return;
+    if(bad==='not-allowed'||bad==='service-not-allowed'||bad==='audio-capture'){micBad=true;byVoice=false;setNote(noMic())}
+    else if(bad==='language-not-supported')setNote(L().micLang);
+    else if(bad==='network')setNote(L().micNet);
+    else if(!heard&&bad!=='aborted'&&!auto)setNote(L().micNone);
+    if(heard){$('text').value='';setNote('');submit(heard,true)}};
+  rec=r;$('mic').classList.add('on');$('text').placeholder=L().start;$('text').value='';if(!auto)setNote('');
+  r.slow=setTimeout(()=>{if(rec===r&&!r.live&&!auto)setNote(L().micAsk)},2500);
+  try{r.start()}catch{r.off();setNote(noMic())}
+}
+function submit(t,voice){byVoice=!!voice;said=t;hear(st,t,Date.now());draw();save();speak()}
+
+/* ---------- screen ---------- */
+const el=(tag,p={},...kids)=>{const e=document.createElement(tag);for(const k in p)k==='on'?Object.entries(p.on).forEach(([n,f])=>e.addEventListener(n,f)):k in e&&k!=='list'?e[k]=p[k]:e.setAttribute(k,p[k]);e.append(...kids.filter(x=>x!=null&&x!==''));return e};
+const btn=(t,f,c='')=>el('button',{type:'button',textContent:t,className:c,on:{click:f}});
+const act=f=>()=>{byVoice=false;f();draw();save();speak()};
+function card(l){
+  const t=L(), x=l.item!=null?ITEMS[l.item]:l.known!=null?ITEMS[l.known]:null, w=unitWord(l);
+  const step=n=>()=>{relook(st,l.id,null,Math.max(1,Math.min(999,(l.q||0)+n)));draw();save()};
+  return el('section',{className:'line '+l.st+(live===l.id?' now':''),'data-id':l.id},
+    el('div',{className:'top'},el('input',{id:'n'+l.id,value:l.name,ariaLabel:t.chem,autocomplete:'off',on:{change:e=>{const v=e.target.value;act(()=>relook(st,l.id,v))()},keydown:e=>{if(e.key==='Enter')e.target.blur()}}}),
+      el('button',{type:'button',className:'x',textContent:'×',ariaLabel:t.gone(l.name),on:{click:()=>{hush();st.lines=st.lines.filter(y=>y!==l);st.reply=[{k:'ask'}];draw();save()}}})),
+    el('div',{className:'qty'},btn('−',step(-1)),el('input',{id:'q'+l.id,value:l.q??'',inputMode:'numeric',ariaLabel:u(2,w,lang==='te'),on:{change:e=>{const n=parseInt(e.target.value,10);act(()=>relook(st,l.id,null,n>0&&n<1000?n:null))()},keydown:e=>{if(e.key==='Enter')e.target.blur()}}}),btn('+',step(1)),
+      el('span',{textContent:u(l.q||2,w,lang==='te')}),el('span',{className:'st',textContent:t.st[l.st](l,x&&x.stock,w)})),
+    l.opts?el('div',{className:'opts'},...l.opts.map(i=>btn(nm(i),act(()=>choose(st,l.id,i))))):null,
+    l.alt!=null?el('p',{className:'salt',textContent:SALT[ITEMS[l.alt].g]}):null,
+    l.alt!=null?el('div',{className:'opts'},btn(t.take(nm(l.alt)),act(()=>choose(st,l.id,l.alt)))):null);
+}
+const clock=ms=>new Date(ms).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+function draw(){
+  const t=L(),v=$('view');document.documentElement.lang=lang;
+  $('title').textContent=t.title;$('sub').textContent=t.sub;$('lang').textContent=t.lang;$('tabC').textContent=t.chem;
+  const n=st.orders.length+st.msgs.length;$('tabD').textContent=t.dist+(n?` (${n})`:'');
+  $('tabC').setAttribute('aria-pressed',tab==='C');$('tabD').setAttribute('aria-pressed',tab==='D');
+  $('text').placeholder=rec?t.listen:t.ph;$('text').ariaLabel=t.ph;$('mic').ariaLabel='Mic';$('go').ariaLabel=t.yes;$('foot').hidden=tab==='D';
+  v.replaceChildren();$('ask').replaceChildren();
+  if(tab==='D'){
+    v.append(el('h2',{textContent:t.orders}));
+    st.orders.length?st.orders.forEach(o=>v.append(el('article',{className:'card'},el('time',{textContent:clock(o.at)}),el('b',{textContent:t.order(o.no)}),
+      el('ul',{},...o.lines.map(l=>el('li',{},el('span',{textContent:l.name}),el('span',{textContent:t.d[l.st](l)}))))))):v.append(el('p',{className:'empty',textContent:t.noOrders}));
+    v.append(el('h2',{textContent:t.msgs}));
+    st.msgs.length?st.msgs.forEach(m=>v.append(el('article',{className:'card m'},el('time',{textContent:clock(m.at)}),el('b',{textContent:m.text}),el('div',{className:'salt',textContent:t.kind[m.type]})))):v.append(el('p',{className:'empty',textContent:t.noMsgs}));
+    v.append(el('details',{},el('summary',{textContent:t.list}),el('ul',{className:'list'},...ITEMS.filter(x=>x.listed).map(x=>el('li',{},el('span',{textContent:x.name}),el('span',{textContent:x.stock?`${x.stock} ${u(x.stock,x.syrup?'bottle':'strip',lang==='te')}`:t.st.out()}))))));
+    return;
+  }
+  const extra=st.reply.filter(r=>r.k!=='line'&&r.k!=='ask').map(words).filter(Boolean), q=question(st);
+  if(!st.lines.length&&!extra.length){v.append(el('p',{className:'big',textContent:t.big}),...t.ex.map(x=>btn(x,()=>submit(x),'ex')));return}
+  if(said)v.append(el('p',{className:'said',textContent:t.you(said)}));
+  v.append(...st.lines.map(card),...extra.map(x=>el('p',{className:'say',textContent:x})));
+  if(st.reply.some(r=>r.k==='sent'))v.append(el('div',{className:'opts'},btn(t.see,()=>go('D'),'yes'),btn(t.next,()=>{said='';st.reply=[];draw();save()},'no')));
+  else if(!st.lines.length)v.append(btn(t.next,()=>{said='';st.reply=[];draw();save()},'no'));
+  if(q)$('ask').append(...[el('p',{textContent:words({k:'ask'})}),q.t==='send'?el('div',{className:'row'},btn(t.yes,act(()=>send(st,Date.now())),'yes'),btn(t.no,act(()=>{st.reply=[{k:'notsent'}]}),'no')):null].filter(Boolean));
+  const pb=btn(talking?t.speaking:t.play,()=>{if(wasTalking){wasTalking=false;return}speak()},'play'),vl=el('p',{className:'salt',textContent:t.vol,hidden:!talking});pb.id='play';vl.id='vol';v.append(pb,vl);
+}
+function go(x){hush();if(rec)rec.abort();tab=x;draw();document.querySelector('main').scrollTop=0;save()}
+
+/* ---------- kept on this phone only ---------- */
+const snap=()=>({st,lang,tab,said,uid,typed:$('text').value});
+const inApp=/; wv\)/.test(navigator.userAgent), startNote=()=>{const both=inApp||(!SR&&!syn);setNote(both?L().noBoth:'',1);setNote(!both&&(!SR||(micBad&&framed))?L().micNo:'')};
+function save(){try{sessionStorage.setItem('voice-reply-1',JSON.stringify(snap()))}catch{}}
+function boot(d){ if(!d||!d.st){try{d=JSON.parse(sessionStorage.getItem('voice-reply-1'))}catch{}}
+  if(d&&d.st){st=d.st;lang=d.lang==='te'?'te':'en';tab=d.tab;said=d.said||'';uid=d.uid||1;$('text').value=d.typed||''}
+  draw(); startNote() }
+
+
+/* a tap or a key stops the voice at once */
+document.addEventListener('pointerdown',e=>{wasTalking=talking&&e.target.id==='play';hush()},true);
+$('text').addEventListener('input',()=>{hush();save()});
+$('form').addEventListener('submit',e=>{e.preventDefault();if(rec){rec.stop();return}const t=$('text').value.trim();if(!t)return;$('text').value='';$('text').blur();submit(t,false)});
+$('mic').addEventListener('click',()=>listen(false));
+$('lang').addEventListener('click',()=>{hush();if(rec)rec.abort();lang=lang==='en'?'te':'en';startNote();draw();save()});
+$('tabC').addEventListener('click',()=>go('C'));$('tabD').addEventListener('click',()=>go('D'));
+ boot();
+}
+</script></body></html>
