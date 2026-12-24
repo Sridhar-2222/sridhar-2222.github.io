@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company product upload</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; worker-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://fsftbvchnifshndssowe.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04170f;--card:#0a2419;--line:#1f4433;--ink:#eaf7f0;--mut:#a3c1b2;--mint:#5ff0b4;--sky:#6cc9ff;--pur:#c09bff;--pea:#ffb48f;--red:#ff8d8d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,"Noto Sans Telugu",system-ui,sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:3;background:var(--bg);padding:14px 16px 10px}
+h1{font-size:19px;font-weight:600;line-height:1.15;margin:0 auto 12px;max-width:760px}
+h2{font-size:25px;font-weight:600;line-height:1.15;margin:0 0 6px;overflow-wrap:anywhere}
+h3{font-size:17px;font-weight:600;margin:22px 0 8px}
+p{margin:0 0 10px}
+nav,.chips{display:flex;gap:8px;flex-wrap:wrap}
+nav{max-width:760px;margin:0 auto}
+button,.btn{font:500 16px/1.2 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:24px;min-height:46px;padding:10px 18px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+#bye{float:inline-end;min-height:36px;padding:6px 14px;font-size:14px;margin-top:-6px}
+nav button{flex:1 1 0;padding-inline:8px}
+.on{border-color:var(--c,var(--mint));box-shadow:0 0 14px -2px var(--c,var(--mint)),inset 0 0 10px -6px var(--c,var(--mint))}
+.main{background:var(--mint);border-color:var(--mint);color:#03130c;font-weight:600}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{max-width:760px;margin:0 auto;padding:10px 16px 130px}
+.med{--c:var(--mint)}.sur{--c:var(--sky)}.baby{--c:var(--pea)}.oth{--c:var(--pur)}
+.sub{color:var(--mut);font-size:14px}
+.up{display:block;width:min(270px,72vw);aspect-ratio:1;margin:clamp(18px,6vh,54px) auto 20px;border-radius:50%;padding:3px;border:0;background:conic-gradient(from 40deg,var(--mint),var(--sky),var(--pur),var(--pea),var(--mint));box-shadow:0 0 34px -4px #5ff0b488,0 0 70px -14px #c09bff88;cursor:pointer}
+.up>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 32%,#103a29,#061c13 72%);font-size:21px;font-weight:600}
+.up svg{width:42%;height:auto}
+.mid{text-align:center}
+.mid .chips{justify-content:center;margin-top:8px}
+input[type=text],input[type=tel],input[type=email],input[type=password],select{width:100%;font:16px inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;min-height:46px}
+input::placeholder{color:#86a597}
+label{display:block;font-size:14px;color:var(--mut);margin:0 0 4px}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.need select{border-color:var(--pea)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}
+.item .top{display:flex;gap:12px;justify-content:space-between;align-items:baseline}
+.item b{font-weight:600;overflow-wrap:anywhere}
+.price{flex:none;font-weight:500;white-space:nowrap}
+.why{color:var(--pea);font-size:14px;overflow-wrap:anywhere}.why.ban{color:var(--red)}
+.item button{min-height:44px;padding:8px 16px;font-size:14px;margin-top:8px}
+details summary{color:var(--mut);font-size:14px;cursor:pointer;padding:9px 0;min-height:42px}
+dl{display:grid;grid-template-columns:minmax(90px,34%) minmax(0,1fr);gap:4px 12px;margin:0;font-size:14px}
+dt{color:var(--mut);overflow-wrap:anywhere}dd{margin:0;overflow-wrap:anywhere}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}
+.nums button{border-radius:18px;padding:12px 2px;font-size:13px;color:var(--mut);line-height:1.2}
+.nums strong{display:block;font-size:27px;font-weight:600;color:var(--c)}
+.card{display:block;width:100%;text-align:start;border-radius:18px;background:var(--card);border:1.5px solid var(--c,var(--line));padding:14px 16px;margin:0 0 12px;line-height:1.45}
+.tag{display:inline-block;border:1px solid var(--c,var(--line));border-radius:12px;padding:1px 9px;font-size:13px;color:var(--c,var(--mut));margin:4px 6px 0 0}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px}
+.bar>*{max-width:760px;margin:0 auto}
+.bar form{display:flex;gap:8px}.bar .act{display:flex;gap:10px}.bar .main{flex:1}
+.bar input{border-radius:24px;padding-inline:18px}
+.note{border:1.5px solid var(--c,var(--sky));border-radius:16px;padding:11px 14px;margin:12px 0;font-size:15px;overflow-wrap:anywhere}
+.warn{--c:var(--pea)}
+.empty{text-align:center;color:var(--mut);padding:44px 8px}
+.test{font-size:13px;color:var(--mut);font-weight:400}
+@media(prefers-reduced-motion:no-preference){button{transition:box-shadow .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header>
+<h1>Bharose products <span class="test" id="test">· private trial copy</span><button id="bye" data-a="bye" hidden>Sign out</button></h1>
+<nav id="nav"><button id="t-up" data-v="up">Upload</button><button id="t-ad" data-v="ad">Admin</button><button id="t-se" data-v="se">Search</button></nav>
+</header>
+<main id="out"><p class="empty">Loading…</p></main>
+<div class="bar" id="bar" hidden></div>
+<input type="file" id="file" hidden accept=".xlsx,.xls,.csv,.ods,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
