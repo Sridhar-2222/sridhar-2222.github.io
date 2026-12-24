@@ -19,6 +19,16 @@ header,main>div,footer>div{width:100%;max-width:640px;margin-inline:auto}
 header{padding:10px 16px 6px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
 h1{font-size:22px;line-height:1.1;margin:0;font-weight:800}
 h1 small{display:block;font-size:13px;font-weight:400;color:var(--dim);margin-top:3px}
+#callB{background:var(--mint);color:#04261b;font-weight:800;gap:6px}#callB svg{width:19px;height:19px}.hb{display:flex;gap:8px}
+#call{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;grid-template-rows:1fr auto;padding:28px 20px 26px;text-align:center;overflow:auto}
+#call>div{max-width:440px;width:100%;margin:auto}
+#call .ph{width:112px;height:112px;margin:0 auto 26px;border-radius:50%;background:var(--card);border:2px solid var(--mint);color:var(--mint);display:grid;place-items:center}
+#call.ring .ph{animation:rg 1s infinite}#call .ph svg{width:46px;height:46px}
+@keyframes rg{0%{box-shadow:0 0 0 0 #7df0c088}100%{box-shadow:0 0 0 44px #7df0c000}}
+#call h2{font-size:32px;line-height:1.15;margin:0 0 6px}#call p{margin:0 0 8px;color:var(--dim)}#call .t{color:var(--ink);font-weight:600;font-size:19px}
+#call .row button{flex:1;min-height:58px;font-weight:800;font-size:18px}.red{background:#ff8f7d;color:#3a0b04}.grn{background:var(--mint);color:#04261b}#call .plain{border:1.5px solid var(--peach)}
+.bar{display:flex;align-items:center;gap:10px;border:1.5px solid var(--mint);border-radius:16px;padding:6px 6px 6px 14px;margin-bottom:12px;font-weight:600;line-height:1.25}.bar span{flex:1}.bar button{font-weight:800}
+.card.miss{border-color:var(--peach);box-shadow:0 0 18px #ffb98f44}.card.miss b{color:var(--peach);display:block}.card.miss p{margin:2px 0 0;font-weight:600}
 #lang{border:1.5px solid var(--purple);font-weight:600}
 nav{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 nav button{border:1.5px solid #2a5a4a;color:var(--dim);font-weight:600}
@@ -70,9 +80,10 @@ summary::before{content:'+';font-size:24px;margin-inline-end:8px}details[open] s
 .empty{color:var(--dim);margin:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
-<header><h1><span id="title"></span><small id="sub"></small></h1><button id="lang"></button>
+<header><h1><span id="title"></span><small id="sub"></small></h1><div class="hb"><button id="callB"></button><button id="lang"></button></div>
 <nav><button id="tabC" aria-pressed="true"></button><button id="tabD" aria-pressed="false"></button></nav></header>
 <main><div><p id="vnote" class="note" role="status" hidden></p></div><div id="view" aria-live="polite"></div></main>
+<section id="call" role="dialog" aria-modal="true" aria-labelledby="ct" hidden></section>
 <footer id="foot"><div><div id="ask" aria-live="polite"></div><p id="note" class="note" role="status" hidden></p>
 <form class="box" id="form"><input id="text" autocomplete="off" enterkeyhint="send">
 <button type="button" id="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -153,6 +164,9 @@ const SALT={"1800":"Aspirin 75mg tablet",
 const TNAME={"Augmentin 625":"ఆగ్మెంటిన్ 625","Moxikind-CV 625":"మాక్సికైండ్ సివి 625","Clavam 625":"క్లావామ్ 625","Moxclav 625":"మాక్స్‌క్లావ్ 625","Advent 625":"అడ్వెంట్ 625","Pan 40":"పాన్ 40","Pantocid 40":"పాంటోసిడ్ 40","Pantop 40":"పాంటాప్ 40","Pantakind 40":"పాంటాకైండ్ 40","Pan-D":"పాన్ డి","Telma 40":"టెల్మా 40","Telmikind 40":"టెల్మికైండ్ 40","Telsartan 40":"టెల్సార్టాన్ 40","Tazloc 40":"టాజ్‌లాక్ 40","Telista 40":"టెలిస్టా 40","Telma 20":"టెల్మా 20","Dolo 650":"డోలో 650","Calpol 650":"కాల్పాల్ 650","Pacimol 650":"పాసిమాల్ 650","Azithral 500":"అజిత్రాల్ 500","Azee 500":"అజీ 500","Azicip 500":"అజిసిప్ 500","Zifi 200":"జిఫి 200","Taxim-O 200":"టాక్సిమ్ ఓ 200","Mahacef 200":"మహాసెఫ్ 200","Omez 20":"ఓమెజ్ 20","Omee 20":"ఓమీ 20","Ocid 20":"ఓసిడ్ 20","Razo 20":"రాజో 20","Cetzine":"సెట్జిన్","Okacet":"ఓకాసెట్","Zyrtec":"జిర్టెక్","Cetzine Syrup":"సెట్జిన్ సిరప్","Montair-LC":"మాంటెయిర్ ఎల్ సి","Telekast-L":"టెలికాస్ట్ ఎల్","Montek-LC":"మాంటెక్ ఎల్ సి","Montina-L":"మాంటినా ఎల్","Amlong 5":"ఆమ్లాంగ్ 5","Stamlo 5":"స్టామ్లో 5","Amlokind 5":"ఆమ్లోకైండ్ 5","Atorva 10":"అటోర్వా 10","Storvas 10":"స్టోర్వాస్ 10","Rosuvas 10":"రోసువాస్ 10","Crestor 10":"క్రెస్టర్ 10","Shelcal 500":"షెల్కాల్ 500","Glycomet 500":"గ్లైకోమెట్ 500","Glycomet-GP 1":"గ్లైకోమెట్ జీపీ 1","Glycomet-GP 2":"గ్లైకోమెట్ జీపీ 2","Ecosprin 75":"ఎకోస్ప్రిన్ 75"};
 // strengths the way chemists say them
 const TSAY={1:'వన్',2:'టూ',5:'ఫైవ్',10:'టెన్',20:'ట్వంటీ',40:'ఫార్టీ',75:'సెవెంటీ ఫైవ్',200:'టూ హండ్రెడ్',500:'ఫైవ్ హండ్రెడ్',625:'సిక్స్ ట్వంటీ ఫైవ్',650:'సిక్స్ ఫిఫ్టీ'};
+// 1 to 999 the way it is said over a shop counter, in English numbers
+const T1=' వన్ టూ త్రీ ఫోర్ ఫైవ్ సిక్స్ సెవెన్ ఎయిట్ నైన్ టెన్ లెవెన్ ట్వెల్వ్ థర్టీన్ ఫోర్టీన్ ఫిఫ్టీన్ సిక్స్టీన్ సెవెంటీన్ ఎయిటీన్ నైంటీన్'.split(' '),T10='  ట్వంటీ థర్టీ ఫార్టీ ఫిఫ్టీ సిక్స్టీ సెవెంటీ ఎయిటీ నైంటీ'.split(' ');
+const sayNum=n=>n>=100?(T1[Math.floor(n/100)]+' హండ్రెడ్ '+sayNum(n%100)).trim():n<20?T1[n]:(T10[Math.floor(n/10)]+' '+T1[n%10]).trim();
 // Works out what the chemist said and what the list says. No screen or voice code in here.
 const ITEMS=STOCK.map(([name,g,stock,syrup],i)=>{
   const w=name.toLowerCase().replace(/-/g,' ').split(' ');
@@ -186,12 +200,12 @@ const NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9
  rendu:2,moodu:3,mudu:3,nalugu:4,aidu:5,aaru:6,enimidi:8,padi:10,iravai:20};
 const UNITS=[['strip',/^(strips?|sheets?|స్ట్రిప్\S*|షీట్\S*|స్ట్రీప్\S*)$/],['bottle',/^(bottles?|బాటిల్\S*|బాటిళ్\S*|సీసా\S*)$/],['other',/^(tablets?|tabs?|capsules?|caps?|box|boxes|packs?|pieces?|మాత్ర\S*|ట్యాబ్లెట్\S*|టాబ్లెట్\S*|బాక్స్\S*|ప్యాక్\S*)$/]];
 const unitOf=w=>(UNITS.find(u=>u[1].test(w))||[])[0];
-const FILL=new Set('do you have i we need want wants would like please is there are available availability in stock any give me us send get order hello hi sir madam brother anna of the a an some more only also for to make change it its into qty quantity nos number take add yes sari okay ok this that my our with now today kavali kaavali unda undha undi unnaya ivvandi pampandi garu naku maaku no not'.split(' ').concat('కావాలి కావాలండి ఉందా ఉన్నాయా ఉంటే ఉన్నాయి ఉంది ఇవ్వండి ఇవ్వు పంపండి పంపించండి నాకు మాకు అండి గారు స్టాక్ హలో దయచేసి తీసుకోండి తీసుకో పెట్టండి మార్చండి చేయండి కి కు అవును సరే కాదు'.split(' ')));
+const FILL=new Set('do you have i we need want wants would like please is there are available availability in stock any give me us send get order hello hi sir madam brother anna of the a an some more only also for to make change it its into qty quantity nos number take add yes sari okay ok this that my our with now today kavali kaavali kavale unda undha undi unnaya ivvandi pampandi garu naku maaku no not'.split(' ').concat('కావాలె కావాల్నా కావాలి కావాలండి ఉన్నయా ఉన్నయ్ ఉన్నదా ఇయ్యి ఇయ్యండి ఇవ్వుండ్రి పంపు పంపుండ్రి ఉందా ఉన్నాయా ఉంటే ఉన్నాయి ఉంది ఇవ్వండి ఇవ్వు పంపండి పంపించండి నాకు మాకు అండి గారు స్టాక్ హలో దయచేసి తీసుకోండి తీసుకో పెట్టండి మార్చండి చేయండి కి కు అవును సరే కాదు'.split(' ')));
 const DROP=new Set('duo tablet tablets tab tabs capsule capsules cap mg ట్యాబ్లెట్ టాబ్లెట్ ఎంజి ఎంజీ'.split(' '));
 const DOSE=/\b(dos(e|es|age)|how many times|times (a|per) day|(per|a) day|daily|(before|after) food|side effects?|pregnan\w*|overdose|instead of|substitute for|for (a |my |the )?(child|kid|baby|patient)|patient|is it safe|safe to|(change|switch) (the |his |her |my )?(medicine|tablet|brand))\b|డోస్|డోసు|మోతాదు|రోజుకు|రోజుకి|ఎన్ని ?సార్లు|భోజనం|బదులు|గర్భ|సైడ్ ఎఫెక్ట్|పిల్లల|పేషెంట్|రోగి/;
 const ASKP=/\b(price|rate|mrp|cost|discount|scheme|offer|credit|payment|bill|invoice|deliver\w*|van|when|why|return\w*|expir\w*|call me|phone|contact)\b|ధర|రేటు|ఎప్పుడు|డెలివరీ|స్కీమ్|ఆఫర్|బిల్|రిటర్న్|ఫోన్|ఎందుకు|డిస్కౌంట్/;
-const YES=/^((yes|yeah|yep|ok|okay|sure|send|send it|send this|send order|send the order|send this order|go ahead|confirm|correct|right|avunu|sare|pampandi|pampu|haan|ha|please|sir|అవును|సరే|ఓకే|ఎస్|యస్|పంపండి|పంపించండి|పంపు|హా|ఆర్డర్) ?)+$/;
-const NO=/^((no|nope|not now|don't send|dont send|do not send|do not|don't|stop|cancel|wait|later|vaddu|kadu|వద్దు|వద్దండి|కాదు|నో|ఆపండి|తర్వాత) ?)+$/;
+const YES=/^((yes|yeah|yep|ok|okay|sure|send|send it|send this|send order|send the order|send this order|go ahead|confirm|correct|right|avunu|sare|pampandi|pampu|haan|ha|please|sir|అవును|సరే|ఓకే|ఎస్|యస్|పంపండి|పంపించండి|పంపు|పంపుండ్రి|పంపుర్రి|పంపియ్యండి|పంపిండి|హా|ఆ|ఔ|అవ్|ఆర్డర్) ?)+$/;
+const NO=/^((no|nope|not now|don't send|dont send|do not send|do not|don't|stop|cancel|wait|later|vaddu|kadu|వద్దు|ఒద్దు|వద్దండి|ఒద్దండి|కాదు|నో|ఆపండి|తర్వాత) ?)+$/;
 const RM=/\b(remove|delete|cancel|drop)\b|తీసేయ\S*|తీసివేయ\S*|వద్దు/;
 
 const clean=t=>t.toLowerCase().replace(/[\u200b-\u200d]/g,'').replace(/[౦-౯]/g,c=>c.charCodeAt(0)-0xC66).replace(/[-–—"'“”()]/g,m=>m==="'"?"'":' ').replace(/(\d)([^\d\s.,|])/g,'$1 $2').replace(/([^\d\s.,|])(\d)/g,'$1 $2').replace(/\s+/g,' ').trim();
@@ -306,9 +320,9 @@ function question(st){ // the one thing to ask now
 function choose(st,id,i,q){const l=st.lines.find(x=>x.id===id);if(!l)return;const swap=l.st==='out'||l.st==='nolist';l.item=ITEMS[i].listed?i:null;l.known=ITEMS[i].listed?null:i;l.opts=null;l.name=ITEMS[i].name;if(q!=null)l.q=q;settle(l);
   const twin=st.lines.find(x=>x!==l&&l.item!=null&&x.item===l.item);if(twin){if(l.q!=null)twin.q=swap?(twin.q||0)+l.q:l.q;settle(twin);st.lines=st.lines.filter(x=>x!==l);id=twin.id}
   st.reply=[{k:'line',id},{k:'ask'}]}
+const pack=st=>st.lines.map(l=>({name:l.name,q:l.q,st:l.st,stock:l.item!=null?ITEMS[l.item].stock:null,u:unitWord(l)}));
 function send(st,now){
-  const lines=st.lines.map(l=>({name:l.name,q:l.q,st:l.st,stock:l.item!=null?ITEMS[l.item].stock:null,u:unitWord(l)}));
-  st.orders.unshift({no:st.orders.length+1,at:now,lines}); st.lines=[]; st.reply=[{k:'sent'}];
+  st.orders.unshift({no:st.orders.filter(o=>o.no).length+1,at:now,lines:pack(st)}); st.lines=[]; st.reply=[{k:'sent'}];
 }
 function hear(st,raw,now){
   const q=question(st), t=clean(raw).replace(/[.,?!|]/g,' ').replace(/\s+/g,' ').trim();
@@ -367,9 +381,9 @@ function hear(st,raw,now){
 <script>
 {
 const $=i=>document.getElementById(i);
-const u=(n,w,te)=>te?(w==='bottle'?(n===1?'బాటిల్':'బాటిళ్లు'):(n===1?'స్ట్రిప్':'స్ట్రిప్పులు')):w+(n===1?'':'s');
+const u=(n,w,te)=>te?(w==='bottle'?(n===1?'బాటిల్':'బాటిల్స్'):(n===1?'స్ట్రిప్':'స్ట్రిప్స్')):w+(n===1?'':'s');
 const T={
-en:{title:'Voice reply',sub:'Sample, made-up stock',lang:'తెలుగు',chem:'Chemist',dist:'Distributor',
+en:{title:'Voice reply',sub:'Sample, made-up stock',lang:'తె',chem:'Chemist',dist:'Distributor',
  big:'Say 2 or 3 medicines together',ph:'Medicine and strips',listen:'Listening… tap the mic when done',
  ex:['Augmentin 625 ten strips, Pan 40 five strips, Telma 40 ten strips','Pan ten strips, Dolo 650 twenty strips','Omez 20 ten strips, and when will the van come?'],
  yes:'Send',no:'No',play:'Hear again',see:'See distributor screen',next:'New inquiry',take:a=>`Take ${a}`,you:t=>`You said: ${t}`,
@@ -382,31 +396,39 @@ en:{title:'Voice reply',sub:'Sample, made-up stock',lang:'తెలుగు',ch
  dose:'I do not answer on dose or on changing a patient’s medicine. A person must answer that. I have kept your question.',
  ask1:'I cannot answer that. I have kept your message for the distributor.',huh:'I did not get that. Say the medicine name and how many strips.',
  again:n=>`Then please say that name again, or I will pass ${n} to the distributor.`,gone:n=>`${n} removed.`,
+ call:'Call',shop:'Sample Medicals',ringT:'The distributor’s phone is ringing',pick:'Pick up',miss:'Nobody picks up',left:n=>`If nobody picks up in ${n} seconds, the automatic voice answers`,talkT:'The distributor picked up',talk:'When a person answers, the automatic voice stays quiet.',end:'End call',bar:'On call with the automatic voice',show:'Sample only. No real call goes out.',
+ greet:'Hello. Nobody is free to pick up now. I am the automatic voice. Tell me which medicines you need, and how many strips.',
+ sentCall:'Okay, I have noted the order. The distributor gets an alert now. Goodbye.',
+ missed:'Missed call',mk:{order:n=>`${n} products. The order is ready.`,asked:n=>`Asked for ${n} products. Order not confirmed yet.`,no:()=>'Asked, but did not want to order.',none:()=>'No product was named.'},
  micNo:'The mic is blocked on this screen. Open this page in Chrome, or type here.',micOff:'The mic is blocked for this page. Tap the icon beside the web address, allow the microphone, and tap the mic again. Or type here.',micAsk:'If your phone asks, tap Allow. If nothing happens, type here.',start:'Starting the mic…',speaking:'Speaking… tap to stop',vol:'No sound? Turn up the media volume.',noBoth:'This screen has no voice and no mic. Open this page in Chrome to speak and hear. Typing works here.',micLang:'This phone cannot listen in English here. Please type.',micNet:'The mic needs internet. Please type, or try again.',micNone:'I did not hear anything. Tap the mic and try again.',
  vNone:'No voice on this screen, so the answer is in words. Open this page in Chrome to hear it.',vOff:'The voice did not start on this phone. The answer is in words. Tap Hear again to try once more.',vApp:'',
- orders:'Orders',msgs:'Messages kept for you',noOrders:'No order yet.',noMsgs:'No message yet.',list:'Sample stock list (made-up numbers)',order:n=>`Order ${n}`,
- d:{ok:l=>`${l.q} ${u(l.q,l.u)}`,low:l=>`${l.stock} now, ${l.q-l.stock} short`,out:l=>`Wanted ${l.q||''}, no stock`,nolist:l=>`Wanted ${l.q||''}, not in list`,unknown:l=>`Wanted ${l.q||''}, check name`},
+ orders:'Orders and missed calls',msgs:'Messages kept for you',noOrders:'No order yet.',noMsgs:'No message yet.',list:'Sample stock list (made-up numbers)',order:n=>`Order ${n}`,
+ d:{ok:l=>`${l.q} ${u(l.q,l.u)}`,low:l=>`${l.stock} now, ${l.q-l.stock} short`,out:l=>`Wanted ${l.q||''}, no stock`,nolist:l=>`Wanted ${l.q||''}, not in list`,unknown:l=>`Wanted ${l.q||''}, check name`,unclear:l=>`Wanted ${l.q||''}, check name`,noqty:()=>'Number not told'},
  kind:{dose:'Needs a person: dose or change of medicine',ask1:'Please reply'}},
-te:{title:'వాయిస్ జవాబు',sub:'నమూనా స్టాక్ మాత్రమే',lang:'English',chem:'కెమిస్ట్',dist:'డిస్ట్రిబ్యూటర్',
- big:'2 లేదా 3 మందులు కలిపి చెప్పండి',ph:'మందు పేరు, స్ట్రిప్పులు',listen:'వింటున్నాను… అయ్యాక మైక్ నొక్కండి',
- ex:['ఆగ్మెంటిన్ 625 పది స్ట్రిప్పులు, పాన్ 40 ఐదు స్ట్రిప్పులు, టెల్మా 40 పది స్ట్రిప్పులు','పాన్ పది స్ట్రిప్పులు, డోలో 650 ఇరవై స్ట్రిప్పులు','ఓమెజ్ 20 పది స్ట్రిప్పులు, డెలివరీ ఎప్పుడు వస్తుంది?'],
+te:{title:'వాయిస్ జవాబు',sub:'నమూనా స్టాక్ మాత్రమే',lang:'EN',chem:'కెమిస్ట్',dist:'డిస్ట్రిబ్యూటర్',
+ big:'2 లేదా 3 మందులు కలిపి చెప్పండి',ph:'మందు పేరు, స్ట్రిప్స్',listen:'వింటున్నాను… అయ్యాక మైక్ నొక్కండి',
+ ex:['ఆగ్మెంటిన్ 625 పది స్ట్రిప్స్, పాన్ 40 ఐదు స్ట్రిప్స్, టెల్మా 40 పది స్ట్రిప్స్','పాన్ పది స్ట్రిప్స్, డోలో 650 ఇరవై స్ట్రిప్స్','ఓమెజ్ 20 పది స్ట్రిప్స్, డెలివరీ ఎప్పుడు వస్తది?'],
  yes:'పంపండి',no:'వద్దు',play:'మళ్ళీ వినండి',see:'డిస్ట్రిబ్యూటర్ స్క్రీన్ చూడండి',next:'కొత్త ఎంక్వైరీ',take:a=>`${a} తీసుకోండి`,you:t=>`మీరు చెప్పింది: ${t}`,
- st:{ok:()=>'ఉంది',noqty:()=>'ఉంది',low:(l,s,w)=>`${s} ${u(s,w,1)} మాత్రమే`,out:()=>'స్టాక్ లేదు',nolist:()=>'ఈ లిస్ట్‌లో లేదు',unknown:()=>'ఈ లిస్ట్‌లో లేదు',unclear:()=>'స్పష్టంగా లేదు'},
- line:{ok:(n,q,s,w)=>`${n} ఉంది, ${q} ${u(q,w,1)}.`,noqty:n=>`${n} ఉంది.`,low:(n,q,s,w)=>`${n} ${s} ${u(s,w,1)} మాత్రమే ${s===1?'ఉంది':'ఉన్నాయి'}.`,out:n=>`${n} స్టాక్ లేదు.`,nolist:n=>`${n} ఈ లిస్ట్‌లో లేదు.`,unknown:n=>`${n} ఈ లిస్ట్‌లో లేదు. డిస్ట్రిబ్యూటర్‌కు చెబుతాను.`},
- alt:a=>` అదే సాల్ట్ ఉన్న ${a} స్టాక్ ఉంది.`,
- which:(n,o)=>o.length>1?`${n} అంటే ఏది? ${o.slice(0,-1).join(', ')} లేదా ${o[o.length-1]}?`:`మీరు అడిగింది ${o[0]}, అవునా?`,
- qty:(n,w)=>`${n} ఎన్ని ${u(2,w,1)} కావాలి?`,send:'ఈ ఆర్డర్ పంపమంటారా?',tell:'ఇవి కావాలని డిస్ట్రిబ్యూటర్‌కు చెప్పమంటారా?',
- sent:'పంపాను. ఇప్పుడు నమూనా డిస్ట్రిబ్యూటర్ స్క్రీన్‌లో ఉంది.',notsent:'పంపలేదు. లిస్ట్ మార్చవచ్చు, లేదా ఇంకా చెప్పవచ్చు.',
- dose:'డోస్ గురించి, పేషెంట్ మందు మార్చడం గురించి నేను చెప్పను. ఒక మనిషే చెప్పాలి. మీ ప్రశ్న ఉంచాను.',
- ask1:'దీనికి నేను జవాబు చెప్పలేను. మీ మెసేజ్ డిస్ట్రిబ్యూటర్ కోసం ఉంచాను.',huh:'అర్థం కాలేదు. మందు పేరు, ఎన్ని స్ట్రిప్పులో చెప్పండి.',
- again:n=>`అయితే ఆ పేరు మళ్ళీ చెప్పండి, లేదా ${n} అని డిస్ట్రిబ్యూటర్‌కు చెబుతాను.`,gone:n=>`${n} తీసేశాను.`,
+ st:{ok:()=>'ఉంది',noqty:()=>'ఉంది',low:(l,s,w)=>s===1?`ఒక్క ${u(1,w,1)}`:`${s} ${w==='bottle'?'బాటిల్సే':'స్ట్రిప్సే'}`,out:()=>'స్టాక్ లేదు',nolist:()=>'ఈ లిస్ట్‌లో లేదు',unknown:()=>'ఈ లిస్ట్‌లో లేదు',unclear:()=>'క్లియర్ లేదు'},
+ line:{ok:(n,q,s,w)=>`${n} ఉంది, ${q} ${u(q,w,1)}.`,noqty:n=>`${n} ఉంది.`,low:(n,q,s,w)=>s===1?`${n} ఒక్క ${w==='bottle'?'బాటిలే':'స్ట్రిప్పే'} ఉంది.`:`${n} ${s} ${w==='bottle'?'బాటిల్సే':'స్ట్రిప్సే'} ఉన్నయ్.`,out:n=>`${n} స్టాక్ లేదండి.`,nolist:n=>`${n} మా దగ్గర లేదండి.`,unknown:n=>`${n} మా లిస్ట్‌ల లేదు. డిస్ట్రిబ్యూటర్‌కి చెప్తా.`},
+ alt:a=>` సేమ్ సాల్ట్‌ల ${a} ఉంది.`,
+ which:(n,o)=>o.length>1?`${n} అంటే ఏది అండి? ${o.slice(0,-1).join(', ')}, లేకపోతే ${o[o.length-1]}?`:`మీరు అడిగింది ${o[0]} కదా?`,
+ qty:(n,w)=>`${n} ఎన్ని ${u(2,w,1)} కావాలె?`,send:'ఆర్డర్ పంపాల్నా?',tell:'ఇవి కావాలని డిస్ట్రిబ్యూటర్‌కి చెప్పాల్నా?',
+ sent:'ఆర్డర్ పంపిన. డిస్ట్రిబ్యూటర్ స్క్రీన్‌ల ఉంది, చూడండి.',notsent:'సరే, పంపలేదు. ఇంకేమన్నా కావాలంటే చెప్పండి.',
+ dose:'డోస్ గురించి, మందు మార్చుడు గురించి నేను చెప్పలేనండి. అది మనిషే చెప్పాలె. మీరు అడిగింది రాసి పెట్టిన.',
+ ask1:'అది నాకు తెలవదండి. డిస్ట్రిబ్యూటర్‌కి చెప్తా.',huh:'సరిగ్గా వినపడలేదండి. మందు పేరు, ఎన్ని స్ట్రిప్స్ కావాలో మళ్ళొకసారి చెప్పండి.',
+ again:n=>`అయితే పేరు మళ్ళొకసారి చెప్పండి. లేకపోతే ${n} అని డిస్ట్రిబ్యూటర్‌కి చెప్తా.`,gone:n=>`${n} తీసేసిన.`,
+ call:'కాల్',shop:'నమూనా మెడికల్స్',ringT:'డిస్ట్రిబ్యూటర్ ఫోన్ మోగుతుంది',pick:'ఎత్తండి',miss:'ఎవ్వరూ ఎత్తలేదు',left:n=>`${n} సెకండ్లల ఎవ్వరూ ఎత్తకపోతే ఆటోమేటిక్ వాయిస్ మాట్లాడతది`,talkT:'డిస్ట్రిబ్యూటర్ ఎత్తిండు',talk:'మనిషి ఎత్తితే ఆటోమేటిక్ వాయిస్ మాట్లాడదు.',end:'కట్ చేయండి',bar:'కాల్‌ల ఆటోమేటిక్ వాయిస్',show:'ఇది నమూనా. నిజం కాల్ పోదు.',
+ greet:'నమస్తే అండి. ఇప్పుడు ఫోన్ ఎత్తనీకి ఎవ్వరూ లేరు. నేను ఆటోమేటిక్ వాయిస్‌ని. ఏం మందులు కావాలె, ఎన్ని స్ట్రిప్స్ కావాలె, చెప్పండి.',
+ sentCall:'సరే అండి, ఆర్డర్ రాసుకున్న. డిస్ట్రిబ్యూటర్‌కి ఇప్పుడే అలర్ట్ పోతది. ఉంటా అండి.',
+ missed:'మిస్డ్ కాల్',mk:{order:n=>`${n} మందులు. ఆర్డర్ రెడీ ఉంది.`,asked:n=>`${n} మందులు అడిగిండ్రు. ఆర్డర్ ఇంకా ఖాయం కాలే.`,no:()=>'అడిగిండ్రు, కానీ ఆర్డర్ వద్దన్నరు.',none:()=>'మందులు ఏం చెప్పలే.'},
  micNo:'ఈ స్క్రీన్‌లో మైక్ పని చేయదు. ఈ పేజీని Chrome లో తెరవండి, లేదా టైప్ చేయండి.',micOff:'ఈ పేజీకి మైక్ అనుమతి లేదు. వెబ్ అడ్రస్ పక్కన ఉన్న గుర్తు నొక్కి మైక్రోఫోన్ అనుమతించండి. లేదా టైప్ చేయండి.',micAsk:'ఫోన్ అడిగితే Allow నొక్కండి. ఏమీ జరగకపోతే టైప్ చేయండి.',start:'మైక్ మొదలవుతోంది…',speaking:'చెబుతున్నాను… ఆపడానికి నొక్కండి',vol:'శబ్దం రాకపోతే మీడియా వాల్యూమ్ పెంచండి.',noBoth:'ఈ స్క్రీన్‌లో వాయిస్, మైక్ లేవు. మాట్లాడటానికి, వినడానికి ఈ పేజీని Chrome లో తెరవండి. ఇక్కడ టైప్ చేయవచ్చు.',micLang:'ఈ ఫోన్ ఇక్కడ తెలుగు వినలేదు. టైప్ చేయండి.',micNet:'మైక్‌కు ఇంటర్నెట్ కావాలి. టైప్ చేయండి, లేదా మళ్ళీ ప్రయత్నించండి.',micNone:'ఏమీ వినిపించలేదు. మైక్ నొక్కి మళ్ళీ చెప్పండి.',
  vNone:'ఈ స్క్రీన్‌లో వాయిస్ లేదు, జవాబు అక్షరాల్లో ఉంది. వినడానికి ఈ పేజీని Chrome లో తెరవండి.',vEn:'ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు, ఇంగ్లీష్‌లో చదువుతున్నాను. ఫోన్ Settings లో Text-to-speech తెరిచి తెలుగు జోడించండి. (This phone has no Telugu voice.)',vTe:'ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు. జవాబు అక్షరాల్లో ఉంది. (This phone has no Telugu voice.)',vOff:'వాయిస్ మొదలు కాలేదు. జవాబు అక్షరాల్లో ఉంది. మళ్ళీ వినండి నొక్కండి.',vApp:'ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు, యాప్ వాయిస్ చదువుతోంది. (This phone has no Telugu voice.)',
- orders:'ఆర్డర్లు',msgs:'మీ కోసం ఉంచిన మెసేజ్‌లు',noOrders:'ఇంకా ఆర్డర్ లేదు.',noMsgs:'ఇంకా మెసేజ్ లేదు.',list:'నమూనా స్టాక్ లిస్ట్ (నిజమైన సంఖ్యలు కావు)',order:n=>`ఆర్డర్ ${n}`,
- d:{ok:l=>`${l.q} ${u(l.q,l.u,1)}`,low:l=>`ఇప్పుడు ${l.stock}, ఇంకా ${l.q-l.stock} కావాలి`,out:l=>`${l.q||''} కావాలి, స్టాక్ లేదు`,nolist:l=>`${l.q||''} కావాలి, లిస్ట్‌లో లేదు`,unknown:l=>`${l.q||''} కావాలి, పేరు చూడండి`},
+ orders:'ఆర్డర్లు, మిస్డ్ కాల్స్',msgs:'మీ కోసం ఉంచిన మెసేజ్‌లు',noOrders:'ఇంకా ఆర్డర్ రాలే.',noMsgs:'ఇంకా మెసేజ్ రాలే.',list:'నమూనా స్టాక్ లిస్ట్ (నిజమైన సంఖ్యలు కావు)',order:n=>`ఆర్డర్ ${n}`,
+ d:{ok:l=>`${l.q} ${u(l.q,l.u,1)}`,low:l=>`ఇప్పుడు ${l.stock}, ఇంకా ${l.q-l.stock} కావాలె`,out:l=>`${l.q||''} కావాలె, స్టాక్ లేదు`,nolist:l=>`${l.q||''} కావాలె, లిస్ట్‌ల లేదు`,unknown:l=>`${l.q||''} కావాలె, పేరు చూడండి`,unclear:l=>`${l.q||''} కావాలె, పేరు చూడండి`,noqty:()=>'ఎన్నో చెప్పలే'},
  kind:{dose:'మనిషే చెప్పాలి: డోస్ లేదా మందు మార్పు',ask1:'జవాబు ఇవ్వండి'}}};
 
-let st=newState(), lang='te', tab='C', said='', byVoice=false, live=null;
+let st=newState(), call=null, lang='te', tab='C', said='', byVoice=false, live=null;
 const L=()=>T[lang];
 
 /* ---------- words for each part of the reply ---------- */
@@ -419,9 +441,9 @@ function words(r,g=lang){
     return q.t==='which'?t.which(dn(c.name,g),c.opts.map(i=>nm(i,g))):q.t==='qty'?t.qty(dn(c.name,g),unitWord(c)):q.any?t.send:t.tell }
   if(r.k==='again')return l?t.again(dn(l.name,g)):'';
   if(r.k==='gone')return t.gone(dn(r.name,g));
-  return t[r.k]||'';
+  return (call&&r.k==='sent'?t.sentCall:t[r.k])||'';
 }
-const forEar=(s,g)=>g==='en'?s.replace(/\b([1-9])(25|50|75)\b/g,'$1 $2').replace(/-/g,' ').replace(/’/g,"'"):Object.values(TNAME).sort((a,b)=>b.length-a.length).reduce((a,n)=>a.split(n).join(n.replace(/\d+$/,d=>TSAY[d]||d)),s).replace(/-/g,' ').replace(/\(.*?\)/g,'');
+const forEar=(s,g)=>g==='en'?s.replace(/\b([1-9])(25|50|75)\b/g,'$1 $2').replace(/-/g,' ').replace(/’/g,"'"):Object.values(TNAME).sort((a,b)=>b.length-a.length).reduce((a,n)=>a.split(n).join(n.replace(/\d+$/,d=>TSAY[d]||d)),s).replace(/(\d+) (?=స్ట్రిప్|బాటిల్)/g,(m,d)=>sayNum(+d)+' ').replace(/-/g,' ').replace(/\(.*?\)/g,'');
 
 /* ---------- speaking: the phone's own voice first ---------- */
 const syn=window.speechSynthesis; let tts=null, turn=0, keepAlive=[];
@@ -454,7 +476,8 @@ async function speak(){
     try{await tts.speak(parts.map((p,i)=>({text:p.t,id:p.id!=null?String(p.id):'p'+i})),{language:lang});ok=true}catch{if(me===turn)setNote(why(),1)} }
   else if(!ok)setNote(why(),1);
   if(me!==turn)return; glow(null);showTalk(false);
-  if(ok&&byVoice&&question(st)&&tab==='C')listen(true); // hands-free: listen for the answer
+  if(call&&st.reply.some(r=>r.k==='sent')){const c=call;await wait(ok?300:2500);if(call===c)endCall();return}
+  if(ok&&tab==='C'&&(call?call.phase==='auto':byVoice&&question(st)))listen(true); // hands-free: listen for the answer
 }
 
 /* ---------- listening: the phone's own speech to text ---------- */
@@ -478,18 +501,52 @@ function listen(auto){
     if(bad==='not-allowed'||bad==='service-not-allowed'||bad==='audio-capture'){micBad=true;byVoice=false;setNote(noMic())}
     else if(bad==='language-not-supported')setNote(L().micLang);
     else if(bad==='network')setNote(L().micNet);
-    else if(!heard&&bad!=='aborted'&&!auto)setNote(L().micNone);
+    else if(!heard&&bad!=='aborted'&&(!auto||call))setNote(L().micNone);
     if(heard){$('text').value='';setNote('');submit(heard,true)}};
   rec=r;$('mic').classList.add('on');$('text').placeholder=L().start;$('text').value='';if(!auto)setNote('');
-  r.slow=setTimeout(()=>{if(rec===r&&!r.live&&!auto)setNote(L().micAsk)},2500);
+  r.slow=setTimeout(()=>{if(rec===r&&!r.live&&(!auto||call))setNote(L().micAsk)},2500);
   try{r.start()}catch{r.off();setNote(noMic())}
 }
-function submit(t,voice){byVoice=!!voice;said=t;hear(st,t,Date.now());draw();save();speak()}
+function submit(t,voice){byVoice=!!voice;said=t;hear(st,t,Date.now());mark();draw();save();speak()}
+
+/* ---------- the ringing show: no real call, nothing leaves this page ---------- */
+const PHONE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.6 1.6a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg>';
+let snd=null;
+function tone(f,at,len,vol){const o=snd.createOscillator(),g=snd.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(snd.destination);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.01);g.gain.setValueAtTime(vol,at+len-.03);g.gain.linearRampToValueAtTime(0,at+len);o.start(at);o.stop(at+len)}
+function ringOnce(){ // two short trills, like a phone
+  try{const t0=snd.currentTime+.03;for(const s of[0,.65])for(let i=0;i<8;i++)tone(i%2?1175:932,t0+s+i*.055,.055,.35)}catch{}
+  try{navigator.vibrate&&navigator.vibrate([420,220,420])}catch{} }
+function ding(){try{const t=snd.currentTime+.05;tone(880,t,.16,.35);tone(1320,t+.18,.3,.35)}catch{} try{navigator.vibrate&&navigator.vibrate(300)}catch{}}
+function stopRing(){clearInterval(call&&call.r);clearInterval(call&&call.s);try{navigator.vibrate&&navigator.vibrate(0)}catch{}}
+function startCall(){ // sound is opened inside this tap, or phones block it
+  if(call)return; if(rec)rec.off(); hush();
+  try{snd=snd||new(window.AudioContext||window.webkitAudioContext)();snd.resume&&snd.resume()}catch{}
+  st.lines=[];st.reply=[];said='';tab='C';call={phase:'ring',left:20};
+  ringOnce();call.r=setInterval(ringOnce,2600);
+  call.s=setInterval(()=>{if(--call.left<=0)nobody();else{const e=$('left');if(e)e.textContent=L().left(call.left)}},1000);draw();
+}
+function nobody(){stopRing();call.phase='auto';st.reply=[{k:'greet'}];draw();speak()}
+function picked(){stopRing();call.phase='talk';draw()}
+function mark(){if(!call)return;if(st.reply.some(r=>r.k==='sent')){st.orders[0].missed='order';call.done=true}else call.no=st.reply.some(r=>r.k==='notsent')}
+function endCall(){
+  stopRing();hush();if(rec)rec.off();const c=call;call=null;
+  if(c.phase==='auto'){ // nothing asked is lost, unless the chemist said no
+    if(!c.done){const asked=st.lines.length&&!c.no;st.orders.unshift({at:Date.now(),missed:asked?'asked':c.no?'no':'none',lines:asked?pack(st):[]})}
+    tab='D';ding()}
+  st.lines=[];st.reply=[];said='';draw();document.querySelector('main').scrollTop=0;save();
+}
+function drawCall(){
+  const t=L(),e=$('call'),on=call&&call.phase!=='auto';e.hidden=!on;e.replaceChildren();if(!on)return;
+  const ring=call.phase==='ring';e.className=ring?'ring':'';
+  e.append(el('div',{},el('div',{className:'ph',innerHTML:PHONE}),el('p',{className:'t',textContent:ring?t.ringT:t.talkT}),el('h2',{id:'ct',textContent:t.shop}),
+      el('p',{id:'left',textContent:ring?t.left(call.left):t.talk}),el('p',{textContent:t.show})),
+    ring?el('div',{className:'row'},btn(t.miss,nobody,'plain'),btn(t.pick,picked,'grn')):el('div',{className:'row'},btn(t.end,endCall,'red')));
+}
 
 /* ---------- screen ---------- */
 const el=(tag,p={},...kids)=>{const e=document.createElement(tag);for(const k in p)k==='on'?Object.entries(p.on).forEach(([n,f])=>e.addEventListener(n,f)):k in e&&k!=='list'?e[k]=p[k]:e.setAttribute(k,p[k]);e.append(...kids.filter(x=>x!=null&&x!==''));return e};
 const btn=(t,f,c='')=>el('button',{type:'button',textContent:t,className:c,on:{click:f}});
-const act=f=>()=>{byVoice=false;f();draw();save();speak()};
+const act=f=>()=>{byVoice=false;f();mark();draw();save();speak()};
 function card(l){
   const t=L(), x=l.item!=null?ITEMS[l.item]:l.known!=null?ITEMS[l.known]:null, w=unitWord(l);
   const step=n=>()=>{relook(st,l.id,null,Math.max(1,Math.min(999,(l.q||0)+n)));draw();save()};
@@ -506,14 +563,14 @@ function card(l){
 const clock=ms=>new Date(ms).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
 function draw(){
   const t=L(),v=$('view');document.documentElement.lang=lang;
-  $('title').textContent=t.title;$('sub').textContent=t.sub;$('lang').textContent=t.lang;$('tabC').textContent=t.chem;
+  $('title').textContent=t.title;$('sub').textContent=t.sub;$('lang').textContent=t.lang;$('lang').ariaLabel=lang==='te'?'English':'తెలుగు';$('callB').innerHTML=PHONE;$('callB').append(t.call);$('callB').hidden=!!call;drawCall();$('tabC').textContent=t.chem;
   const n=st.orders.length+st.msgs.length;$('tabD').textContent=t.dist+(n?` (${n})`:'');
   $('tabC').setAttribute('aria-pressed',tab==='C');$('tabD').setAttribute('aria-pressed',tab==='D');
   $('text').placeholder=rec?t.listen:t.ph;$('text').ariaLabel=t.ph;$('mic').ariaLabel='Mic';$('go').ariaLabel=t.yes;$('foot').hidden=tab==='D';
   v.replaceChildren();$('ask').replaceChildren();
   if(tab==='D'){
     v.append(el('h2',{textContent:t.orders}));
-    st.orders.length?st.orders.forEach(o=>v.append(el('article',{className:'card'},el('time',{textContent:clock(o.at)}),el('b',{textContent:t.order(o.no)}),
+    st.orders.length?st.orders.forEach(o=>v.append(el('article',{className:'card'+(o.missed?' miss':'')},el('time',{textContent:clock(o.at)}),el('b',{textContent:o.missed?`${t.missed}: ${t.shop}`:t.order(o.no)}),o.missed?el('p',{textContent:t.mk[o.missed](o.lines.length)}):null,
       el('ul',{},...o.lines.map(l=>el('li',{},el('span',{textContent:dn(l.name)}),el('span',{textContent:t.d[l.st](l)}))))))):v.append(el('p',{className:'empty',textContent:t.noOrders}));
     v.append(el('h2',{textContent:t.msgs}));
     st.msgs.length?st.msgs.forEach(m=>v.append(el('article',{className:'card m'},el('time',{textContent:clock(m.at)}),el('b',{textContent:m.text}),el('div',{className:'salt',textContent:t.kind[m.type]})))):v.append(el('p',{className:'empty',textContent:t.noMsgs}));
@@ -521,11 +578,13 @@ function draw(){
     return;
   }
   const extra=st.reply.filter(r=>r.k!=='line'&&r.k!=='ask').map(r=>words(r)).filter(Boolean), q=question(st);
-  if(!st.lines.length&&!extra.length){v.append(el('p',{className:'big',textContent:t.big}),...t.ex.map(x=>btn(x,()=>submit(x),'ex')));return}
+  const greet=st.reply.some(r=>r.k==='greet');
+  if(call)v.append(el('div',{className:'bar'},el('span',{textContent:t.bar}),btn(t.end,endCall,'red')));
+  if(!st.lines.length&&(greet||!extra.length)){v.append(greet?el('p',{className:'say',textContent:t.greet}):el('p',{className:'big',textContent:t.big}),...t.ex.map(x=>btn(x,()=>submit(x),'ex')));return}
   if(said)v.append(el('p',{className:'said',textContent:t.you(said)}));
   v.append(...st.lines.map(card),...extra.map(x=>el('p',{className:'say',textContent:x})));
-  if(st.reply.some(r=>r.k==='sent'))v.append(el('div',{className:'opts'},btn(t.see,()=>go('D'),'yes'),btn(t.next,()=>{said='';st.reply=[];draw();save()},'no')));
-  else if(!st.lines.length)v.append(btn(t.next,()=>{said='';st.reply=[];draw();save()},'no'));
+  if(!call&&st.reply.some(r=>r.k==='sent'))v.append(el('div',{className:'opts'},btn(t.see,()=>go('D'),'yes'),btn(t.next,()=>{said='';st.reply=[];draw();save()},'no')));
+  else if(!call&&!st.lines.length)v.append(btn(t.next,()=>{said='';st.reply=[];draw();save()},'no'));
   if(q)$('ask').append(...[el('p',{textContent:words({k:'ask'})}),q.t==='send'?el('div',{className:'row'},btn(t.yes,act(()=>send(st,Date.now())),'yes'),btn(t.no,act(()=>{st.reply=[{k:'notsent'}]}),'no')):null].filter(Boolean));
   const pb=btn(talking?t.speaking:t.play,()=>{if(wasTalking){wasTalking=false;return}speak()},'play'),vl=el('p',{className:'salt',textContent:t.vol,hidden:!talking});pb.id='play';vl.id='vol';v.append(pb,vl);
 }
@@ -536,7 +595,7 @@ const snap=()=>({st,lang,tab,said,uid,typed:$('text').value});
 const inApp=/; wv\)/.test(navigator.userAgent), startNote=()=>{const both=inApp||(!SR&&!syn);setNote(both?L().noBoth:'',1);setNote(!both&&(!SR||(micBad&&framed))?L().micNo:'')};
 function save(){try{sessionStorage.setItem('voice-reply-2',JSON.stringify(snap()))}catch{}}
 function boot(d){ if(!d||!d.st){try{d=JSON.parse(sessionStorage.getItem('voice-reply-2'))}catch{}}
-  if(d&&d.st){st=d.st;lang=d.lang==='en'?'en':'te';tab=d.tab;said=d.said||'';uid=d.uid||1;$('text').value=d.typed||''}
+  if(d&&d.st){st=d.st;st.reply=st.reply.filter(r=>r.k!=='greet');lang=d.lang==='en'?'en':'te';tab=d.tab;said=d.said||'';uid=d.uid||1;$('text').value=d.typed||''}
   draw(); startNote() }
 
 
@@ -546,6 +605,7 @@ $('text').addEventListener('input',()=>{hush();save()});
 $('form').addEventListener('submit',e=>{e.preventDefault();if(rec){rec.stop();return}const t=$('text').value.trim();if(!t)return;$('text').value='';$('text').blur();submit(t,false)});
 $('mic').addEventListener('click',()=>listen(false));
 $('lang').addEventListener('click',()=>{hush();if(rec)rec.abort();lang=lang==='en'?'te':'en';startNote();draw();save()});
+$('callB').addEventListener('click',startCall);
 $('tabC').addEventListener('click',()=>go('C'));$('tabD').addEventListener('click',()=>go('D'));
  boot();
 }
