@@ -7,8 +7,10 @@ const T = CU.TYPES, plain = o => JSON.parse(JSON.stringify(o)), pl = (n, w) => n
 const LIMIT = { bytes: 5242880, rows: 2000 }, MARK = 'Not sorted yet';
 
 /* st = what the screen shows. d = the list being uploaded. me = who is looking. */
-const st = { v: 'up', d: null, sent: null, open: '', f: '', tab: 'wait', q: '', msg: '', sure: '' };
+const st = { v: 'up', d: null, sent: null, open: '', f: '', tab: 'wait', q: '', msg: '', sure: '', way: 'pw', eye: 0, again: 0 };
 let me = { ready: 0, signed: !WEB, owner: !WEB, open: false }, lists = {}, parts = {}, busy = '', ref = null, found = null, saver = null;
+
+const keep = (k, v) => { try { if (v) localStorage.setItem(k, v); } catch (e) {} }, kept = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }; // on this phone only
 
 /* ---------- where lists are kept ---------- */
 const mem = {}, COL = ['name', 'salts', 'strength', 'form', 'size', 'kind', 'age', 'pack', 'rate', 'mrp', 'company'];
@@ -49,7 +51,8 @@ const real = { // own web address: Supabase, where the tables' own rules decide 
       if (u?.id !== me.id) { lists = {}; parts = {}; found = null; Object.assign(st, { d: null, sent: null, open: '', q: '', v: 'up' }); }
       if (!u) me = { ready: 1, signed: false, owner: false, open: false };
       else { const [o, s] = await Promise.all([this.sb.rpc('is_platform_owner'), this.sb.from('cu_settings').select('is_open').maybeSingle()]);
-        me = { ready: 1, signed: true, id: u.id, owner: this.ok(o) === true, open: !!this.ok(s)?.is_open }; await this.refresh(); }
+        me = { ready: 1, signed: true, id: u.id, mail: u.email || '', owner: this.ok(o) === true, open: !!this.ok(s)?.is_open, owners: [] }; keep('cu-mail', me.mail);
+        if (me.owner) this.sb.rpc('cu_owner_mails').then(x => { if (Array.isArray(x.data)) { me.owners = x.data; if (st.v === 'ad') draw(); } }, () => {}); await this.refresh(); }
     } catch (e) { me.ready = 1; st.msg = 'Could not connect. Please try again.'; }
     draw();
   },
@@ -155,8 +158,33 @@ function more(p) {
 const box = (t, c = '') => t ? `<p class="note ${c}" role="status">${esc(t)}</p>` : '';
 const ICON = '<svg viewBox="0 0 100 92" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="4" aria-hidden="true"><path d="M12 48 50 62 88 48V76L50 90 12 76Z" fill="#0d3425" stroke="#5ff0b4"/><path d="M50 62V90" stroke="#5ff0b4"/><path d="M12 48 3 36 40 24M88 48 97 36 60 24" stroke="#6cc9ff"/><path d="M50 48V6M34 21 50 5 66 21" stroke="#ffb48f" stroke-width="6"/></svg>';
 
+const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>';
 function drawIn() {
-  return `<h2>Sign in</h2><form id="in"><label for="em">Email</label><input type="email" id="em" autocomplete="username" required><label for="pw" style="margin-top:12px">Password</label><input type="password" id="pw" autocomplete="current-password" required>${box(st.msg, 'warn')}<button class="main" style="margin-top:16px;width:100%"${busy ? ' disabled' : ''}>Sign in</button></form>`;
+  const otp = st.way === 'otp', no = busy ? ' disabled' : '';
+  return `<h2>Sign in</h2><form id="in"><label for="em">Mail ID</label><input type="email" id="em" class="big" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+  ${otp ? '<label for="otp" style="margin-top:14px">OTP from your mail</label><input type="text" id="otp" class="big" inputmode="numeric" autocomplete="one-time-code" maxlength="12">'
+    : `<label for="pw" style="margin-top:14px">Password</label><div class="eye"><input type="${st.eye ? 'text' : 'password'}" id="pw" class="big" autocomplete="current-password" autocapitalize="none" spellcheck="false"><button type="button" data-a="eye" aria-pressed="${!!st.eye}" aria-label="${st.eye ? 'Hide password' : 'Show password'}">${EYE}${st.eye ? '' : '<path d="M4 4 20 20"/>'}</svg></button></div>`}
+  ${box(st.msg, 'warn')}<button class="main" style="margin-top:16px;width:100%"${no}>Sign in</button>
+  <div class="two" style="margin-top:12px">${otp ? `<button type="button" data-a="otp"${busy || Date.now() < st.again ? ' disabled' : ''}>Send again</button><button type="button" data-a="pw"${no}>Use password</button>` : ''}</div>
+  ${otp ? '' : `<button type="button" data-a="otp" style="width:100%"${no}>Send OTP to my mail</button>`}</form>`;
+}
+/* The same words show whether or not the mail ID has a sign-in, so nobody can find out who has one. No new sign-in is ever made here. */
+async function sendOtp() {
+  const email = $('em').value.trim(); if (busy) return;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { st.msg = 'Please write your mail ID.'; return draw(); }
+  busy = '1'; st.msg = ''; draw(); let r;
+  try { r = await store.sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } }); } catch (e) { r = { error: { status: 0 } }; }
+  busy = '';
+  if (r.error && !r.error.status) st.msg = 'Could not connect. Please try again.';
+  else { st.way = 'otp'; st.eye = 0; st.again = Date.now() + 60000; setTimeout(() => { if (!me.signed) draw(); }, 60500); st.msg = 'If this mail ID has a sign-in here, an OTP is on its way. Look in your mail, and in Spam too.'; }
+  draw(); $('otp')?.focus();
+}
+async function signIn() {
+  if (busy) return; const email = $('em').value.trim(), otp = st.way === 'otp', password = $('pw')?.value || '', token = ($('otp')?.value || '').replace(/\D/g, '');
+  if (!email || (otp ? token.length < 6 : !password)) { st.msg = !email ? 'Please write your mail ID.' : otp ? 'Please write the OTP from your mail.' : 'Please write your password.'; return draw(); }
+  busy = '1'; st.msg = ''; st.eye = 0; draw(); let r;
+  try { r = otp ? await store.sb.auth.verifyOtp({ email, token, type: 'email' }) : await store.sb.auth.signInWithPassword({ email, password }); } catch (x) { r = { error: { status: 0 } }; }
+  busy = ''; if (r.error) { st.msg = !r.error.status ? 'Could not connect. Please try again.' : otp ? 'This OTP is not right, or its time is over.' : 'The mail ID or password is not right.'; draw(); } else st.way = 'pw';
 }
 function drawUp() {
   if (busy) return `<p class="empty" role="status">${esc(busy)}</p>`;
@@ -192,7 +220,8 @@ function drawAd() {
     : `<div class="note"><b>Closed to companies.</b> Only you can upload.${WEB ? '<br><button data-a="gate" data-on="1" style="margin-top:8px">Open to companies</button>' : ''}</div>`;
   return gate + box(st.msg, 'warn') + `<div class="chips" style="margin-bottom:16px">${Object.keys(TABS).map(t => `<button class="${t === st.tab ? 'on' : ''}" data-a="tab" data-t="${t}">${TABS[t]}</button>`).join('')}</div>`
     + (S.map(([id, L]) => `<button class="card ${L.types[0]}" data-a="open" data-id="${esc(id)}"><b>${esc(L.by)}</b> <span class="sub">${WHO[L.who]}</span><div>${L.status === 'approved' ? `Approved · ${pl(L.n ? going(L.n) : 0, 'product')} added` : L.status === 'rejected' ? STAT.rejected : pl(L.count, 'product') + (L.n ? ` · ${going(L.n)} clear · ${L.n.doubt} doubtful${L.n.ban ? ' · ' + L.n.ban + ' banned' : ''}` : '')}</div><div class="sub">${when(L.at)}</div>${L.types.map(typeTag).join('')}</button>`).join('') || `<p class="empty">${!me.ready ? 'Loading…' : st.tab === 'wait' ? 'No lists are waiting.' : 'No lists decided yet.'}</p>`)
-    + (st.tab === 'done' && (WEB || saver) && A.some(([, L]) => L.status === 'approved') ? '<button data-a="csv">Download approved products</button>' : '');
+    + (st.tab === 'done' && (WEB || saver) && A.some(([, L]) => L.status === 'approved') ? '<button data-a="csv">Download approved products</button>' : '')
+    + (me.owners?.length ? `<h3>Who can open Admin</h3>${me.owners.map(m => `<div class="item">${esc(m)}</div>`).join('')}` : '');
 }
 function drawList(id) {
   const L = lists[id], R = parts[id];
@@ -239,10 +268,12 @@ function drawBar() {
 function draw() {
   if (me.signed && !me.owner) st.v = 'up';
   const a = document.activeElement, id = a && a.id, typing = a && /^(by|mob|other)$/.test(id) ? a.selectionStart : null, open = [...out.querySelectorAll('details')].map(d => d.open), y = scrollY, key = st.v + st.open + st.f + st.tab;
-  $('nav').hidden = !me.owner; $('test').hidden = !!WEB; $('bye').hidden = !WEB || !me.signed;
+  $('nav').hidden = !me.owner; $('test').hidden = !!WEB; $('bye').hidden = !WEB || !me.signed; $('as').hidden = !me.mail; $('as').textContent = me.mail ? 'Signed in as ' + me.mail : '';
   for (const b of $('nav').children) { b.classList.toggle('on', b.dataset.v === st.v); b.setAttribute('aria-pressed', b.dataset.v === st.v); }
   if (!me.ready && WEB) out.innerHTML = '<p class="empty">Loading…</p>';
-  else if (!me.signed) { if ($('in') && !busy && !st.msg) return; const e = $('em')?.value || ''; out.innerHTML = drawIn(); $('em').value = e; }
+  else if (!me.signed) { // what is typed stays in the boxes, never in the page's memory
+    const W = {}; for (const i of ['em', 'pw', 'otp']) if ($(i)) W[i] = $(i).value; const at = document.activeElement?.id; out.innerHTML = drawIn();
+    if (W.em == null) W.em = kept('cu-mail'); for (const i in W) if ($(i)) $(i).value = W[i]; if (at && $(at)) $(at).focus(); }
   else out.innerHTML = (!store.kept && me.ready ? box('Saving is not available here. Lists stay only until you close this page.', 'warn') : '') + (st.v === 'up' ? drawUp() : st.v === 'ad' ? drawAd() : drawSe());
   if (key === draw.key) { out.querySelectorAll('details').forEach((d, i) => d.open = !!open[i]); scrollTo(0, y); }
   draw.key = key;
@@ -274,6 +305,7 @@ const DO = {
   undo: () => { const id = st.open; return act(() => store.decide(id, 'undo')); },
   gate: b => { if (b.dataset.on) { st.sure = 'gate'; draw(); } else act(() => store.setOpen(false)); },
   gateyes: () => { st.sure = ''; return act(() => store.setOpen(true)); },
+  eye: () => { st.eye = st.eye ? 0 : 1; draw(); $('pw')?.focus(); }, otp: () => sendOtp(), pw: () => { st.way = 'pw'; st.msg = ''; draw(); },
   bye: () => store.sb.auth.signOut({ scope: 'local' }),
   csv: () => act(async () => {
     const rows = [], X = [];
@@ -291,8 +323,7 @@ document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f && me.signed && (me.owner || me.open) && st.v === 'up' && !st.d) take(f); });
 out.addEventListener('change', e => { const t = e.target; if (t.dataset.f && st.d) { const s = st.d.sheets[st.d.i]; if (t.value === '') delete s.map[t.dataset.f]; else { for (const k in s.map) if (s.map[k] === +t.value) delete s.map[k]; s.map[t.dataset.f] = +t.value; } draw(); } });
 out.addEventListener('input', e => { const d = st.d; if (!d) return; if (e.target.id === 'by') d.by = e.target.value; if (e.target.id === 'mob') d.mob = e.target.value; if (e.target.id === 'other') d.sheets[d.i].other = e.target.value; });
-out.addEventListener('submit', async e => { e.preventDefault(); if (e.target.id !== 'in' || busy) return; const email = $('em').value.trim(), password = $('pw').value; busy = '1'; st.msg = ''; $('in').querySelector('button').disabled = true;
-  let r; try { r = await store.sb.auth.signInWithPassword({ email, password }); } catch (x) { r = { error: x }; } busy = ''; if (r.error) { st.msg = 'The email or password is not right.'; draw(); st.msg = ''; } });
+out.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'in') signIn(); });
 bar.addEventListener('submit', e => { e.preventDefault(); search(CU.str($('q').value)); });
 
 if (!WEB) { // put the screen back after an update of the trial page
