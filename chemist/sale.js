@@ -30,8 +30,8 @@
   /* the name as it is in stock, when only one medicine fits what was typed or read */
   function settle(d, typedIn) {
     const all = Stock.list(), m = /^(.*\D)\s(\d{1,4})$/.exec(d.name);
-    /* "dolo 10" is ten Dolo, not a medicine called Dolo 10 */
-    if (typedIn && m && d.qty === '' && !all.some(x => n(x.name) === n(d.name))) { d.name = m[1]; d.qty = +m[2]; }
+    /* "dolo 10" is ten Dolo, not a medicine called Dolo 10. But "levipil 500" is a medicine of our list: 500 is its strength, never a quantity */
+    if (typedIn && m && d.qty === '' && !Stock.known(d.name) && !all.some(x => n(x.name) === n(d.name))) { d.name = m[1]; d.qty = +m[2]; }
     const exact = all.some(x => n(x.name) === n(d.name));
     if (!exact && n(d.name).length >= 3) { const f = [...new Set(all.filter(x => n(x.name).startsWith(n(d.name))).map(x => x.name))]; if (f.length === 1) { d.name = f[0]; delete d.ask.name; d.strength = ''; } }
     if (exact || all.some(x => x.name === d.name)) { const x = all.filter(x => n(x.name) === n(d.name))[0]; d.name = x.name; d.strength = x.strength; delete d.ask.strength; }
