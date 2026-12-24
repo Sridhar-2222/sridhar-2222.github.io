@@ -38,6 +38,9 @@ main{max-width:760px;margin:0 auto;padding:10px 16px 130px}
 .mid .chips{justify-content:center;margin-top:8px}
 input[type=text],input[type=tel],input[type=email],input[type=password],select{width:100%;font:16px inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;min-height:46px}
 input::placeholder{color:#86a597}
+input.big{font-size:18px;min-height:52px;color:#fff;background:#0e3022;border-color:var(--mint)}
+.eye{position:relative}.eye input{padding-inline-end:58px}.eye button{position:absolute;inset:4px 4px 4px auto;width:48px;min-height:0;padding:11px;border:0;background:none;color:var(--mint)}
+#as{max-width:760px;margin:-6px auto 10px;overflow-wrap:anywhere}
 label{display:block;font-size:14px;color:var(--mut);margin:0 0 4px}
 .map{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .need select{border-color:var(--pea)}
@@ -70,14 +73,15 @@ dt{color:var(--mut);overflow-wrap:anywhere}dd{margin:0;overflow-wrap:anywhere}
 <body>
 <header>
 <h1>Bharose products <span class="test" id="test">· private trial copy</span><button id="bye" data-a="bye" hidden>Sign out</button></h1>
+<p class="sub" id="as" hidden></p>
 <nav id="nav"><button id="t-up" data-v="up">Upload</button><button id="t-ad" data-v="ad">Admin</button><button id="t-se" data-v="se">Search</button></nav>
 </header>
 <main id="out"><p class="empty">Loading…</p></main>
 <div class="bar" id="bar" hidden></div>
 <input type="file" id="file" hidden accept=".xlsx,.xls,.csv,.ods,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
-<script src="config.js"></script>
-<script src="supabase.js"></script>
-<script src="rules.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=2"></script>
+<script src="supabase.js?v=2"></script>
+<script src="rules.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
