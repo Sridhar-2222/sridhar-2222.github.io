@@ -1,0 +1,281 @@
+{
+ "about": "Brands that must never be offered as a substitute. Each one shows a warning in its own result. Matching: the brand name and its contents must both match (company is for reading only). status: likely (may be banned, do not sell until checked) or doubt (doubtful, check before selling). match: name (default), family (every brand whose name starts with this word), contents (every brand with exactly these contents, any name).",
+ "updated": "24 Dec 2026",
+ "source": "Ban_Check_Skin_Eye_Early_List_24Dec2026 (Data Lead), matched to master v40 by contents and company",
+ "list": [
+  {
+   "name": "Fubac",
+   "company": "Karnataka Antibiotics",
+   "contents": "Beclometasone + Gentamicin + Clotrimazole + Clioquinol",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2018 ban, 328 list no. 37). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Quadri Mix",
+   "company": "Ind Swift Laboratories",
+   "contents": "Betamethasone + Clioquinol + Gentamicin + Tolnaftate",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2018 ban, 328 list no. 43). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Quadriline",
+   "company": "Universal Drug House",
+   "contents": "Betamethasone + Clioquinol + Gentamicin + Tolnaftate",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2018 ban, 328 list no. 43). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Dermitop",
+   "company": "Cadila",
+   "contents": "Betamethasone + Clioquinol + Gentamicin + Tolnaftate",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2018 ban, 328 list no. 43). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Uniderm",
+   "company": "Torrent",
+   "contents": "Betamethasone + Clioquinol + Gentamicin + Tolnaftate",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2018 ban, 328 list no. 43). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Ceflox-CF",
+   "company": "Laborate",
+   "contents": "Ciprofloxacin + Fluocinolone + Clotrimazole + Neomycin",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2018 ban, 328 list no. 94). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Melalite 15",
+   "company": "Abbott",
+   "contents": "Hydroquinone + Octinoxate + Oxybenzone",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2024 ban, S.O. 3317(E)). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Zoline",
+   "company": "Optho",
+   "contents": "Naphazoline + Chlorpheniramine + Hydroxypropylmethylcellulose",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 75). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Andre Plus",
+   "company": "Intas",
+   "contents": "Naphazoline + Chlorpheniramine + Hydroxypropylmethylcellulose + Zinc",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 73). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Neph-M",
+   "company": "Sapient",
+   "contents": "Naphazoline + Hydroxypropylmethylcellulose + Chlorpheniramine + Boric Acid",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 83). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Neph-M",
+   "company": "Sapient",
+   "contents": "Naphazoline + Hypromellose + Chlorpheniramine + Boric Acid",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 83). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Andre",
+   "company": "Intas",
+   "contents": "Chlorpheniramine + Naphazoline + Zinc Sulphate + Boric Acid",
+   "status": "doubt",
+   "reason": "A close naphazoline + chlorpheniramine eye mixture. Held under the doubt rule until checked."
+  },
+  {
+   "name": "Borosol",
+   "company": "Optica",
+   "contents": "Chlorpheniramine + Naphazoline + Zinc Sulphate + Boric Acid",
+   "status": "doubt",
+   "reason": "A close naphazoline + chlorpheniramine eye mixture. Held under the doubt rule until checked."
+  },
+  {
+   "name": "Eyecon",
+   "company": "Leeford",
+   "contents": "Chlorpheniramine + Naphazoline + Zinc Sulphate + Boric Acid",
+   "status": "doubt",
+   "reason": "A close naphazoline + chlorpheniramine eye mixture. Held under the doubt rule until checked."
+  },
+  {
+   "name": "Optihist",
+   "company": "Entod",
+   "contents": "Chlorpheniramine + Naphazoline + Zinc Sulphate + Boric Acid",
+   "status": "doubt",
+   "reason": "A close naphazoline + chlorpheniramine eye mixture. Held under the doubt rule until checked."
+  },
+  {
+   "name": "Reptolin",
+   "company": "Parex",
+   "contents": "Chlorpheniramine + Naphazoline + Zinc Sulphate + Boric Acid",
+   "status": "doubt",
+   "reason": "A close naphazoline + chlorpheniramine eye mixture. Held under the doubt rule until checked."
+  },
+  {
+   "name": "Zoline",
+   "company": "Optho",
+   "contents": "Naphazoline + Chlorpheniramine + Hypromellose",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 75). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Andre Plus",
+   "company": "Intas",
+   "contents": "Naphazoline + Chlorpheniramine + Hypromellose + Zinc",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 73). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Acnelak-CLZ Cream",
+   "company": "A. Menarini India Pvt Ltd",
+   "contents": "Clindamycin + Zinc Acetate",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 30). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Atm-A Gel",
+   "company": "Indoco Remedies Ltd",
+   "contents": "Azithromycin + Adapalene",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 26). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Am-Exidil 5 Topical Solution",
+   "company": "Sun Pharmaceutical Industries Ltd",
+   "contents": "Minoxidil + Aminexil",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Adhair 5% Solution",
+   "company": "Torrent Pharmaceuticals Ltd",
+   "contents": "Minoxidil + Aminexil",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Adhair 2% Solution",
+   "company": "Torrent Pharmaceuticals Ltd",
+   "contents": "Minoxidil + Aminexil",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Gainehair 10% Solution",
+   "company": "Dr Reddy's Laboratories Ltd",
+   "contents": "Minoxidil + Aminexil",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Hairjoy 2% Solution",
+   "company": "Torrent Pharmaceuticals Ltd",
+   "contents": "Minoxidil + Aminexil",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Tinfal Plus Solution",
+   "company": "Leeford Healthcare Ltd",
+   "contents": "Minoxidil + Aminexil",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Tricosilk Solution",
+   "company": "Ajanta Pharma Ltd",
+   "contents": "Minoxidil + Aminexil",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site."
+  },
+  {
+   "name": "Tricosilk Max Solution",
+   "company": "Ajanta Pharma Ltd",
+   "contents": "Minoxidil + Aminexil",
+   "status": "likely",
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site."
+  },
+  {
+   "contents": "Beclometasone + Gentamicin + Clotrimazole + Clioquinol",
+   "match": "contents",
+   "status": "likely",
+   "reason": "Same contents as a brand on the ban check list. The order was read from a copy, not the government site."
+  },
+  {
+   "contents": "Betamethasone + Clioquinol + Gentamicin + Tolnaftate",
+   "match": "contents",
+   "status": "likely",
+   "reason": "Same contents as a brand on the ban check list. The order was read from a copy, not the government site."
+  },
+  {
+   "contents": "Ciprofloxacin + Fluocinolone + Clotrimazole + Neomycin",
+   "match": "contents",
+   "status": "likely",
+   "reason": "Same contents as a brand on the ban check list. The order was read from a copy, not the government site."
+  },
+  {
+   "contents": "Hydroquinone + Octinoxate + Oxybenzone",
+   "match": "contents",
+   "status": "likely",
+   "reason": "Same contents as a brand on the ban check list. The order was read from a copy, not the government site."
+  },
+  {
+   "contents": "Naphazoline + Chlorpheniramine + Hydroxypropylmethylcellulose",
+   "match": "contents",
+   "status": "likely",
+   "reason": "Same contents as a brand on the ban check list. The order was read from a copy, not the government site."
+  },
+  {
+   "contents": "Naphazoline + Chlorpheniramine + Hydroxypropylmethylcellulose + Zinc",
+   "match": "contents",
+   "status": "likely",
+   "reason": "Same contents as a brand on the ban check list. The order was read from a copy, not the government site."
+  },
+  {
+   "contents": "Naphazoline + Hydroxypropylmethylcellulose + Chlorpheniramine + Boric Acid",
+   "match": "contents",
+   "status": "likely",
+   "reason": "Same contents as a brand on the ban check list. The order was read from a copy, not the government site."
+  },
+  {
+   "contents": "Naphazoline + Hypromellose + Chlorpheniramine + Boric Acid",
+   "match": "contents",
+   "status": "likely",
+   "reason": "Same contents as a brand on the ban check list. The order was read from a copy, not the government site."
+  },
+  {
+   "contents": "Naphazoline + Chlorpheniramine + Hypromellose",
+   "match": "contents",
+   "status": "likely",
+   "reason": "Same contents as a brand on the ban check list. The order was read from a copy, not the government site."
+  },
+  {
+   "contents": "Naphazoline + Chlorpheniramine + Hypromellose + Zinc",
+   "match": "contents",
+   "status": "likely",
+   "reason": "Same contents as a brand on the ban check list. The order was read from a copy, not the government site."
+  },
+  {
+   "contents": "Clindamycin + Zinc Acetate",
+   "match": "contents",
+   "status": "likely",
+   "reason": "Same contents as a brand on the ban check list. The order was read from a copy, not the government site."
+  },
+  {
+   "contents": "Azithromycin + Adapalene",
+   "match": "contents",
+   "status": "likely",
+   "reason": "Same contents as a brand on the ban check list. The order was read from a copy, not the government site."
+  },
+  {
+   "contents": "Minoxidil + Aminexil",
+   "match": "contents",
+   "status": "likely",
+   "reason": "Same contents as a brand on the ban check list. The order was read from a copy, not the government site."
+  }
+ ]
+}
