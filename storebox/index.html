@@ -205,7 +205,7 @@ const T={
  genrule:["Same medicine, strength and form. Checked prices first, then prices with ?, then MRP ?. Only a checked lower price from an approved company is called cheaper. Not swap advice.","అదే మందు, బలం, రూపం. తనిఖీ చేసిన ధరలు ముందు, తర్వాత ? ఉన్న ధరలు, తర్వాత MRP ?. ఆమోదిత కంపెనీ తనిఖీ చేసిన తక్కువ ధర మాత్రమే చౌక అంటాం. మార్చమని సలహా కాదు."],
  subs:["Substitutes","ప్రత్యామ్నాయాలు"],mrpq:["MRP ?","MRP ?"],seenp:["Price seen, not checked","ధర చూశాం, తనిఖీ కాలేదు"],each:["each","ఒక్కొక్కటి"],cheapr:["Cheaper","చౌక"],
  chksalt:["Check the salts","లవణాలు తనిఖీ చేయండి"],chksaltwhy:["Shown by name only. Not offered as a substitute until all salts are checked.","పేరు మాత్రమే చూపిస్తాం. అన్ని లవణాలు తనిఖీ చేసే వరకు ప్రత్యామ్నాయంగా ఇవ్వం."],
- nameonly:["Name only, not compared","పేరు మాత్రమే, పోల్చలేదు"],nosubs:["No other brand of this medicine in our list yet.","ఈ మందుకు మా జాబితాలో వేరే బ్రాండ్ ఇంకా లేదు."],
+ nameonly:["Name only, not compared","పేరు మాత్రమే, పోల్చలేదు"],nosubs:["No other brand of this medicine in our list yet.","ఈ మందుకు మా జాబితాలో వేరే బ్రాండ్ ఇంకా లేదు."],more2:["{n} more brands with these salts are on our list marked Check the salts. They are not offered as substitutes until the salts are checked.","ఈ లవణాలతో ఇంకా {n} బ్రాండ్లు మా జాబితాలో \"లవణాలు తనిఖీ చేయండి\" గుర్తుతో ఉన్నాయి. లవణాలు తనిఖీ చేసే వరకు వాటిని ప్రత్యామ్నాయంగా ఇవ్వం."],
  pricenote:["Prices come from different sites and may differ. Check the MRP on the strip.","ధరలు వేర్వేరు సైట్ల నుండి వచ్చాయి, తేడా ఉండవచ్చు. స్ట్రిప్ పై MRP చూడండి."],
  loading:["Loading medicines","మందుల జాబితా లోడ్ అవుతోంది"],loadfail:["Could not load the medicine list.","మందుల జాబితా లోడ్ కాలేదు."],
  dataday:["Medicine data: master v10, 20 Dec 2026","మందుల డేటా: మాస్టర్ v10, 20 డిసెం 2026"],
@@ -514,14 +514,14 @@ let DATA=null,dataPct=0,dataErr=false;
 const dataReady=(async()=>{
  try{
   const r=await fetch("data.json");if(!r.ok)throw 0;
-  const total=+r.headers.get("content-length")||4934387,rd=r.body.getReader(),parts=[];let got=0;
+  const total=+r.headers.get("content-length")||4719877,rd=r.body.getReader(),parts=[];let got=0;
   for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;dataPct=Math.min(99,Math.round(got/total*100));progress()}
   const d=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
   const F=d.f,C=d.c;if(C)for(const r of d.b)r[1]=C[r[1]];
   const B=d.b.map(r=>({r,k:norm(r[0]),s:norm(F[r[2]][0])}));
-  const byG={};for(const x of B){const r=x.r;if(useOf(r)===1&&!F[r[2]][4]&&!F[r[2]][5])(byG[r[2]]||(byG[r[2]]=[])).push(x)}
+  const byG={},n2={};for(const x of B){const r=x.r,u=useOf(r);if(u===1&&!F[r[2]][4]&&!F[r[2]][5])(byG[r[2]]||(byG[r[2]]=[])).push(x);else if(u===2)n2[r[2]]=(n2[r[2]]||0)+1}
   for(const k in byG)byG[k].sort((a,b)=>tierOf(a.r)-tierOf(b.r)||estUnit(a.r)-estUnit(b.r));
-  DATA={v:d.v,F,B,byG,X:d.x.map(r=>({r,k:norm(r[0]),s:norm(r[2])})),FB:d.fb.map(r=>({r,s:norm(r[0])})),H:d.h.map(r=>({r,k:norm(r[0])}))};
+  DATA={v:d.v,F,B,byG,n2,X:d.x.map(r=>({r,k:norm(r[0]),s:norm(r[2])})),FB:d.fb.map(r=>({r,s:norm(r[0])})),H:d.h.map(r=>({r,k:norm(r[0])}))};
   dataPct=100;return true;
  }catch(e){dataErr=true;progress();return false}
 })();
@@ -542,6 +542,7 @@ function subs(x,n=6){
  return(DATA.byG[r[2]]||[]).filter(o=>o!==x).slice(0,n);
 }
 function cheaper(x){return subs(x,99).filter(o=>isCheaper(o.r,x.r)).slice(0,3)}
+function more2(r){const n=DATA.n2[r[2]];return n?`<span class="fact">${esc(t("more2").replace("{n}",n))}</span>`:""}
 function seenTxt(r){const s=r[10];return s?`${rs(s[0])} ? ${s[1]==="u"?t("each"):r[3]||""}`:""}
 function banFor(q){
  const xs=search(DATA.X,q,8),k=norm(q);
@@ -1012,7 +1013,7 @@ function results(){
   html=xs.slice(0,3).map(x=>badCard(x.r[0],x.r[3],[x.r[1]],"")).join("")
    +search(DATA.B,qq,12).filter(x=>!badK.has(x.k)).map(x=>{const r=x.r,alt=subs(x);
    return`<div class="card g"><span class="h"><span>${esc(r[0])}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span>${priceHtml(r)}
-    ${useOf(r)===2?`<span class="h"><span class="st doubt">${esc(t("chksalt"))}</span></span><span class="fact">${esc(t("chksaltwhy"))}</span>`:useOf(r)!==1?`<span class="fact">${esc(t("nameonly"))}</span>`:alt.length?`<div class="alt"><span class="lab">${esc(t("subs"))}</span>${alt.map(o=>{const a=o.r,ch=isCheaper(a,r),pct=ch?Math.round((1-a[5]/r[5])*100):0;return`<div style="padding-top:4px"><span class="h"><span>${esc(a[0])}</span>${pct>0?`<span class="save">${lang==="te"?"ఆదా":"Save"} ${pct}%</span>`:""}</span><span class="fact">${esc(a[1])}${a[3]?" · "+esc(a[3]):""} · ${a[5]!=null?`<b>${rs(a[4])}</b> · ${rs(a[5])} ${esc(t("perunit"))} ${esc(a[6])}`:a[10]?esc(seenTxt(a)):esc(t("mrpq"))}</span>${a[5]!=null?srcLine(a[7],a[8]):""}</div>`}).join("")}<span class="fact">${esc(t("genrule"))}</span></div>`:`<span class="fact">${esc(t("nosubs"))}</span>`}
+    ${useOf(r)===2?`<span class="h"><span class="st doubt">${esc(t("chksalt"))}</span></span><span class="fact">${esc(t("chksaltwhy"))}</span>`:useOf(r)!==1?`<span class="fact">${esc(t("nameonly"))}</span>`:alt.length?`<div class="alt"><span class="lab">${esc(t("subs"))}</span>${alt.map(o=>{const a=o.r,ch=isCheaper(a,r),pct=ch?Math.round((1-a[5]/r[5])*100):0;return`<div style="padding-top:4px"><span class="h"><span>${esc(a[0])}</span>${pct>0?`<span class="save">${lang==="te"?"ఆదా":"Save"} ${pct}%</span>`:""}</span><span class="fact">${esc(a[1])}${a[3]?" · "+esc(a[3]):""} · ${a[5]!=null?`${a[4]!=null?`<b>${rs(a[4])}</b> · `:""}${rs(a[5])} ${esc(t("perunit"))} ${esc(a[6])}`:a[10]?esc(seenTxt(a)):esc(t("mrpq"))}</span>${a[5]!=null?srcLine(a[7],a[8]):""}</div>`}).join("")}<span class="fact">${esc(t("genrule"))}</span>${more2(r)}</div>`:`${DATA.n2[r[2]]?"":`<span class="fact">${esc(t("nosubs"))}</span>`}${more2(r)}`}
     ${bmBtn("brand",r[0])}</div>`}).join("")+hid(4);
   if(html)html=`<p class="msg">${esc(t("pricenote"))}</p>`+html;
  }
