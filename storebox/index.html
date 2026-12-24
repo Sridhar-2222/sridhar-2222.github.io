@@ -209,7 +209,8 @@ const T={
  askdoc:["Ask the doctor first","ముందు డాక్టర్‌ను అడగండి"],sametype:["Same type only","అదే రకం మాత్రమే"],nodocswap:["Not a plain swap. No substitutes are shown for this medicine.","ఇది నేరుగా మార్చే మందు కాదు. దీనికి ప్రత్యామ్నాయాలు చూపించం."],
  pricenote:["Prices come from different sites and may differ. Check the MRP on the strip.","ధరలు వేర్వేరు సైట్ల నుండి వచ్చాయి, తేడా ఉండవచ్చు. స్ట్రిప్ పై MRP చూడండి."],
  loading:["Loading medicines","మందుల జాబితా లోడ్ అవుతోంది"],loadfail:["Could not load the medicine list.","మందుల జాబితా లోడ్ కాలేదు."],
- dataday:["Medicine data: master v10, 20 Dec 2026","మందుల డేటా: మాస్టర్ v10, 20 డిసెం 2026"],
+ dataday:["Medicine data: master v40, 24 Dec 2026","మందుల డేటా: మాస్టర్ v40, 24 డిసెం 2026"],
+ blklikely:["May be banned • Do not sell until checked","నిషేధం అయి ఉండవచ్చు • తనిఖీ అయ్యే వరకు అమ్మవద్దు"],blkdoubt:["Doubtful • Check before selling","అనుమానం • అమ్మే ముందు తనిఖీ చేయండి"],blknote:["Not offered as a substitute, and no substitutes are shown for it.","దీన్ని ప్రత్యామ్నాయంగా చూపించము, దీనికి ప్రత్యామ్నాయాలూ చూపించము."],blkfail:["The safety list did not load, so substitutes are hidden. Open the page again.","భద్రతా జాబితా లోడ్ కాలేదు, అందుకే ప్రత్యామ్నాయాలు దాచాం. పేజీని మళ్ళీ తెరవండి."],
  think:["Looking…","చూస్తోంది…"],notsure:["Not sure — no verified record matches yet. Tap Make task draft if you want. Nothing is sent until you Save.","నిర్ధారించిన వివరాలు దొరకలేదు. కావాలంటే పని డ్రాఫ్ట్ చేయండి. సేవ్ చేసే వరకు ఏదీ పంపబడదు."],
  add:["Make task draft","పని డ్రాఫ్ట్"],close:["Close","మూసివేయండి"],cancel:["Cancel","రద్దు"],
  up:["Upload Data","డేటా జోడించండి"],rm:["Remove Data","డేటా తొలగించండి"],gg:["Give / Get Data","డేటా ఇవ్వండి / పొందండి"],tell:["Tell me what you want","మీకు ఏం కావాలో చెప్పండి"],
@@ -256,8 +257,8 @@ const SHELVES=[
  ["Temple",[["Travel bank",FO("1vToafvufI8a42GClnwB1jVAqrmmcOVbh")],["Daily rituals bank",FO("1byloBeI_ioUIonwGpeNSyIlrRjZL2UXa")],["Devotee bank",FO("19oldYBNT_0XfKhTdXknCOT3dwV_WSCC0")],["History bank",FO("1IOOE9dKQ0nbXOlDW6ZkA46w4LZWlqHk1")]]],
  ["All data",[["Decisions we made","https://docs.google.com/spreadsheets/d/1i5PXnAIyCm7cUt2eKaiyxdXqiWa-NCMtn6YLTaJEhAU/edit"],["Inbox for all helpers","https://docs.google.com/document/d/1-nOSRFaO3ITVlcP_WI6vhGJ1Ji_jvKAp_bQWDa7rW44/edit"],["Whole work folder",FO("17POipIdsxOMe_gZ1g1B9nkuJiguWzU2C")]]]
 ];
-const FACTS=`Bharose project data as of 20 Dec 2026 (owner Sridhar, a chemist in Karimnagar).
-- Medicine master v10 is the one master file. Store Box shows 9,140 brands from approved and established companies; 1,910 have a verified price with source and date. 514 banned or doubtful brands and 236 banned or doubtful medicine mixes are kept off app data.
+const FACTS=`Bharose project data as of 24 Dec 2026 (owner Sridhar, a chemist in Karimnagar).
+- Medicine master v40 is the one master file. Store Box shows 44,674 brands; 2,346 have a checked price with source and date, the rest show a price with ? or MRP ?. Brands on the safety list are never offered as substitutes.
 - Cheaper options come only from the 36 approved big companies (Jan Aushadhi prices are not in the master yet).
 - Drug Bank website shows 35,082 big-list rows; 1,85,008 rows from PCD, small or unknown makers are on a scrap list.
 - 10 brands need the printed MRP read from the strip: Acnesol, Fucidin, Nova 75, Tryptomer 10, Zerodol-P, Acimol, Aceclo, P-Ppi 40, Zipant 40, Maxgalin NT.
@@ -511,16 +512,43 @@ function quickAnswer(qq){
 }
 
 /* ---------- medicine data ---------- */
-let DATA=null,dataPct=0,dataErr=false;
+let DATA=null,dataPct=0,dataErr=false,blockErr=false,blkF=null;
+/* safety list (block.json): these brands are never offered as substitutes and show a warning in their own result.
+   An entry matches by brand name and, when it gives contents, the same contents too.
+   match "name" (default) = same brand name; "family" = names starting with this word; "contents" = every brand with exactly these contents.
+   status "likely" = may be banned, do not sell until checked; "doubt" = doubtful, check before selling.
+   Brands on the banned list in data.json (x, official source) are blocked the same way. */
+const SYNO={hypromellose:"hydroxypropylmethylcellulose",beclometasone:"beclomethasone",zincsulphate:"zincsulfate"};
+const ckey=s=>String(s||"").split("+").map(p=>{const k=norm(p.replace(/\(.*?\)/g,"").replace(/[\d.]+\s*(%|mg|iu)?/gi,"").replace(/w\/[wv]/gi,""));return SYNO[k]||k}).filter(Boolean).sort().join("+");
+const RANK={banned:3,likely:2,doubt:1};
+function markBlocked(B,list,x){
+ const okSrc=u=>/^https:\/\//.test(String(u||""));
+ const tag=(b,e)=>{if(!b.bl||RANK[e.s]>RANK[b.bl.s])b.bl=e};
+ const lw=s=>String(s||"").toLowerCase().trim();
+ const byK=new Map();for(const b of B){const l=byK.get(b.k);if(l)l.push(b);else byK.set(b.k,[b])}
+ for(const r of x||[])if(r[3]==="b")for(const b of byK.get(norm(r[0]))||[])tag(b,{s:"banned",r:r[4],u:r[6]});
+ let ck=null;const ckOf=b=>{if(!ck){ck=new Map()}const g=b.r[2];if(!ck.has(g))ck.set(g,ckey(blkF[g][0]));return ck.get(g)};
+ for(const e0 of list){if(!e0||(!e0.name&&!e0.contents))continue;
+  const e={s:e0.status==="doubt"?"doubt":"likely",r:String(e0.reason||""),u:okSrc(e0.source)?e0.source:""},m=e0.match||"name",want=e0.contents?ckey(e0.contents):"";
+  let hits;
+  if(m==="contents"){if(!want)continue;hits=B.filter(b=>ckOf(b)===want)}
+  else{const k=norm(e0.name),nm=lw(e0.name);if(!k)continue;
+   hits=m==="family"?B.filter(b=>b.k.startsWith(k)&&lw(b.r[0]).startsWith(nm)&&!/[a-z0-9]/.test(lw(b.r[0]).charAt(nm.length))):(byK.get(k)||[]);
+   if(want)hits=hits.filter(b=>ckOf(b)===want)}
+  for(const b of hits)tag(b,e);
+ }
+}
 const dataReady=(async()=>{
  try{
+  const bp=fetch("block.json",{cache:"no-cache"}).then(x=>x.ok?x.json():Promise.reject(0)).then(j=>Array.isArray(j.list)?j.list:Promise.reject(0)).catch(()=>null);
   const r=await fetch("data.json");if(!r.ok)throw 0;
   const total=+r.headers.get("content-length")||4719877,rd=r.body.getReader(),parts=[];let got=0;
   for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;dataPct=Math.min(99,Math.round(got/total*100));progress()}
   const d=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
   const F=d.f,C=d.c;if(C)for(const r of d.b)r[1]=C[r[1]];
   const B=d.b.map(r=>({r,k:norm(r[0]),s:norm(F[r[2]][0])}));
-  const byG={},n2={};for(const x of B){const r=x.r,u=useOf(r);if(u===1&&!F[r[2]][4]&&!F[r[2]][5])(byG[r[2]]||(byG[r[2]]=[])).push(x);else if(u===2)n2[r[2]]=(n2[r[2]]||0)+1}
+  const BL=await bp;if(!BL)blockErr=true;blkF=F;markBlocked(B,BL||[],d.x);
+  const byG={},n2={};for(const x of B){const r=x.r,u=useOf(r);if(x.bl)continue;if(u===1&&!F[r[2]][4]&&!F[r[2]][5])(byG[r[2]]||(byG[r[2]]=[])).push(x);else if(u===2)n2[r[2]]=(n2[r[2]]||0)+1}
   for(const k in byG)byG[k].sort((a,b)=>tierOf(a.r)-tierOf(b.r)||estUnit(a.r)-estUnit(b.r));
   DATA={v:d.v,F,B,byG,n2,X:d.x.map(r=>({r,k:norm(r[0]),s:norm(r[2])})),FB:d.fb.map(r=>({r,s:norm(r[0])})),H:d.h.map(r=>({r,k:norm(r[0])}))};
   dataPct=100;return true;
@@ -539,8 +567,8 @@ function tierOf(r){return r[5]!=null?0:r[10]?1:2}
 function estUnit(r){if(r[5]!=null)return r[5];const s=r[10];if(!s)return 1e9;if(s[1]==="u")return s[0];const m=String(r[3]||"").match(/(\d+)\s*(?:tablets?|capsules?|caps?|tabs?|s)\b/i);return m&&+m[1]>0?s[0]/+m[1]:1e8+s[0]}
 function isCheaper(o,r){return r[5]!=null&&o[5]!=null&&o[9]===1&&o[6]===r[6]&&o[5]<r[5]}
 function subs(x,n=6){
- const r=x.r,f=fOf(r);if(f[4]||f[5]||useOf(r)!==1||ccOf(r)[0]==="R")return[];
- return(DATA.byG[r[2]]||[]).filter(o=>o!==x).slice(0,n);
+ const r=x.r,f=fOf(r);if(blockErr||x.bl||f[4]||f[5]||useOf(r)!==1||ccOf(r)[0]==="R")return[];
+ return(DATA.byG[r[2]]||[]).filter(o=>o!==x&&!o.bl).slice(0,n);
 }
 /* f[6]: critical care mark "R|reason" (ask the doctor first) or "O|reason" (same type only) */
 function ccOf(r){const m=String(DATA.F[r[2]][6]||"");return m?[m[0],m.slice(2)]:["",""]}
@@ -1008,17 +1036,18 @@ function results(){
  const badCard=(name,st,lines,src)=>`<div class="card g"><span class="h"><span>${esc(name)}</span><span class="st ${st==="b"?"bad":"doubt"}">${esc(t(st==="b"?"banned":"doubt"))}</span></span>${lines.map(l=>`<span class="fact">${esc(l)}</span>`).join("")}${okUrl(src)?`<span class="meta"><a href="${esc(src)}" target="_blank" rel="noopener">${esc(t("src"))}: ${esc(host(src))}</a></span>`:""}</div>`;
  const hid=n=>search(DATA.H,qq,n,false).map(x=>`<div class="card g"><span class="h"><span>${esc(x.r[0])}</span><span class="st nr">${esc(t("needrev"))}</span></span><span class="fact">${esc(x.r[1])} · ${esc(t("hiddenwhy"))}</span></div>`).join("");
  const{xs,fb}=banFor(qq),badK=new Set(xs.map(x=>x.k));
+ const blkHtml=b=>`<span class="h"><span class="st ${b.s==="doubt"?"doubt":"bad"}">${esc(t(b.s==="banned"?"banned":b.s==="likely"?"blklikely":"blkdoubt"))}</span></span>${b.r?`<span class="fact">${esc(b.r)}</span>`:""}${okUrl(b.u)?`<span class="meta"><a href="${esc(b.u)}" target="_blank" rel="noopener">${esc(t("src"))}: ${esc(host(b.u))}</a></span>`:""}<span class="fact"><b>${esc(t("blknote"))}</b></span>`;
  if(view==="ban"){
   html=xs.map(x=>badCard(x.r[0],x.r[3],[[x.r[1],x.r[2]].filter(Boolean).join(" · "),x.r[4]+(x.r[5]?" ("+x.r[5]+")":"")],x.r[6])).join("")
    +fb.map(x=>badCard(x.r[0],x.r[3],[[x.r[1],x.r[2]].filter(Boolean).join(" · "),x.r[5]],x.r[6])).join("")
-   +search(DATA.B,qq,12).filter(x=>!badK.has(x.k)).map(x=>{const r=x.r;return`<div class="card g"><span class="h"><span>${esc(r[0])}</span><span class="st ok">${esc(t("nolist"))}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span><span class="fact">${esc(t("nolistnote"))}</span></div>`}).join("")+hid(5);
+   +search(DATA.B,qq,12).filter(x=>!badK.has(x.k)).map(x=>{const r=x.r;return x.bl?`<div class="card g"><span class="h"><span>${esc(r[0])}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span>${blkHtml(x.bl)}</div>`:`<div class="card g"><span class="h"><span>${esc(r[0])}</span><span class="st ok">${esc(t("nolist"))}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span><span class="fact">${esc(t("nolistnote"))}</span></div>`}).join("")+hid(5);
  }else{
   html=xs.slice(0,3).map(x=>badCard(x.r[0],x.r[3],[x.r[1]],"")).join("")
    +search(DATA.B,qq,12).filter(x=>!badK.has(x.k)).map(x=>{const r=x.r,alt=subs(x);
    return`<div class="card g"><span class="h"><span>${esc(r[0])}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span>${priceHtml(r)}
-    ${useOf(r)===1&&ccOf(r)[0]==="R"?`<span class="h"><span class="st bad">${esc(t("askdoc"))}</span></span><span class="fact">${esc(ccOf(r)[1])}</span><span class="fact">${esc(t("nodocswap"))}</span>`:useOf(r)===2?`<span class="h"><span class="st doubt">${esc(t("chksalt"))}</span></span><span class="fact">${esc(t("chksaltwhy"))}</span>`:useOf(r)!==1?`<span class="fact">${esc(t("nameonly"))}</span>`:alt.length?`<div class="alt"><span class="lab">${esc(ccOf(r)[0]==="O"?t("sametype"):t("subs"))}</span>${ccOf(r)[0]==="O"?`<span class="fact"><b>${esc(ccOf(r)[1])}</b></span>`:""}${alt.map(o=>{const a=o.r,ch=isCheaper(a,r),pct=ch?Math.round((1-a[5]/r[5])*100):0;return`<div style="padding-top:4px"><span class="h"><span>${esc(a[0])}</span>${pct>0?`<span class="save">${lang==="te"?"ఆదా":"Save"} ${pct}%</span>`:""}</span><span class="fact">${esc(a[1])}${a[3]?" · "+esc(a[3]):""} · ${a[5]!=null?`${a[4]!=null?`<b>${rs(a[4])}</b> · `:""}${rs(a[5])} ${esc(t("perunit"))} ${esc(a[6])}`:a[10]?esc(seenTxt(a)):esc(t("mrpq"))}</span>${a[5]!=null?srcLine(a[7],a[8]):""}</div>`}).join("")}<span class="fact">${esc(t("genrule"))}</span>${more2(r)}</div>`:`${DATA.n2[r[2]]?"":`<span class="fact">${esc(t("nosubs"))}</span>`}${more2(r)}`}
+    ${x.bl?blkHtml(x.bl):useOf(r)===1&&ccOf(r)[0]==="R"?`<span class="h"><span class="st bad">${esc(t("askdoc"))}</span></span><span class="fact">${esc(ccOf(r)[1])}</span><span class="fact">${esc(t("nodocswap"))}</span>`:useOf(r)===2?`<span class="h"><span class="st doubt">${esc(t("chksalt"))}</span></span><span class="fact">${esc(t("chksaltwhy"))}</span>`:useOf(r)!==1?`<span class="fact">${esc(t("nameonly"))}</span>`:alt.length?`<div class="alt"><span class="lab">${esc(ccOf(r)[0]==="O"?t("sametype"):t("subs"))}</span>${ccOf(r)[0]==="O"?`<span class="fact"><b>${esc(ccOf(r)[1])}</b></span>`:""}${alt.map(o=>{const a=o.r,ch=isCheaper(a,r),pct=ch?Math.round((1-a[5]/r[5])*100):0;return`<div style="padding-top:4px"><span class="h"><span>${esc(a[0])}</span>${pct>0?`<span class="save">${lang==="te"?"ఆదా":"Save"} ${pct}%</span>`:""}</span><span class="fact">${esc(a[1])}${a[3]?" · "+esc(a[3]):""} · ${a[5]!=null?`${a[4]!=null?`<b>${rs(a[4])}</b> · `:""}${rs(a[5])} ${esc(t("perunit"))} ${esc(a[6])}`:a[10]?esc(seenTxt(a)):esc(t("mrpq"))}</span>${a[5]!=null?srcLine(a[7],a[8]):""}</div>`}).join("")}<span class="fact">${esc(t("genrule"))}</span>${more2(r)}</div>`:`${DATA.n2[r[2]]?"":`<span class="fact">${esc(t("nosubs"))}</span>`}${more2(r)}`}
     ${bmBtn("brand",r[0])}</div>`}).join("")+hid(4);
-  if(html)html=`<p class="msg">${esc(t("pricenote"))}</p>`+html;
+  if(html)html=(blockErr?`<p class="msg"><b>${esc(t("blkfail"))}</b></p>`:"")+`<p class="msg">${esc(t("pricenote"))}</p>`+html;
  }
  el.innerHTML=html||`<div class="card g"><span class="h"><span>${esc(t("notchecked"))}</span></span><span class="fact">${esc(t("reqcheck"))} ↓</span></div>`;
  el.dataset.ms=Math.round(performance.now()-t0);
@@ -1029,9 +1058,11 @@ function findMed(name){
  const{xs,fb}=banFor(name);
  const bad=xs.slice(0,3).map(x=>({brand:x.r[0],company:x.r[1],medicine:x.r[2],status:x.r[3]==="b"?"banned, do not sell":"doubt, do not sell",reason:x.r[4],source:x.r[6]}))
   .concat(fb.slice(0,3).map(x=>({medicine_mix:x.r[0]+" "+x.r[1]+" "+x.r[2],status:x.r[3]==="b"?"banned, do not sell":"doubt, do not sell",reason:x.r[5],source:x.r[6]})));
- const ok=search(DATA.B,name,5).map(x=>{const r=x.r,f=fOf(r);return{brand:r[0],company:r[1],ingredients:f[0],strength:f[1],form:f[2],release:f[3],pack:r[3],
-  verified_price:r[5]!=null?{pack_mrp_rs:r[4],unit_mrp_rs:r[5],unit:r[6],source:r[7],checked_on:r[8]}:r[10]?"price seen, not checked: "+seenTxt(r):"MRP ?",swap_rule:ccOf(r)[0]==="R"?"ask the doctor first: "+ccOf(r)[1]:ccOf(r)[0]==="O"?"same type only: "+ccOf(r)[1]:"",use:useOf(r)===1?"substitute":useOf(r)===2?"check the salts: name only, not a substitute":"name only, not compared",
-  substitutes:subs(x).map(o=>({brand:o.r[0],company:o.r[1],pack:o.r[3],price:o.r[5]!=null?"checked "+rs(o.r[5])+" per "+o.r[6]:o.r[10]?"not checked "+seenTxt(o.r):"MRP ?",cheaper:isCheaper(o.r,r)})),ban_status:"not on our ban lists (our lists only, not a legal clearance)",
+ const found=search(DATA.B,name,5);
+ for(const x of found)if(x.bl&&!bad.some(b=>norm(b.brand)===x.k))bad.push({brand:x.r[0],company:x.r[1],medicine:fOf(x.r)[0],status:x.bl.s==="banned"?"banned, do not sell":x.bl.s==="likely"?"may be banned, do not sell until checked":"doubtful, check before selling",reason:x.bl.r,source:x.bl.u,substitute:"never offered as a substitute"});
+ const ok=found.map(x=>{const r=x.r,f=fOf(r);return{brand:r[0],company:r[1],ingredients:f[0],strength:f[1],form:f[2],release:f[3],pack:r[3],
+  verified_price:r[5]!=null?{pack_mrp_rs:r[4],unit_mrp_rs:r[5],unit:r[6],source:r[7],checked_on:r[8]}:r[10]?"price seen, not checked: "+seenTxt(r):"MRP ?",swap_rule:ccOf(r)[0]==="R"?"ask the doctor first: "+ccOf(r)[1]:ccOf(r)[0]==="O"?"same type only: "+ccOf(r)[1]:"",use:x.bl?"on the safety list: not a substitute, no substitutes shown":useOf(r)===1?"substitute":useOf(r)===2?"check the salts: name only, not a substitute":"name only, not compared",
+  substitutes:subs(x).map(o=>({brand:o.r[0],company:o.r[1],pack:o.r[3],price:o.r[5]!=null?"checked "+rs(o.r[5])+" per "+o.r[6]:o.r[10]?"not checked "+seenTxt(o.r):"MRP ?",cheaper:isCheaper(o.r,r)})),ban_status:x.bl?(x.bl.s==="banned"?"banned":x.bl.s==="likely"?"may be banned, being checked":"doubtful, being checked")+(x.bl.r?": "+x.bl.r:""):"not on our ban lists (our lists only, not a legal clearance)",
   verified_cheaper_from_approved_companies:cheaper(x).map(o=>({brand:o.r[0],company:o.r[1],pack:o.r[3],pack_mrp_rs:o.r[4],unit_mrp_rs:o.r[5],source:o.r[7],checked_on:o.r[8]}))}});
  const hid=search(DATA.H,name,3,false).map(x=>({brand:x.r[0],company:x.r[1],status:"needs review, maker not checked, not in app data"}));
  return{banned_or_doubtful:bad,in_app_data:ok,not_in_app_data:hid,price_note:"Prices come from different sites and may differ. Check the MRP on the strip.",source:"Bharose "+(DATA.v||"master")};
