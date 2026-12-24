@@ -9,7 +9,7 @@
   const FIELDS = ['name', 'strength', 'pack', 'qty', 'mrp', 'exp'];
 
   /* ---------- medicine list ---------- */
-  let generic = new Set(), M = null, exact = new Map(), base = new Map(), byLen = new Map();
+  let twins = new Map(), young = new Set(), generic = new Set(), M = null, exact = new Map(), base = new Map(), byLen = new Map();
   /* letters and numbers of every language count: a customer's name written in Telugu must not become empty */
   const norm = s => { s = String(s || '').toLowerCase(); return /[^\x00-\x7F]/.test(s) ? s.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]/gu, '') : s.replace(/[^a-z0-9]/g, ''); };
   const STOP = new Set(('tablet tablets tab tabs capsule capsules cap caps syrup strip strips each contains store dosage warning schedule physician directed keep children protect light moisture ' +
@@ -28,8 +28,12 @@
       const w = norm(b[0].split(/[\s\-\/(]/)[0]).replace(/\d+$/, '');
       if (w.length >= 3 && !STOP.has(w) && !base.has(w)) base.set(w, b[0].split(/[\s\-\/(]/)[0]);
     });
+    /* one name can stand under two mixtures. twins: the row that is asked by name is not marked, another row with this name is; young: any row with this name must not go to children below 4 */
+    twins = new Map(); young = new Set(); M.b.forEach((b, i) => { const n = norm(b[0].replace(/\(.*?\)/g, '')); if (b[5] && exact.get(n) !== i && !M.b[exact.get(n)]?.[4]) twins.set(n, b[5]); if (kids4(M.f[b[2]][0])) young.add(n); });
     for (const k of exact.keys()) { if (k.length < 6) continue; const a = byLen.get(k.length) || []; a.push(k); byLen.set(k.length, a); }
   }
+  /* S.O. 4595(E), 18 Aug 2026: every mixture with chlorpheniramine and phenylephrine carries "shall not be used in children below four years of age". A warning, not a ban */
+  function kids4(salt) { return /chlorphen/i.test(salt) && /phenylephrine/i.test(salt); }
   const unread = s => s.replace(/0/g, 'o').replace(/[1i|!]/g, 'l').replace(/5/g, 's').replace(/8/g, 'b');
   /* letters may be misread, numbers may not: 'Telma 40' must never become 'Telma 80' */
   function near(q) {
@@ -86,8 +90,10 @@
   const med = name => { const i = M ? exact.get(norm(name)) : undefined; if (i === undefined) return null; const f = M.f[M.b[i][2]]; return { salt: f[0], strength: f[1], form: f[2], mark: f[3] || '' }; };
   /* the company of a brand, short, as bills print it: "Glenmark Pharmaceuticals Ltd" = Glenmark */
   const maker = name => { const i = M ? exact.get(norm(name)) : undefined; return i === undefined ? '' : none(M.b[i][1]).split(/[\s,(]+/)[0].slice(0, 12); };
-  /* held back in the medicine list: 1 = on a list of banned mixtures, 2 = doubtful, 3 = only on the list of 2016, whose place today is not sure */
+  /* held back in the medicine list: 1 = on a list of banned mixtures, 2 = doubtful, 3 = to be checked: only on the list of 2016, or on the order written in b[5] (drug-bank/mark-lists-dec2026.py) */
   const held = name => { const i = M && exact.get(norm(name)); return i != null ? M.b[i][4] || 0 : 0; }, maybe = name => held(name) === 3;
+  /* why it is to be checked: { order, twin } or null. twin = only another medicine with the same name is marked */
+  const whyHeld = name => { const k = norm(name), i = M && exact.get(k), o = i != null && M.b[i][4] === 3 && M.b[i][5]; return o ? { order: o } : twins.has(k) ? { order: twins.get(k), twin: true } : null; }, notKids = name => young.has(norm(name));
   const banned = name => { const i = M && exact.get(norm(name)); return i != null && M.b[i][4] === 1; }; /* on an official list of banned mixtures */
   /* the checked MRP in the medicine list (meds.js, MEDS.p), only a starting value: { pack, mrp } or null. An official ban, a doubt or two prices: null */
   const price = name => { const p = M && M.p && M.p[norm(String(name || '').replace(/\(.*?\)/g, ''))]; return p && !banned(name) && !maybe(name) ? { pack: p[0], mrp: p[1] } : null; };
@@ -115,7 +121,7 @@
   }
   /* the brands that hold each of these medicines, in one look through the list. ok = which forms */
   function inside(names, ok) { const o = names.map(k => ({ name: k, list: [] })), K = names.map(norm), by = new Map(); if (!M) return o; M.f.forEach((f, i) => { if (ok && !ok.test(f[2] + ' ' + f[1])) return; const s = norm(f[0].split('(')[0]), z = norm(f[0]); const k = K.findIndex(x => s === x || z === x); if (k >= 0) by.set(i, k); }); M.b.forEach((b, i) => { const k = by.get(b[2]); if (k !== undefined && !b[4]) o[k].list.push(brand(i)); }); return o; }
-  const brand = i => { const b = M.b[i], f = M.f[b[2]]; return { id: i, name: clean(b[0]), company: none(b[1]), salt: none(f[0]), strength: none(f[1]), form: none(f[2]), rel: f[4] || '', mark: f[3] || '', checked: b[3] === 1, banned: b[4] === 1, doubt: b[4] >= 2 }; };
+  const brand = i => { const b = M.b[i], f = M.f[b[2]]; return { id: i, name: clean(b[0]), company: none(b[1]), salt: none(f[0]), strength: none(f[1]), form: none(f[2]), rel: f[4] || '', mark: f[3] || '', checked: b[3] === 1, banned: b[4] === 1, doubt: b[4] >= 2, order: b[4] === 3 && b[5] || '', kids: kids4(f[0]) }; };
 
   /* ---- substitutes: the same ingredients, each with the same strength, the same form and the same release type. When any of these is not clear in the list there is no key, so nothing is offered ---- */
   const UNIT = { g: ['mg', 1000], gm: ['mg', 1000], mg: ['mg', 1], mcg: ['mg', 0.001], 'µg': ['mg', 0.001], iu: ['iu', 1], '%': ['%', 1], '%w/w': ['%w/w', 1], '%w/v': ['%w/v', 1], '%v/v': ['%v/v', 1], meq: ['meq', 1], mmol: ['mmol', 1] };
@@ -474,7 +480,7 @@
   function group(fn) { load(); if (deep) return { kept: true, r: fn() }; last = JSON.stringify(S); deep = 1; let r; try { r = fn(); } finally { deep = 0; } return { kept: write(), r }; }
 
   const blank = () => ({ name: '', strength: '', pack: '', qty: '', mrp: '', exp: '', batch: '', rate: '', free: '', ask: {} });
-  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, inside, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, held, maybe, known, price, fromText, fromPhoto, billish, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; fresh = []; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt, digits } };
+  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, inside, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, held, maybe, whyHeld, notKids, known, price, fromText, fromPhoto, billish, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; fresh = []; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt, digits } };
   root.Stock = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

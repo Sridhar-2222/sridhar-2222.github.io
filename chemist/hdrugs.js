@@ -51,8 +51,8 @@
     ['Salbutamol + Etofylline + Bromhexine', '1mg + 50mg + 4mg per 5ml', 'Syrup', '2407', 2023], ['Amoxycillin + Cloxacillin + Lactobacillus + Serratiopeptidase', '250mg + 250mg + 60 million spores + 10mg', 'Capsule', '3081', 2026], ['Amoxycillin + Cloxacillin + Lactobacillus + Serratiopeptidase', '500mg + 250mg + 60 million spores + 10mg', 'Capsule', '3081', 2026], ['Phenobarbitone + Phenytoin', '30mg + 100mg', 'Tablet', '2405', 2023], ['Phenobarbitone + Phenytoin', '50mg + 100mg', 'Tablet', '2405', 2023]];
   const id3 = (a, b, c) => [a, b, c].map(n).join('|'), LISTED = new Map(B.map(x => [id3(x[0], x[1], x[2]), 'S.O. ' + x[3] + '(E), ' + x[4]]));
   const said = name => (Stock.book('ban')[0] || {})[n(name)] || '';
-  /* { kind: 'listed' | 'check' | '', order, salt, strength, form, known } */
-  function look(name) { const m = Stock.med(name); if (!m) return { kind: '', known: false }; const o = LISTED.get(id3(m.salt, m.strength, m.form)); return { kind: o ? 'listed' : Stock.held(name) ? 'check' : '', order: o || '', salt: m.salt, strength: m.strength, form: m.form, known: true }; }
+  /* { kind: 'listed' | 'check' | '', order, why, kids, salt, strength, form, known } */
+  function look(name) { const m = Stock.med(name); if (!m) return { kind: '', known: false }; const o = LISTED.get(id3(m.salt, m.strength, m.form)), w = !o && Stock.whyHeld(name); return { kind: o ? 'listed' : w || Stock.held(name) ? 'check' : '', order: o || (w && w.order) || '', why: w || null, kids: Stock.notKids(name), salt: m.salt, strength: m.strength, form: m.form, known: true }; }
   /* what is in his stock now: one line for each medicine */
   function stock() {
     const seen = new Map(); Stock.list().forEach(x => { if (!(Stock.units(x) > 0)) return; const k = n(x.name); if (seen.has(k)) seen.get(k).items.push(x); else seen.set(k, Object.assign({ name: x.name, items: [x], said: said(x.name) }, look(x.name))); });

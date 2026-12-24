@@ -1647,5 +1647,11 @@ App.words({
   "It is banned": "यह प्रतिबंधित है",
   "May be banned. Check first": "प्रतिबंधित हो सकती है। पहले जाँचें",
   "See": "देखें",
-  "App version": "ऐप वर्ज़न"
+  "App version": "ऐप वर्ज़न",
+  "More than one medicine has this name. One of them is on a ban list. Read what is written on the pack.": "इस नाम की एक से ज़्यादा दवाएँ हैं। एक प्रतिबंध सूची में है। पैक पर क्या लिखा है, पढ़ें।",
+  "Phenylpropanolamine is on a ban list, but a court has stopped that ban. Ask the drug office.": "फिनाइलप्रोपेनोलामीन प्रतिबंध सूची में है, पर अदालत ने वह प्रतिबंध रोक दिया है। ड्रग ऑफिस से पूछें।",
+  "This mixture is on the ban list of 2001. The maker may have changed it. Look at the strip or bottle.": "यह मिश्रण 2001 की प्रतिबंध सूची में है। कंपनी ने इसे बदला हो सकता है। स्ट्रिप या बोतल देखें।",
+  "This mixture is on the ban list of January 2019. Look at the strip or bottle, and ask the drug office.": "यह मिश्रण जनवरी 2019 की प्रतिबंध सूची में है। स्ट्रिप या बोतल देखें, और ड्रग ऑफिस से पूछें।",
+  "On a ban list, stopped by a court. Check first": "प्रतिबंध सूची में है, अदालत ने रोका है। पहले जाँचें",
+  "Not for children below 4": "4 साल से छोटे बच्चों को नहीं"
 }, 'hi');
