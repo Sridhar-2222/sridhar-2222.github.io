@@ -1,203 +1,231 @@
 {
- "about": "Brands that must never be offered as a substitute. Each one shows a warning in its own result. Matching: the brand name and its contents must both match (company is for reading only). status: likely (may be banned, do not sell until checked) or doubt (doubtful, check before selling). match: name (default), family (every brand whose name starts with this word), contents (every brand with exactly these contents, any name).",
+ "about": "Brands that must never be offered as a substitute. Each one shows a warning in its own result. A brand with status likely is also kept out of browsing and shows only when its own name is typed, with no price. Matching: the brand name and its contents must both match (company is for reading only). status: likely (may be banned, do not sell until checked) or doubt (doubtful, check before selling). match: name (default), family (every brand whose name starts with this word), contents (every brand with exactly these contents, any name).",
  "updated": "24 Dec 2026",
- "source": "Ban_Check_Skin_Eye_Early_List_24Dec2026 (Data Lead), matched to master v40 by contents and company",
+ "source": "Ban_Check_Skin_Eye_Early_List_24Dec2026 (corrected) and List4_Ban_Differs_v45 / StoreBox_List4_Banned_No_Warning_24Dec2026 (Data Lead), matched to the live list by contents, strength, form and company",
  "list": [
   {
    "name": "Fubac",
    "company": "Karnataka Antibiotics",
    "contents": "Beclometasone + Gentamicin + Clotrimazole + Clioquinol",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2018 ban, 328 list no. 37). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2018 ban, 328 list no. 37). The order was read from a copy, not the government site.",
+   "id": "BRD-03191"
   },
   {
    "name": "Quadri Mix",
    "company": "Ind Swift Laboratories",
    "contents": "Betamethasone + Clioquinol + Gentamicin + Tolnaftate",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2018 ban, 328 list no. 43). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2018 ban, 328 list no. 43). The order was read from a copy, not the government site.",
+   "id": "BRD-03231"
   },
   {
    "name": "Quadriline",
    "company": "Universal Drug House",
    "contents": "Betamethasone + Clioquinol + Gentamicin + Tolnaftate",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2018 ban, 328 list no. 43). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2018 ban, 328 list no. 43). The order was read from a copy, not the government site.",
+   "id": "BRD-03232"
   },
   {
    "name": "Dermitop",
    "company": "Cadila",
    "contents": "Betamethasone + Clioquinol + Gentamicin + Tolnaftate",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2018 ban, 328 list no. 43). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2018 ban, 328 list no. 43). The order was read from a copy, not the government site.",
+   "id": "BRD-03233"
   },
   {
    "name": "Uniderm",
    "company": "Torrent",
    "contents": "Betamethasone + Clioquinol + Gentamicin + Tolnaftate",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2018 ban, 328 list no. 43). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2018 ban, 328 list no. 43). The order was read from a copy, not the government site.",
+   "id": "BRD-03234"
   },
   {
    "name": "Ceflox-CF",
    "company": "Laborate",
    "contents": "Ciprofloxacin + Fluocinolone + Clotrimazole + Neomycin",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2018 ban, 328 list no. 94). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2018 ban, 328 list no. 94). The order was read from a copy, not the government site.",
+   "id": "BRD-03345"
   },
   {
    "name": "Melalite 15",
    "company": "Abbott",
    "contents": "Hydroquinone + Octinoxate + Oxybenzone",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2024 ban, S.O. 3317(E)). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2024 ban, S.O. 3317(E)). The order was read from a copy, not the government site.",
+   "id": "BRD-03639"
   },
   {
    "name": "Zoline",
    "company": "Optho",
    "contents": "Naphazoline + Chlorpheniramine + Hydroxypropylmethylcellulose",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 75). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 75). The order was read from a copy, not the government site.",
+   "id": "BRD-04855"
   },
   {
    "name": "Andre Plus",
    "company": "Intas",
    "contents": "Naphazoline + Chlorpheniramine + Hydroxypropylmethylcellulose + Zinc",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 73). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 73). The order was read from a copy, not the government site.",
+   "id": "BRD-08929"
   },
   {
    "name": "Neph-M",
    "company": "Sapient",
    "contents": "Naphazoline + Hydroxypropylmethylcellulose + Chlorpheniramine + Boric Acid",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 83). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 83). The order was read from a copy, not the government site.",
+   "id": "BRD-08930"
   },
   {
    "name": "Neph-M",
    "company": "Sapient",
    "contents": "Naphazoline + Hypromellose + Chlorpheniramine + Boric Acid",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 83). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 83). The order was read from a copy, not the government site.",
+   "id": "BRD-08931"
   },
   {
    "name": "Andre",
    "company": "Intas",
    "contents": "Chlorpheniramine + Naphazoline + Zinc Sulphate + Boric Acid",
    "status": "doubt",
-   "reason": "A close naphazoline + chlorpheniramine eye mixture. Held under the doubt rule until checked."
+   "reason": "A close naphazoline + chlorpheniramine eye mixture. Held under the doubt rule until checked.",
+   "id": "BRD-09013"
   },
   {
    "name": "Borosol",
    "company": "Optica",
    "contents": "Chlorpheniramine + Naphazoline + Zinc Sulphate + Boric Acid",
    "status": "doubt",
-   "reason": "A close naphazoline + chlorpheniramine eye mixture. Held under the doubt rule until checked."
+   "reason": "A close naphazoline + chlorpheniramine eye mixture. Held under the doubt rule until checked.",
+   "id": "BRD-09014"
   },
   {
    "name": "Eyecon",
    "company": "Leeford",
    "contents": "Chlorpheniramine + Naphazoline + Zinc Sulphate + Boric Acid",
    "status": "doubt",
-   "reason": "A close naphazoline + chlorpheniramine eye mixture. Held under the doubt rule until checked."
+   "reason": "A close naphazoline + chlorpheniramine eye mixture. Held under the doubt rule until checked.",
+   "id": "BRD-09015"
   },
   {
    "name": "Optihist",
    "company": "Entod",
    "contents": "Chlorpheniramine + Naphazoline + Zinc Sulphate + Boric Acid",
    "status": "doubt",
-   "reason": "A close naphazoline + chlorpheniramine eye mixture. Held under the doubt rule until checked."
+   "reason": "A close naphazoline + chlorpheniramine eye mixture. Held under the doubt rule until checked.",
+   "id": "BRD-09016"
   },
   {
    "name": "Reptolin",
    "company": "Parex",
    "contents": "Chlorpheniramine + Naphazoline + Zinc Sulphate + Boric Acid",
    "status": "doubt",
-   "reason": "A close naphazoline + chlorpheniramine eye mixture. Held under the doubt rule until checked."
+   "reason": "A close naphazoline + chlorpheniramine eye mixture. Held under the doubt rule until checked.",
+   "id": "BRD-09017"
   },
   {
    "name": "Zoline",
    "company": "Optho",
    "contents": "Naphazoline + Chlorpheniramine + Hypromellose",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 75). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 75). The order was read from a copy, not the government site.",
+   "id": "BRD-09054"
   },
   {
    "name": "Andre Plus",
    "company": "Intas",
    "contents": "Naphazoline + Chlorpheniramine + Hypromellose + Zinc",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 73). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 73). The order was read from a copy, not the government site.",
+   "id": "BRD-09055"
   },
   {
    "name": "Acnelak-CLZ Cream",
    "company": "A. Menarini India Pvt Ltd",
    "contents": "Clindamycin + Zinc Acetate",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 30). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 30). The order was read from a copy, not the government site.",
+   "id": "BRD-13146"
   },
   {
    "name": "Atm-A Gel",
    "company": "Indoco Remedies Ltd",
    "contents": "Azithromycin + Adapalene",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 26). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 26). The order was read from a copy, not the government site.",
+   "id": "BRD-13426"
   },
   {
    "name": "Am-Exidil 5 Topical Solution",
    "company": "Sun Pharmaceutical Industries Ltd",
    "contents": "Minoxidil + Aminexil",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site.",
+   "id": "BRD-13598"
   },
   {
    "name": "Adhair 5% Solution",
    "company": "Torrent Pharmaceuticals Ltd",
    "contents": "Minoxidil + Aminexil",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site.",
+   "id": "BRD-14236"
   },
   {
    "name": "Adhair 2% Solution",
    "company": "Torrent Pharmaceuticals Ltd",
    "contents": "Minoxidil + Aminexil",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site.",
+   "id": "BRD-14245"
   },
   {
    "name": "Gainehair 10% Solution",
    "company": "Dr Reddy's Laboratories Ltd",
    "contents": "Minoxidil + Aminexil",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site.",
+   "id": "BRD-24596"
   },
   {
    "name": "Hairjoy 2% Solution",
    "company": "Torrent Pharmaceuticals Ltd",
    "contents": "Minoxidil + Aminexil",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site.",
+   "id": "BRD-25542"
   },
   {
    "name": "Tinfal Plus Solution",
    "company": "Leeford Healthcare Ltd",
    "contents": "Minoxidil + Aminexil",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site.",
+   "id": "BRD-39815"
   },
   {
    "name": "Tricosilk Solution",
    "company": "Ajanta Pharma Ltd",
    "contents": "Minoxidil + Aminexil",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site.",
+   "id": "BRD-40731"
   },
   {
    "name": "Tricosilk Max Solution",
    "company": "Ajanta Pharma Ltd",
    "contents": "Minoxidil + Aminexil",
    "status": "likely",
-   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site."
+   "reason": "Same mixture as a ban order (2024 ban, 156 list no. 46). The order was read from a copy, not the government site.",
+   "id": "BRD-40954"
   },
   {
    "contents": "Beclometasone + Gentamicin + Clotrimazole + Clioquinol",
@@ -276,6 +304,1779 @@
    "match": "contents",
    "status": "likely",
    "reason": "Same contents as a brand on the ban check list. The order was read from a copy, not the government site."
+  },
+  {
+   "id": "BRD-14034",
+   "name": "Actimarin Forte Tablet",
+   "company": "Albert David Ltd",
+   "contents": "Silymarin + Ursodeoxycholic Acid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4466(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-14387",
+   "name": "Aldrex Syrup",
+   "company": "Alkem Laboratories Ltd",
+   "contents": "Bromhexine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4677(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-14664",
+   "name": "Alevo CP 200 mg/250 mg Tablet",
+   "company": "Alkem Laboratories Ltd",
+   "contents": "Cefpodoxime Proxetil + Levofloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4428(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-14455",
+   "name": "Alkof A Syrup",
+   "company": "Alkem Laboratories Ltd",
+   "contents": "Cetirizine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4578(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-15012",
+   "name": "Amexine 250mg/8mg Capsule",
+   "company": "Pfizer Ltd",
+   "contents": "Amoxicillin + Bromhexine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 2395(E) of 2 June 2023). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-14165",
+   "name": "Amexine 500mg/8mg Capsule",
+   "company": "Pfizer Ltd",
+   "contents": "Amoxicillin + Bromhexine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 2395(E) of 2 June 2023). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-12762",
+   "name": "Anafortan 25 mg/300 mg Tablet",
+   "company": "Abbott",
+   "contents": "Camylofin + Paracetamol",
+   "status": "doubt",
+   "reason": "Banned if the strip shows this mixture (S.O. 3412(E) of 12 Aug 2024). Check the strip before selling.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-06500",
+   "name": "Aptivate",
+   "company": "Alembic",
+   "contents": "Cyproheptadine + Peptone + B-Complex + Lysine",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: cyproheptadine with lysine or peptone is prohibited (GSR 170(E) of 2001).",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-13807",
+   "name": "Ascodex Mintz Ctz Syrup",
+   "company": "Glenmark Pharmaceuticals Ltd",
+   "contents": "Cetirizine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4578(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-14969",
+   "name": "Atq Tablet",
+   "company": "Alkem Laboratories Ltd",
+   "contents": "Atorvastatin + Coenzyme Q10",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 213(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-14573",
+   "name": "Azee AX 500mg/75mg Tablet",
+   "company": "Cipla Ltd",
+   "contents": "Azithromycin + Ambroxol",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4449(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-14237",
+   "name": "Azibact CF 200 mg/250 mg Tablet",
+   "company": "Ipca Laboratories Ltd",
+   "contents": "Cefpodoxime Proxetil + Azithromycin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4441(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-13749",
+   "name": "Azibact L 500 mg/500 mg Tablet",
+   "company": "Ipca Laboratories Ltd",
+   "contents": "Levofloxacin + Azithromycin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4424(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-15093",
+   "name": "Aziwin AX 500 mg/30 mg Tablet",
+   "company": "Bal Pharma Ltd",
+   "contents": "Azithromycin + Ambroxol",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4449(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-14995",
+   "name": "Azofen T 200 mg/1 mg Tablet",
+   "company": "Lark Laboratories Ltd",
+   "contents": "Theophylline + Ketotifen",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4599(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-15300",
+   "name": "Azyxin Plus 250 mg/75 mg Tablet",
+   "company": "Centaur Pharmaceuticals Pvt Ltd",
+   "contents": "Azithromycin + Ambroxol",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4449(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-15756",
+   "name": "Bacigyl-N Suspension",
+   "company": "Aristo Pharmaceuticals Pvt Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-16253",
+   "name": "Blumox BH 250mg/8mg Capsule",
+   "company": "Blue Cross Laboratories Ltd",
+   "contents": "Amoxicillin + Bromhexine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 2395(E) of 2 June 2023). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-16138",
+   "name": "Brex Syrup",
+   "company": "A. Menarini India Pvt Ltd",
+   "contents": "Pseudoephedrine + Bromhexine",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4638(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-16468",
+   "name": "Brex Expectorant",
+   "company": "A. Menarini India Pvt Ltd",
+   "contents": "Pseudoephedrine + Bromhexine",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4638(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-16469",
+   "name": "Brex S Syrup",
+   "company": "A. Menarini India Pvt Ltd",
+   "contents": "Pseudoephedrine + Bromhexine",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4638(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-16471",
+   "name": "Brex S Expectorant",
+   "company": "A. Menarini India Pvt Ltd",
+   "contents": "Pseudoephedrine + Bromhexine",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4638(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-16327",
+   "name": "Bromolin 125 mg/4 mg Tablet DT",
+   "company": "Cipla Ltd",
+   "contents": "Amoxicillin + Bromhexine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 2395(E) of 2 June 2023). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-16001",
+   "name": "Bromolin 250 mg/8 mg Capsule",
+   "company": "Cipla Ltd",
+   "contents": "Amoxicillin + Bromhexine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 2395(E) of 2 June 2023). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-16014",
+   "name": "Bromolin 250mg/8mg Syrup",
+   "company": "Cipla Ltd",
+   "contents": "Amoxicillin + Bromhexine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 2395(E) of 2 June 2023). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-15868",
+   "name": "Bromolin 500 mg/8 mg Capsule",
+   "company": "Cipla Ltd",
+   "contents": "Amoxicillin + Bromhexine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 2395(E) of 2 June 2023). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-16390",
+   "name": "Bromolin Rediuse Suspension",
+   "company": "Cipla Ltd",
+   "contents": "Amoxicillin + Bromhexine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 2395(E) of 2 June 2023). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-16368",
+   "name": "Bromolin Rediuse Liquid",
+   "company": "Cipla Ltd",
+   "contents": "Amoxicillin + Bromhexine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 2395(E) of 2 June 2023). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-17875",
+   "name": "Cadex Syrup",
+   "company": "Zydus Healthcare Limited",
+   "contents": "Bromhexine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4677(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-17358",
+   "name": "Camyfyl 25mg/300mg Tablet",
+   "company": "Leeford Healthcare Ltd",
+   "contents": "Camylofin + Paracetamol",
+   "status": "doubt",
+   "reason": "Banned if the strip shows this mixture (S.O. 3412(E) of 12 Aug 2024). Check the strip before selling.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-18958",
+   "name": "Ceedoxy TZ 100mg/600mg Tablet",
+   "company": "Baxter India Pvt Ltd",
+   "contents": "Doxycycline + Tinidazole",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 222(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-18788",
+   "name": "Cefdot AZY 200mg/250mg Tablet",
+   "company": "Medley Pharmaceuticals",
+   "contents": "Cefpodoxime Proxetil + Azithromycin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4441(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-18271",
+   "name": "Cefglobe OZ Tablet",
+   "company": "Micro Labs Ltd",
+   "contents": "Cefixime + Ornidazole",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 215(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-18255",
+   "name": "Cefi OZ 200mg/500mg Tablet",
+   "company": "Abbott",
+   "contents": "Cefixime + Ornidazole",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 215(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-19087",
+   "name": "Cefirone V 1000 mg/500 mg Injection",
+   "company": "Abbott",
+   "contents": "Ceftriaxone + Vancomycin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 216(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-18377",
+   "name": "Cefiwok OZ 200 mg/500 mg Tablet",
+   "company": "Dr Reddy's Laboratories Ltd",
+   "contents": "Cefixime + Ornidazole",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 215(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-17437",
+   "name": "Cefolac OZ 200 mg/500 mg Tablet",
+   "company": "Macleods Pharmaceuticals Pvt Ltd",
+   "contents": "Cefixime + Ornidazole",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 215(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-19146",
+   "name": "Ceftalin L 500mg/600mg Tablet",
+   "company": "Lincoln Pharmaceuticals Ltd",
+   "contents": "Cefuroxime + Linezolid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4443(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-18215",
+   "name": "Cefydoc OZ 200 mg/500 mg Tablet",
+   "company": "Morepen Laboratories Ltd",
+   "contents": "Cefixime + Ornidazole",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 215(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-17025",
+   "name": "Cepodem AZ Tablet",
+   "company": "Sun Pharmaceutical Industries Ltd",
+   "contents": "Cefpodoxime Proxetil + Azithromycin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4441(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-19287",
+   "name": "Cetnol PP 250mg/2.5mg Syrup",
+   "company": "Strides shasun Ltd",
+   "contents": "Paracetamol + Promethazine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4457(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-19337",
+   "name": "Cinci M Oral Suspension",
+   "company": "Unicure India Pvt Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-18398",
+   "name": "Clozine Forte 200 mg/2 mg Tablet",
+   "company": "Psychotropics India Ltd",
+   "contents": "Chlorpromazine + Trihexyphenidyl",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4465(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-17026",
+   "name": "Cofvyn Tablet",
+   "company": "Cipla Ltd",
+   "contents": "Pseudoephedrine + Bromhexine",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4638(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-18438",
+   "name": "Combizol F Syrup",
+   "company": "Navil Laboratories Pvt Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-17195",
+   "name": "Combizol T 300 mg/200 mg Tablet",
+   "company": "Navil Laboratories Pvt Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-18590",
+   "name": "Comeba Suspension",
+   "company": "Alembic Pharmaceuticals Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-18022",
+   "name": "Covatil LZ 500 mg/600 mg Tablet",
+   "company": "Macleods Pharmaceuticals Pvt Ltd",
+   "contents": "Cefuroxime + Linezolid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4443(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-19924",
+   "name": "Delodryl Syrup",
+   "company": "Leeford Healthcare Ltd",
+   "contents": "Cetirizine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4578(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-20341",
+   "name": "Dextopen Syrup",
+   "company": "Pfizer Ltd",
+   "contents": "Dextromethorphan Hydrobromide + Guaifenesin",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4606(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-21006",
+   "name": "Diaba M 100 mg/100 mg Suspension",
+   "company": "Sun Pharmaceutical Industries Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-20891",
+   "name": "Diacriptin M 0.8 mg/500 mg Tablet",
+   "company": "Delvin Formulations Pvt Ltd",
+   "contents": "Bromocriptine + Metformin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4477(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-20575",
+   "name": "Dolar 4mg/7.5mg/5mg Syrup",
+   "company": "Lark Laboratories Ltd",
+   "contents": "Bromhexine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4677(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-21829",
+   "name": "Eldikof D Syrup",
+   "company": "Elder Pharmaceuticals Ltd",
+   "contents": "Bromhexine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4677(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-22494",
+   "name": "Entrogyl 100 mg/100 mg Syrup",
+   "company": "Cipla Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-22486",
+   "name": "EXPERGESIC 500MG/15MG TABLET",
+   "company": "Win-Medicare Pvt Ltd",
+   "contents": "Paracetamol + Pentazocine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 3436(E) of 12 Aug 2024). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-23953",
+   "name": "Fenaplus Syrup",
+   "company": "Leeford Healthcare Ltd",
+   "contents": "Paracetamol + Promethazine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4457(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-23638",
+   "name": "Fevril 125mg/2.5mg Syrup",
+   "company": "Meyer Organics Pvt Ltd",
+   "contents": "Paracetamol + Promethazine",
+   "status": "doubt",
+   "reason": "Banned if the strip shows this mixture (S.O. 4457(E) of 7 Sept 2018). Check the strip before selling.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-23703",
+   "name": "Fevril DS 250mg/2.5mg Suspension",
+   "company": "Meyer Organics Pvt Ltd",
+   "contents": "Paracetamol + Promethazine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4457(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-23855",
+   "name": "Fexim OR 200mg/500mg Tablet",
+   "company": "Cadila Healthcare Limited",
+   "contents": "Cefixime + Ornidazole",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 215(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-24015",
+   "name": "Fixime OZ 200mg/500mg Tablet",
+   "company": "Wockhardt Ltd",
+   "contents": "Cefixime + Ornidazole",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 215(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-23660",
+   "name": "FORACET 500MG/15MG TABLET",
+   "company": "Ranbaxy Laboratories Ltd",
+   "contents": "Paracetamol + Pentazocine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 3436(E) of 12 Aug 2024). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-24044",
+   "name": "Forenza-LX Tablet",
+   "company": "Zydus Cadila",
+   "contents": "Cefpodoxime Proxetil + Levofloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4428(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-23398",
+   "name": "Fortagesic Tablet",
+   "company": "Sanofi India Ltd",
+   "contents": "Paracetamol + Pentazocine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 3436(E) of 12 Aug 2024). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-25143",
+   "name": "Galop FX 0.5mg/10mg Tablet",
+   "company": "Emcure Pharmaceuticals Ltd",
+   "contents": "Flupenthixol + Escitalopram Oxalate",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4462(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-25134",
+   "name": "Galop FX 0.5mg/5mg Tablet",
+   "company": "Emcure Pharmaceuticals Ltd",
+   "contents": "Flupenthixol + Escitalopram Oxalate",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4462(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-25296",
+   "name": "Gastogym M Suspension",
+   "company": "Biological E Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-24743",
+   "name": "Gastrogyl M 100 mg/100 mg Suspension",
+   "company": "Biological E Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-24408",
+   "name": "Gudcef AZ Tablet",
+   "company": "Mankind Pharma Ltd",
+   "contents": "Cefpodoxime Proxetil + Azithromycin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4441(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-24520",
+   "name": "Gudcef L Tablet",
+   "company": "Mankind Pharma Ltd",
+   "contents": "Cefpodoxime Proxetil + Levofloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4428(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-25655",
+   "name": "Happi XT 20 mg/75 mg Tablet",
+   "company": "Zydus Cadila",
+   "contents": "Rabeprazole + Zinc Carnosine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4496(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-25635",
+   "name": "Hifen LZ 200 mg/600 mg Tablet",
+   "company": "Hetero Drugs Ltd",
+   "contents": "Cefixime + Linezolid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4425(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-26970",
+   "name": "Kedex Syrup Mint",
+   "company": "Knoll Pharmaceuticals Ltd",
+   "contents": "Cetirizine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4578(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-27189",
+   "name": "Klassak 100 mg/100 mg Suspension",
+   "company": "Shreya Life Sciences Pvt Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-27215",
+   "name": "Kofnok P Syrup",
+   "company": "Medley Pharmaceuticals",
+   "contents": "Bromhexine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4677(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-27030",
+   "name": "Kufstil Syrup",
+   "company": "Leeford Healthcare Ltd",
+   "contents": "Bromhexine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4677(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-27027",
+   "name": "Kufstil Kid Syrup",
+   "company": "Leeford Healthcare Ltd",
+   "contents": "Bromhexine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4677(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-28068",
+   "name": "L-Cin C Tablet",
+   "company": "Lupin Ltd",
+   "contents": "Cefpodoxime Proxetil + Levofloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4428(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-28038",
+   "name": "Largyl N 100 mg/100 mg Suspension",
+   "company": "Lark Laboratories Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-28457",
+   "name": "Largyl N 200 mg/200 mg Tablet",
+   "company": "Lark Laboratories Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-28653",
+   "name": "Laz AX 250 mg/60 mg Tablet",
+   "company": "Hetero Drugs Ltd",
+   "contents": "Azithromycin + Ambroxol",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4449(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-28528",
+   "name": "Laz AX 500 mg/60 mg Tablet",
+   "company": "Hetero Drugs Ltd",
+   "contents": "Azithromycin + Ambroxol",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4449(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-27443",
+   "name": "Leekuf Junior Syrup",
+   "company": "Leeford Healthcare Ltd",
+   "contents": "Bromhexine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4677(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-27584",
+   "name": "Leekuf SF Syrup",
+   "company": "Leeford Healthcare Ltd",
+   "contents": "Dextromethorphan Hydrobromide + Guaifenesin",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4606(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-27805",
+   "name": "Levomac AZ Tablet",
+   "company": "Macleods Pharmaceuticals Pvt Ltd",
+   "contents": "Levofloxacin + Azithromycin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4424(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-28088",
+   "name": "Levomac AZ 250 Tablet",
+   "company": "Macleods Pharmaceuticals Pvt Ltd",
+   "contents": "Levofloxacin + Azithromycin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4424(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-27587",
+   "name": "Lincef Tablet",
+   "company": "Alkem Laboratories Ltd",
+   "contents": "Cefixime + Linezolid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4425(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-28150",
+   "name": "Linid XT Tablet",
+   "company": "Zydus Cadila",
+   "contents": "Cefuroxime + Linezolid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4443(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-28077",
+   "name": "Linox Total Tablet",
+   "company": "Torrent Pharmaceuticals Ltd",
+   "contents": "Cefixime + Linezolid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4425(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-27978",
+   "name": "Linox XT Tablet",
+   "company": "Torrent Pharmaceuticals Ltd",
+   "contents": "Cefuroxime + Linezolid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4443(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-27467",
+   "name": "Lizokef Tablet",
+   "company": "Macleods Pharmaceuticals Pvt Ltd",
+   "contents": "Cefixime + Linezolid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4425(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-27947",
+   "name": "Lizomac CX Tablet",
+   "company": "Macleods Pharmaceuticals Pvt Ltd",
+   "contents": "Cefixime + Linezolid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4425(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-01138",
+   "name": "Loram-H 5",
+   "company": "Torrent",
+   "contents": "Ramipril + Losartan + Hydrochlorothiazide",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 259(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-28599",
+   "name": "Lupisetron Plus 4 mg/500 mg Tablet",
+   "company": "Lupin Ltd",
+   "contents": "Ondansetron + Paracetamol",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 202(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-28626",
+   "name": "Luprex S Tablet",
+   "company": "Lupin Ltd",
+   "contents": "Roxithromycin + Serratiopeptidase",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4566(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-29671",
+   "name": "Macpod AZ Tablet",
+   "company": "Macleods Pharmaceuticals Pvt Ltd",
+   "contents": "Cefpodoxime Proxetil + Azithromycin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4441(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-30334",
+   "name": "Macpod LX Tablet",
+   "company": "Macleods Pharmaceuticals Pvt Ltd",
+   "contents": "Cefpodoxime Proxetil + Levofloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4428(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-29207",
+   "name": "Mahacef-OZ Tablet",
+   "company": "Mankind Pharma Ltd",
+   "contents": "Cefixime + Ornidazole",
+   "status": "doubt",
+   "reason": "Banned if the strip shows this mixture (S.O. 215(E) of 11 Jan 2019). Check the strip before selling.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-30225",
+   "name": "Mebaspa AL Tablet",
+   "company": "USV Ltd",
+   "contents": "Mebeverine + Alprazolam",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 198(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-30019",
+   "name": "Megazolid Plus Tablet",
+   "company": "Aristo Pharmaceuticals Pvt Ltd",
+   "contents": "Cefixime + Linezolid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4425(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-30957",
+   "name": "Metaflox 100mg/100mg Suspension",
+   "company": "Ciron Drugs & Pharmaceuticals Pvt Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-30759",
+   "name": "Minicycline Plus Capsule",
+   "company": "Shreya Life Sciences Pvt Ltd",
+   "contents": "Doxycycline + Serratiopeptidase",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4434(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-32519",
+   "name": "N Met Suspension",
+   "company": "Alembic Pharmaceuticals Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-32591",
+   "name": "Nagyl Syrup",
+   "company": "Indchemie Health Specialities Pvt Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-32176",
+   "name": "Nakuf D Liquid",
+   "company": "Alkem Laboratories Ltd",
+   "contents": "Dextromethorphan Hydrobromide + Guaifenesin",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4606(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-31744",
+   "name": "Naprosyn P 300mg/500mg Tablet",
+   "company": "RPG Life Sciences Ltd",
+   "contents": "Naproxen + Paracetamol",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4388(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-32027",
+   "name": "Neo Kufstil-SF Syrup Strawberry Sugar Free",
+   "company": "Leeford Healthcare Ltd",
+   "contents": "Bromhexine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4677(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-32117",
+   "name": "Neocalm Forte Tablet",
+   "company": "Intas Pharmaceuticals Ltd",
+   "contents": "Chlorpromazine + Trihexyphenidyl",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4465(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-32626",
+   "name": "Nicef OZ Tablet",
+   "company": "Intas Pharmaceuticals Ltd",
+   "contents": "Cefixime + Ornidazole",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 215(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-32589",
+   "name": "Normacalm Forte 50 mg/2 mg/5 mg Tablet",
+   "company": "Mankind Pharma Ltd",
+   "contents": "Chlorpromazine + Trihexyphenidyl",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4465(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-32612",
+   "name": "Normazine Forte 200 mg/2 mg Tablet",
+   "company": "Mankind Pharma Ltd",
+   "contents": "Chlorpromazine + Trihexyphenidyl",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4465(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-32281",
+   "name": "Normazine H 50 mg/2 mg Tablet",
+   "company": "Mankind Pharma Ltd",
+   "contents": "Chlorpromazine + Trihexyphenidyl",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4465(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-32571",
+   "name": "Normazine Plus 50 mg/2 mg Tablet",
+   "company": "Mankind Pharma Ltd",
+   "contents": "Chlorpromazine + Trihexyphenidyl",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4465(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-32656",
+   "name": "Norspan M 100 mg/100 mg Suspension",
+   "company": "Blue Cross Laboratories Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-32682",
+   "name": "Norspan M 100mg/100mg Tablet",
+   "company": "Blue Cross Laboratories Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-31679",
+   "name": "Nurokind Ortho Tablet",
+   "company": "Mankind Pharma Ltd",
+   "contents": "Glucosamine + Methyl Sulfonyl Methane",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 239(E) of 11 Jan 2019), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-32692",
+   "name": "Nyaibi Syrup",
+   "company": "Ciron Drugs & Pharmaceuticals Pvt Ltd",
+   "contents": "Lysine + Cyproheptadine",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: cyproheptadine with lysine or peptone is prohibited (GSR 170(E) of 2001).",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-33316",
+   "name": "O Anxit Plus 0.5 mg/10 mg Tablet",
+   "company": "Macleods Pharmaceuticals Pvt Ltd",
+   "contents": "Flupenthixol + Escitalopram Oxalate",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4462(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-33421",
+   "name": "O Anxit Plus 0.5 mg/5 mg Tablet",
+   "company": "Macleods Pharmaceuticals Pvt Ltd",
+   "contents": "Flupenthixol + Escitalopram Oxalate",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4462(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-33130",
+   "name": "Oflo DM Eye Drop",
+   "company": "Sunways India Pvt Ltd",
+   "contents": "Ofloxacin + Dexamethasone",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: contents not complete, the full mix may be a banned one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-33321",
+   "name": "Ondem P 4mg/500mg Syrup",
+   "company": "Alkem Laboratories Ltd",
+   "contents": "Ondansetron + Paracetamol",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 202(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-33086",
+   "name": "Ornicef Tablet",
+   "company": "Aristo Pharmaceuticals Pvt Ltd",
+   "contents": "Cefixime + Ornidazole",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 215(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-33803",
+   "name": "Ornicef-DT Tablet",
+   "company": "Aristo Pharmaceuticals Pvt Ltd",
+   "contents": "Cefixime + Ornidazole",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 215(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-33867",
+   "name": "Ornicefo Tablet",
+   "company": "Aristo Pharmaceuticals Pvt Ltd",
+   "contents": "Cefixime + Ornidazole",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 215(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-35214",
+   "name": "Pdx Tablet",
+   "company": "Lupin Ltd",
+   "contents": "Amoxicillin + Tinidazole",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4433(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-35578",
+   "name": "Peritol G Drop",
+   "company": "Themis Medicare Ltd",
+   "contents": "Lysine + Cyproheptadine",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: cyproheptadine with lysine or peptone is prohibited (GSR 170(E) of 2001).",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-34852",
+   "name": "Peritol G Liquid",
+   "company": "Themis Medicare Ltd",
+   "contents": "Lysine + Cyproheptadine",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: cyproheptadine with lysine or peptone is prohibited (GSR 170(E) of 2001).",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-34758",
+   "name": "Phena P Syrup",
+   "company": "Ind Swift Laboratories Ltd",
+   "contents": "Paracetamol + Promethazine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4457(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-34345",
+   "name": "Phenargan Plus Oral Suspension",
+   "company": "Abbott",
+   "contents": "Paracetamol + Promethazine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4457(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-34786",
+   "name": "Phenergan Plus Syrup",
+   "company": "Abbott",
+   "contents": "Paracetamol + Promethazine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4457(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-35468",
+   "name": "Pod AZ 200 mg/250 mg Tablet DT",
+   "company": "Hetero Drugs Ltd",
+   "contents": "Cefpodoxime Proxetil + Azithromycin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4441(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-34767",
+   "name": "Power Stop Syrup",
+   "company": "Psychotropics India Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-34783",
+   "name": "Powergyl OZ 100 mg/100 mg Tablet",
+   "company": "Cipla Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-06501",
+   "name": "Practin-Plus Syrup",
+   "company": "Dr Reddy's",
+   "contents": "Cyproheptadine + Peptone + B-Complex + Lysine",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: cyproheptadine with lysine or peptone is prohibited (GSR 170(E) of 2001).",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-34923",
+   "name": "Pulmocef LZ Tablet",
+   "company": "Micro Labs Ltd",
+   "contents": "Cefuroxime + Linezolid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4443(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-35909",
+   "name": "Qril DM Syrup",
+   "company": "Himalaya Meditek Pvt Ltd",
+   "contents": "Bromhexine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4677(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-35898",
+   "name": "Qulef Z 250 mg/250 mg Tablet",
+   "company": "Hetero Drugs Ltd",
+   "contents": "Levofloxacin + Azithromycin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4424(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-35872",
+   "name": "Qulef Z 500 mg/500 mg Tablet",
+   "company": "Hetero Drugs Ltd",
+   "contents": "Levofloxacin + Azithromycin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4424(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-37499",
+   "name": "Rabez Z 20 mg/75 mg Capsule",
+   "company": "Hetero Drugs Ltd",
+   "contents": "Rabeprazole + Zinc Carnosine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4496(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-37173",
+   "name": "Rablet Z 20mg/75mg Capsule",
+   "company": "Lupin Ltd",
+   "contents": "Rabeprazole + Zinc Carnosine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4496(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-01560",
+   "name": "Ramtel H",
+   "company": "Abbott",
+   "contents": "Telmisartan + Ramipril + Hydrochlorothiazide",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 252(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-36751",
+   "name": "Ranispas DV 40mg/150mg Tablet",
+   "company": "Mankind Pharma Ltd",
+   "contents": "Drotaverine + Ranitidine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 251(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-36141",
+   "name": "Ranispas NF 10mg/10mg Tablet",
+   "company": "Mankind Pharma Ltd",
+   "contents": "Omeprazole + Dicyclomine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 3294(E) of 12 Aug 2024). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-37661",
+   "name": "Rantussin D Syrup",
+   "company": "Sun Pharmaceutical Industries Ltd",
+   "contents": "Bromhexine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4677(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-36656",
+   "name": "Repare 750 mg/250 mg Tablet",
+   "company": "Mankind Pharma Ltd",
+   "contents": "Glucosamine + Methyl Sulfonyl Methane",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 239(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-37439",
+   "name": "Respimox 250 mg/8 mg Capsule",
+   "company": "Wockhardt Ltd",
+   "contents": "Amoxicillin + Bromhexine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 2395(E) of 2 June 2023). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-37121",
+   "name": "Respimox 500 mg/8 mg Capsule",
+   "company": "Wockhardt Ltd",
+   "contents": "Amoxicillin + Bromhexine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 2395(E) of 2 June 2023). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-36662",
+   "name": "Rexipra FX 10 Tablet",
+   "company": "Intas Pharmaceuticals Ltd",
+   "contents": "Flupenthixol + Escitalopram Oxalate",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4462(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-37105",
+   "name": "Rexipra FX 5 Tablet",
+   "company": "Intas Pharmaceuticals Ltd",
+   "contents": "Flupenthixol + Escitalopram Oxalate",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4462(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-37137",
+   "name": "Roelet 50 mg/50 mg Tablet",
+   "company": "Bharat Serums & Vaccines Ltd",
+   "contents": "Clomiphene + Coenzyme Q10",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 3338(E) of 12 Aug 2024). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-37268",
+   "name": "Rokogyl 100 mg/100 mg Suspension",
+   "company": "Cipla Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-37066",
+   "name": "Rosatin M 500 mg/200 mg Tablet",
+   "company": "Sun Pharmaceutical Industries Ltd",
+   "contents": "Glucosamine + Methyl Sulfonyl Methane",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 239(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-39219",
+   "name": "Siokof P Syrup",
+   "company": "Albert David Ltd",
+   "contents": "Bromhexine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4677(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-39176",
+   "name": "Solkuf 8 mg/60 mg Tablet",
+   "company": "Lupin Ltd",
+   "contents": "Pseudoephedrine + Bromhexine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4638(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-39470",
+   "name": "Soodohist 30mg/4mg Syrup",
+   "company": "Ciron Drugs & Pharmaceuticals Pvt Ltd",
+   "contents": "Pseudoephedrine + Bromhexine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4638(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-38113",
+   "name": "Spafast D 2mg/37.5mg Injection",
+   "company": "Delcure Life Sciences",
+   "contents": "Thiocolchicoside + Diclofenac",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 3418(E) of 12 Aug 2024). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-37919",
+   "name": "Stafcure LZ Tablet",
+   "company": "Macleods Pharmaceuticals Pvt Ltd",
+   "contents": "Cefuroxime + Linezolid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4443(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-38441",
+   "name": "Sucrafil DS Oral Suspension",
+   "company": "Fourrts India Laboratories Pvt Ltd",
+   "contents": "Sucralfate + Domperidone",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 3302(E) of 12 Aug 2024). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-39017",
+   "name": "Supergyl 100 mg/100 mg Suspension",
+   "company": "Lupin Ltd",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-39369",
+   "name": "Swicof Syrup",
+   "company": "Ind Swift Laboratories Ltd",
+   "contents": "Bromhexine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4677(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-39331",
+   "name": "Swidex Suspension",
+   "company": "Ind Swift Laboratories Ltd",
+   "contents": "Bromhexine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4677(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-39698",
+   "name": "Taxim-OZ Tablet",
+   "company": "Alkem Laboratories Ltd",
+   "contents": "Cefixime + Ornidazole",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 215(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-40325",
+   "name": "Tedykoff Syrup",
+   "company": "Mankind Pharma Ltd",
+   "contents": "Promethazine + Dextromethorphan Hydrobromide",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4553(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-41886",
+   "name": "Tempcon Plus 125mg/5ml/5mg/5ml Syrup",
+   "company": "Psychotropics India Ltd",
+   "contents": "Paracetamol + Promethazine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4457(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-01559",
+   "name": "Teram H 2.5",
+   "company": "Torrent",
+   "contents": "Telmisartan + Ramipril + Hydrochlorothiazide",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 252(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-01562",
+   "name": "Teram H 40",
+   "company": "Torrent",
+   "contents": "Telmisartan + Ramipril + Hydrochlorothiazide",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 252(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-39723",
+   "name": "Trinicalm Forte Tablet",
+   "company": "Torrent Pharmaceuticals Ltd",
+   "contents": "Chlorpromazine + Trihexyphenidyl",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4465(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-41924",
+   "name": "Trixonl 200 mg/600 mg Tablet",
+   "company": "Lincoln Pharmaceuticals Ltd",
+   "contents": "Cefixime + Linezolid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4425(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-41161",
+   "name": "Tussdex Syrup",
+   "company": "Lark Laboratories Ltd",
+   "contents": "Promethazine + Dextromethorphan Hydrobromide",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4553(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-42121",
+   "name": "U Mom 50mg/600mg Tablet",
+   "company": "Medley Pharmaceuticals",
+   "contents": "Clomiphene + Acetylcysteine",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 3341(E) of 12 Aug 2024). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-42155",
+   "name": "Ubiphene Tablet",
+   "company": "Fourrts India Laboratories Pvt Ltd",
+   "contents": "Clomiphene + Coenzyme Q10",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 3338(E) of 12 Aug 2024). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-42144",
+   "name": "Ubiphene 100 Tablet",
+   "company": "Fourrts India Laboratories Pvt Ltd",
+   "contents": "Clomiphene + Coenzyme Q10",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 3338(E) of 12 Aug 2024). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-42152",
+   "name": "Ubiphene 50 Tablet",
+   "company": "Fourrts India Laboratories Pvt Ltd",
+   "contents": "Clomiphene + Coenzyme Q10",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 3338(E) of 12 Aug 2024). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-42081",
+   "name": "Udibon Tablet",
+   "company": "Micro Labs Ltd",
+   "contents": "Silymarin + Ursodeoxycholic Acid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4466(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-42119",
+   "name": "Udimarin Forte Tablet",
+   "company": "Fourrts India Laboratories Pvt Ltd",
+   "contents": "Silymarin + Ursodeoxycholic Acid",
+   "status": "doubt",
+   "reason": "Banned if the strip shows this mixture (S.O. 4466(E) of 7 Sept 2018). Check the strip before selling.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-42176",
+   "name": "Ulyses Plus Tablet",
+   "company": "Lupin Ltd",
+   "contents": "Silymarin + Ursodeoxycholic Acid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4466(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-42143",
+   "name": "Urdohep SL 140 mg/300 mg Tablet",
+   "company": "Macleods Pharmaceuticals Pvt Ltd",
+   "contents": "Silymarin + Ursodeoxycholic Acid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4466(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-42105",
+   "name": "Ursokem Plus Tablet",
+   "company": "Alkem Laboratories Ltd",
+   "contents": "Silymarin + Ursodeoxycholic Acid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4466(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-43136",
+   "name": "Vistadex Syrup",
+   "company": "Cadila Pharmaceuticals Ltd",
+   "contents": "Bromhexine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4677(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-43881",
+   "name": "XL V 1000 mg/500 mg Injection",
+   "company": "Themis Medicare Ltd",
+   "contents": "Ceftriaxone + Vancomycin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 216(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-43860",
+   "name": "XL V 2000 mg/1000 mg Injection",
+   "company": "Themis Medicare Ltd",
+   "contents": "Ceftriaxone + Vancomycin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 216(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-43879",
+   "name": "Xplocef 2000 mg/1000 mg Injection",
+   "company": "Elder Pharmaceuticals Ltd",
+   "contents": "Ceftriaxone + Vancomycin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 216(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-44576",
+   "name": "Zathrin-AX 250mg/60mg Tablet",
+   "company": "FDC Ltd",
+   "contents": "Azithromycin + Ambroxol",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4449(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-44354",
+   "name": "Zathrin-AX 500 Tablet",
+   "company": "FDC Ltd",
+   "contents": "Azithromycin + Ambroxol",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4449(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-44502",
+   "name": "Zedex Pet 4 mg/5 mg/50 mg Syrup",
+   "company": "Wockhardt Ltd",
+   "contents": "Bromhexine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4677(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-44220",
+   "name": "Zedocef AZ Tablet",
+   "company": "Macleods Pharmaceuticals Pvt Ltd",
+   "contents": "Cefpodoxime Proxetil + Azithromycin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4441(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-44600",
+   "name": "Zedocef LX 200 mg/250 mg Tablet",
+   "company": "Macleods Pharmaceuticals Pvt Ltd",
+   "contents": "Cefpodoxime Proxetil + Levofloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4428(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-43978",
+   "name": "Zifi OZ Tablet",
+   "company": "FDC Ltd",
+   "contents": "Cefixime + Ornidazole",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 215(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-44023",
+   "name": "Zifi Turbo Tablet",
+   "company": "FDC Ltd",
+   "contents": "Cefixime + Linezolid",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4425(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-44510",
+   "name": "Zincocet Syrup",
+   "company": "Alkem Laboratories Ltd",
+   "contents": "Cetirizine + Dextromethorphan Hydrobromide",
+   "status": "doubt",
+   "reason": "List 4 marks this as a ban doubt: these two medicines are banned together (official order S.O. 4578(E) of 7 Sept 2018), but the pack may hold a third one.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-44530",
+   "name": "Zithium O Suspension",
+   "company": "Alkem Laboratories Ltd",
+   "contents": "Azithromycin + Ofloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4432(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-44525",
+   "name": "Zithium O BD 250mg/200mg Tablet",
+   "company": "Alkem Laboratories Ltd",
+   "contents": "Azithromycin + Ofloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4432(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-44603",
+   "name": "Zithrox LX 250 mg/250 mg Tablet",
+   "company": "Macleods Pharmaceuticals Pvt Ltd",
+   "contents": "Levofloxacin + Azithromycin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4424(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-44402",
+   "name": "Zithrox LX 500 mg/500 mg Tablet",
+   "company": "Macleods Pharmaceuticals Pvt Ltd",
+   "contents": "Levofloxacin + Azithromycin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4424(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-01139",
+   "name": "Zorem Plus 5",
+   "company": "Intas",
+   "contents": "Ramipril + Losartan + Hydrochlorothiazide",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 259(E) of 11 Jan 2019). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-44764",
+   "name": "Zycin AM 500 mg/60 mg Tablet",
+   "company": "Cadila Pharmaceuticals Ltd",
+   "contents": "Azithromycin + Ambroxol",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4449(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
+  },
+  {
+   "id": "BRD-44869",
+   "name": "Zyflox M 100mg/100mg Suspension",
+   "company": "Zydus Cadila",
+   "contents": "Metronidazole + Norfloxacin",
+   "status": "likely",
+   "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
+   "from": "list 4 (master v45)"
   }
  ]
 }

@@ -554,6 +554,10 @@ const dataReady=(async()=>{
   dataPct=100;return true;
  }catch(e){dataErr=true;progress();return false}
 })();
+/* a brand that may be banned is kept out of browsing: it shows only when its own name is typed (whole first word or more) */
+const hideBl=x=>!!x.bl&&x.bl.s!=="doubt";
+function nameHit(x,q){const s=String(q||"").toLowerCase().trim(),n=String(x.r[0]).toLowerCase();return s.length>=3&&n.startsWith(s)&&!/[a-z0-9]/.test(n.charAt(s.length))}
+const visB=(q,n)=>search(DATA.B,q,n*3).filter(x=>!hideBl(x)||nameHit(x,q)).slice(0,n);
 function search(list,q,n,salt=true){
  const k=norm(q);if(k.length<2)return[];
  const a=[],b=[],c=[];
@@ -1040,10 +1044,11 @@ function results(){
  if(view==="ban"){
   html=xs.map(x=>badCard(x.r[0],x.r[3],[[x.r[1],x.r[2]].filter(Boolean).join(" · "),x.r[4]+(x.r[5]?" ("+x.r[5]+")":"")],x.r[6])).join("")
    +fb.map(x=>badCard(x.r[0],x.r[3],[[x.r[1],x.r[2]].filter(Boolean).join(" · "),x.r[5]],x.r[6])).join("")
-   +search(DATA.B,qq,12).filter(x=>!badK.has(x.k)).map(x=>{const r=x.r;return x.bl?`<div class="card g"><span class="h"><span>${esc(r[0])}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span>${blkHtml(x.bl)}</div>`:`<div class="card g"><span class="h"><span>${esc(r[0])}</span><span class="st ok">${esc(t("nolist"))}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span><span class="fact">${esc(t("nolistnote"))}</span></div>`}).join("")+hid(5);
+   +visB(qq,12).filter(x=>!badK.has(x.k)).map(x=>{const r=x.r;return x.bl?`<div class="card g"><span class="h"><span>${esc(r[0])}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span>${blkHtml(x.bl)}</div>`:`<div class="card g"><span class="h"><span>${esc(r[0])}</span><span class="st ok">${esc(t("nolist"))}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span><span class="fact">${esc(t("nolistnote"))}</span></div>`}).join("")+hid(5);
  }else{
   html=xs.slice(0,3).map(x=>badCard(x.r[0],x.r[3],[x.r[1]],"")).join("")
-   +search(DATA.B,qq,12).filter(x=>!badK.has(x.k)).map(x=>{const r=x.r,alt=subs(x);
+   +visB(qq,12).filter(x=>!badK.has(x.k)).map(x=>{const r=x.r,alt=subs(x);
+   if(hideBl(x))return`<div class="card g"><span class="h"><span>${esc(r[0])}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span>${blkHtml(x.bl)}</div>`;
    return`<div class="card g"><span class="h"><span>${esc(r[0])}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span>${priceHtml(r)}
     ${x.bl?blkHtml(x.bl):useOf(r)===1&&ccOf(r)[0]==="R"?`<span class="h"><span class="st bad">${esc(t("askdoc"))}</span></span><span class="fact">${esc(ccOf(r)[1])}</span><span class="fact">${esc(t("nodocswap"))}</span>`:useOf(r)===2?`<span class="h"><span class="st doubt">${esc(t("chksalt"))}</span></span><span class="fact">${esc(t("chksaltwhy"))}</span>`:useOf(r)!==1?`<span class="fact">${esc(t("nameonly"))}</span>`:alt.length?`<div class="alt"><span class="lab">${esc(ccOf(r)[0]==="O"?t("sametype"):t("subs"))}</span>${ccOf(r)[0]==="O"?`<span class="fact"><b>${esc(ccOf(r)[1])}</b></span>`:""}${alt.map(o=>{const a=o.r,ch=isCheaper(a,r),pct=ch?Math.round((1-a[5]/r[5])*100):0;return`<div style="padding-top:4px"><span class="h"><span>${esc(a[0])}</span>${pct>0?`<span class="save">${lang==="te"?"ఆదా":"Save"} ${pct}%</span>`:""}</span><span class="fact">${esc(a[1])}${a[3]?" · "+esc(a[3]):""} · ${a[5]!=null?`${a[4]!=null?`<b>${rs(a[4])}</b> · `:""}${rs(a[5])} ${esc(t("perunit"))} ${esc(a[6])}`:a[10]?esc(seenTxt(a)):esc(t("mrpq"))}</span>${a[5]!=null?srcLine(a[7],a[8]):""}</div>`}).join("")}<span class="fact">${esc(t("genrule"))}</span>${more2(r)}</div>`:`${DATA.n2[r[2]]?"":`<span class="fact">${esc(t("nosubs"))}</span>`}${more2(r)}`}
     ${bmBtn("brand",r[0])}</div>`}).join("")+hid(4);
@@ -1058,10 +1063,10 @@ function findMed(name){
  const{xs,fb}=banFor(name);
  const bad=xs.slice(0,3).map(x=>({brand:x.r[0],company:x.r[1],medicine:x.r[2],status:x.r[3]==="b"?"banned, do not sell":"doubt, do not sell",reason:x.r[4],source:x.r[6]}))
   .concat(fb.slice(0,3).map(x=>({medicine_mix:x.r[0]+" "+x.r[1]+" "+x.r[2],status:x.r[3]==="b"?"banned, do not sell":"doubt, do not sell",reason:x.r[5],source:x.r[6]})));
- const found=search(DATA.B,name,5);
+const found=visB(name,5);
  for(const x of found)if(x.bl&&!bad.some(b=>norm(b.brand)===x.k))bad.push({brand:x.r[0],company:x.r[1],medicine:fOf(x.r)[0],status:x.bl.s==="banned"?"banned, do not sell":x.bl.s==="likely"?"may be banned, do not sell until checked":"doubtful, check before selling",reason:x.bl.r,source:x.bl.u,substitute:"never offered as a substitute"});
  const ok=found.map(x=>{const r=x.r,f=fOf(r);return{brand:r[0],company:r[1],ingredients:f[0],strength:f[1],form:f[2],release:f[3],pack:r[3],
-  verified_price:r[5]!=null?{pack_mrp_rs:r[4],unit_mrp_rs:r[5],unit:r[6],source:r[7],checked_on:r[8]}:r[10]?"price seen, not checked: "+seenTxt(r):"MRP ?",swap_rule:ccOf(r)[0]==="R"?"ask the doctor first: "+ccOf(r)[1]:ccOf(r)[0]==="O"?"same type only: "+ccOf(r)[1]:"",use:x.bl?"on the safety list: not a substitute, no substitutes shown":useOf(r)===1?"substitute":useOf(r)===2?"check the salts: name only, not a substitute":"name only, not compared",
+  verified_price:hideBl(x)?"not shown: may be banned, do not sell until checked":r[5]!=null?{pack_mrp_rs:r[4],unit_mrp_rs:r[5],unit:r[6],source:r[7],checked_on:r[8]}:r[10]?"price seen, not checked: "+seenTxt(r):"MRP ?",swap_rule:ccOf(r)[0]==="R"?"ask the doctor first: "+ccOf(r)[1]:ccOf(r)[0]==="O"?"same type only: "+ccOf(r)[1]:"",use:x.bl?"on the safety list: not a substitute, no substitutes shown":useOf(r)===1?"substitute":useOf(r)===2?"check the salts: name only, not a substitute":"name only, not compared",
   substitutes:subs(x).map(o=>({brand:o.r[0],company:o.r[1],pack:o.r[3],price:o.r[5]!=null?"checked "+rs(o.r[5])+" per "+o.r[6]:o.r[10]?"not checked "+seenTxt(o.r):"MRP ?",cheaper:isCheaper(o.r,r)})),ban_status:x.bl?(x.bl.s==="banned"?"banned":x.bl.s==="likely"?"may be banned, being checked":"doubtful, being checked")+(x.bl.r?": "+x.bl.r:""):"not on our ban lists (our lists only, not a legal clearance)",
   verified_cheaper_from_approved_companies:cheaper(x).map(o=>({brand:o.r[0],company:o.r[1],pack:o.r[3],pack_mrp_rs:o.r[4],unit_mrp_rs:o.r[5],source:o.r[7],checked_on:o.r[8]}))}});
  const hid=search(DATA.H,name,3,false).map(x=>({brand:x.r[0],company:x.r[1],status:"needs review, maker not checked, not in app data"}));
