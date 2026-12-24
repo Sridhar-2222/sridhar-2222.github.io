@@ -1,6 +1,6 @@
 {
- "about": "Brands that must never be offered as a substitute. Each one shows a warning in its own result. A brand with status likely is also kept out of browsing and shows only when its own name is typed, with no price. Matching: the brand name and its contents must both match (company is for reading only). status: likely (may be banned, do not sell until checked) or doubt (doubtful, check before selling). match: name (default), family (every brand whose name starts with this word), contents (every brand with exactly these contents, any name).",
- "updated": "24 Dec 2026 (master v47)",
+ "about": "Brands that must never be offered as a substitute. Each one shows a warning in its own result. A brand with status likely is also kept out of browsing and shows only when its own name is typed, with no price. Matching: the brand name and its contents must both match (company is for reading only). status: likely (may be banned, do not sell until checked) or doubt (doubtful, check before selling). match: name (default), family (every brand whose name starts with this word), contents (every brand with exactly these contents, any name). status hold = shown as usual, but not offered as a substitute (discontinued or being checked).",
+ "updated": "24 Dec 2026 (master v47 + v48 holds)",
  "source": "Ban_Check_Skin_Eye_Early_List_24Dec2026 (corrected) and List4_Ban_Differs_v45 / StoreBox_List4_Banned_No_Warning_24Dec2026 (Data Lead), matched to the live list by contents, strength, form and company",
  "list": [
   {
@@ -2093,6 +2093,141 @@
    "status": "doubt",
    "reason": "No - held v42 (1mg says banned; not found on official lists checked)",
    "from": "master v47 export"
+  },
+  {
+   "id": "BRD-02620",
+   "name": "Nocold Plus",
+   "company": "Cipla",
+   "contents": "Paracetamol + Pseudoephedrine + Triprolidine",
+   "status": "doubt",
+   "reason": "One site says its sale is prohibited, and its salts are in doubt.",
+   "from": "master v48 (24 Dec)"
+  },
+  {
+   "id": "BRD-08407",
+   "name": "Unicobal Plus",
+   "company": "Torrent",
+   "contents": "Methylcobalamin + Alpha Lipoic Acid + Pyridoxine + Folic Acid",
+   "status": "hold",
+   "reason": "Marked discontinued on 1mg. Not offered as a substitute.",
+   "from": "master v48 (24 Dec)"
+  },
+  {
+   "id": "BRD-04779",
+   "name": "Otichek",
+   "company": "Indoco",
+   "contents": "Ofloxacin + Beclometasone + Clotrimazole",
+   "status": "hold",
+   "reason": "Marked discontinued on 1mg. Not offered as a substitute.",
+   "from": "master v48 (24 Dec)"
+  },
+  {
+   "id": "BRD-01484",
+   "name": "Tricinod 40/5/6.25",
+   "company": "Ajanta",
+   "contents": "Telmisartan + Cilnidipine + Chlorthalidone",
+   "status": "hold",
+   "reason": "Marked discontinued on 1mg. Not offered as a substitute.",
+   "from": "master v48 (24 Dec)"
+  },
+  {
+   "id": "BRD-08937",
+   "name": "FML NEO Liquifilm",
+   "company": "Allergan India",
+   "contents": "Neomycin + Fluorometholone",
+   "status": "hold",
+   "reason": "Marked discontinued on 1mg. Not offered as a substitute.",
+   "from": "master v48 (24 Dec)"
+  },
+  {
+   "id": "BRD-02868",
+   "name": "T-Minic Plus",
+   "company": "GSK",
+   "contents": "Paracetamol + Phenylephrine + Chlorpheniramine",
+   "status": "hold",
+   "reason": "Marked discontinued on 1mg. Not offered as a substitute.",
+   "from": "master v48 (24 Dec)"
+  },
+  {
+   "id": "BRD-07626",
+   "name": "Mylamin Plus",
+   "company": "Macleods",
+   "contents": "Methylcobalamin + Nicotinamide + Pyridoxine + Folic Acid",
+   "status": "hold",
+   "reason": "Details are being checked. Not offered as a substitute until then.",
+   "from": "master v48 (24 Dec)"
+  },
+  {
+   "id": "BRD-00926",
+   "name": "Metpure-H",
+   "company": "Emcure Pharmaceuticals",
+   "contents": "Metoprolol + Hydrochlorothiazide",
+   "status": "hold",
+   "reason": "Details are being checked. Not offered as a substitute until then.",
+   "from": "master v48 (24 Dec)"
+  },
+  {
+   "id": "BRD-05239",
+   "name": "Multicaine Oral",
+   "company": "Intas Pharmaceuticals",
+   "contents": "Oxetacaine + Aluminium Hydroxide + Milk Of Magnesia",
+   "status": "hold",
+   "reason": "Details are being checked. Not offered as a substitute until then.",
+   "from": "master v48 (24 Dec)"
+  },
+  {
+   "id": "BRD-02598",
+   "name": "Macbery P",
+   "company": "Macleods",
+   "contents": "Paracetamol + Phenylephrine + Chlorpheniramine + Sodium Citrate",
+   "status": "hold",
+   "reason": "Details are being checked. Not offered as a substitute until then.",
+   "from": "master v48 (24 Dec)"
+  },
+  {
+   "id": "BRD-01522",
+   "name": "Prolomet T 25",
+   "company": "Sun Pharmaceutical Industries",
+   "contents": "Telmisartan + Metoprolol",
+   "status": "hold",
+   "reason": "Details are being checked. Not offered as a substitute until then.",
+   "from": "master v48 (24 Dec)"
+  },
+  {
+   "id": "BRD-02658",
+   "name": "Grilinctus-BM",
+   "company": "Franco-Indian Pharmaceuticals",
+   "contents": "Terbutaline + Bromhexine",
+   "status": "hold",
+   "reason": "Details are being checked. Not offered as a substitute until then.",
+   "from": "master v48 (24 Dec)"
+  },
+  {
+   "id": "BRD-02659",
+   "name": "Tuspel Plus SF",
+   "company": "Indoco",
+   "contents": "Terbutaline + Bromhexine + Ammonium Chloride",
+   "status": "hold",
+   "reason": "Details are being checked. Not offered as a substitute until then.",
+   "from": "master v48 (24 Dec)"
+  },
+  {
+   "id": "BRD-01418",
+   "name": "Met XL AMT 25",
+   "company": "Ajanta",
+   "contents": "Telmisartan + Amlodipine + Metoprolol Succinate",
+   "status": "hold",
+   "reason": "Details are being checked. Not offered as a substitute until then.",
+   "from": "master v48 (24 Dec)"
+  },
+  {
+   "id": "BRD-01523",
+   "name": "Metosartan 25",
+   "company": "Sun Pharmaceutical Industries",
+   "contents": "Telmisartan + Metoprolol",
+   "status": "hold",
+   "reason": "Details are being checked. Not offered as a substitute until then.",
+   "from": "master v48 (24 Dec)"
   }
  ]
 }
