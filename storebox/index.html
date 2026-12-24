@@ -211,6 +211,7 @@ const T={
  pricenote:["Prices come from different sites and may differ. Check the MRP on the strip.","ధరలు వేర్వేరు సైట్ల నుండి వచ్చాయి, తేడా ఉండవచ్చు. స్ట్రిప్ పై MRP చూడండి."],
  loading:["Loading medicines","మందుల జాబితా లోడ్ అవుతోంది"],loadfail:["Could not load the medicine list.","మందుల జాబితా లోడ్ కాలేదు."],
  dataday:["Medicine data: master v47, 24 Dec 2026","మందుల డేటా: మాస్టర్ v47, 24 డిసెం 2026"],
+ websearch:["Search the web","వెబ్‌లో వెతకండి"],webmore:["Not here? Search the web","ఇక్కడ లేదా? వెబ్‌లో వెతకండి"],webnot:["Not in our list yet.","ఇంకా మా జాబితాలో లేదు."],websaved:["Searched names are saved to improve this list.","వెతికిన పేర్లు ఈ జాబితాను మెరుగుపరచడానికి సేవ్ అవుతాయి."],
  docsame:["Same medicine, other brands. Ask the doctor before changing.","అదే మందు, వేరే బ్రాండ్లు. మార్చే ముందు డాక్టర్‌ను అడగండి."],notck:["Not checked","తనిఖీ కాలేదు"],notckwhy:["Details come from one source and are not checked yet. Check the strip.","వివరాలు ఒకే చోటు నుండి వచ్చాయి, ఇంకా తనిఖీ కాలేదు. స్ట్రిప్ చూడండి."],showmore:["Show more","ఇంకా చూపించు"],holdlab:["Not offered as a substitute","ప్రత్యామ్నాయంగా చూపించము"],
  blklikely:["May be banned • Do not sell until checked","నిషేధం అయి ఉండవచ్చు • తనిఖీ అయ్యే వరకు అమ్మవద్దు"],blkdoubt:["Doubtful • Check before selling","అనుమానం • అమ్మే ముందు తనిఖీ చేయండి"],blknote:["Not offered as a substitute, and no substitutes are shown for it.","దీన్ని ప్రత్యామ్నాయంగా చూపించము, దీనికి ప్రత్యామ్నాయాలూ చూపించము."],blkfail:["The safety list did not load, so substitutes are hidden. Open the page again.","భద్రతా జాబితా లోడ్ కాలేదు, అందుకే ప్రత్యామ్నాయాలు దాచాం. పేజీని మళ్ళీ తెరవండి."],
  think:["Looking…","చూస్తోంది…"],notsure:["Not sure — no verified record matches yet. Tap Make task draft if you want. Nothing is sent until you Save.","నిర్ధారించిన వివరాలు దొరకలేదు. కావాలంటే పని డ్రాఫ్ట్ చేయండి. సేవ్ చేసే వరకు ఏదీ పంపబడదు."],
@@ -544,7 +545,7 @@ const dataReady=(async()=>{
  try{
   const bp=fetch("block.json",{cache:"no-cache"}).then(x=>x.ok?x.json():Promise.reject(0)).then(j=>Array.isArray(j.list)?j.list:Promise.reject(0)).catch(()=>null);
   const r=await fetch("data.json");if(!r.ok)throw 0;
-  const total=+r.headers.get("content-length")||6306516,rd=r.body.getReader(),parts=[];let got=0;
+  const total=+r.headers.get("content-length")||6306522,rd=r.body.getReader(),parts=[];let got=0;
   for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;dataPct=Math.min(99,Math.round(got/total*100));progress()}
   const d=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
   const F=d.f,C=d.c;if(C)for(const r of d.b)r[1]=C[r[1]];
@@ -697,7 +698,7 @@ function render(){
   else if(view==="shelves")body=SHELVES.map(([g,its])=>`<div class="card g"><span class="h"><span>${esc(g)}</span></span>${its.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener" class="fact" style="color:var(--acc)">${esc(n)}</a>`).join("")}</div>`).join("");
   else if(view==="list")body=listCanvas();
   else if(view==="detail")body=detailCanvas();
-  else if(view==="ban"||view==="gen")body=`<div id="res" class="canvas" aria-live="polite"></div><p class="msg">${esc(t("dataday"))}</p>`;
+  else if(view==="ban"||view==="gen")body=`<div id="res" class="canvas" aria-live="polite"></div><p class="msg">${esc(t("dataday"))}</p><p class="msg">${esc(t("websaved"))}</p>`;
   else if(view==="nt")body=draft?.saved?"":"";
   else if(view==="me")body=`<div class="card g" style="flex-direction:row;align-items:center;gap:12px"><div><div class="h" id="myName">Sridhar</div><div class="fact">${esc(t("title"))} · ${esc(t("owner"))}</div></div></div><p class="msg">${esc(t("signin"))}</p><p class="msg">${esc(t("dataday"))}</p>`;
   else if(view==="help")body=`<div class="card g"><span class="ans">${esc(t("helptext"))}</span></div><p class="msg">${esc(t("dataday"))}</p><a class="fact" href="https://docs.google.com/spreadsheets/d/1i5PXnAIyCm7cUt2eKaiyxdXqiWa-NCMtn6YLTaJEhAU/edit" target="_blank" rel="noopener">${esc(t("decisions"))}</a>`;
@@ -1031,32 +1032,45 @@ async function upload(list){
 function progress(){const p=$("prog");if(p)p.textContent=dataErr?t("loadfail"):`${t("loading")}… ${dataPct}%`}
 function srcLine(url,date){return okUrl(url)?`<span class="meta"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(t("src"))}: ${esc(host(url))}</a><span>${esc(t("checkedon"))}: ${esc(date)}</span></span>`:""}
 function priceHtml(r){if(r[5]==null&&r[10])return`<span class="row" style="min-height:auto;cursor:default;flex-wrap:wrap;gap:6px 10px"><span class="st nr">${esc(t("seenp"))}</span><span class="price">${esc(seenTxt(r))}</span></span>`;return r[5]!=null?`<span class="row" style="min-height:auto;cursor:default;flex-wrap:wrap;gap:6px 10px"><span class="st ver">${esc(t("vprice"))}</span><span class="price">${rs(r[4])}</span><span class="fact" style="flex:none">${esc(r[3])} · ${rs(r[5])} ${esc(t("perunit"))} ${esc(r[6])}</span></span>${srcLine(r[7],r[8])}`:`<span><span class="st nr">${esc(t("mrpq"))}</span></span>`}
+/* ---------- web search: a plain Google search in a new tab. Only the cleaned medicine name, found or not, and a count are saved (nothing about the person) ---------- */
+const WEB_RPC=SB_URL+"/rest/v1/rpc/sb_log_search";
+function cleanTerm(v){const x=String(v||"").toLowerCase().replace(/\s+/g," ").trim().slice(0,60).trim();
+ if(x.length<3||!/^[a-z0-9 .+\/%-]+$/.test(x)||!/[a-z].*[a-z]/.test(x)||/\d{6,}/.test(x)||x.replace(/\D/g,"").length>=7)return"";return x}
+const loggedT=new Set();let logTimer=null,lastRes={q:"",found:false};
+function logSearch(v,found,web){const x=cleanTerm(v);if(!x)return;const k=x+"|"+(web?1:0);if(loggedT.has(k)||loggedT.size>=60)return;loggedT.add(k);
+ try{fetch(WEB_RPC,{method:"POST",keepalive:true,headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_term:x,p_found:!!found,p_web:!!web})}).catch(()=>{})}catch(e){}} // saving may fail: the page carries on as usual
+const webUrl=q=>"https://www.google.com/search?q="+encodeURIComponent(String(q).trim().slice(0,60)+" medicine India composition");
+const webA=(q,found,cls,label)=>`<a class="${cls}" href="${esc(webUrl(q))}" target="_blank" rel="noopener noreferrer" data-web="${esc(String(q).slice(0,60))}" data-found="${found?1:0}">${cls==="bm"?sv("search"):""}${esc(t(label))}</a>`;
 const bmBtn=(kind,target)=>{const s=isSaved(kind,target);return`<button type="button" class="bm" data-sv="${esc(kind)}" data-target="${esc(target)}" aria-pressed="${s}">${sv("bm")}${esc(s?t("unsave"):t("save"))}</button>`};
 function results(){
  const el=$("res");if(!el)return;
  if(dataPct<100){el.innerHTML=`<p class="msg" id="prog"></p>`;progress();if(!dataErr)dataReady.then(()=>{if($("res")&&!dataErr)results()});return} // a failed load shows the message once instead of retrying forever
  const qq=String(cur||"").trim();
- if(norm(qq).length<2){el.innerHTML="";return}
+ if(norm(qq).length<2){clearTimeout(logTimer);lastRes={q:"",found:false};el.innerHTML="";return}
  const t0=performance.now();let html="";
  const fl=r=>{const f=fOf(r);return[f[0],f[1],f[2],f[3]!=="Normal"?f[3]:""].filter(Boolean).join(" · ")};
  const badCard=(name,st,lines,src)=>`<div class="card g"><span class="h"><span>${esc(name)}</span><span class="st ${st==="b"?"bad":"doubt"}">${esc(t(st==="b"?"banned":"doubt"))}</span></span>${lines.map(l=>`<span class="fact">${esc(l)}</span>`).join("")}${okUrl(src)?`<span class="meta"><a href="${esc(src)}" target="_blank" rel="noopener">${esc(t("src"))}: ${esc(host(src))}</a></span>`:""}</div>`;
  const hid=n=>search(DATA.H,qq,n,false).map(x=>`<div class="card g"><span class="h"><span>${esc(x.r[0])}</span><span class="st nr">${esc(t("needrev"))}</span></span><span class="fact">${esc(x.r[1])} · ${esc(t("hiddenwhy"))}</span></div>`).join("");
- const{xs,fb}=banFor(qq),badK=new Set(xs.map(x=>x.k));
+ const{xs,fb}=banFor(qq),badK=new Set(xs.map(x=>x.k)),vis=visB(qq,12).filter(x=>!badK.has(x.k));
  const blkHtml=b=>`<span class="h"><span class="st ${b.s==="doubt"?"doubt":"bad"}">${esc(t(b.s==="banned"?"banned":b.s==="likely"?"blklikely":"blkdoubt"))}</span></span>${b.r?`<span class="fact">${esc(b.r)}</span>`:""}${okUrl(b.u)?`<span class="meta"><a href="${esc(b.u)}" target="_blank" rel="noopener">${esc(t("src"))}: ${esc(host(b.u))}</a></span>`:""}<span class="fact"><b>${esc(t("blknote"))}</b></span>`;
  if(view==="ban"){
   html=xs.map(x=>badCard(x.r[0],x.r[3],[[x.r[1],x.r[2]].filter(Boolean).join(" · "),x.r[4]+(x.r[5]?" ("+x.r[5]+")":"")],x.r[6])).join("")
    +fb.map(x=>badCard(x.r[0],x.r[3],[[x.r[1],x.r[2]].filter(Boolean).join(" · "),x.r[5]],x.r[6])).join("")
-   +visB(qq,12).filter(x=>!badK.has(x.k)).map(x=>{const r=x.r;return x.bl&&x.bl.s!=="hold"?`<div class="card g"><span class="h"><span>${esc(r[0])}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span>${blkHtml(x.bl)}</div>`:`<div class="card g"><span class="h"><span>${esc(r[0])}</span><span class="st ok">${esc(t("nolist"))}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span><span class="fact">${esc(t("nolistnote"))}</span></div>`}).join("")+hid(5);
+   +vis.map(x=>{const r=x.r;return x.bl&&x.bl.s!=="hold"?`<div class="card g"><span class="h"><span>${esc(r[0])}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span>${blkHtml(x.bl)}</div>`:`<div class="card g"><span class="h"><span>${esc(r[0])}</span><span class="st ok">${esc(t("nolist"))}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span><span class="fact">${esc(t("nolistnote"))}</span></div>`}).join("")+hid(5);
  }else{
   html=xs.slice(0,3).map(x=>badCard(x.r[0],x.r[3],[x.r[1]],"")).join("")
-   +visB(qq,12).filter(x=>!badK.has(x.k)).map(x=>{const r=x.r,alt=subs(x);
+   +vis.map(x=>{const r=x.r,alt=subs(x);
    if(hideBl(x))return`<div class="card g"><span class="h"><span>${esc(r[0])}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span>${blkHtml(x.bl)}</div>`;
    return`<div class="card g"><span class="h"><span>${esc(r[0])}</span></span><span class="fact">${esc(r[1])} · ${esc(fl(r))}</span>${priceHtml(r)}${r[12]?`<span class="h"><span class="st doubt">${esc(t("notck"))}</span></span><span class="fact">${esc(t("notckwhy"))}</span>`:""}
     ${x.bl&&x.bl.s==="hold"?`<span class="fact"><b>${esc(t("holdlab"))}</b>${x.bl.r?" · "+esc(x.bl.r.replace(/ ?Not offered as a substitute[^.]*\./,"")):""}</span>`:""}${x.bl&&x.bl.s!=="hold"?blkHtml(x.bl):ccOf(r)[0]==="R"?`<span class="h"><span class="st bad">${esc(t("askdoc"))}</span></span><span class="fact">${esc(ccOf(r)[1])}</span><span class="fact">${esc(t("nodocswap"))}</span>`:useOf(r)===2?`<span class="h"><span class="st doubt">${esc(t("chksalt"))}</span></span><span class="fact">${esc(t("chksaltwhy"))}</span>`:useOf(r)!==1?`<span class="fact">${esc(t("nameonly"))}</span>`:alt.length?`<div class="alt"><span class="lab">${esc(ccOf(r)[0]==="O"?t("sametype"):ccOf(r)[0]==="D"?t("docsame"):t("subs"))}</span>${ccOf(r)[0]==="O"?`<span class="fact"><b>${esc(ccOf(r)[1])}</b></span>`:""}${(()=>{const one=o=>{const a=o.r,ch=isCheaper(a,r),pct=ch?Math.round((1-a[5]/r[5])*100):0;return`<div style="padding-top:4px"><span class="h"><span>${esc(a[0])}</span>${pct>0?`<span class="save">${lang==="te"?"ఆదా":"Save"} ${pct}%</span>`:""}</span><span class="fact">${esc(a[1])}${a[3]?" · "+esc(a[3]):""} · ${a[5]!=null?`${a[4]!=null?`<b>${rs(a[4])}</b> · `:""}${rs(a[5])} ${esc(t("perunit"))} ${esc(a[6])}`:a[10]?esc(seenTxt(a)):esc(t("mrpq"))}${a[12]?" · "+esc(t("notck")):""}</span>${a[5]!=null?srcLine(a[7],a[8]):""}</div>`};return alt.slice(0,5).map(one).join("")+(alt.length>5?`<details class="more"><summary class="fact">${esc(t("showmore"))} (${alt.length-5})</summary>${alt.slice(5).map(one).join("")}</details>`:"")})()}<span class="fact">${esc(t("genrule"))}</span>${more2(r)}</div>`:`${DATA.n2[r[2]]?"":`<span class="fact">${esc(t("nosubs"))}</span>`}${more2(r)}`}
     ${bmBtn("brand",r[0])}</div>`}).join("")+hid(4);
   if(html)html=(blockErr?`<p class="msg"><b>${esc(t("blkfail"))}</b></p>`:"")+`<p class="msg">${esc(t("pricenote"))}</p>`+html;
  }
- el.innerHTML=html||`<div class="card g"><span class="h"><span>${esc(t("notchecked"))}</span></span><span class="fact">${esc(t("reqcheck"))} ↓</span></div>`;
+ const found=vis.length>0||xs.length>0||(view==="ban"&&fb.length>0),warn=xs.length>0||(view==="ban"&&fb.length>0)||vis.some(x=>(x.bl&&x.bl.s!=="hold")||ccOf(x.r)[0]==="R");
+ if(!found)html+=`<div class="card g"><span class="h"><span>${esc(t("notchecked"))}</span></span><span class="fact">${esc(t("webnot"))}</span>${webA(qq,false,"bm","websearch")}<span class="fact">${esc(t("reqcheck"))} ↓</span></div>`;
+ else if(!warn)html+=`<p class="msg">${webA(qq,true,"fact","webmore")}</p>`; // never offered beside a ban, doubt or ask-the-doctor warning
+ el.innerHTML=html;
+ clearTimeout(logTimer);lastRes={q:qq,found};logTimer=setTimeout(()=>logSearch(qq,found,false),3000); // saved after a pause or on Enter, not on every letter
  el.dataset.ms=Math.round(performance.now()-t0);
 }
 
@@ -1164,6 +1178,7 @@ function send(){
  if(view==="short"&&sub==="add"){addShort(v);return}
  if(view==="acct"&&sub==="add"){addAcct(v);return}
  if(view==="acct"&&sub==="pbamt"){addAcct(/^(purchase|sales|expense|payment|కొనుగోలు|అమ్మకం|ఖర్చు|చెల్లింపు)/i.test(v.trim())?v:"Purchase "+v);return}
+ if((view==="ban"||view==="gen")&&lastRes.q){clearTimeout(logTimer);logSearch(lastRes.q,lastRes.found,false)}
  if(view==="list"||view==="ban"||view==="gen"||(view==="stock"&&!sub)||view==="short"||(view==="dbank"&&sub==="rm")){$("ask").blur();return}
  if(view==="nt"){
   if(sub==="who"){if(!toNames().length){note(t("needto"));return}step("what");return}
@@ -1307,6 +1322,7 @@ $("pnl").addEventListener("click",e=>{
  if(d.ans){if(d.ans==="add"){startNt(cur.q)}else back();return}
 });
 $("main").addEventListener("click",e=>{
+ const wa=e.target.closest("a[data-web]");if(wa){logSearch(wa.dataset.web,wa.dataset.found==="1",true);return} // the link itself opens the search
  const sb_=e.target.closest("[data-star]");if(sb_){e.preventDefault();e.stopPropagation();starIt(sb_.dataset.star);return}
  const fk=e.target.closest("[data-key]");if(fk&&ONLINE_MODE){e.preventDefault();if(fk.dataset.key)openFile(fk.dataset.key);return}
  const s=e.target.closest("[data-mod]");if(s){goMod(s,s.dataset.mod);return}
