@@ -7,9 +7,9 @@ const tm = hm => { const [a, b] = hm.split(':').map(Number); return (a % 12 || 1
 
 /* ---------- first page: five things and the one box below ---------- */
 PAGES.p = () => {
-  if (!me()) return PAGES['p-join'](); const v = M.forPatient(me()), bl = F.bloodFor(me()), nb = v.bills.filter(b => b.isNew).length + v.asks.filter(a => a.news).length + v.doubts.filter(x => x.news).length, f = v.refills[0];
+  if (!me()) return PAGES['p-join'](); const ask1 = HM.asking('p'); if (ask1) return ask1; const v = M.forPatient(me()), bl = F.bloodFor(me()), nb = v.bills.filter(b => b.isNew).length + v.asks.filter(a => a.news).length + v.doubts.filter(x => x.news).length, f = v.refills[0];
   return [h('p', { class: 'big' }, '🏪 ', n(v.chemist)), F.needsOf(me()).map(needCard),
-    boxes(box('💊', 'My medicines', () => go('p-med'), { id: 'p-med', dot: nb, small: f && h('span', {}, n(f.item), ' · ', due(f)) }), box('👨‍👩‍👧', 'Family Circle', () => go('p-circle'), { id: 'p-circle' }), box('🙋', 'I need', () => go('p-need'), { id: 'p-need' }), box('🪪', 'Emergency Card', () => go('p-card'), { id: 'p-card' }), box('🩸', 'Blood Help', () => go('p-blood'), { id: 'p-blood', dot: bl.length }), box('✨', 'More services', () => go('p-later'), { id: 'p-later', cls: 'soft', small: t('Later') }))];
+    boxes(box('📷', 'Upload prescription', () => go('p-slip'), { id: 'q-slip', cls: 'now' }), box('🔎', 'Check medicine', () => go('p-find'), { id: 'q-find', cls: 'now' }), box('👨‍⚕️', 'Doctor, lab', () => go('p-care'), { id: 'q-care', cls: 'now', dot: Care.patWaits(me()) }), box('🗂️', 'My papers', () => go('p-docs'), { id: 'q-docs', cls: 'now' }), box('💊', 'My medicines', () => go('p-med'), { id: 'p-med', dot: nb, small: f && h('span', {}, n(f.item), ' · ', due(f)) }), box('👨‍👩‍👧', 'Family Circle', () => go('p-circle'), { id: 'p-circle' }), box('🙋', 'I need', () => go('p-need'), { id: 'p-need' }), box('🪪', 'Emergency Card', () => go('p-card'), { id: 'p-card' }), box('🩸', 'Blood Help', () => go('p-blood'), { id: 'p-blood', dot: bl.length }), box('✨', 'More services', () => go('p-later'), { id: 'p-later', cls: 'soft', small: t('Later') }))];
 };
 const needIcon = x => (F.NEEDS.find(k => k[1] === x) || ['🙋'])[0];
 const needCard = p => h('div', { class: 'card hot', id: 'need-' + p.id }, em(needIcon(p.text)), h('span', { class: 't' }, h('b', {}, nm(p.name) + ': ' + t(p.text)), h('small', {}, n(tm(p.hm))), h('button', { class: 'lite saw', onclick: re(() => F.sawNeed(me(), p.id)) }, '✓ ', t('I have seen it'))), callBtn(p.name, 'call-fam'));
@@ -89,5 +89,5 @@ UP['p-bloodnew'] = 'p-blood';
 /* ---------- Later: names only, nothing here works ---------- */
 const LATER = [['💊', 'Medicine help', ['Dose alarm', 'Lower price brands', 'Monthly pack', 'Pickup or delivery', 'Allergy warning', 'Bad batch alert', 'Report a side effect', 'Old medicines taken back', 'Short videos']], ['❤️', 'Health', ['BP, sugar, weight', 'Test dates', 'Vaccination dates', 'Mother and baby', 'Diet charts', 'Things on rent', 'Nurse at home', 'Open at night']], ['👨‍👩‍👧', 'Family', ['Celebration cards', 'Family dates', 'Health camps', 'Doctor live talks', 'Health notices']], ['🙏', 'Elders', ['Daily prayers', 'Temple darshan', 'Panchang by voice']], ['🧒', 'Children and fun', ['Stories and games', 'Songs and jokes']], ['🔧', 'Local help', ['Electrician', 'Plumber', 'Auto', 'Jobs']], ['📑', 'Documents', ['Insurance papers', 'ID papers', 'Renewal dates']], ['🎁', 'Offers', ['Bring a friend', 'Regular customer', 'Free delivery', 'Family discount']]];
 PAGES['p-later'] = () => [head('✨', 'More services'), big('Coming later. Nothing here works yet.'), LATER.map(([e, s, L]) => [h('h3', {}, e + ' ', t(s)), h('div', { class: 'tags' }, L.map(x => tag(x)))])];
-HM.start();
+
 }
