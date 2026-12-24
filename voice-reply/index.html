@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="te"><head><meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>Voice reply sample</title>
+<title>వాయిస్ జవాబు · Voice reply sample</title>
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
@@ -37,7 +37,7 @@ main{overflow-y:auto;padding:12px 16px 20px}
 .qty button{width:42px;min-height:40px;padding:0;border:1.5px solid #3d7562;font-size:22px;line-height:1;flex:none}
 .qty input{width:46px;text-align:center;background:none;border:0;font-weight:800;font-size:19px;min-height:40px}
 .st{flex:1;color:var(--c);font-weight:600;text-align:end;padding-inline-end:6px;line-height:1.2}
-.salt{font-size:14px;color:var(--dim);margin:6px 0 0}.salt+.opts{margin-top:6px}
+.salt{font-size:14px;color:var(--dim);margin:6px 0 0}.salt+.opts{margin-top:6px}.salt.en{margin:-4px 0 4px}
 .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .opts button{border:1.5px solid var(--c);font-weight:600;line-height:1.2;padding-block:10px 4px}
 .say{margin:4px 0 12px;font-weight:600;font-size:18px;overflow-wrap:anywhere}
@@ -149,6 +149,10 @@ const SALT={"1800":"Aspirin 75mg tablet",
 "2383":"Calcium 500mg + Vitamin D3 250 IU tablet",
 "106":"Atorvastatin 10mg tablet",
 "2283":"Pantoprazole 40mg tablet"};
+// Medicine names in Telugu letters, by sound. The English name always shows beside them.
+const TNAME={"Augmentin 625":"ఆగ్మెంటిన్ 625","Moxikind-CV 625":"మాక్సికైండ్ సివి 625","Clavam 625":"క్లావామ్ 625","Moxclav 625":"మాక్స్‌క్లావ్ 625","Advent 625":"అడ్వెంట్ 625","Pan 40":"పాన్ 40","Pantocid 40":"పాంటోసిడ్ 40","Pantop 40":"పాంటాప్ 40","Pantakind 40":"పాంటాకైండ్ 40","Pan-D":"పాన్ డి","Telma 40":"టెల్మా 40","Telmikind 40":"టెల్మికైండ్ 40","Telsartan 40":"టెల్సార్టాన్ 40","Tazloc 40":"టాజ్‌లాక్ 40","Telista 40":"టెలిస్టా 40","Telma 20":"టెల్మా 20","Dolo 650":"డోలో 650","Calpol 650":"కాల్పాల్ 650","Pacimol 650":"పాసిమాల్ 650","Azithral 500":"అజిత్రాల్ 500","Azee 500":"అజీ 500","Azicip 500":"అజిసిప్ 500","Zifi 200":"జిఫి 200","Taxim-O 200":"టాక్సిమ్ ఓ 200","Mahacef 200":"మహాసెఫ్ 200","Omez 20":"ఓమెజ్ 20","Omee 20":"ఓమీ 20","Ocid 20":"ఓసిడ్ 20","Razo 20":"రాజో 20","Cetzine":"సెట్జిన్","Okacet":"ఓకాసెట్","Zyrtec":"జిర్టెక్","Cetzine Syrup":"సెట్జిన్ సిరప్","Montair-LC":"మాంటెయిర్ ఎల్ సి","Telekast-L":"టెలికాస్ట్ ఎల్","Montek-LC":"మాంటెక్ ఎల్ సి","Montina-L":"మాంటినా ఎల్","Amlong 5":"ఆమ్లాంగ్ 5","Stamlo 5":"స్టామ్లో 5","Amlokind 5":"ఆమ్లోకైండ్ 5","Atorva 10":"అటోర్వా 10","Storvas 10":"స్టోర్వాస్ 10","Rosuvas 10":"రోసువాస్ 10","Crestor 10":"క్రెస్టర్ 10","Shelcal 500":"షెల్కాల్ 500","Glycomet 500":"గ్లైకోమెట్ 500","Glycomet-GP 1":"గ్లైకోమెట్ జీపీ 1","Glycomet-GP 2":"గ్లైకోమెట్ జీపీ 2","Ecosprin 75":"ఎకోస్ప్రిన్ 75"};
+// strengths the way chemists say them
+const TSAY={1:'వన్',2:'టూ',5:'ఫైవ్',10:'టెన్',20:'ట్వంటీ',40:'ఫార్టీ',75:'సెవెంటీ ఫైవ్',200:'టూ హండ్రెడ్',500:'ఫైవ్ హండ్రెడ్',625:'సిక్స్ ట్వంటీ ఫైవ్',650:'సిక్స్ ఫిఫ్టీ'};
 // Works out what the chemist said and what the list says. No screen or voice code in here.
 const ITEMS=STOCK.map(([name,g,stock,syrup],i)=>{
   const w=name.toLowerCase().replace(/-/g,' ').split(' ');
@@ -166,7 +170,7 @@ function latin(t){ // Telugu letters to English letters by sound
 // Spelling to sound, so "Pantosid" and "Pantocid", or Telugu script and English, meet
 const key=t=>latin(t).toLowerCase().replace(/[^a-z]/g,'').replace(/ph/g,'f').replace(/ch/g,'c').replace(/ck/g,'k').replace(/c(?=[eiy])/g,'s').replace(/[cq]/g,'k').replace(/x/g,'ks').replace(/z/g,'j').replace(/w/g,'v').replace(/y/g,'i').replace(/([a-z])h/g,'$1').replace(/au/g,'a').replace(/ee/g,'i').replace(/oo/g,'u').replace(/(.)\1+/g,'$1');
 const SPELL={d:'di',l:'el',o:'o',cv:'sivi',lc:'elsi',gp:'jipi',m:'em'};
-ITEMS.forEach(x=>{x.keys=[key(x.base),key(x.base.split(' ').map(w=>SPELL[w]||w).join(' '))]});
+ITEMS.forEach(x=>{x.keys=[key(x.base),key(x.base.split(' ').map(w=>SPELL[w]||w).join(' ')),key(TNAME[x.name].replace(/\d+/g,''))]});
 const V=/[aeiou]/, NEAR=['td','bp','kg','sj','mn','vb','fp'];
 function dist(a,b){
   const sub=(x,y)=>x===y?0:V.test(x)&&V.test(y)?.4:NEAR.some(p=>p.includes(x)&&p.includes(y))?.5:1, w=x=>V.test(x)?.4:1;
@@ -178,6 +182,7 @@ const score=(k,x)=>Math.max(...x.keys.map(y=>k===y?1:1-dist(k,y)/Math.max(k.leng
 
 const NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fourty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100,
  'ఒక':1,'ఒకటి':1,'రెండు':2,'మూడు':3,'నాలుగు':4,'ఐదు':5,'అయిదు':5,'ఆరు':6,'ఏడు':7,'ఎనిమిది':8,'తొమ్మిది':9,'పది':10,'పదకొండు':11,'పన్నెండు':12,'పదిహేను':15,'ఇరవై':20,'ముప్పై':30,'నలభై':40,'యాభై':50,'అరవై':60,'డెబ్బై':70,'ఎనభై':80,'తొంభై':90,'వంద':100,'వందల':100,
+ 'వన్':1,'టూ':2,'త్రీ':3,'ఫోర్':4,'ఫైవ్':5,'సిక్స్':6,'సెవెన్':7,'ఎయిట్':8,'ఎయిట్':8,'నైన్':9,'టెన్':10,'ట్వెల్వ్':12,'ఫిఫ్టీన్':15,'ట్వంటీ':20,'ట్వెంటీ':20,'థర్టీ':30,'ఫార్టీ':40,'ఫోర్టీ':40,'ఫిఫ్టీ':50,'సిక్స్టీ':60,'సెవెంటీ':70,'ఎయిటీ':80,'నైంటీ':90,'హండ్రెడ్':100,
  rendu:2,moodu:3,mudu:3,nalugu:4,aidu:5,aaru:6,enimidi:8,padi:10,iravai:20};
 const UNITS=[['strip',/^(strips?|sheets?|స్ట్రిప్\S*|షీట్\S*|స్ట్రీప్\S*)$/],['bottle',/^(bottles?|బాటిల్\S*|బాటిళ్\S*|సీసా\S*)$/],['other',/^(tablets?|tabs?|capsules?|caps?|box|boxes|packs?|pieces?|మాత్ర\S*|ట్యాబ్లెట్\S*|టాబ్లెట్\S*|బాక్స్\S*|ప్యాక్\S*)$/]];
 const unitOf=w=>(UNITS.find(u=>u[1].test(w))||[])[0];
@@ -189,7 +194,7 @@ const YES=/^((yes|yeah|yep|ok|okay|sure|send|send it|send this|send order|send t
 const NO=/^((no|nope|not now|don't send|dont send|do not send|do not|don't|stop|cancel|wait|later|vaddu|kadu|వద్దు|వద్దండి|కాదు|నో|ఆపండి|తర్వాత) ?)+$/;
 const RM=/\b(remove|delete|cancel|drop)\b|తీసేయ\S*|తీసివేయ\S*|వద్దు/;
 
-const clean=t=>t.toLowerCase().replace(/[౦-౯]/g,c=>c.charCodeAt(0)-0xC66).replace(/[-–—"'“”()]/g,m=>m==="'"?"'":' ').replace(/(\d)([^\d\s.,|])/g,'$1 $2').replace(/([^\d\s.,|])(\d)/g,'$1 $2').replace(/\s+/g,' ').trim();
+const clean=t=>t.toLowerCase().replace(/[\u200b-\u200d]/g,'').replace(/[౦-౯]/g,c=>c.charCodeAt(0)-0xC66).replace(/[-–—"'“”()]/g,m=>m==="'"?"'":' ').replace(/(\d)([^\d\s.,|])/g,'$1 $2').replace(/([^\d\s.,|])(\d)/g,'$1 $2').replace(/\s+/g,' ').trim();
 function segments(raw){
   let t=raw.replace(/[;\n!?]+|,(?!\d{3}\b)|\.(?!\d)/g,'|').replace(/(^|\s)(and|then|next|also|&|\+|మరియు|ఇంకా|అలాగే|తర్వాత)(?=\s|$)/gi,'$1|');
   // spoken words come with no commas: cut where a question starts after a quantity
@@ -396,54 +401,55 @@ te:{title:'వాయిస్ జవాబు',sub:'నమూనా స్టా
  ask1:'దీనికి నేను జవాబు చెప్పలేను. మీ మెసేజ్ డిస్ట్రిబ్యూటర్ కోసం ఉంచాను.',huh:'అర్థం కాలేదు. మందు పేరు, ఎన్ని స్ట్రిప్పులో చెప్పండి.',
  again:n=>`అయితే ఆ పేరు మళ్ళీ చెప్పండి, లేదా ${n} అని డిస్ట్రిబ్యూటర్‌కు చెబుతాను.`,gone:n=>`${n} తీసేశాను.`,
  micNo:'ఈ స్క్రీన్‌లో మైక్ పని చేయదు. ఈ పేజీని Chrome లో తెరవండి, లేదా టైప్ చేయండి.',micOff:'ఈ పేజీకి మైక్ అనుమతి లేదు. వెబ్ అడ్రస్ పక్కన ఉన్న గుర్తు నొక్కి మైక్రోఫోన్ అనుమతించండి. లేదా టైప్ చేయండి.',micAsk:'ఫోన్ అడిగితే Allow నొక్కండి. ఏమీ జరగకపోతే టైప్ చేయండి.',start:'మైక్ మొదలవుతోంది…',speaking:'చెబుతున్నాను… ఆపడానికి నొక్కండి',vol:'శబ్దం రాకపోతే మీడియా వాల్యూమ్ పెంచండి.',noBoth:'ఈ స్క్రీన్‌లో వాయిస్, మైక్ లేవు. మాట్లాడటానికి, వినడానికి ఈ పేజీని Chrome లో తెరవండి. ఇక్కడ టైప్ చేయవచ్చు.',micLang:'ఈ ఫోన్ ఇక్కడ తెలుగు వినలేదు. టైప్ చేయండి.',micNet:'మైక్‌కు ఇంటర్నెట్ కావాలి. టైప్ చేయండి, లేదా మళ్ళీ ప్రయత్నించండి.',micNone:'ఏమీ వినిపించలేదు. మైక్ నొక్కి మళ్ళీ చెప్పండి.',
- vNone:'ఈ స్క్రీన్‌లో వాయిస్ లేదు, జవాబు అక్షరాల్లో ఉంది. వినడానికి ఈ పేజీని Chrome లో తెరవండి.',vTe:'ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు. జవాబు అక్షరాల్లో ఉంది. (This phone has no Telugu voice.)',vOff:'వాయిస్ మొదలు కాలేదు. జవాబు అక్షరాల్లో ఉంది. మళ్ళీ వినండి నొక్కండి.',vApp:'ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు, యాప్ వాయిస్ చదువుతోంది. (This phone has no Telugu voice.)',
+ vNone:'ఈ స్క్రీన్‌లో వాయిస్ లేదు, జవాబు అక్షరాల్లో ఉంది. వినడానికి ఈ పేజీని Chrome లో తెరవండి.',vEn:'ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు, ఇంగ్లీష్‌లో చదువుతున్నాను. ఫోన్ Settings లో Text-to-speech తెరిచి తెలుగు జోడించండి. (This phone has no Telugu voice.)',vTe:'ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు. జవాబు అక్షరాల్లో ఉంది. (This phone has no Telugu voice.)',vOff:'వాయిస్ మొదలు కాలేదు. జవాబు అక్షరాల్లో ఉంది. మళ్ళీ వినండి నొక్కండి.',vApp:'ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు, యాప్ వాయిస్ చదువుతోంది. (This phone has no Telugu voice.)',
  orders:'ఆర్డర్లు',msgs:'మీ కోసం ఉంచిన మెసేజ్‌లు',noOrders:'ఇంకా ఆర్డర్ లేదు.',noMsgs:'ఇంకా మెసేజ్ లేదు.',list:'నమూనా స్టాక్ లిస్ట్ (నిజమైన సంఖ్యలు కావు)',order:n=>`ఆర్డర్ ${n}`,
  d:{ok:l=>`${l.q} ${u(l.q,l.u,1)}`,low:l=>`ఇప్పుడు ${l.stock}, ఇంకా ${l.q-l.stock} కావాలి`,out:l=>`${l.q||''} కావాలి, స్టాక్ లేదు`,nolist:l=>`${l.q||''} కావాలి, లిస్ట్‌లో లేదు`,unknown:l=>`${l.q||''} కావాలి, పేరు చూడండి`},
  kind:{dose:'మనిషే చెప్పాలి: డోస్ లేదా మందు మార్పు',ask1:'జవాబు ఇవ్వండి'}}};
 
-let st=newState(), lang='en', tab='C', said='', byVoice=false, live=null;
+let st=newState(), lang='te', tab='C', said='', byVoice=false, live=null;
 const L=()=>T[lang];
 
 /* ---------- words for each part of the reply ---------- */
-const nm=i=>ITEMS[i].name;
-function words(r){
-  const t=L(), l=r.id!=null&&st.lines.find(x=>x.id===r.id);
+const dn=(n,g=lang)=>g==='te'?TNAME[n]||n:n, nm=(i,g)=>dn(ITEMS[i].name,g);
+function words(r,g=lang){
+  const t=T[g], l=r.id!=null&&st.lines.find(x=>x.id===r.id);
   if(r.k==='line'){ if(!l||l.st==='unclear')return ''; const x=l.item!=null?ITEMS[l.item]:{};
-    return t.line[l.st](l.name,l.q,x.stock,unitWord(l))+(l.alt!=null?t.alt(nm(l.alt)):'') }
+    return t.line[l.st](dn(l.name,g),l.q,x.stock,unitWord(l))+(l.alt!=null?t.alt(nm(l.alt,g)):'') }
   if(r.k==='ask'){ const q=question(st); if(!q)return ''; const c=st.lines.find(x=>x.id===q.id);
-    return q.t==='which'?t.which(c.name,c.opts.map(nm)):q.t==='qty'?t.qty(c.name,unitWord(c)):q.any?t.send:t.tell }
-  if(r.k==='again')return l?t.again(l.name):'';
-  if(r.k==='gone')return t.gone(r.name);
+    return q.t==='which'?t.which(dn(c.name,g),c.opts.map(i=>nm(i,g))):q.t==='qty'?t.qty(dn(c.name,g),unitWord(c)):q.any?t.send:t.tell }
+  if(r.k==='again')return l?t.again(dn(l.name,g)):'';
+  if(r.k==='gone')return t.gone(dn(r.name,g));
   return t[r.k]||'';
 }
-const forEar=s=>lang==='en'?s.replace(/\b([1-9])(25|50|75)\b/g,'$1 $2').replace(/-/g,' ').replace(/’/g,"'"):s.replace(/-/g,' ').replace(/\(.*?\)/g,'');
+const forEar=(s,g)=>g==='en'?s.replace(/\b([1-9])(25|50|75)\b/g,'$1 $2').replace(/-/g,' ').replace(/’/g,"'"):Object.values(TNAME).sort((a,b)=>b.length-a.length).reduce((a,n)=>a.split(n).join(n.replace(/\d+$/,d=>TSAY[d]||d)),s).replace(/-/g,' ').replace(/\(.*?\)/g,'');
 
 /* ---------- speaking: the phone's own voice first ---------- */
 const syn=window.speechSynthesis; let tts=null, turn=0, keepAlive=[];
 try{syn&&syn.getVoices();syn&&(syn.onvoiceschanged=()=>syn.getVoices())}catch{}
 
-const voiceFor=()=>{let v=[];try{v=syn?[...syn.getVoices()]:[]}catch{} const code=x=>x.lang.toLowerCase().replace('_','-');
-  const f=v.filter(x=>code(x).startsWith(lang)); return {any:v.length>0,v:f.find(x=>code(x)===lang+'-in')||f[0]}};
+const voiceFor=(g=lang)=>{let v=[];try{v=syn?[...syn.getVoices()]:[]}catch{} const code=x=>x.lang.toLowerCase().replace('_','-');
+  const f=v.filter(x=>code(x).startsWith(g)); return {any:v.length>0,v:f.find(x=>code(x)===g+'-in')||f[0]}};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function glow(id){live=id;document.querySelectorAll('.line').forEach(e=>{const on=id!=null&&e.dataset.id===String(id);e.classList.toggle('now',on);if(on&&e.scrollIntoView)e.scrollIntoView({block:'nearest'})})}
 function hush(){turn++;try{syn&&syn.cancel()}catch{} try{tts&&tts.stop()}catch{} glow(null);showTalk(false)}
 let talking=false, wasTalking=false;
 const showTalk=on=>{talking=on;const p=$('play');if(p)p.textContent=on?L().speaking:L().play;const v=$('vol');if(v)v.hidden=!on};
 async function speak(){
-  const busy=syn&&(syn.speaking||syn.pending); hush(); const me=turn, parts=st.reply.map(r=>({id:r.id,t:forEar(words(r))})).filter(p=>p.t);
+  const busy=syn&&(syn.speaking||syn.pending); hush(); const me=turn, make=g=>st.reply.map(r=>({id:r.id,t:forEar(words(r,g),g)})).filter(p=>p.t);let parts=make(lang);
   if(!parts.length)return;
   showTalk(true);
   if(busy){await wait(60);if(me!==turn)return}           // else speak inside the tap itself, which phones want
   let f=voiceFor(); for(let i=0;i<8&&syn&&!f.any;i++){await wait(150);if(me!==turn)return;f=voiceFor()}
-  let ok=false,tried=false;
-  if(syn&&(f.v||!f.any)){ tried=true; // an empty voice list still often speaks with the phone's usual voice
+  const noTe=lang==='te'&&syn&&f.any&&!f.v; let ok=false,eng=false;
+  if(noTe&&!tts){f=voiceFor('en');if(f.v){eng=true;parts=make('en')}} // no Telugu voice: better to read it in English than to stay silent
+  if(syn&&(f.v||!f.any)){ // an empty voice list still often speaks with the phone's usual voice
     ok=await new Promise(res=>{ keepAlive=[];let begun=false;const end=v=>{clearTimeout(w);res(v)}; const w=setTimeout(()=>begun||end(false),6000);
       parts.forEach((p,i)=>{const s=new SpeechSynthesisUtterance(p.t);if(f.v)s.voice=f.v;s.lang=f.v?f.v.lang.replace('_','-'):lang+'-IN';s.rate=.95;
-        s.onstart=()=>{begun=true;if(me===turn){glow(p.id);setNote('',1)}};s.onerror=()=>end(begun);if(i===parts.length-1)s.onend=()=>end(true);keepAlive.push(s);syn.speak(s)}) });
+        s.onstart=()=>{begun=true;if(me===turn){glow(p.id);setNote(eng?T.te.vEn:'',1)}};s.onerror=()=>end(begun);if(i===parts.length-1)s.onend=()=>end(true);keepAlive.push(s);syn.speak(s)}) });
     if(me!==turn)return;
     if(!ok)try{syn.cancel()}catch{}
   }
-  const noTe=lang==='te'&&syn&&f.any&&!f.v, why=()=>!syn?L().vNone:noTe?L().vTe:L().vOff;
+  const why=()=>!syn?L().vNone:noTe?L().vTe:L().vOff;
   if(!ok&&tts){ setNote(noTe?L().vApp:'',1);
     try{await tts.speak(parts.map((p,i)=>({text:p.t,id:p.id!=null?String(p.id):'p'+i})),{language:lang});ok=true}catch{if(me===turn)setNote(why(),1)} }
   else if(!ok)setNote(why(),1);
@@ -488,11 +494,12 @@ function card(l){
   const t=L(), x=l.item!=null?ITEMS[l.item]:l.known!=null?ITEMS[l.known]:null, w=unitWord(l);
   const step=n=>()=>{relook(st,l.id,null,Math.max(1,Math.min(999,(l.q||0)+n)));draw();save()};
   return el('section',{className:'line '+l.st+(live===l.id?' now':''),'data-id':l.id},
-    el('div',{className:'top'},el('input',{id:'n'+l.id,value:l.name,ariaLabel:t.chem,autocomplete:'off',on:{change:e=>{const v=e.target.value;act(()=>relook(st,l.id,v))()},keydown:e=>{if(e.key==='Enter')e.target.blur()}}}),
-      el('button',{type:'button',className:'x',textContent:'×',ariaLabel:t.gone(l.name),on:{click:()=>{hush();st.lines=st.lines.filter(y=>y!==l);st.reply=[{k:'ask'}];draw();save()}}})),
+    el('div',{className:'top'},el('input',{id:'n'+l.id,value:dn(l.name),ariaLabel:t.chem,autocomplete:'off',on:{change:e=>{const v=e.target.value;act(()=>relook(st,l.id,v))()},keydown:e=>{if(e.key==='Enter')e.target.blur()}}}),
+      el('button',{type:'button',className:'x',textContent:'×',ariaLabel:t.gone(dn(l.name)),on:{click:()=>{hush();st.lines=st.lines.filter(y=>y!==l);st.reply=[{k:'ask'}];draw();save()}}})),
+    lang==='te'&&dn(l.name)!==l.name?el('p',{className:'salt en',textContent:l.name}):null,
     el('div',{className:'qty'},btn('−',step(-1)),el('input',{id:'q'+l.id,value:l.q??'',inputMode:'numeric',ariaLabel:u(2,w,lang==='te'),on:{change:e=>{const n=parseInt(e.target.value,10);act(()=>relook(st,l.id,null,n>0&&n<1000?n:null))()},keydown:e=>{if(e.key==='Enter')e.target.blur()}}}),btn('+',step(1)),
       el('span',{textContent:u(l.q||2,w,lang==='te')}),el('span',{className:'st',textContent:t.st[l.st](l,x&&x.stock,w)})),
-    l.opts?el('div',{className:'opts'},...l.opts.map(i=>btn(nm(i),act(()=>choose(st,l.id,i))))):null,
+    l.opts?el('div',{className:'opts'},...l.opts.map(i=>btn(dn(ITEMS[i].name),act(()=>choose(st,l.id,i))))):null,
     l.alt!=null?el('p',{className:'salt',textContent:SALT[ITEMS[l.alt].g]}):null,
     l.alt!=null?el('div',{className:'opts'},btn(t.take(nm(l.alt)),act(()=>choose(st,l.id,l.alt)))):null);
 }
@@ -507,13 +514,13 @@ function draw(){
   if(tab==='D'){
     v.append(el('h2',{textContent:t.orders}));
     st.orders.length?st.orders.forEach(o=>v.append(el('article',{className:'card'},el('time',{textContent:clock(o.at)}),el('b',{textContent:t.order(o.no)}),
-      el('ul',{},...o.lines.map(l=>el('li',{},el('span',{textContent:l.name}),el('span',{textContent:t.d[l.st](l)}))))))):v.append(el('p',{className:'empty',textContent:t.noOrders}));
+      el('ul',{},...o.lines.map(l=>el('li',{},el('span',{textContent:dn(l.name)}),el('span',{textContent:t.d[l.st](l)}))))))):v.append(el('p',{className:'empty',textContent:t.noOrders}));
     v.append(el('h2',{textContent:t.msgs}));
     st.msgs.length?st.msgs.forEach(m=>v.append(el('article',{className:'card m'},el('time',{textContent:clock(m.at)}),el('b',{textContent:m.text}),el('div',{className:'salt',textContent:t.kind[m.type]})))):v.append(el('p',{className:'empty',textContent:t.noMsgs}));
-    v.append(el('details',{},el('summary',{textContent:t.list}),el('ul',{className:'list'},...ITEMS.filter(x=>x.listed).map(x=>el('li',{},el('span',{textContent:x.name}),el('span',{textContent:x.stock?`${x.stock} ${u(x.stock,x.syrup?'bottle':'strip',lang==='te')}`:t.st.out()}))))));
+    v.append(el('details',{},el('summary',{textContent:t.list}),el('ul',{className:'list'},...ITEMS.filter(x=>x.listed).map(x=>el('li',{},el('span',{textContent:dn(x.name)}),el('span',{textContent:x.stock?`${x.stock} ${u(x.stock,x.syrup?'bottle':'strip',lang==='te')}`:t.st.out()}))))));
     return;
   }
-  const extra=st.reply.filter(r=>r.k!=='line'&&r.k!=='ask').map(words).filter(Boolean), q=question(st);
+  const extra=st.reply.filter(r=>r.k!=='line'&&r.k!=='ask').map(r=>words(r)).filter(Boolean), q=question(st);
   if(!st.lines.length&&!extra.length){v.append(el('p',{className:'big',textContent:t.big}),...t.ex.map(x=>btn(x,()=>submit(x),'ex')));return}
   if(said)v.append(el('p',{className:'said',textContent:t.you(said)}));
   v.append(...st.lines.map(card),...extra.map(x=>el('p',{className:'say',textContent:x})));
@@ -527,9 +534,9 @@ function go(x){hush();if(rec)rec.abort();tab=x;draw();document.querySelector('ma
 /* ---------- kept on this phone only ---------- */
 const snap=()=>({st,lang,tab,said,uid,typed:$('text').value});
 const inApp=/; wv\)/.test(navigator.userAgent), startNote=()=>{const both=inApp||(!SR&&!syn);setNote(both?L().noBoth:'',1);setNote(!both&&(!SR||(micBad&&framed))?L().micNo:'')};
-function save(){try{sessionStorage.setItem('voice-reply-1',JSON.stringify(snap()))}catch{}}
-function boot(d){ if(!d||!d.st){try{d=JSON.parse(sessionStorage.getItem('voice-reply-1'))}catch{}}
-  if(d&&d.st){st=d.st;lang=d.lang==='te'?'te':'en';tab=d.tab;said=d.said||'';uid=d.uid||1;$('text').value=d.typed||''}
+function save(){try{sessionStorage.setItem('voice-reply-2',JSON.stringify(snap()))}catch{}}
+function boot(d){ if(!d||!d.st){try{d=JSON.parse(sessionStorage.getItem('voice-reply-2'))}catch{}}
+  if(d&&d.st){st=d.st;lang=d.lang==='en'?'en':'te';tab=d.tab;said=d.said||'';uid=d.uid||1;$('text').value=d.typed||''}
   draw(); startNote() }
 
 
