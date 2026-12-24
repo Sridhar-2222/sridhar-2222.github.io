@@ -1,6 +1,6 @@
 {
  "about": "Brands that must never be offered as a substitute. Each one shows a warning in its own result. A brand with status likely is also kept out of browsing and shows only when its own name is typed, with no price. Matching: the brand name and its contents must both match (company is for reading only). status: likely (may be banned, do not sell until checked) or doubt (doubtful, check before selling). match: name (default), family (every brand whose name starts with this word), contents (every brand with exactly these contents, any name).",
- "updated": "24 Dec 2026",
+ "updated": "24 Dec 2026 (master v47)",
  "source": "Ban_Check_Skin_Eye_Early_List_24Dec2026 (corrected) and List4_Ban_Differs_v45 / StoreBox_List4_Banned_No_Warning_24Dec2026 (Data Lead), matched to the live list by contents, strength, form and company",
  "list": [
   {
@@ -2077,6 +2077,22 @@
    "status": "likely",
    "reason": "List 4 marks this mixture as banned (S.O. 4445(E) of 7 Sept 2018). Read from a copy, not the government site.",
    "from": "list 4 (master v45)"
+  },
+  {
+   "name": "Soventus-D",
+   "company": "Zuventus",
+   "contents": "Ambroxol + Chlorpheniramine + Dextromethorphan",
+   "status": "doubt",
+   "reason": "No - held v46 (1mg says banned for sale)",
+   "from": "master v47 export"
+  },
+  {
+   "name": "Veltam-F",
+   "company": "Intas Pharmaceuticals",
+   "contents": "Tamsulosin + Finasteride",
+   "status": "doubt",
+   "reason": "No - held v42 (1mg says banned; not found on official lists checked)",
+   "from": "master v47 export"
   }
  ]
 }
