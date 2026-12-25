@@ -15,7 +15,8 @@ button:active{filter:brightness(.85)}
 #top{position:sticky;top:0;z-index:3;width:100%;background:#fff;border-bottom:1px solid var(--line)}
 .wrap,main,#low>*{width:100%;max-width:900px;margin-inline:auto}
 .bar{display:flex;align-items:center;gap:8px;padding:8px 12px}
-.bar h1{flex:1;margin:0;font-size:18px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.bar .name{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.name small{font-size:15px;line-height:1.35;color:var(--soft);overflow-wrap:anywhere}
+.bar h1{margin:0;font-size:18px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
 .bar button{flex:none;min-width:48px;height:48px;padding:0 10px;border-radius:24px;border:1px solid var(--line);background:var(--fill);font-weight:600;font-size:15px}
 .bar .back{font-size:24px}[dir=rtl] .back{transform:scaleX(-1)}
 .doors{display:flex;gap:6px;padding:8px 12px}

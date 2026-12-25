@@ -24,7 +24,7 @@ const enter = () => { if (role) go('wa-in-' + role); else { bot('ask'); draw(); 
 const bubble = (m, last) => {
   if (!m.bot) return h('div', { class: 'bub me' }, m.paper ? '📄 ' + t("Doctor's slip") : m.key ? t(m.key) : n(m.text));
   const three = m.bot === 'hello' || m.bot === 'ask';
-  return h('div', { class: 'bub' }, m.bot === 'hello' ? [h('b', {}, '🙏 ' + t('Namaste! Welcome to Health Mart.')), h('p', {}, t('Orders, catalogues and accounts are inside the app, not on WhatsApp.')), h('p', {}, t('How do you want to join?'))] : h('p', {}, t(m.bot === 'ask' ? 'How do you want to join?' : m.bot === 'not' ? 'For your privacy, we do not take medicine names, prescriptions, prices or orders on WhatsApp. Please use the app.' : ROLE[m.bot][2])),
+  return h('div', { class: 'bub' }, m.bot === 'hello' ? [h('b', {}, '🙏 ' + t('Namaste! Welcome to Patient First.')), h('p', {}, t('Orders, catalogues and accounts are inside the app, not on WhatsApp.')), h('p', {}, t('How do you want to join?'))] : h('p', {}, t(m.bot === 'ask' ? 'How do you want to join?' : m.bot === 'not' ? 'For your privacy, we do not take medicine names, prescriptions, prices or orders on WhatsApp. Please use the app.' : ROLE[m.bot][2])),
     three ? Object.keys(ROLE).map(k => h('button', { class: 'reply', id: last ? 'wa-' + k : null, onclick: () => say(t(ROLE[k][1]), ROLE[k][1]) }, em(ROLE[k][0]), ' ', t(ROLE[k][1]))) : h('button', { class: 'reply', id: last ? 'wa-open' : null, onclick: () => { if (ROLE[m.bot]) role = m.bot; enter(); } }, em('📲'), ' ', t('Open the app')));
 };
 PAGES.wa = () => {
