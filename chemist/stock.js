@@ -9,7 +9,7 @@
   const FIELDS = ['name', 'strength', 'pack', 'qty', 'mrp', 'exp'];
 
   /* ---------- medicine list ---------- */
-  let twins = new Map(), young = new Set(), generic = new Set(), M = null, exact = new Map(), base = new Map(), byLen = new Map();
+  let strict4 = null, NB = [], twins = new Map(), young = new Set(), generic = new Set(), M = null, exact = new Map(), base = new Map(), byLen = new Map();
   /* letters and numbers of every language count: a customer's name written in Telugu must not become empty */
   const normed = new Map(); /* the same names are asked thousands of times in a big shop */
   const norm = s => { if (typeof s !== 'string' || s.length > 60) return norm1(s); let v = normed.get(s); if (v === undefined) { if (normed.size > 6e4) normed.clear(); normed.set(s, v = norm1(s)); } return v; };
@@ -21,17 +21,18 @@
 
   function setMeds(meds) {
     generic = new Set(); meds.f.forEach(f => f[0].split(/[^A-Za-z]+/).forEach(w => { if (w.length > 5) generic.add(w.toLowerCase()); }));
-    M = meds; exact = new Map(); base = new Map(); byLen = new Map();
+    M = meds; exact = new Map(); base = new Map(); byLen = new Map(); NB = M.b.map(b => norm(b[0])); /* the names are made ready once: 60,000 of them must not be cleaned again at every letter */
     M.b.forEach((b, i) => {
-      const n = norm(b[0].replace(/\(.*?\)/g, ''));
+      const n = b[0].includes('(') ? norm(b[0].replace(/\(.*?\)/g, '')) : NB[i];
       if (n.length < 3) return;
       const had = exact.get(n);
       if (had === undefined || (M.b[had][3] !== 1 && b[3] === 1)) exact.set(n, i);
       const w = norm(b[0].split(/[\s\-\/(]/)[0]).replace(/\d+$/, '');
       if (w.length >= 3 && !STOP.has(w) && !base.has(w)) base.set(w, b[0].split(/[\s\-\/(]/)[0]);
     });
+    if (M.strict) { M.p = {}; const S4 = { X: 4, H1: 3, H: 2, '?': 1 }; strict4 = new Map(); M.b.forEach((b, i) => { const n = NB[i], s = M.f[b[2]][3] || '', w = strict4.get(n); if (w === undefined || (S4[s] || 0) > (S4[w] || 0)) strict4.set(n, s); if (b.length > 9) M.p[b[0].includes('(') ? norm(b[0].replace(/\(.*?\)/g, '')) : n] = [M.k[b[8]], b[9], b[10], b[11]]; }); } else strict4 = null;
     /* one name can stand under two mixtures. twins: the row that is asked by name is not marked, another row with this name is; young: any row with this name must not go to children below 4 */
-    twins = new Map(); young = new Set(); M.b.forEach((b, i) => { const n = norm(b[0].replace(/\(.*?\)/g, '')); if (b[5] && exact.get(n) !== i && !M.b[exact.get(n)]?.[4]) twins.set(n, b[5]); if (kids4(M.f[b[2]][0])) young.add(n); });
+    twins = new Map(); young = new Set(); const kid = M.f.map(f => kids4(f[0])); M.b.forEach((b, i) => { const o = b[5] || (M.strict && b[4] === 1 && 'S.O.'); if (!o && !kid[b[2]]) return; const n = norm(b[0].replace(/\(.*?\)/g, '')); if (o && exact.get(n) !== i && !M.b[exact.get(n)]?.[4]) twins.set(n, o); if (kid[b[2]]) young.add(n); });
     for (const k of exact.keys()) { if (k.length < 6) continue; const a = byLen.get(k.length) || []; a.push(k); byLen.set(k.length, a); }
   }
   /* S.O. 4595(E), 18 Aug 2026: every mixture with chlorpheniramine and phenylephrine carries "shall not be used in children below four years of age". A warning, not a ban */
@@ -87,7 +88,7 @@
     return /\d/.test(s) && s.length <= 34 && !/tablet|&/i.test(s) ? s.replace(/(\d)(mg|mcg|ml|g|iu)\b/gi, '$1 $2') : '';
   }
   /* 'H', 'H1' or 'X' from the medicine list; '?' when the list is not sure; '' when it is in none of them */
-  function schedule(name) { if (!M) return ''; const i = exact.get(norm(name)); return i === undefined ? '' : M.f[M.b[i][2]][3] || ''; }
+  function schedule(name) { if (!M) return ''; if (strict4) return strict4.get(norm(name)) || ''; /* the big list: one name, two medicines: the stricter mark */ const i = exact.get(norm(name)); return i === undefined ? '' : M.f[M.b[i][2]][3] || ''; }
   /* one row of the medicine list by its name: { salt, strength, form, mark } or null */
   const med = name => { const i = M ? exact.get(norm(name)) : undefined; if (i === undefined) return null; const f = M.f[M.b[i][2]]; return { salt: f[0], strength: f[1], form: f[2], mark: f[3] || '' }; };
   /* the company of a brand, short, as bills print it: "Glenmark Pharmaceuticals Ltd" = Glenmark */
@@ -100,17 +101,19 @@
   /* the checked MRP in the medicine list (meds.js, MEDS.p), only a starting value: { pack, mrp } or null. ask = in doubt (third value of the row): shown with "?", never filled into a bill (owner's yes, 24 Dec 2026, 11:11 PM). An official ban, a doubt or two prices: null */
   /* the 62 names stand here too: on a slow line the phone can open this file new and meds.js still old (24 Dec 2026, 11:29 PM: "No, it fills the price"). mrp is empty for them, the doubtful figure is only in maybe */
   const DOUBT = new Set('ajaduo aldactone25 amantrel100 amaryl1 amlong5 amlopres5 axcer90 azoran50 brilinta90 cardace5 cardace5mg cinod10 crestor10 dulcoflex dulcoflex5mg dytorplus10 emeset4 febutaz40 forxiga10 frisium10 frisium10mg galvus50 galvusmet galvusmet50500 glyxambi imuran50 ivabrad5 januvia100 lasilactone50 levipil500 lobazam10 lobazam10mg losarh mazetol200 myfortic360 nexito10 nexpro40 novastat10 olmezest20 ondem4 ondem4mg ondero5 pangraf1 pantociddsr pantopdsr razel10 redotil100 renopressxl5 roseday10 rozucor10 silodald8 sobisis500 strocit500 stugeron25 tadacip20 telmaam telmaamh tryptomer10 tryptomer10mg wysolone10 zofer4 zyloric100'.split(' '));
-  const price = name => { const p = M && M.p && M.p[norm(String(name || '').replace(/\(.*?\)/g, ''))]; if (!p || banned(name) || maybe(name)) return null; const k = norm(String(name || '').replace(/\(.*?\)/g, '')); return p[2] || DOUBT.has(k) ? { pack: p[0], mrp: '', ask: true, maybe: p[1] === '' ? p[3] : p[1] } : { pack: p[0], mrp: p[1] }; };
+  /* the medicines he added himself (fresh.js, S.newp; 25 Dec 2026): every medicine box finds them, first. They are not checked: never another brand for them, and never they for another (others() and bank() know only the list) */
+  const added = name => { const k = norm(name); return k ? (load().newp || []).filter(x => x.kind === 'new' && norm(x.name) === k)[0] || null : null; };
+  const price = name => { const p = M && M.p && M.p[norm(String(name || '').replace(/\(.*?\)/g, ''))]; if (!p && !known(name)) { const o = added(name); if (o && +o.mrp > 0) return { pack: o.pack || '', mrp: +o.mrp, own: true }; } if (!p || banned(name) || maybe(name)) return null; const k = norm(String(name || '').replace(/\(.*?\)/g, '')); return p[2] || DOUBT.has(k) ? { pack: p[0], mrp: '', ask: true, maybe: p[1] === '' ? p[3] : p[1], ...(p[1] !== '' && p[3] ? { other: p[3] } : {}) } : { pack: p[0], mrp: p[1] }; };
   const known = name => !!M && exact.get(norm(name)) !== undefined;
   function suggest(q, max) {
-    if (root.Say && root.Say.indic(q)) q = root.Say.en(q); q = norm(q); if (!M || q.length < 2) return [];
+    if (root.Say && root.Say.indic(q)) q = root.Say.en(q); q = norm(q); if (q.length < 2) return []; const mine4 = (load().newp || []).filter(x => x.kind === 'new' && !known(x.name) && norm(x.name).includes(q)).sort((x, y) => norm(y.name).startsWith(q) - norm(x.name).startsWith(q) || x.name.length - y.name.length).map(x => ({ name: x.name, strength: x.strength || '', company: x.by || '', own: true })); if (!M) return mine4.slice(0, max || 5);
     const a = [], b = [], seen = new Set();
     for (let i = 0; i < M.b.length; i++) {
-      const n = norm(M.b[i][0]), at = n.indexOf(q); if (at < 0 || seen.has(n)) continue;
+      const n = NB[i], at = n.indexOf(q); if (at < 0 || seen.has(n)) continue;
       seen.add(n); (at === 0 ? a : b).push(i);
     }
     a.sort((x, y) => M.b[x][0].length - M.b[y][0].length);
-    return a.concat(b).slice(0, max || 5).map(i => ({ name: clean(M.b[i][0]), strength: strengthOf(i), company: M.b[i][1] }));
+    return mine4.concat(a.concat(b).slice(0, max || 5).map(i => ({ name: clean(M.b[i][0]), strength: strengthOf(i), company: M.b[i][1] }))).slice(0, max || 5);
   }
 
   /* the data bank: every row that has these letters. Names that start with them first, then names with them inside, then the medicine inside the pack. Nothing found: one letter may be wrong */
@@ -118,14 +121,14 @@
   function bank(q) {
     if (root.Say && root.Say.indic(q)) q = root.Say.en(q); q = norm(q); if (!M || q.length < 2) return [];
     const at = [[], [], []], salt = q.length > 3 ? M.f.map(f => norm(f[0]).includes(q)) : [];
-    const look = k => M.b.forEach((b, i) => { const p = norm(b[0]).indexOf(k); if (p === 0) at[0].push(i); else if (p > 0) at[1].push(i); else if (salt[b[2]]) at[2].push(i); });
+    const look = k => M.b.forEach((b, i) => { const p = NB[i].indexOf(k); if (p === 0) at[0].push(i); else if (p > 0) at[1].push(i); else if (salt[b[2]]) at[2].push(i); });
     look(q); if (!at.some(l => l.length)) { const k = near(q); if (k) look(k); else if (q.length > 4) [...base.keys()].filter(w => w.length > 4 && edit1(w, q)).slice(0, 3).forEach(look); }
     const by = (x, y) => M.b[x][0].length - M.b[y][0].length || M.b[x][0].localeCompare(M.b[y][0]); at[0].sort(by); at[1].sort(by); at[2].sort((x, y) => M.b[x][0].localeCompare(M.b[y][0]));
     return at[0].concat(at[1], at[2]).map(brand);
   }
   /* the brands that hold each of these medicines, in one look through the list. ok = which forms */
   function inside(names, ok) { const o = names.map(k => ({ name: k, list: [] })), K = names.map(norm), by = new Map(); if (!M) return o; M.f.forEach((f, i) => { if (ok && !ok.test(f[2] + ' ' + f[1])) return; const s = norm(f[0].split('(')[0]), z = norm(f[0]); const k = K.findIndex(x => s === x || z === x); if (k >= 0) by.set(i, k); }); M.b.forEach((b, i) => { const k = by.get(b[2]); if (k !== undefined && !b[4]) o[k].list.push(brand(i)); }); return o; }
-  const brand = i => { const b = M.b[i], f = M.f[b[2]]; return { id: i, name: clean(b[0]), company: none(b[1]), salt: none(f[0]), strength: none(f[1]), form: none(f[2]), rel: f[4] || '', mark: f[3] || '', checked: b[3] === 1, banned: b[4] === 1, doubt: b[4] >= 2, order: b[4] === 3 && b[5] || '', kids: kids4(f[0]) }; };
+  const brand = i => { const b = M.b[i], f = M.f[b[2]]; return { id: i, name: clean(b[0]), company: none(b[1]), salt: none(f[0]), strength: none(f[1]), form: none(f[2]), rel: f[4] || '', mark: f[3] || '', checked: b[3] === 1, banned: b[4] === 1, doubt: b[4] >= 2, order: b[4] === 3 && b[5] || '', kids: kids4(f[0]), safe: close(f) ? 1 : b[7] || 0 }; };
 
   /* ---- substitutes: the same ingredients, each with the same strength, the same form and the same release type. When any of these is not clear in the list there is no key, so nothing is offered ---- */
   const UNIT = { g: ['mg', 1000], gm: ['mg', 1000], mg: ['mg', 1], mcg: ['mg', 0.001], 'µg': ['mg', 0.001], iu: ['iu', 1], '%': ['%', 1], '%w/w': ['%w/w', 1], '%w/v': ['%w/v', 1], '%v/v': ['%v/v', 1], meq: ['meq', 1], mmol: ['mmol', 1] };
@@ -145,9 +148,21 @@
   const word = s => norm(String(s).split(/[\s\-\/(.]/)[0]).replace(/\d+$/, '');
   /* { clear: false } when the list is not exact enough for this medicine; otherwise its other brands, checked ones first. Never one that is banned or held back, never the same brand written twice */
   function others(id) {
-    if (!M) return { clear: false, list: [] }; if (sameOf !== M) { same4 = new Map(); sameOf = M; const K = M.f.map(keyOf); M.b.forEach((b, i) => { const k = K[b[2]]; if (k && !b[4] && fits(b[0], M.f[b[2]])) (same4.get(k) || same4.set(k, []).get(k)).push(i); }); }
+    if (!M) return { clear: false, list: [] }; if (M.strict || root.BIG_LIST) return bySwap(id); if (M.b[id] && close(M.f[M.b[id][2]])) return { clear: false, strict: true, list: [] }; if (sameOf !== M) { same4 = new Map(); sameOf = M; const K = M.f.map(keyOf); M.b.forEach((b, i) => { const k = K[b[2]]; if (k && !b[4] && fits(b[0], M.f[b[2]])) (same4.get(k) || same4.set(k, []).get(k)).push(i); }); }
     const me = M.b[id], k = keyOf(M.f[me[2]]); if (!k || me[4] || !fits(me[0], M.f[me[2]])) return { clear: false, list: [] }; const seen = new Set([norm(me[0])]), l = [];
     (same4.get(k) || []).slice().sort((x, y) => (M.b[y][3] === 1) - (M.b[x][3] === 1) || M.b[x][0].localeCompare(M.b[y][0])).forEach(i => { const b = M.b[i], n1 = norm(clean(b[0])); if (i === id || seen.has(n1) || (word(b[0]) === word(me[0]) && word(b[1]) === word(me[1]))) return; seen.add(n1); l.push(brand(i)); }); return { clear: true, list: l };
+  }
+
+  /* a second lock, in the app itself (24 Dec 2026): a small change of dose matters in these, so no other brand is offered, whatever the list says. Eye drops of ciclosporin are left out */
+  const CLOSE = /methotrexate|\bcarbamazepine|c[iy]closporin|levetiracetam|topiramate|warfarin|acenocoumarol|nicoumalone|phenytoin|valpro|lamotrigine|thyroxin|amiodarone|digoxin|lithium|theophylline|tacrolimus|mycophenol/i, close = f => { const m = CLOSE.exec(f[0]); if (m) return !(/^c[iy]clo/i.test(m[0]) && /eye|ophthal/i.test(f[2])); return SHUT.has(String(f[0] || '').trim().toLowerCase()) && !/eye|ear drop|cream|gel|ointment|lotion|shampoo/i.test(f[2]); };
+  /* the medicines whose every brand has "Ask the doctor first" in the list v54, whole names only (diethylcarbamazine is not carbamazepine). Works on the small list too */
+  const SHUT = new Set('abiraterone acetate|acalabrutinib|acenocoumarol|acenocoumarol (nicoumalone)|adalimumab|ado-trastuzumab emtansine|afatinib dimaleate|aflibercept|albumin|alpelisib|alteplase|aminophylline|amiodarone|amphotericin b|amphotericin b (plain, old type)|anastrozole|andexanet alfa|anti-d (rho) immunoglobulin|antithymocyte immunoglobulins|arsenic trioxide|asparaginase|atezolizumab|axitinib|azacitidine|azathioprine|basiliximab|basiliximab / anti-thymocyte globulin (atg)|bendamustine|benzyl nicotinate + heparin|bevacizumab|bicalutamide|bleomycin|bortezomib|bosutinib|busulfan|cabazitaxel|cabozantinib|capecitabine|capecitabine + cyclophosphamide|capmatinib|carbamazepine|carboplatin|carfilzomib|carmustine|ceritinib|cetuximab|chlorambucil|ciclosporin|cisplatin|cladribine|clofarabine|clozapine|colchicine|colfosceril palmitate|crizotinib|cyclophosphamide|cyclosporine|cytarabine|dacarbazine|dacomitinib|dactinomycin|dalteparin|dalteparin sodium|daratumumab|dasatinib|daunorubicin|decitabine|degarelix|denosumab|deriphyllin (etofylline + theophylline)|digoxin|divalproex|divalproex sodium|docetaxel|doxifluridine|doxorubicin|dronedarone|durvalumab|endoxifen|enoxaparin|enoxaparin sodium|enzalutamide|ephedrine + theophylline|epirubicin|epoetin alfa (erythropoietin)|equine rabies immunoglobulin|erenumab|eribulin mesylate|erlotinib|erythropoietin alfa|ethosuximide|etofylline + theophylline|etofylline + theophylline + salbutamol|etophylline + theophylline|etoposide|everolimus|evolocumab|exemestane|factor viia|fibrinogen|filgrastim|flecainide|fludarabine|fluorouracil|flutamide|fosfestrol|fosphenytoin|fosphenytoin sodium|fulvestrant|gefitinib|gemcitabine|glucagon|golimumab|goserelin|goserelin acetate|heparin|human albumin|human fibrinogen|human insulin|human normal immunoglobulin (ivig)|human normal immunoglobulin + histamine dihydrochloride|human rabies immunoglobulin|human regular + nph insulin|hydroxyethyl starch|hydroxyurea|ibrutinib|idarubicin|idarucizumab|ifosfamide|imatinib mesylate|infliximab|inotuzumab ozogamacin|insulin aspart|insulin aspart (faster, fiasp)|insulin aspart + insulin aspart protamine|insulin aspart / lispro|insulin degludec|insulin degludec + insulin aspart|insulin detemir|insulin glargine|insulin glulisine|insulin isophane|insulin isophane nph + human insulin soluble insulin|insulin lispro|insulin lispro + insulin lispro protamine|interferon alpha 2a|irinotecan|lamotrigine|lapatinib|lenalidomide|lenvatinib|letrozole|leuprolide|leuprolide acetate|levothyroxine|levothyroxine 25, 50, 75, 100 mcg|liposomal amphotericin b|liraglutide + insulin degludec|lithium carbonate|lorlatinib|magnesium valproate|megestrol|melphalan|mepolizumab|mercaptopurine|mesna + ifosfamide|methotrexate|methotrexate + folic acid|methylprednisolone sodium succinate|mexiletine|mitomycin|mitoxantrone|mycophenolate mofetil|mycophenolate sodium|mycophenolate sodium (ec)|nilotinib|nimorazole|nimotuzumab|ofatumumab|olaparib|omalizumab|osimertinib|oxaliplatin|paclitaxel|palbociclib|panitumumab|pazopanib|pegfilgrastim|pegylated interferon alpha 2a|pegylated interferon alpha 2b|pembrolizumab|pemetrexed|pertuzumab|phenobarbitone|phenytoin|phenytoin sodium|polygeline + sodium chloride + potassium chloride + calcium chloride|pomalidomide|premixed human insulin|primidone|procarbazine|propafenone|protamine sulfate|protamine sulphate|quinidine|ranibizumab|regorafenib|ribociclib|rituximab|rucaparib|ruxolitinib|salbutamol + theophylline|secukinumab|selpercatinib|sirolimus|snake antivenom|sodium valproate|sodium valproate + valproic acid|sorafenib|sotalol|standard cobra venom + standard common krait venom|sunitinib|tacrolimus|tamoxifen|temozolomide|temsirolimus|tenecteplase|tenecteplase / alteplase|tetanus immunoglobulin|thalidomide|theophylline|theophylline + ambroxol|theophylline + ketotifen|theophylline + levosalbutamol|thioguanine|thiotepa|thyroxine|thyroxine sodium|tocilizumab|topotecan|trametinib|trastuzumab|treosulfan|triptorelin|triptorelin acetate|urokinase|vandetanib|vincristine|vinorelbine|warfarin|warfarin / acenocoumarol'.split('|'));
+  /* the big list (MEDS.strict): another brand is offered only when the list itself says so for both rows: b[6] = its group, given only when the row is ok and may be exchanged. No group = no exchange. Nothing is worked out here from names or strengths */
+  let bySw = null, bySwOf = null;
+  function bySwap(id) {
+    if (bySwOf !== M) { bySw = new Map(); bySwOf = M; M.b.forEach((b, i) => { if (b[6] && !b[4]) (bySw.get(b[6]) || bySw.set(b[6], []).get(b[6])).push(i); }); }
+    const me = M.b[id]; if (!me || !me[6] || me[4] || close(M.f[me[2]])) return { clear: false, strict: true, list: [] }; const seen = new Set([norm(me[0])]), l = [];
+    bySw.get(me[6]).slice().sort((x, y) => (M.b[y][3] === 1) - (M.b[x][3] === 1) || M.b[x][0].localeCompare(M.b[y][0])).forEach(i => { const b = M.b[i], n1 = norm(clean(b[0])); if (i === id || close(M.f[b[2]]) || seen.has(n1) || (word(b[0]) === word(me[0]) && word(b[1]) === word(me[1]))) return; seen.add(n1); l.push(brand(i)); }); return { clear: true, list: l };
   }
 
   /* ---------- reading one piece of text ---------- */
@@ -528,7 +543,7 @@
   function group(fn) { load(); if (deep) return { kept: true, r: fn() }; last = snap(); deep = 1; let r; busy++; try { r = fn(); } finally { deep = 0; busy--; turn++; } return { kept: write(), r }; }
 
   const blank = () => ({ name: '', strength: '', pack: '', qty: '', mrp: '', exp: '', batch: '', rate: '', free: '', ask: {} });
-  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, inside, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, held, maybe, whyHeld, notKids, known, price, fromText, fromPhoto, billish, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, named, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, touch, reload() { S = null; last = null; fresh = []; cells = {}; turn++; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt, digits } };
+  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, inside, others, keyOf, fits, med, added, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, held, maybe, whyHeld, notKids, known, price, fromText, fromPhoto, billish, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, named, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, touch, reload() { S = null; last = null; fresh = []; cells = {}; turn++; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt, digits } };
   root.Stock = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -69,6 +69,13 @@
     const data = whole(cur), j = good(cur.head), shop = (j.shop && j.shop[0] && j.shop[0].name) || '', more = {}; MINE.forEach(k => { const v = ls.get(PRE + k); if (v) more[k] = v; });
     return { name: 'Chemist-Book-backup-' + today() + '.json', text: JSON.stringify({ app: APP, v: 1, at: new Date().toISOString(), shop, sum: sum(data), more, data }) };
   }
+  /* the same file with the photos in it (owner, 25 Dec 2026: papers in the backup). Up to MOST bytes of photos, the newest first; photos() is given by part-care.js. left = how many had no place */
+  const MOST = 4e7, b64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(b); });
+  async function full() {
+    const f = file(), out = [f.text.slice(0, -1), ',"pics":{']; let size = 0, n = 0, left = 0; for (const k of (root.Keep.photos ? root.Keep.photos() : [])) { const b = await get(k).catch(() => null); if (!b || !b.size) continue; if (size + b.size > MOST) { left++; continue; } size += b.size; out.push(new Blob([(n++ ? ',' : '') + JSON.stringify(k) + ':' + JSON.stringify(await b64(b))])); }
+    out.push('}}'); return { name: f.name, blob: new Blob(out, { type: 'application/json' }), pics: n, left };
+  }
+  const unpack = u => { const m = /^data:(image\/[a-z+.-]+|video\/[a-z0-9+.-]+|application\/pdf);base64,([A-Za-z0-9+/=]*)$/.exec(u); if (!m) return null; const s = atob(m[2]), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: m[1] }); };
   const made = () => { ls.set(PRE + 'backup', today()); ls.set(PRE + 'dirty', '0'); };
   /* reads a backup file: { ok, at, shop, items, bills, buys } or { ok: false, why } */
   function read(t) {
@@ -84,12 +91,13 @@
   async function swap(data, more) { const now = await now0(); await putAll(Object.assign({ stock: data, before: now === null || await get('sync') ? await get('before') : JSON.stringify({ at: new Date().toISOString(), data: now, more: extra() }) }, more)); lay(null); ls.set(PRE + 'dirty', '0'); await to('own'); }
   /* signed out: the shared shop leaves this phone, it stays with the others */
   async function drop() { await putAll({ stock: null, sync: null, base: null }); lay(null); ls.set(PRE + 'dirty', '0'); await to('sample'); }
-  const bring = r => change(r.f.data, r.f.more, '0');
+  /* photos first: a shop that says a photo is there must have it. Only photo names are taken */
+  async function bring(r) { const p = r.f.pics || {}; for (const k of Object.keys(p)) if (/^(doc|rx|vid)-/.test(k)) { let b = null; try { b = unpack(p[k]); } catch (e) { } if (b) await putAll({ [k]: b }); } return change(r.f.data, r.f.more, '0'); }
   const wipe = () => { const j = good(cur.head); return change(JSON.stringify(empty(j.shop && j.shop[0])), null, '0'); };
   const before = async () => { try { return JSON.parse(await get('before')); } catch (e) { return null; } };
   async function back() { const b = await before(); if (!b) return false; await change(b.data, b.more, '1'); return true; }
   /* a small reminder: something changed since the last backup, and that was not today */
   const due = () => own && ls.get(PRE + 'dirty') === '1' && ls.get(PRE + 'backup') !== today() && (root.Stock.list().length > 0 || root.Stock.book('sales').length > 0);
-  root.Keep = { own, key, start, get ready() { return ready; }, has, begin, to, file, made, read, bring, wipe, back, before, due, last: () => ls.get(PRE + 'backup') || '', empty, sum, get: k => (k === 'stock' ? now0() : get(k)), same, putAll, swap, drop, flush: () => flying, text: () => whole(cur), changed: () => { news(true); }, on: (t, n) => { tell = t; news = n; } };
+  root.Keep = { own, key, start, get ready() { return ready; }, has, begin, to, file, full, made, read, bring, wipe, back, before, due, last: () => ls.get(PRE + 'backup') || '', empty, sum, get: k => (k === 'stock' ? now0() : get(k)), same, putAll, swap, drop, flush: () => flying, text: () => whole(cur), changed: () => { news(true); }, on: (t, n) => { tell = t; news = n; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Keep;
 })(typeof window !== 'undefined' ? window : globalThis);

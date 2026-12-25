@@ -41,16 +41,16 @@
   });
 
   /* ---- patients and refills ---- */
-  const late = x => x.due <= Sale.today(), popts = () => { const k = Orders.due().length; return [[t('Refills') + (k ? ' (' + k + ')' : ''), refills, 'refills'], ['All patients', () => people(), 'people']]; };
+  const late = x => x.due <= Sale.today(), popts = () => { const k = Orders.due().length; return [[t('Refills') + (k ? ' (' + k + ')' : ''), refills, 'refills']]; };
   const fillRow = x => line(x.who, [x.name + ' · ' + how(x.qty, x.unit), h('span', { class: 'chip' + (late(x) ? ' expired' : '') }, day(x.due))], '', () => fill(x));
-  function refills() { const l = Orders.due(); screen([h('div', { class: 'count' }, h('span', {}, t('Refills') + ' · ' + l.length)), l.length ? l.map(fillRow) : nothing()], popts().slice(1)); }
+  function refills() { const l = Orders.due(); screen([h('div', { class: 'count' }, h('span', {}, t('Refills') + ' · ' + l.length)), l.length ? l.map(fillRow) : nothing()], [['Back', () => people(), 'back']]); }
   function people(q, said, most = 80) {
     const l = Orders.patients(q); if (q && !l.length) { reply(['Not found', 'A patient comes here from his first bill'], popts(), said); return; }
     screen([said && h('div', { class: 'me' }, said), h('div', { class: 'count' }, h('span', {}, t('Patients') + ' · ' + l.length)), l.length ? l.slice(0, most).map(p => line(p.who, [p.phone, p.last && t('Last bill') + ' ' + day(p.last)], String(p.bills.length), () => person(p))) : nothing(), l.length > most && h('button', { class: 'lite', id: 'moresubs', onclick: () => { const y = scrollY; people(q, said, most + 80); scrollTo(0, y); } }, App.pic('moresubs'), t('Show more'))], popts());
   }
-  function person(p) {
-    const f = Orders.due().filter(x => Orders.one(x, p));
-    screen([h('p', { class: 'q', id: 'q' }, p.who), p.phone && h('div', { class: 'count' }, h('span', {}, p.phone)), f.map(fillRow), p.bills.length > 0 && h('div', { class: 'count' }, h('span', {}, t('Tap a medicine to note a refill'))), Orders.bought(p).map(m => line(m.name, [m.strength, how(m.qty, m.unit) + ' · ' + day(m.date)], '', () => note(p, m)))], [['Back', () => people(), 'back'], ...App.careOf(p, () => person(p)), ...popts().slice(0, 1)]);
+  function person(p0) {
+    const p = (p0.bills ? p0 : Orders.patients(p0.who).filter(x => Orders.one(x, p0))[0]) || Object.assign({ bills: [] }, p0), f = Orders.due().filter(x => Orders.one(x, p));
+    screen([h('p', { class: 'q', id: 'q' }, p.who), p.phone && h('div', { class: 'count' }, h('span', {}, p.phone)), f.map(fillRow), p.bills.length > 0 && h('div', { class: 'count' }, h('span', {}, t('Tap a medicine to note a refill'))), Orders.bought(p).map(m => line(m.name, [m.strength, how(m.qty, m.unit) + ' · ' + day(m.date)], '', () => note(p, m)))], [['Back', () => people(), 'back'], ['Edit', () => App.editPatient(p, q => person({ who: q.who, phone: q.phone })), 'edit'], ...App.careOf(p, () => person(p)), ...popts().slice(0, 1)]);
   }
   App.people = people;
   function note(p, m) {
@@ -59,10 +59,10 @@
   function fill(x) {
     const have = Shortage.inStock(x);
     screen([h('p', { class: 'q', id: 'q' }, x.who), line(x.name, [x.strength, how(x.qty, x.unit), t('In stock') + ': ' + have, h('span', { class: 'chip' + (late(x) ? ' expired' : '') }, day(x.due))], '')],
-      [['Back', refills, 'back'], ['Not needed', () => { Orders.settle(x.id, 'dropped'); done([x.who + ': ' + x.name, 'closed'], popts()); }, 'drop'], ['Already given', () => { Orders.settle(x.id, 'given'); done([x.who + ': ' + x.name, 'closed'], popts()); }, 'given']],
+      [['Back', refills, 'back'], ['Edit', () => App.editFill(x, () => fill(Orders.refills().filter(y => y.id === x.id)[0] || x)), 'edit'], ['Not needed', () => { Orders.settle(x.id, 'dropped'); done([x.who + ': ' + x.name, 'closed'], popts()); }, 'drop'], ['Already given', () => { Orders.settle(x.id, 'given'); done([x.who + ': ' + x.name, 'closed'], popts()); }, 'given']],
       have > 0 ? ['Make bill', () => go('bill', [Object.assign(Stock.blank(), { name: x.name, strength: x.strength, qty: x.qty, unit: x.unit, amount: '' })], { who: x.who, phone: x.phone }), 'mkbill'] : ['Add to shortage', () => { const u = Shortage.same(x); if (!u) Shortage.save([Object.assign(Stock.blank(), { name: x.name, strength: x.strength, qty: x.unit === 'loose' ? 1 : x.qty })]); reply([x.name + ': ' + t(u ? 'already on the shortage list' : 'added to shortage')], popts()); }, 'toshort2']);
   }
-  App.part({ key: 'pat', title: 'Never runs out', also: 'Patients', pics: ['🔁', '🔔'], color: 'sky', ask: 'Patient name or phone', options: popts, words: s => people(s, s) }, {
-    Patients: 'రోగులు', 'Never runs out': 'మందు అయిపోదు', 'Patient name or phone': 'రోగి పేరు లేదా ఫోన్', Refills: 'మళ్లీ ఇవ్వాల్సినవి', 'All patients': 'అందరు రోగులు', 'Last bill': 'చివరి బిల్లు', 'A patient comes here from his first bill': 'మొదటి బిల్లు తర్వాత రోగి ఇక్కడ కనిపిస్తారు', 'Tap a medicine to note a refill': 'మళ్లీ ఇవ్వడానికి మందు నొక్కండి', 'How many tablets next time?': 'తర్వాత ఎన్ని మాత్రలు?', 'How many packs next time?': 'తర్వాత ఎన్ని ప్యాక్‌లు?', 'By which day?': 'ఏ రోజుకు?', 'Write the day like 25/01/2027': 'రోజు ఇలా రాయండి: 25/01/2027', days: 'రోజులు', 'Refill noted': 'రాసుకున్నాను', 'Not needed': 'అవసరం లేదు', 'Already given': 'ఇచ్చేశాను', 'Make bill': 'బిల్లు చేయండి', 'already on the shortage list': 'కొరత జాబితాలో ఉంది'
+  App.part({ key: 'pat', title: 'All patients', also: 'Patients', pics: ['👥', '🔔'], color: 'sky', ask: 'Patient name or phone', options: popts, opens: () => people(), words: s => people(s, s) }, {
+    Patients: 'రోగులు', 'Patient name or phone': 'రోగి పేరు లేదా ఫోన్', Refills: 'మళ్లీ ఇవ్వాల్సినవి', 'All patients': 'అందరు రోగులు', 'Last bill': 'చివరి బిల్లు', 'A patient comes here from his first bill': 'మొదటి బిల్లు తర్వాత రోగి ఇక్కడ కనిపిస్తారు', 'Tap a medicine to note a refill': 'మళ్లీ ఇవ్వడానికి మందు నొక్కండి', 'How many tablets next time?': 'తర్వాత ఎన్ని మాత్రలు?', 'How many packs next time?': 'తర్వాత ఎన్ని ప్యాక్‌లు?', 'By which day?': 'ఏ రోజుకు?', 'Write the day like 25/01/2027': 'రోజు ఇలా రాయండి: 25/01/2027', days: 'రోజులు', 'Refill noted': 'రాసుకున్నాను', 'Not needed': 'అవసరం లేదు', 'Already given': 'ఇచ్చేశాను', 'Make bill': 'బిల్లు చేయండి', 'already on the shortage list': 'కొరత జాబితాలో ఉంది'
   });
 }

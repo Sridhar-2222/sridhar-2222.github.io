@@ -48,8 +48,8 @@
 
   /* patients are the people on his bills and in the special drug register's sales */
   function patients(q) {
-    q = n(q || ''); const o = [], at = new Map(), S = Stock.book('sales'), key = x => n(x.who) + '|' + n(x.phone || ''), seen = new Map(), k1 = x => { const w = x.who + '|' + (x.phone || ''); let k = seen.get(w); if (k === undefined) seen.set(w, k = key(x)); return k; };
-    for (let i = S.length - 1; i >= 0; i--) { const s = S[i]; if (!s.who) continue; const k = k1(s); let p = at.get(k); if (!p) { p = { who: s.who, phone: s.phone || '', last: s.date, bills: [] }; at.set(k, p); o.push(p); } p.bills.push(s); }
+    q = n(q || ''); const o = [], at = new Map(), S = Stock.book('sales'), key = x => n(x.who) + '|' + n(x.phone || ''), seen = new Map(), k1 = x => { const w = x.who + '|' + (x.phone || ''); let k = seen.get(w); if (k === undefined) seen.set(w, k = key(x)); return k; }, was = new Map(); Stock.book('care').forEach(c => (c.was || []).forEach(w => was.set(key(w), [...(was.get(key(w)) || []), { c, till: w.till }]))); /* the name was changed after these bills */
+    for (let i = S.length - 1; i >= 0; i--) { const s = S[i]; if (!s.who) continue; let k = k1(s), c = null; if (was.size) { const w = (was.get(k) || []).filter(x => (s.at || '') <= x.till).sort((a, b) => (a.till < b.till ? -1 : 1))[0]; if (w) { c = w.c; k = k1(c); } } let p = at.get(k); if (!p) { p = { who: (c || s).who, phone: (c || s).phone || '', last: s.date, bills: [] }; at.set(k, p); o.push(p); } p.bills.push(s); }
     Stock.book('care').forEach(c => { const k = k1(c); if (!at.has(k)) { const p = { who: c.who, phone: c.phone || '', last: '', bills: [] }; at.set(k, p); o.push(p); } }); /* written down before the first bill */
     return o.filter(p => !q || n(p.who).includes(q) || (p.phone && n(p.phone).includes(q)));
   }
@@ -67,9 +67,10 @@
     return { ok: true, kept, ids: [r] };
   }
   const due = q => { q = n(q || ''); return refills().filter(x => x.state === 'open' && (!q || n(x.who + x.name).includes(q))).sort((a, b) => (a.due < b.due ? -1 : 1)); };
+  function editRefill(id, v) { const x = refills().filter(y => y.id === id)[0]; if (!x || x.state !== 'open' || ('qty' in v && (!whole(v.qty) || +v.qty < 1)) || ('due' in v && !isDay(v.due || ''))) return { ok: false }; const { kept } = Stock.change(S => { const y = S.refills.filter(z => z.id === id)[0]; if ('qty' in v) y.qty = +v.qty; if ('due' in v) y.due = v.due; }); return { ok: true, kept, ids: [id] }; }
   function settle(id, state) { const x = refills().filter(y => y.id === id)[0]; if (!x || x.state !== 'open' || !['given', 'dropped'].includes(state)) return { ok: false }; const { kept } = Stock.change(S => { const y = S.refills.filter(z => z.id === id)[0]; y.state = state; y.done = now(); }); return { ok: true, kept, ids: [id] }; }
   /* a bill to the same patient for the same medicine closes the refill by itself */
   const onBill = (S, s) => (S.refills || []).forEach(x => { if (x.state === 'open' && s.who && (one(x, s) || (!s.phone && n(x.who) === n(s.who))) && s.lines.some(l => n(l.name) === n(x.name))) { x.state = 'given'; x.done = now(); x.bill = s.id; } });
-  root.Orders = { missing, again, enough, put, one, wanted, distributors, send, answer, finish, reply, list, get, open, patients, bought, readDay, inDays, refill, due, settle, onBill, refills };
+  root.Orders = { missing, again, enough, put, one, wanted, distributors, send, answer, finish, reply, list, get, open, patients, bought, readDay, inDays, refill, editRefill, due, settle, onBill, refills };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Orders;
 })(typeof window !== 'undefined' ? window : globalThis);

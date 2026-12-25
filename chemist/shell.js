@@ -96,7 +96,9 @@ const App = (() => {
   let medsP = null;
   /* on the web link every file has the version in its address, so that a slow line never gives an old file to a new page (25 Dec 2026) */
   const ver = f => f + (window.BUILD ? '?v=' + window.BUILD : '');
-  const meds = () => medsP || (medsP = new Promise(ok => { const s = h('script', { src: ver('meds.js'), onload: () => { Stock.setMeds(window.MEDS); ok(); }, onerror: () => { medsP = null; ok(); } }); document.head.append(s); }));
+  const small = () => medsP || (medsP = new Promise(ok => { const s = h('script', { src: ver('meds.js'), onload: () => { Stock.setMeds(window.MEDS); ok(); }, onerror: () => { medsP = null; ok(); } }); document.head.append(s); }));
+  /* the big list (window.BIG_LIST, about 60,000 brands) is read only when he searches for the first time; without it the small one goes on working */
+  let bigP = null; const big = () => bigP || (bigP = new Promise(ok => { const s = h('script', { src: window.BIG_LIST, onload: () => { Stock.setMeds(window.MEDS_BIG); window.MEDS_BIG = window.MEDS = null; ok(); }, onerror: () => { bigP = null; ok(); } }); document.head.append(s); })), meds = () => small().then(() => (window.BIG_LIST ? big() : undefined));
 
   function toast(text, undo, ms, label) {
     clearTimeout(toast.t); show($('toast'), h('span', {}, t(text)), undo && h('button', { onclick: () => { $('toast').hidden = true; undo(); } }, t(label || 'Undo')));
@@ -178,7 +180,7 @@ const App = (() => {
   /* always there: + for photo or file, the words, the mic; while checking a list, what he types joins the list */
   function dock(options, main) {
     if (options) extra = [options, main]; const [opts, big] = extra;
-    const inp = h('input', { id: 'say', type: 'text', inputmode: asking && asking.num ? 'decimal' : null, placeholder: t(asking ? asking.hint : P && P.ask ? P.ask : !P && !grp && App.question ? 'Medicine name, or ask how' : 'Type medicine'), autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'go', 'aria-label': t(asking ? asking.hint : 'Type medicine') });
+    const inp = h('input', { id: 'say', type: 'text', inputmode: asking && asking.num ? 'decimal' : null, placeholder: t(asking ? asking.hint : P && P.ask ? (typeof P.ask === 'function' ? P.ask() : P.ask) : !P && !grp && App.question ? 'Medicine name, or ask how' : 'Type medicine'), autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'go', 'aria-label': t(asking ? asking.hint : 'Type medicine') });
     const mic = h('button', { type: 'button', id: 'mic', 'aria-label': t('Speak'), onclick: e => speak(e.currentTarget) }, icon('mic')), go = h('button', { id: 'go', class: 'go', 'aria-label': t('Send') }, icon('send')), chips = h('div', { id: 'opts' }), title = h('p', { id: 'name' });
     let rows = false; /* plain middle: the function's options stand in the middle as emoji boxes; otherwise they are small buttons in the bottom box */
     const chip = o => h('button', { type: 'button', id: o[2] || null, class: 'opt' + (o[2] === 'held' ? ' held' : ''), onclick: o[1] }, pic(o[2], o[0]) || (rows && emo('')), h('span', {}, t(o[0])));
@@ -205,13 +207,13 @@ const App = (() => {
       e.preventDefault(); if (Voice.on) { Voice.drop(); mic.classList.remove('on'); } const said = inp.value.trim(); if (!said) { inp.focus(); return; }
       if (asking) { asking.answer(asking.num ? Say.nums(said).trim() : said); return; }
       if (App.said && App.said(said)) { typed = ''; inp.value = ''; face(); return; } /* the owner's pencil, notes.js */
-      if (App.question) { const land = sign(P, 'We are searching…'); if (App.question(said)) { typed = ''; inp.value = ''; land(); return; } if (window.Sign) Sign.stop(); } /* a question about the app, part-help.js */
-      if (tapped(said)) return;
+      if (App.question && !(P && P.raw && P.raw())) { const land = sign(P, 'We are searching…'); if (App.question(said)) { typed = ''; inp.value = ''; land(); return; } if (window.Sign) Sign.stop(); } /* a question about the app, part-help.js */
+      if (!(P && P.raw && P.raw()) && tapped(said)) return; /* the name of a paper is only a name */
       const first = !P && !grp; if (!P) begin();
       const land = sign(P, 'We are searching…'); try { await answer(said); } finally { land(); } if (first && App.tip && !drafts.length && !asking) App.tip();
     };
     const answer = async said => {
-      const mine = P; await meds(); if (P !== mine) return; if (P.words) { typed = ''; const en = Say.en(said), who = Stock.norm(said), known = ['sales', 'orders', 'buys', 'refills'].some(k => Stock.book(k).some(x => Stock.norm(x.who).includes(who))); P.words(Say.hit && !known ? en : Say.nums(said)); return; } if (P.typed) { typed = ''; const x = Stock.fromText(said)[0], w = Say.en(said); P.typed(Stock.list(w).length || !x ? w : x.name, said); return; } const d = P.fromText(said); if (!d.length) { toast('Type the medicine name'); return; }
+      const mine = P; await meds(); if (P !== mine) return; if (P.words) { typed = ''; const en = Say.en(said), who = Stock.norm(said), known = ['sales', 'orders', 'buys', 'refills'].some(k => Stock.book(k).some(x => Stock.norm(x.who).includes(who))); P.words(P.raw && P.raw() ? said : Say.hit && !known ? en : Say.nums(said)); return; } if (P.typed) { typed = ''; const x = Stock.fromText(said)[0], w = Say.en(said); P.typed(Stock.list(w).length || !x ? w : x.name, said); return; } const d = P.fromText(said); if (!d.length) { toast('Type the medicine name'); return; }
       typed = ''; inp.value = ''; face(); inp.blur();
       if (drafts.length && !editId) { openDrafts(drafts.filter(x => x.name || x.exp).concat(d), '', true); return; }
       if (P.answer && !P.held && P.answer(d, Say.en(said))) return;
@@ -431,6 +433,8 @@ const App = (() => {
   document.addEventListener('focusout', () => { clearTimeout(quiet); quiet = setTimeout(() => document.body.classList.remove('typing'), 400); });
   const busyNow = () => !!document.querySelector('main .wait');
   const fresh = here => { if (here !== true) Stock.reload(); if (!P) { if (!grp && bare() && App.front) home(); return; } if (drafts.length || editId || asking || busyNow()) return; if (P.again) P.again(); };
+  /* how high the bottom box is now: the row above it on the front page stands on it (app.css, .corners) */
+  if (window.ResizeObserver) new ResizeObserver(() => { const d = $('low'); if (d) document.body.style.setProperty('--lowh', d.offsetHeight + 'px'); }).observe($('low'));
   function start() {
     if (!Keep.ready) { Keep.on(w => toast(w, null, 12000), fresh); Keep.start().then(start); return; }
     ['cam', 'up'].forEach(id => $(id).addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; photos(f); }));
@@ -441,7 +445,7 @@ const App = (() => {
     /* saved in another window of this app: read it again, so that nothing is overwritten and the screen is right */
     addEventListener('storage', e => { if (e.key === 'chemist.mode' && !window.SAMPLE_ONLY) { location.reload(); return; } if (Keep.own || (e.key && e.key !== 'chemist.stock.v1')) return; fresh(); });
     P = null; const wait = PARTS.filter(p => p.held); menu(); if (wait.length && !wait[0].apart) { P = wait[0]; menu(); } home(); if (App.hello) App.hello();
-    setTimeout(() => { meds(); Reader.warm(); }, 1200);
+    setTimeout(() => { small(); Reader.warm(); }, 1200);
   }
   /* go to another function; with a list already filled if there is one */
   function go(key, list, head, pics) { open(PARTS.filter(p => p.key === key)[0]); if (list) { meta = head ? Object.assign({ ask: {} }, P.blankHead, head) : null; if (pics) { freeShots(); shots = pics; } openDrafts(P.held ? P.held.drafts.concat(list) : list); } }

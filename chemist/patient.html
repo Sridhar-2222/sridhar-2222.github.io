@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.BUILD = '202612251958';</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>My medicines</title>
+<meta name="theme-color" content="#0B3A2E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css?v=202612251958">
+</head>
+<body>
+<header id="top"><nav id="menu" aria-label="Menu"></nav></header>
+<div id="side"><span id="badge"></span><button id="ear"></button><div id="lang" role="group" aria-label="Language"></div></div>
+<main id="main" tabindex="-1"></main>
+<div id="boxes"></div>
+<footer id="low"><div id="toast" role="status" aria-live="polite" hidden></div><div id="dock"></div></footer>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden>
+<input id="up" type="file" accept="image/*" multiple hidden>
+<script>window.SAMPLE_ONLY = true;</script>
+<script src="keep.js?v=202612251958"></script>
+<script src="share.js?v=202612251958"></script>
+<script src="stock.js?v=202612251958"></script>
+<script src="say.js?v=202612251958"></script>
+<script src="gst.js?v=202612251958"></script>
+<script src="shortage.js?v=202612251958"></script>
+<script src="purchase.js?v=202612251958"></script>
+<script src="sale.js?v=202612251958"></script>
+<script src="marks.js?v=202612251958"></script>
+<script src="acc.js?v=202612251958"></script>
+<script src="orders.js?v=202612251958"></script>
+<script src="rare.js?v=202612251958"></script>
+<script src="care.js?v=202612251958"></script>
+<script src="pt.js?v=202612251958"></script>
+<script src="trade.js?v=202612251958"></script>
+<script src="paper.js?v=202612251958"></script>
+<script src="reader.js?v=202612251958"></script>
+<script src="voice.js?v=202612251958"></script>
+<script src="emo.js?v=202612251958"></script>
+<script src="part-sign.js?v=202612251958"></script>
+<script src="shell.js?v=202612251958"></script>
+<script src="part-care.js?v=202612251958"></script>
+<script src="part-pt.js?v=202612251958"></script>
+<script src="notes.js?v=202612251958"></script>
+<script src="hindi.js?v=202612251958"></script>
+<script src="urdu.js?v=202612251958"></script>
+<script>App.start();</script>
+<script>/* The web link only: an app left open on the phone, or opened by its icon, takes a new version by itself (22 Dec 2026: the owner kept seeing an old screen).
+   Only the app's own files change. The shop's data, an unsaved list and the photos of a pile stay on the phone as they are. */
+(() => {
+  if (!('serviceWorker' in navigator)) return; const sw = navigator.serviceWorker, had = !!sw.controller; let fresh = false, asked = 0, reg = null;
+  /* only from the front page or an empty screen, never while he types, checks a list or reads bills */
+  const free = () => { const m = document.getElementById('main'), s = document.getElementById('say'); return m && !m.childElementCount && !(s && s.value) && document.activeElement === document.body && !(window.Pile && Pile.busy); };
+  const go = async () => { if (!fresh || !free()) return; fresh = false; if (window.Keep && Keep.flush) await Keep.flush(); location.reload(); };
+  /* a page opened from the internet is the newest already; then nothing is loaded again */
+  sw.addEventListener('controllerchange', async () => { if (!had) return; let same = false; try { same = (await caches.keys()).filter(k => /^chemist-\d+$/.test(k)).sort().pop() === 'chemist-' + window.BUILD; } catch (e) { }
+    /* once on each phone: the keeper of files before 25 Dec 2026 could give old files to this new page, so it is opened one time more */
+    let once = false; try { once = !localStorage.getItem('chemist.keeper2'); localStorage.setItem('chemist.keeper2', '1'); } catch (e) { }
+    if (!same || once) { fresh = true; go(); } });
+  const look = () => { if (reg && navigator.onLine !== false && Date.now() - asked > 6e4) { asked = Date.now(); reg.update().catch(() => { }); } };
+  sw.register('sw.js', { updateViaCache: 'none' }).then(r => { reg = r; asked = Date.now(); }); if (!had) try { localStorage.setItem('chemist.keeper2', '1'); } catch (e) { }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { look(); go(); } }); addEventListener('focus', look); setInterval(() => { look(); go(); }, 6e5); setInterval(go, 5000);
+})();
+</script>
+</body>
+</html>

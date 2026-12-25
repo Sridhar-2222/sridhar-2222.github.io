@@ -23,8 +23,8 @@
   const HERE = { '#say': 'Type or speak here', '#plus': 'Tap + here', '#mic': 'Tap the mic here', '#ear': 'Tap the speaker here', '#lang-te': 'Tap your language here' };
   const bare = s => s.replace(/[\u2066-\u2069\u200e\u200f]/g, '').trim();
   function point(what) {
-    document.querySelectorAll('.point').forEach(e => e.classList.remove('point')); if (!what) return; let n = 0; const k = setInterval(() => {
-      const all = [...document.querySelectorAll('main button,#boxes button,#dock button')].filter(e => e.offsetParent), id = what[0] === '#', e = id ? $(what.slice(1)) : all.filter(b => [...b.childNodes].some(z => bare(z.textContent) === bare(t(what))))[0]; if (!e || !e.offsetParent) { if (++n > 30) clearInterval(k); return; }
+    document.querySelectorAll('.point').forEach(e => e.classList.remove('point')); if (!what) return; let n = 0; const here = App.at(), k = setInterval(() => {
+      if (App.at() !== here) { clearInterval(k); return; } const all = [...document.querySelectorAll('main button,#boxes button,#dock button')].filter(e => e.offsetParent), id = what[0] === '#', e = id ? $(what.slice(1)) : all.filter(b => [...b.childNodes].some(z => bare(z.textContent) === bare(t(what))))[0]; if (!e || !e.offsetParent) { n++; if (n === 8 && $('next') && $('say')) { const q = $('say').closest('.pill') || $('say'), w = t(HERE['#say']); q.classList.add('point'); setTimeout(() => q.classList.remove('point'), 9000); toast(w, null, 6000); if (App.voice(w)) App.read(w); } /* a question comes first (whose family?): the box is marked, and the button when it comes */ if (n > ($('next') ? 400 : 30)) clearInterval(k); return; }
       clearInterval(k); const box = what === '#say' ? e.closest('.pill') || e : what === '#lang-te' ? e.parentNode : e, w = HERE[what] ? t(HERE[what]) : t('Now tap') + ': ' + (id ? (e.querySelector('span:not(.e)') || e).textContent.trim() : t(what)); box.classList.add('point'); setTimeout(() => box.classList.remove('point'), 9000); box.scrollIntoView({ block: 'nearest' }); toast(w, null, 9000); if (App.voice(w)) App.read(w);
     }, 150);
   }
