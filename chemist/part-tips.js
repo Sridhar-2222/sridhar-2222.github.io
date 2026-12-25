@@ -17,7 +17,7 @@
   const press = id => { const b = $(id); if (b) b.click(); };
   const SHOP = {
     soon: [() => Marks.expiry('soon').length, () => { go('exp'); press('x-soon'); }], expired: [() => Marks.expiry('expired').length, () => { go('exp'); press('x-expired'); }], short: [() => Shortage.list('').length, () => { go('short'); App.listView(); }],
-    slow: [() => Marks.slow(3).length, () => { go('slow'); press('x-3'); }], nobill: [() => (App.has('nobill') ? Reg.notBilled().length : 0), () => go('nobill')], topay: [() => Acc.toPay().filter(d => d.payby && d.left_days >= 0 && d.left_days <= 7).length, () => { go('acc'); App.topay(); }],
+    slow: [() => Marks.slow(12).length, () => { go('slow'); press('x-12'); }], nobill: [() => (App.has('nobill') ? Reg.notBilled().length : 0), () => go('nobill')], topay: [() => Acc.toPay().filter(d => d.payby && d.left_days >= 0 && d.left_days <= 7).length, () => { go('acc'); App.topay(); }],
     dues: [() => Acc.due('in').length, () => { go('acc'); press('dues'); }], refill: [() => Orders.due().filter(x => x.due <= Orders.inDays(7)).length, () => { go('pat'); press('refills'); }]
   };
   let S = {}; try { S = JSON.parse(localStorage.getItem('chemist.lines') || '{}') || {}; } catch (e) { } const keep = () => { try { localStorage.setItem('chemist.lines', JSON.stringify(S)); } catch (e) { } };

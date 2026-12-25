@@ -47,7 +47,7 @@
   /* ---- goods back to a distributor ---- */
   const live = x => Stock.units(x) > 0, late = x => ['expired', 'soon'].includes(Stock.state(x.exp)), opts = () => [['New return', () => choose(), 'newback'], ['What was returned', () => gone(), 'backlist']];
   function choose(q) {
-    const l = q ? Stock.list(q).filter(live) : [...Marks.expiry('expired'), ...Marks.expiry('soon'), ...Marks.slow(6).filter(x => !late(x))];
+    const l = q ? Stock.list(q).filter(live) : [...Marks.expiry('expired'), ...Marks.expiry('soon'), ...Marks.slow(12).filter(x => !late(x))];
     screen([said(q), h('p', { class: 'q', id: 'q' }, t('Which medicine goes back?')), l.length ? l.map(x => App.stockRow(x, () => many(x, q))) : nothing()], [['Close', home, 'close']]);
   }
   function many(x, q) {

@@ -8,11 +8,17 @@
   const byDate = (a, b) => ((a.exp || '9') < (b.exp || '9') ? -1 : (a.exp || '9') > (b.exp || '9') ? 1 : a.name.localeCompare(b.name));
   /* expired | soon (this month and the next 3) | missing | all */
   const expiry = kind => Stock.list().filter(x => has(x) && (kind === 'all' || Stock.state(x.exp) === (kind === 'missing' ? 'none' : kind))).sort(byDate);
-  /* not sold for so many months: from the last sale of that medicine, or the day it came if never sold; "keep" rests it for 3 months */
-  const lastSale = x => Stock.named(x.name).reduce((a, i) => (i.sold && i.sold > a ? i.sold : a), '');
-  const moved = x => lastSale(x) || x.since || x.at || '';
-  const ago = n => { const d = new Date(); d.setMonth(d.getMonth() - n); return d.toISOString(); };
-  const slow = n => Stock.list().filter(x => has(x) && moved(x) <= ago(n) && !(x.keep && x.keep > ago(3))).sort((a, b) => (moved(a) < moved(b) ? -1 : 1));
+  /* still good, but over within n months; 0 = this month */
+  const lastOf = n => { const d = new Date(root.Sale.today() + 'T12:00:00Z'); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 7); }, till = n => { const z = lastOf(n); return expiry('all').filter(x => x.exp && Stock.state(x.exp) !== 'expired' && x.exp <= z); };
+  /* Non-moving = in stock, and that medicine (any batch, same name) was not purchased for so many months: the chemist has stopped ordering it (the owner's rule, 25 Dec 2026; before, it was counted from the last sale).
+     The day of the last purchase comes from the purchase bills, or from `bought` on a line of stock (a purchase list brought in). The day a stock file was put in is never a purchase: without a purchase day the medicine is not counted, only told as not known. "keep" rests it for 3 months */
+  const n = s => Stock.norm(s), lastSale = x => Stock.named(x.name).reduce((a, i) => (i.sold && i.sold > a ? i.sold : a), '');
+  const ago = k => { const d = new Date(); d.setMonth(d.getMonth() - k); return d.toISOString(); };
+  let days = null, from = null, many = -1, rows = null;
+  const buys = () => { const B = Stock.book('buys'), l = Stock.list(); if (from === B && many === B.length && rows === l.length && days && days.at === (Stock.turn ? Stock.turn() : 0)) return days; const m = new Map(), put = (w, d) => { if (!d) return; const k = n(w); if (!(m.get(k) >= d)) m.set(k, d); }; B.forEach(b => b.lines.forEach(z => put(z.name, (b.date || b.at || '').slice(0, 10)))); l.forEach(x => put(x.name, (x.bought || (root.Keep && root.Keep.own ? '' : x.since) || '').slice(0, 10))); /* only in the sample shop the day it came stands for the purchase */ from = B; many = B.length; rows = l.length; m.at = Stock.turn ? Stock.turn() : 0; return (days = m); };
+  const bought = x => buys().get(n(x.name)) || '';
+  const slow = k => { const a = ago(k).slice(0, 10), z = ago(3), D = buys(), day = x => D.get(n(x.name)) || ''; return Stock.list().filter(x => has(x) && day(x) && day(x) <= a && !(x.keep && x.keep > z)).sort((p, q) => (day(p) < day(q) ? -1 : day(p) > day(q) ? 1 : 0)); };
+  const undated = () => { const D = buys(); return Stock.list().filter(x => has(x) && !D.has(n(x.name))); };
   /* return, discard and clear take it out of stock; discount and keep leave it there */
   /* units = how much of it (tablets, or packs when there are no tablets); left out = all of it. A part for discount becomes a row of its own */
   function mark(id, kind, why, pct, units, to) {
@@ -34,6 +40,6 @@
     return { ok: true, kept, ids: [r] };
   }
   const list = (why, kinds) => Stock.book('marks').filter(m => (!why || m.why === why) && (!kinds || kinds.includes(m.kind))).sort((a, b) => (a.at < b.at ? 1 : -1));
-  root.Marks = { worth, expiry, slow, moved, lastSale, mark, list, total: l => r2(l.reduce((a, x) => a + (x.value == null ? worth(x) : x.value), 0)) };
+  root.Marks = { worth, expiry, till, lastOf, slow, undated, bought, lastSale, mark, list, total: l => r2(l.reduce((a, x) => a + (x.value == null ? worth(x) : x.value), 0)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Marks;
 })(typeof window !== 'undefined' ? window : globalThis);

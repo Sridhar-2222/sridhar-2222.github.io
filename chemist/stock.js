@@ -489,8 +489,8 @@
   function seed() {
     const ex = n => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
     const rows = [['Dolo 650', '650 mg', '15 tablets', 24, 30, ex(18)], ['Pan 40', '40 mg', '15 tablets', 12, 165, ex(11)], ['Okacet 10', '10 mg', '10 tablets', 30, 20, ex(2)], ['Telma 40', '40 mg', '30 tablets', 6, 230, ex(15)], ['Becosules Capsule', '', '20 capsules', 9, 55, ex(-1)], ['Ascoril LS', '', '100 ml', 5, 130, ex(9)], ['Zifi 200', '200 mg', '10 tablets', 8, 110, ex(14)]];
-    /* sample history, in months ago: [came, last sold]; so that Non-moving has something to show */
-    const past = [[2, 0], [5, 4], [9, 0], [8, 7], [14, null], [3, 1], [2, 0]], back = n => { const d = new Date(); d.setMonth(d.getMonth() - n); d.setDate(Math.max(1, d.getDate() - 1)); return d.toISOString(); };
+    /* sample history, in months ago: [came and was bought, last sold]; so that Non-moving has something to show */
+    const past = [[2, 0], [7, 4], [4, 0], [13, 7], [14, null], [3, 1], [2, 0]], back = n => { const d = new Date(); d.setMonth(d.getMonth() - n); d.setDate(Math.max(1, d.getDate() - 1)); return d.toISOString(); };
     return { v: 1, next: rows.length + 1, moves: [], items: rows.map((r, i) => ({ cost: [22, 120, 14, 170, 40, null, 82][i], since: back(past[i][0]), sold: past[i][1] === null ? '' : back(past[i][1]), id: 'M' + (i + 1), name: r[0], strength: r[1], pack: r[2], qty: r[3], mrp: r[4], exp: r[5], batch: '', at: new Date().toISOString() })) };
   }
   /* the same medicine already in stock: medicine, strength, pack, batch and expiry must all match (ChatGPT's master plan, 22 Dec); a different MRP is another row */
@@ -543,7 +543,7 @@
   function group(fn) { load(); if (deep) return { kept: true, r: fn() }; last = snap(); deep = 1; let r; busy++; try { r = fn(); } finally { deep = 0; busy--; turn++; } return { kept: write(), r }; }
 
   const blank = () => ({ name: '', strength: '', pack: '', qty: '', mrp: '', exp: '', batch: '', rate: '', free: '', ask: {} });
-  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, inside, others, keyOf, fits, med, added, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, held, maybe, whyHeld, notKids, known, price, fromText, fromPhoto, billish, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, named, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, touch, reload() { S = null; last = null; fresh = []; cells = {}; turn++; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt, digits } };
+  const api = { turn: () => turn, FIELDS, setMeds, ready: () => !!M, suggest, bank, inside, others, keyOf, fits, med, added, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, held, maybe, whyHeld, notKids, known, price, fromText, fromPhoto, billish, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, named, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, touch, reload() { S = null; last = null; fresh = []; cells = {}; turn++; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt, digits } };
   root.Stock = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

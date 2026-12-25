@@ -9,7 +9,7 @@
   /* what he can choose: [name, how many now, what a tap opens] */
   const WHAT = {
     exp: ['Expiry', () => new Set([...Marks.expiry('expired'), ...Marks.expiry('soon')].map(x => x.id)).size, () => { go('exp'); press(Marks.expiry('expired').length ? 'x-expired' : 'x-soon'); }],
-    slow: ['Non-moving', () => Marks.slow(3).length, () => { go('slow'); press('x-3'); }],
+    slow: ['Non-moving', () => Marks.slow(12).length, () => { go('slow'); press('x-12'); }],
     topay: ['Payments to make', () => Acc.toPay().filter(d => !d.payby || d.left_days <= 7).length, () => { go('acc'); App.topay(); }],
     dues: ['Customer dues', () => Acc.due('in').length, () => { go('acc'); press('dues'); }],
     short: ['Shortage', () => Shortage.list('').length, () => { go('short'); App.listView(); }],
@@ -42,13 +42,15 @@
   ['pointerdown', 'keydown', 'input'].forEach(e => document.addEventListener(e, () => { if (run) { low(); quiet = Date.now() + 5000; } }, { passive: true, capture: true }));
   document.addEventListener('visibilitychange', () => { if (document.hidden) away = Date.now(); else if (away && Date.now() - away > 30000 && boxesNow().length) popAll(); });
   const LINE = 'Any data for patient and pharmacy'; /* the one small line under the name (owner, 23 Dec 2026, 7:44 PM). To change it: here, its Telugu above, and lists/hi, lists/ur */
+  /* his own shop only: the number in stock in the small line of the stock box ("Where is data?", 25 Dec 2026); with an empty stock one tap opens Stock from Excel. The sample shop keeps its sentence */
+  const inStock = k => { if (k !== 'g-stock' || !(window.Keep && Keep.own)) return null; const n = Stock.list('').length; return { n, line: n ? n.toLocaleString('en-IN') + ' ' + t(n === 1 ? 'medicine in stock' : 'medicines in stock') : t('Stock is empty. Put your file') }; };
   App.front = () => {
     if (!document.querySelector('.sells')) setTimeout(popAll, 0); /* opened, not only drawn again */
     const chose = news().map(([k]) => h('button', { type: 'button', class: 'opt', id: 'news-' + k, onclick: () => { if (A[k]) { A[k].seen = today(); keep(); } WHAT[k][2](); } }, emo(k), h('span', {}, t(WHAT[k][0]))));
     /* only one small line, and only when something waits: a request, an unsaved bill, the pile, a backup, or what he chose himself */
     const now = [App.reqNews && App.reqNews(), App.heldNews && App.heldNews(), App.pileNews && App.pileNews(), App.licNews && App.licNews(), App.due && App.due(), ...chose].filter(Boolean)[0], small = (id, k, w, f) => h('button', { type: 'button', class: 'corner', id, onclick: f }, emo(k), h('span', {}, t(w)));
     return [h('div', { class: 'front' }, h('div', { class: 'lead' }, h('h1', {}, t('Chemist Book')), h('small', { id: 'forall' }, t(LINE)), h('p', {}, t('Patient First'))),
-      h('div', { class: 'sells' }, SELL.map(([k, w, line]) => h('button', { type: 'button', class: 'sell', id: k === 'g-pat' ? 'h-pat' : 'h-' + k, onclick: () => App.inside(k) }, emo(k), h('span', {}, h('b', {}, t(w)), h('small', {}, t(line)))))),
+      App.fileNews && App.fileNews(), h('div', { class: 'sells' }, SELL.map(([k, w, line]) => { const s = inStock(k); return h('button', { type: 'button', class: 'sell', id: k === 'g-pat' ? 'h-pat' : 'h-' + k, onclick: () => (s && !s.n && App.toFile ? App.toFile() : App.inside(k)) }, emo(k), h('span', {}, h('b', {}, t(w)), h('small', s ? { id: 'instock' } : {}, s ? s.line : t(line)))); })),
       now && h('div', { class: 'news' }, now),
       h('div', { class: 'corners' }, small('h-help', 'help', 'Help', () => App.go('help')), App.has('news') && small('h-news', 'news', 'News', () => App.go('news')), App.mine && App.mine(), small('h-g-all', 'g-all', 'All', () => App.inside('g-all'))))];
   };

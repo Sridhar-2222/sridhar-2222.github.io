@@ -23,7 +23,7 @@
     return out.subarray(0, op);
   }
   function unzip(b) {
-    const v = new DataView(b.buffer, b.byteOffset, b.byteLength); let e = b.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('zip'); const files = {}; let p = v.getUint32(e + 16, true);
+    const v = new DataView(b.buffer, b.byteOffset, b.byteLength); let e = b.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('part'); const files = {}; let p = v.getUint32(e + 16, true);
     for (let i = v.getUint16(e + 10, true); i > 0; i--) { const how = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), full = v.getUint32(p + 24, true), nl = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true), name = txt(u8(b, p + 46, p + 46 + nl)); files[name.replace(/\\/g, '/').replace(/^\//, '')] = () => { const s = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), z = u8(b, s, s + size); return how === 8 ? inflate(z, Math.min(full, 3e8)) : z; }; p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true); }
     return files;
   }
@@ -37,7 +37,7 @@
 
   /* ---- .xlsx ---- */
   function xlsx(b) {
-    const F = unzip(b), xml = k => (F[k] ? txt(F[k]()).replace(/<(\/?)[A-Za-z]\w*:/g, '<$1') : ''), book = xml('xl/workbook.xml'); if (!book) throw new Error('not a sheet'); const at = (s, k) => { const m = new RegExp('(?:^|\\s)(?:\\w+:)?' + k + '="([^"]*)"').exec(s); return m ? un(m[1]) : ''; };
+    const F = unzip(b), xml = k => (F[k] ? txt(F[k]()).replace(/<(\/?)[A-Za-z]\w*:/g, '<$1') : ''), book = xml('xl/workbook.xml'); if (!book) throw new Error(F['xl/workbook.bin'] || F['content.xml'] ? 'other sheet' : 'not a sheet'); const at = (s, k) => { const m = new RegExp('(?:^|\\s)(?:\\w+:)?' + k + '="([^"]*)"').exec(s); return m ? un(m[1]) : ''; };
     const rel = {}; (xml('xl/_rels/workbook.xml.rels').match(/<Relationship\b[^>]*>/g) || []).forEach(r => { rel[at(r, 'Id')] = at(r, 'Target').replace(/^\/?xl\//, '').replace(/^\//, ''); });
     const T = (s => (s ? s.split(/<si\b[^>]*>/).slice(1).map(x => un((x.replace(/<rPh[\s\S]*?<\/rPh>/g, '').match(/<t\b[^>]*>[\s\S]*?<\/t>|<t\b[^>]*\/>/g) || []).map(q => q.replace(/<[^>]*>/g, '')).join(''))) : []))(xml('xl/sharedStrings.xml'));
     const st = xml('xl/styles.xml'), codes = {}; (st.match(/<numFmt\b[^>]*>/g) || []).forEach(x => { codes[+at(x, 'numFmtId')] = at(x, 'formatCode'); }); const kinds = (((/<cellXfs\b[\s\S]*?<\/cellXfs>/.exec(st) || [''])[0]).match(/<xf\b[^>]*>/g) || []).map(x => { const i = +at(x, 'numFmtId'); return kindOf(i, codes[i]); });
@@ -55,7 +55,7 @@
     dif.filter(x => x < END).forEach(s => { for (let i = 0; i < per && sec(s) + i * 4 + 4 <= b.length; i++) fat.push(v.getUint32(sec(s) + i * 4, true)); });
     const chain = (s, size) => { const l = []; for (let k = 0; s < END && k < 1e6; k++) { l.push(u8(b, sec(s), sec(s) + ss)); s = fat[s]; if (s === undefined) break; } const o = new Uint8Array(l.length * ss); l.forEach((x, i) => o.set(x, i * ss)); return size == null ? o : o.subarray(0, size); };
     const dir = chain(v.getUint32(48, true)), dv = new DataView(dir.buffer), ent = []; for (let p = 0; p + 128 <= dir.length; p += 128) { const l = dv.getUint16(p + 64, true); if (l > 1) ent.push({ name: new TextDecoder('utf-16le').decode(u8(dir, p, p + l - 2)), type: dir[p + 66], at: dv.getUint32(p + 116, true), size: dv.getUint32(p + 120, true) }); }
-    const w = ent.filter(e => /^(workbook|book)$/i.test(e.name))[0]; if (!w) throw new Error('not a sheet'); let d;
+    const w = ent.filter(e => /^(workbook|book)$/i.test(e.name))[0]; if (!w) throw new Error(ent.some(e => /^EncryptedPackage$/i.test(e.name)) ? 'locked' : 'not a sheet'); let d;
     if (w.size < v.getUint32(56, true)) { const mini = chain(ent.filter(e => e.type === 5)[0].at), mf = new DataView(chain(v.getUint32(60, true)).buffer), o = new Uint8Array(Math.ceil(w.size / ms) * ms); let s = w.at; for (let i = 0; s < END && i * ms < w.size; i++) { o.set(mini.subarray(s * ms, s * ms + ms), i * ms); s = mf.getUint32(s * 4, true); } d = o.subarray(0, w.size); } else d = chain(w.at, w.size);
     const D = new DataView(d.buffer, d.byteOffset, d.byteLength), R = []; for (let p = 0; p + 4 <= d.length;) { const id = D.getUint16(p, true), l = D.getUint16(p + 2, true); R.push([id, p + 4, l]); p += 4 + l; }
     if (R.some(r => r[0] === 0x2F)) throw new Error('locked'); const old = D.getUint16(R[0][1], true) < 0x600, latin = new TextDecoder('windows-1252'), wide = new TextDecoder('utf-16le'), str = (p, len, big) => (big ? wide.decode(u8(d, p, p + len * 2)) : latin.decode(u8(d, p, p + len)));
@@ -83,13 +83,20 @@
   const bare = s => un(s.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
   function page(s) { return [{ name: '', rows: (s.match(/<tr\b[\s\S]*?(?=<\/tr>|<tr\b|<\/table>|$)/gi) || []).map(r => { const row = []; (r.match(/<t[dh]\b[^>]*>[\s\S]*?(?=<\/t[dh]>|<t[dh]\b|$)/gi) || []).forEach(c => { row.push(bare(c)); const w = +(/colspan\s*=\s*["']?(\d+)/i.exec(c.slice(0, 200)) || [])[1] || 1; for (let i = 1; i < w && i < 50; i++) row.push(''); }); return row; }) }]; }
   function xmlBook(s) { return (s.match(/<(?:\w+:)?Worksheet\b[\s\S]*?<\/(?:\w+:)?Worksheet>/g) || []).map(w => ({ name: '', rows: (w.match(/<(?:\w+:)?Row\b[^>]*?(?:\/>|>[\s\S]*?<\/(?:\w+:)?Row>)/g) || []).map(r => { const row = []; let c = 0; (r.match(/<(?:\w+:)?Cell\b[^>]*?(?:\/>|>[\s\S]*?<\/(?:\w+:)?Cell>)/g) || []).forEach(x => { const i = /Index="(\d+)"/.exec(x.slice(0, 200)); if (i) c = +i[1] - 1; const d = /Type="DateTime"/.test(x), t = bare(x); row[c++] = d ? t.slice(0, 10) : t; }); return row; }) })); }
+  /* why a file can't be read: the words he sees, and a short sign for a photo of the screen */
+  const WHY = {
+    locked: 'This file has a password. Save it without one', part: 'Only a part of this file is here. Save it again from Excel', 'other sheet': 'Save this file as Excel Workbook (.xlsx), then choose it again', big: 'This file is too big for this device. Keep only the stock columns and save it again',
+    base: "This is the billing program's own file, not a list. Save the stock report as Excel or CSV", 'not a sheet': 'This is not an Excel or CSV file', open: 'The computer did not let me read this file. Close it in Excel, then choose it again', other: 'This file could not be read. Save the list as Excel or CSV'
+  };
+  const fault = e => { const m = String((e && e.message) || ''), k = WHY[m] ? m : /NotReadable|NotFound|NotAllowed|Security/.test((e && e.name) || '') ? 'open' : /allocation|invalid (string|array)( buffer)? length|out of memory|array length/i.test(m) ? 'big' : /^(short|bad)$|outside the bounds|out of bounds|offset/i.test(m) ? 'part' : 'other'; return { why: e && e.why ? e.why : WHY[k], sign: e && e.why ? '' : k === 'other' ? m.slice(0, 60) : k === 'open' ? e.name : k }; };
+  const base = b => /^(Standard (Jet|ACE) DB|SQLite format)/.test(txt(b.subarray(4, 24)).replace(/^\u0000+/, '')) || /^SQLite format/.test(txt(b.subarray(0, 16))) || ([2, 3, 4, 5, 0x30, 0x31, 0x32, 0x43, 0x63, 0x83, 0x8B, 0xF5].includes(b[0]) && b[2] >= 1 && b[2] <= 12 && b[3] >= 1 && b[3] <= 31); /* Access, SQLite, dBase and FoxPro */
   /* any file -> [{ name, rows }]. why = the words he sees */
   function rows(b) {
     const bad = w => Object.assign(new Error(w), { why: w }); if (!b.length) throw bad('This file is empty');
     try {
       if (b[0] === 0x50 && b[1] === 0x4B) return xlsx(b); if (b[0] === 0xD0 && b[1] === 0xCF && b[2] === 0x11 && b[3] === 0xE0) return xls(b);
-      if (b[0] === 0x25 && b[1] === 0x50) throw bad('This is a PDF. Save the list as Excel or CSV'); const s = words(b); if (/<(?:\w+:)?Workbook\b/.test(s.slice(0, 5000))) return xmlBook(s); if (/<(table|html|tr)\b/i.test(s.slice(0, 20000))) return page(s); if (/\u0000/.test(s.slice(0, 2000))) throw bad('This file could not be read. Save the list as Excel or CSV'); return csv(s);
-    } catch (e) { throw e.why ? e : bad(e.message === 'locked' ? 'This file has a password. Save it without one' : 'This file could not be read. Save the list as Excel or CSV'); }
+      if (b[0] === 0x25 && b[1] === 0x50) throw bad('This is a PDF. Save the list as Excel or CSV'); const s = words(b); if (/<(?:\w+:)?Workbook\b/.test(s.slice(0, 5000))) return xmlBook(s); if (/<(table|html|tr)\b/i.test(s.slice(0, 20000))) return page(s); if (/\u0000/.test(s.slice(0, 2000))) throw new Error(base(b) ? 'base' : 'not a sheet'); return csv(s);
+    } catch (e) { const f = fault(e); throw Object.assign(bad(f.why), { sign: f.sign }); }
   }
 
   /* ---- which column is which ---- */
@@ -159,7 +166,7 @@
 
   /* ---- the list he is bringing in, kept on this phone until it is done ---- */
   const KEEP = root.Keep && root.Keep.own ? 'sheet' : 'sheet-sample'; let D = null, L = null; const keep = () => (root.Keep && root.Keep.putAll ? root.Keep.putAll({ [KEEP]: D && JSON.stringify(D) }) : Promise.resolve());
-  async function load() { if (D) return D; try { D = JSON.parse(await root.Keep.get(KEEP) || 'null'); } catch (e) { D = null; } L = null; return D; }
+  async function load() { if (D) return D; try { D = JSON.parse(await root.Keep.get(KEEP) || 'null'); if (D && !D.unit) { const f = find([{ rows: D.rows }]); if (f.head === D.head) D.cols = Object.assign({}, f.cols, D.cols); D.unit = counts(D); } /* a file kept by an older version, which did not know all columns */ } catch (e) { D = null; } L = null; return D; }
   function begin(sheets, file) { const f = find(sheets), s = sheets[f.sheet]; D = { id: Date.now().toString(36), file, at: new Date().toISOString(), rows: s ? s.rows : [], head: f.head, cols: f.cols, unit: '', how: '', left: [] }; D.unit = counts(D); L = null; return keep(); }
   const drop = () => { D = null; L = null; return keep(); }, set = o => { Object.assign(D, o); if (o.cols) D.unit = counts(D); if (!('noexp' in o)) L = null; return keep(); };
   const took = r => Stock.book('sheets').some(x => x.id === D.id + '-' + r), bulk = () => Stock.book('sheets').some(x => x.id === D.id);
@@ -181,6 +188,6 @@
   function accept() { const l = list().ok; const r = Stock.many(S => { l.forEach(x => into(S, x.d)); mark(S, D.id, l.length); }); return { n: l.length, kept: r.kept }; }
   function one(i, d) { const b = Stock.check(d); if (Object.keys(b).length) return { ok: false, bad: b }; const r = Stock.many(S => { into(S, d); mark(S, D.id + '-' + i, 1); }); return { ok: true, kept: r.kept }; }
   const leave = (i, on) => { D.left = D.left.filter(x => x !== i); if (on !== false) D.left.push(i); return keep(); };
-  root.Sheet = { rows, find, heads, line, month, title, packOf, KEYS, load, begin, drop, set, list, accept, one, leave, took, get now() { return D; }, _: { inflate, put: d => { D = d; L = null; } } };
+  root.Sheet = { rows, fault, find, heads, line, month, title, packOf, KEYS, load, begin, drop, set, list, accept, one, leave, took, get now() { return D; }, _: { inflate, put: d => { D = d; L = null; } } };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Sheet;
 })(typeof window !== 'undefined' ? window : globalThis);

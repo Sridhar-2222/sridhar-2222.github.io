@@ -29,6 +29,23 @@
     return { a: '', b: '', C };
   }
 
+  /* ---- how many months, for expiry and for what does not move: { m, C }; m = null when no period can be made out, 0 = this month. C = the words that are left ---- */
+  const ONE = { one: 1, van: 1, vn: 1, vun: 1, oka: 1, okati: 1, ek: 1, two: 2, tu: 2, to: 2, do: 2, rendu: 2, three: 3, tri: 3, tre: 3, teen: 3, tin: 3, mudu: 3, four: 4, por: 4, car: 4, nalugu: 4, five: 5, faiv: 5, fayiv: 5, faif: 5, panc: 5, aidu: 5, siks: 6, sks: 6, siksu: 6, aru: 6, ce: 6, cah: 6, seven: 7, sevan: 7, sat: 7, edu: 7, eit: 8, eyit: 8, eyt: 8, at: 8, enimidi: 8, nine: 9, nain: 9, nau: 9, tomidi: 9, ten: 10, tn: 10, das: 10, padi: 10, leven: 11, eleven: 11, tvelv: 12, tvelve: 12, tvlv: 12, tuelv: 12, bara: 12, panendu: 12, eitin: 18, eytin: 18, tventi: 20, titi: 30, tirti: 30 };
+  const MW = '(?:mont|mant|mnt|munt|mnts)s?(?:lo|lona|ki|ku|ka|mem)?|nela\\w*|nella\\w*|mahin\\w*|mhin\\w*', YW = '(?:year|yar|yer|iyar|iar|iyr|ear|air|yr)s?(?:lo|lona|ki|ku|ka|ga)?|yearly|sanvat\\w*|sanvac\\w*|edad\\w*|yedad\\w*|sal|salo\\w*|salon|vars|varso\\w*|baras', DW = 'days?|dej|rojul\\w*|roju|din|dino\\w*|dn|dnon', KW = 'veeks?|vek|veks|vik|viks|varal\\w*|varam\\w*|hafat\\w*|haft\\w*|hft\\w*';
+  const NEXT = 'nekst|nikst|nkst|nest|vace|vacce|rabay\\w*|rabov\\w*|agala|agale|agali|agla|agle|agli|ane vale|ane vali|kaming|coming', THIS = 'tis|dis|i|e|ee|is|as', PAST = LAST + '|lasta|lasti|agipoyina|cale gaye|gujre';
+  function span(text) {
+    let C = ' ' + Ask.sound(digits(String(text).replace(/(\d)(?=[^\d\s.,:/\-+%])/g, '$1 '))).trim() + ' ', m = null, past = false; const own = root.Say.indic(text), num = own ? '\\d{1,3}|for|' + Object.keys(ONE).join('|') : '\\d{1,3}|' + Object.keys(ONE).join('|'), val = w => (/^\d/.test(w) ? +w : w === 'for' ? 4 : ONE[w]);
+    const hit = (re, f) => { if (m !== null) return; const x = new RegExp(' ' + re + '(?= )').exec(C); if (!x) return; const v = f(x); if (v === null) return; m = v; C = C.slice(0, x.index) + ' ' + C.slice(x.index + x[0].length); };
+    { const x = new RegExp(' (?:' + PAST + ')(?= )').exec(C); if (x) { past = true; C = C.replace(x[0], ' '); } }
+    hit('(?:' + num + ') (?:and |end |n )?(?:a )?(?:half|haf|hf|arda|ada|ade) (?:' + YW + ')', () => 18); hit('(?:half|haf|hf|arda|ada|ade)(?: (?:a|an|en))? ?(?:' + YW + ')', () => 6);
+    hit('(' + num + ') (?:' + MW + ')', x => val(x[1])); hit('(' + num + ') (?:' + YW + ')', x => val(x[1]) * 12); hit('(' + num + ') (?:' + DW + ')', x => Math.max(1, Math.ceil(val(x[1]) / 30.5))); hit('(' + num + ') (?:' + KW + ')', x => Math.max(1, Math.ceil(val(x[1]) / 4.4)));
+    hit('(?:' + NEXT + ') (?:' + MW + ')', () => 1); hit('(?:' + THIS + ') (?:mont|mant|mnt|nela|nelalo|nelalona|mahine|mahina|mhine|mhina)', () => (past ? 1 : 0)); hit('(?:' + NEXT + ') (?:' + YW + ')', () => 12); hit('(?:' + THIS + ') (?:' + YW + ')', () => 12); hit('(?:yearly|edad\\w*|yedad\\w*|sanvat\\w*|year)', () => 12); hit('(?:mont|mant|montlo|mantlo|nelalo|nelalona|mahine|mhine)', () => 1);
+    const odd = m === null && new RegExp(' (?:' + [MW, YW, DW].join('|') + ')(?= )').test(C); /* a period was said, but which one is not clear */
+    C = C.replace(new RegExp(' (?:' + [NEXT, MW, YW, FILL].join('|') + ')(?= )', 'g'), ' ').replace(new RegExp(' (?:' + [NEXT, MW, YW, FILL].join('|') + ')(?= )', 'g'), ' '); return { m: m === null ? null : Math.min(m, 36), C, past, odd };
+  }
+  /* words that go with such a question and are never a medicine's name */
+  const FILL = 'dyu|dyus|du|far|for|fr|staks?|stoks?|stoku|staku|stakulu|stakul\\w*|stakso?|ditail\\w*|ditel\\w*|detail\\w*|dtel\\w*|dital\\w*|vivaral\\w*|vivaram\\w*|ivag\\w*|ivand\\w*|nunci|nundi|numdi|nuci|kinda|list|listu|jabita|dakala|loga|lopu|lopala|andar|bitar|tak|aiyi\\w*|avut\\w*|avad\\w*|kava\\w*|unav\\w*|una|items?|aitam\\w*|aitem\\w*|sinc|sinka|pada|pda|hua|hoa|padi|vitin|vidin|ofa?|da|di|do|ar|vat|vic|vil|bi|ir';
+
   /* ---- what he asks ---- */
   const V = {
     sale: 'sale|sales|sels|sell|sold|seling|busines|bijines\\w*|turnover|colection|colections|earn|earned|income|bil|bils|bilulu|bilul|bilu|amak\\w*|aman\\w*|amam\\w*|amud\\w*|amaru|sel|sels|sil|vyapar\\w*|vasul\\w*|bikri|bkri|beca|beci|bece|bika|biki|bike|bki|bikte|bikat\\w*|bikt\\w*|bkt\\w*|bik|bk|bica|bici|kamai|kamaya|danda|frokt|bl|sampadi\\w*',
@@ -37,7 +54,7 @@
     spend: 'spend|spent|ekspense|ekspenses|expense|karc\\w*|krc\\w*',
     left: 'stock|stocks|stok|stak|astak|stoku|staku|left|remain|remaining|remains|available|have|tere|unda|undi|unay\\w*|unai|migil\\w*|baci|baca|bace|bci|bca|bce|closing',
     exp: 'ekspir\\w*|expir\\w*|ekspai\\w*|eksapay\\w*|aikspai\\w*|gaduv\\w*|mugis\\w*|miyad|miad',
-    over: 'ekspired|expired|ayipoyi\\w*|aipoyi\\w*|mugisin\\w*|ho cuk\\w*|ho cki\\w*',
+    over: 'ekspired|expired|(?:ekspair|ekspairi|ekspaird|aikspair|eksapayar) (?:ayina|ayinavi|ayipo\\w*|aipo\\w*|ho cuk\\w*|ho cki\\w*)|ekspaird|ayipoyi\\w*|aipoyi\\w*|mugisin\\w*|ho cuk\\w*|ho cki\\w*',
     owe: 'oves|ove|oving|due|dues|credit|kredit|udar|udaar|adar|apu|apulu|baki|bakil\\w*|bakaya|bkaia|pending|pay|paid|give|ivali|ivvali|ravali|katali|celinc\\w*|dena|dina|lena|lina|lene|line|dene|dine|cukan\\w*|ckana|return money|balance',
     dist: 'distribut\\w*|distribyut\\w*|dstri\\w*|biotr|agenc\\w*|agens\\w*|ejens\\w*|aijns\\w*|suplier\\w*|supplier\\w*|stokist\\w*|vholesal\\w*|vholsal\\w*|company|kampani',
     order: 'order|orders|ardar\\w*|ordar\\w*|ardr\\w*|sortage|sort|finised|over|korata|koratalu|tepinc\\w*|kami|kmi|mangan\\w*|mangav\\w*|magavana|mngvana|katm|ktm|ayipoya\\w*|aipoya\\w*',
@@ -46,7 +63,8 @@
     odd: 'average|avarage|sagatu|last bil|last bill|civari bil\\w*|akiri bil|akri bl|higest bil|bigest bil|bigest sale|smalest|difference|teda|compare|gst|jiesti|jiesati|taks|discount|diskount|diskaunt',
     cash: 'kas(?! dav| dva)|cas|kyas|kis|nagad\\w*|nakad|nkd|draver|drawer|gala',
     top: 'most|best|top|higest|fast|moving|ekuva|ekuvaga|bagaa|jyada|jayada|jiada|jiad|sabase|sb se',
-    slow: 'not (?:sold|seling|moving)|non moving|nonmoving|dead|slov|\\w*ponivi|\\w*poni|povadam ledu|avadam ledu|kadaladam|nahim bik|nahi bik|nhin bk|nai bik|bina bik',
+    slow: 'not (?:sold|seling|moving|moved)|(?:non?|nan|nn|an) ?(?:mov|muv|mv)\\w*|(?:muving|muv|mov) (?:kani|leni|avani|kaledu|avaledu)\\w*|dead|ded|dd astak|slov|slo|kadal(?:ani|aka|aledu|ak|adam|ad)\\w*|kadil\\w*|amudu? ?(?:po|kani|kal|kav|kaka)\\w*|(?:nahim|nahi|nhin|nhi|nh|n|na) (?:bik|bk)\\w*|(?:pada|pda|padi|pdi) (?:hua|hui|hoa|hoi)|\\w*ponivi|\\w*poni|povadam ledu|avadam ledu|kadaladam|nahim bik|nahi bik|nhin bk|nai bik|bina bik',
+    nobuy: 'not (?:been |yet )?(?:purcas\\w*|bougt|bout|ordered|buying|reordered)|no purcas\\w*|stop(?:ed|d)? (?:buying|ordering|purcasing)|konani\\w*|konaledu|konaleni\\w*|konakunda|(?:konugolu|purces|parces|parcej|purcej|karidu?|ardar) (?:ceyani|ceyaledu|cayani|leni|leka|ivani|ivaledu|petani|avani|kani)\\w*|(?:nahim|nahi|nhin|nhi|nh|n) (?:karid|krid|mangay|mngvay|mngay|mangva)\\w*|(?:karid|krid)\\w* (?:nahim|nahi|nhin|nhi)',
     price: 'price|mrp|rate|kost|cost|dara|daralu|retu|ret|rit|dam|kimat|kimt',
     from: 'vho|vhom|vhen|vhere|suplied|dagara|daggara|kisase|kis se|ks se|kab|kb|epudu|last (?:bougt|purcase|bout)|civari\\w*|akiri|akri|laste?',
     back: 'return|returns|returned|ritarn\\w*|vapas\\w*|vaps\\w*|vapsi|tirigi|refund',
@@ -63,31 +81,33 @@
   const wide = c => ({ c, b: /^\d/.test(c) ? c : (/^[aeiouy]/.test(c) ? 'a' : '') + c.replace(/[aeiouyh]/g, '').replace(/m(?=[^aeiou])/g, 'n') });
   /* c is said k or s; a short name must be there in full, with at most a Telugu ending */
   const hard = c => c.replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k'), END = /^(u|i|e|a|lo|ki|ku|ni|di|la|va|vi)?$/, same = (a, b) => { if (a.length < 4 && b.length > 3) return wide(a).b.length > 1 && wide(a).b === wide(b).b ? 0.8 : 0; if (b.length < 4) return a.startsWith(b) && END.test(a.slice(b.length)) ? 1 : 0; return Math.max(Ask.near(wide(a), wide(b)), Ask.near(wide(hard(a)), wide(hard(b))) - 0.01); };
-  function named(words, names) {
+  function named(words, names, least = 0.7) {
     const q = words.map(wide).filter(x => x.b), nums = q.filter(x => /^\d/.test(x.c)).map(x => x.c), let_ = q.filter(x => !/^\d/.test(x.c) && x.c.length > 1); if (!let_.length) return null;
-    const l = names.map(name => { const w = Ask.sound(name).trim().split(' ').map(wide), head = let_.reduce((a, x) => Math.max(a, same(x.c, w[0].c)), 0); if (head < 0.7 && !(w[0].c.length < 4 && w.slice(1).some(z => /^\d/.test(z.c) && nums.includes(z.c)) && let_.some(x => x.b === w[0].b))) return null; const H = Math.max(head, 0.7); const rest = w.slice(1), hits = rest.filter(z => q.some(x => x.c === z.c || (z.c.length > 2 && same(x.c, z.c) >= 0.7))).length, have = rest.filter(z => /^\d/.test(z.c)).map(z => z.c); if (nums.length && have.length && !nums.some(v => have.includes(v))) return null; return { name, v: H * 2 + hits - (rest.length - hits) * 0.01 }; }).filter(Boolean).sort((a, b) => b.v - a.v); if (!l.length) return null;
+    const l = names.map(name => { const w = Ask.sound(name).trim().split(' ').map(wide), head = let_.reduce((a, x) => Math.max(a, same(x.c, w[0].c)), 0); if (head < least && !(least === 0.7 && w[0].c.length < 4 && w.slice(1).some(z => /^\d/.test(z.c) && nums.includes(z.c)) && let_.some(x => x.b === w[0].b))) return null; const H = Math.max(head, 0.7); const rest = w.slice(1), hits = rest.filter(z => q.some(x => x.c === z.c || (z.c.length > 2 && same(x.c, z.c) >= 0.7))).length, have = rest.filter(z => /^\d/.test(z.c)).map(z => z.c); if (nums.length && have.length && !nums.some(v => have.includes(v))) return null; return { name, v: H * 2 + hits - (rest.length - hits) * 0.01 }; }).filter(Boolean).sort((a, b) => b.v - a.v); if (!l.length) return null;
     const top = l.filter(x => l[0].v - x.v < 0.6); return top.length === 1 ? { name: top[0].name } : { list: top.slice(0, 5).map(x => x.name) };
   }
   const people = l => [...new Set(l.filter(Boolean))];
   /* three months, మూడు నెలల్లో: numbers said in words */
   const digits = s => (root.Say.indic(s) ? root.Say.nums(s) : s.replace(/\b(two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|thirty)\b/gi, w => ({ two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, thirty: 30 }[w.toLowerCase()])));
   function read(text) {
-    const C0 = Ask.sound(digits(text)); if (HOW.test(text) || HOWS.test(C0)) return null; const has = k => { V_[k].lastIndex = 0; return V_[k].test(C); };
-    let C = C0; const months = (/ (\d{1,2}) (?:months?|mont|monts|nelalu|nelala|nelallo|nelalo|nela|mahine|mahino\w*|mhine|mhinon) /.exec(C) || [])[1]; const exp = has('exp') || (has('over') && !has('order') ? has('over') : false);
-    const p = exp ? { a: '', b: '', C } : when(C); C = p.C; const left = spare(C), it = named(left, shopNames()), o = { a: p.a, b: p.b }, T = today();
+    const C0 = Ask.sound(digits(text)); if (HOW.test(text) || HOWS.test(C0)) return null; const has = k => { V_[k].lastIndex = 0; return V_[k].test(C); }, has0 = k => { V_[k].lastIndex = 0; return V_[k].test(C0); };
+    let C = C0; const exp = has('exp') || (has('over') && !has('order') ? has('over') : false);
+    /* expiry and not moving: the period first, then a name only when it is surely one ("next" is not Nexito) */
+    const slow = !exp && (has('nobuy') || (has('slow') && !has('buy'))), D = exp || slow ? span(text) : null, p = D ? { a: '', b: '', C: D.C } : when(C); C = p.C; const left = spare(C), it = named(left, shopNames(), D ? (D.m === null && !D.past ? 0.86 : 0.97) : 0.7), o = { a: p.a, b: p.b }, T = today();
     if (has('odd')) return null; /* asked something this part cannot add up: no nearly right number in its place */
     const QTY = / (hov (muc|many)|enta\w*|eni|kitn\w*|kitan\w*|ktn\w*|batc\w*|ela undi|ela unay\w*) /.test(C0);
-    const ask = Ask.asks(text) || ASKED.test(C0), out = k => Object.assign(o, { k, ask: ask || !!p.a });
+    const ask = Ask.asks(text) || ASKED.test(C0), out = k => Object.assign(o, { k, ask: ask || !!p.a || !!(D && (D.m !== null || D.past)) });
     if (it) {
       if (it.list) o.pick = it.list; else o.item = it.name; const own = Ask.sound((it.list || [it.name]).join(' ')).split(' '); const more = left.filter(w => /^\d/.test(w) && !own.includes(w)).length; if (more > 1 || (more && has('price') && !/ (vhat|enta|kya|kia|kitn\w*|ktn\w*) /.test(C0))) return null; if (!ask && left.some(w => /^\d/.test(w) && !own.includes(w))) return null; /* a bill line, not a question */
       if (has('from') && has('buy') || (has('dist') && has('buy'))) return out('from'); if (has('price') || / (entaku|enta ku) /.test(C0)) { if (has('buy') || / (buying|kona|konna) /.test(C0)) return Object.assign(out('from'), { rate: true, ask: true }); return out('price'); } if (has('sale') && !has('left')) return out('soldof'); if (has('buy')) return out('from');
       const bare = / (ha|he|hai|h) /.test(C0) && left.length <= own.length - 2;
       if (has('left') || exp || QTY || bare || has('order')) return Object.assign(out('stock'), { ask: ask || has('left') || exp, exp: !!exp }); return null;
     }
-    if (exp) return Object.assign(out('exp'), { months: months ? Math.min(+months, 36) : 3, over: has('over') && !months });
+    if (exp) { const over = has0('over') && (D.m === null || D.past) || D.past; return Object.assign(out('exp'), { months: D.m === null ? 3 : D.m, over }, D.m === null && !over && { guess: true }); }
+    if (slow) return Object.assign(out('slow'), { months: D.m || 12 }, !D.m && D.odd && { guess: true });
     const cust = named(left, people(Stock.book('sales').map(x => x.who))), known = cust && !cust.list && !has('owe') ? cust.name : '';
     if (known && (has('buy') || has('sale') || has('from'))) return Object.assign(out('cust'), { who: known, ask: true });
-    if (has('profit')) return out('profit'); if (has('spend')) return out('spend'); if (has('slow')) return out('slow'); if (has('top') && has('sale')) return Object.assign(out('top'), { ask: true });
+    if (has('profit')) return out('profit'); if (has('spend')) return out('spend'); if (has('top') && has('sale')) return Object.assign(out('top'), { ask: true });
     if (has('back') && !has('dist')) return out('back');
     if (has('given') && p.a && !has('dist')) return out('credit'); if (has('upi') && !has('sale')) return out('upi');
     if (has('owe') && !has('sale') || (has('owe') && has('dist'))) {
@@ -118,7 +138,7 @@
       if (q.who) cut(l, d => [d.no || 'Bill', d.left, 'rs', !!d.no, d.date]).forEach(r => o.rows.push(r)); else { put(inn ? 'Customers' : 'Distributors', e.length, 'n'); cut(e, x => [x[0] || 'No name', x[1].v, 'rs', !!x[0]]).forEach(r => o.rows.push(r)); } const f = l.map(d => d.payby).filter(Boolean).sort()[0]; if (f) put('First payment day', f, 'day'); return o;
     }
     if (q.k === 'exp') {
-      const last = (() => { const d = new Date(T + 'T12:00:00Z'); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + q.months); return d.toISOString().slice(0, 7); })(), old = root.Marks.expiry('expired'), l = q.over ? old : root.Marks.expiry('all').filter(x => x.exp && Stock.state(x.exp) !== 'expired' && x.exp <= last), blank = root.Marks.expiry('missing').length; o.go = ['exp', q.over ? 'Already expired' : 'Expiring soon']; o.until = q.over ? '' : last;
+      const last = root.Marks.lastOf(q.months), old = root.Marks.expiry('expired'), l = q.over ? old : root.Marks.till(q.months), blank = root.Marks.expiry('missing').length; o.go = ['exp', q.over ? 'Already expired' : 'Expiring soon']; o.until = q.over ? '' : last; if (!q.over) { o.months = q.months; o.guess = !!q.guess; if (l.length) o.open = ['exp', 'm' + q.months]; }
       if (!l.length) { o.none = q.over ? 'No expired medicine in stock' : 'Nothing expires in this time'; } else { o.big = ['n', l.length, 'medicines']; put('Worth at MRP', add(l, root.Marks.worth), 'rs'); cut(l, x => [x.name, x.exp, 'exp', true]).forEach(r => o.rows.push(r)); } if (!q.over && old.length) put('Already expired', old.length, 'n'); if (blank) put('Expiry missing', blank, 'n'); return o;
     }
     if (q.k === 'stock') { o.item = q.item || q.none; o.raw = !!q.item; o.go = ['bst', '']; const l = q.item ? root.Batch.rows(q.item).filter(r => r.left > 0) : []; if (!l.length) { o.none = q.item ? 'Not in stock now' : 'This name is not in your shop'; return o; } const p = l[0].per, same = l.every(r => r.per === p); o.big = ['amt', same ? l.reduce((x, r) => x + r.left, 0) : null, p]; if (!same) o.big = null; if (q.exp) { const e = l.map(r => r.exp).filter(Boolean).sort()[0]; o.big = e ? ['exp', e] : ['word', 'Expiry missing']; } l.forEach(r => o.rows.push([r.batch || 'No batch number', [r.left, r.per], 'amt', !!r.batch, r.exp])); return o; }
@@ -126,10 +146,13 @@
     if (q.k === 'from') { o.item = q.item; o.raw = true; o.go = ['many', '']; const l = Stock.book('buys').flatMap(x => x.lines.filter(z => n(z.name) === n(q.item)).map(z => ({ x, z }))).sort((p, r) => (p.x.date < r.x.date ? 1 : -1)); if (!l.length) return Object.assign(o, { none: 'No purchase bill has this medicine' }); const { x, z } = l[0]; o.text = x.who || ''; o.big = q.rate && z.rate ? ['rs', z.rate] : x.who ? ['text', x.who] : null; if (q.rate && x.who) put('Bought from', x.who, 'raw'); put('Date', x.date, 'day'); if (x.no) put('Bill number', x.no, 'raw'); put('Quantity', z.qty, 'n'); if (z.free) put('Free', z.free, 'n'); if (z.rate) put('Buying rate', z.rate, 'rs'); if (l.length > 1) put('Times bought', l.length, 'n'); return o; }
     if (q.k === 'soldof') { const f = q.a || T.slice(0, 8) + '01'; o.a = f; o.b = q.a ? (b > T ? T : b) : T; o.item = q.item; o.raw = true; o.go = ['bst', '']; let u = 0, p = 1, amount = 0, bills = 0, back = 0; inside(Stock.book('sales'), o.a, o.b).forEach(s => { let hit = false; s.lines.forEach(l => { if (n(l.name) !== n(q.item)) return; hit = true; amount += l.amount; l.from.forEach(z => { u += z.units; p = per(z); }); }); if (hit) bills++; }); inside(Stock.book('backs'), o.a, o.b).forEach(r => { const s = root.Sale.get(r.sale); r.lines.forEach(z => { if (s && s.lines[z.i] && n(s.lines[z.i].name) === n(q.item)) back += z.units; }); }); if (!bills) return Object.assign(o, { none: 'No sale is written for these days' }); o.big = ['amt', u, p]; put('Bills', bills, 'n'); put('Amount', r2(amount), 'rs'); if (back) o.rows.push(['Returned by customers', [back, p], 'amt']); return o; }
     if (q.k === 'top') { const f = q.a || T.slice(0, 8) + '01', m = {}; o.a = f; o.b = q.a ? (b > T ? T : b) : T; o.go = ['bst', '']; inside(Stock.book('sales'), o.a, o.b).forEach(s => s.lines.forEach(l => { const k = n(l.name), x = m[k] = m[k] || { name: l.name, u: 0, p: 1, packs: 0 }; l.from.forEach(z => { x.p = per(z); x.u += z.units; x.packs += z.units / x.p; }); })); const l = Object.values(m).sort((x, y) => y.packs - x.packs); if (!l.length) return Object.assign(o, { none: 'No sale is written for these days' }); o.big = ['text', l[0].name]; l.slice(0, MAX).forEach(x => o.rows.push([x.name, [x.u, x.p], 'amt', true])); return o; }
-    if (q.k === 'slow') { const l = root.Marks.slow(3); o.go = ['slow', '']; if (!l.length) return Object.assign(o, { none: 'Every medicine sold in the last 3 months' }); o.big = ['n', l.length, 'medicines']; put('Worth at MRP', add(l, root.Marks.worth), 'rs'); cut(l, x => [x.name, [Stock.units(x), per(x)], 'amt', true]).forEach(r => o.rows.push(r)); return o; }
+    if (q.k === 'slow') { /* the owner's rule: in stock, not purchased for a year */
+      const m = q.months || 12, l = root.Marks.slow(m), no = root.Marks.undated().length; o.months = m; o.guess = !!q.guess; o.rule = true; o.go = ['slow', '']; o.open = ['slow', String(m)]; if (!l.length) o.none = Stock.list().filter(x => Stock.units(x) > 0).length > no ? 'All of these were purchased in this time' : no ? 'No purchase date is known yet, so this cannot be told now' : 'No stock is written';
+      else { o.big = ['n', l.length, 'medicines']; put('Worth at MRP', add(l, root.Marks.worth), 'rs'); cut(l, x => [x.name, [Stock.units(x), per(x)], 'amt', true, root.Marks.bought(x)]).forEach(r => o.rows.push(r)); } if (no) o.rows.splice(l.length ? 1 : 0, 0, ['Purchase date not known', no, 'n']); return o;
+    }
     if (q.k === 'order') { const l = root.Shortage.list(''), S = new Set(l.map(x => n(x.name))), gone = root.Batch.products('').filter(x => !x.left && !S.has(n(x.name))); o.go = ['short', '']; if (!l.length && !gone.length) return Object.assign(o, { none: 'The shortage list is empty' }); o.big = ['n', l.length + gone.length, 'medicines']; cut([...l.map(x => [x.name, x.qty, 'want', true]), ...gone.map(x => [x.name, 'Stock over', 'word', true])], x => x).forEach(r => o.rows.push(r)); return o; }
     if (q.k === 'worth') { const l = Stock.list().filter(x => Stock.units(x) > 0), blank = l.filter(x => !(+x.mrp > 0)).length; o.go = ['bst', '']; if (!l.length) return Object.assign(o, { none: 'No stock is written' }); o.big = ['rs', add(l, root.Marks.worth)]; put('Worth at MRP', new Set(l.map(x => n(x.name))).size, 'medicines'); if (blank) put('MRP not written', blank, 'n'); return o; }
     return null;
   }
-  root.Nums = { read, answer, when: s => when(Ask.sound(s)) }; if (typeof module !== 'undefined' && module.exports) module.exports = root.Nums;
+  root.Nums = { read, answer, span, when: s => when(Ask.sound(s)) }; if (typeof module !== 'undefined' && module.exports) module.exports = root.Nums;
 })(typeof window !== 'undefined' ? window : globalThis);

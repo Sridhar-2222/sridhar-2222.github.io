@@ -8,8 +8,8 @@
     const lists = () => c.lists.map(l => [l[1], () => open(l[0]), 'x-' + l[0]]);
     const row = (x, tap) => { const r = stockRow(x, tap); if (c.tag && c.tag(x)) r.firstChild.append(h('small', {}, h('span', { class: 'chip done' }, t(c.tag(x))))); if (c.note) r.firstChild.append(h('small', {}, c.note(x))); return r; };
     function open(id, said, most = 120) {
-      now = id; const l = c.get(id), name = c.lists.filter(x => x[0] === id)[0][1];
-      screen([said && h('div', { class: 'say', id: 'reply' }, h('p', {}, said)), h('div', { class: 'count' }, h('span', {}, t(name) + ' · ' + l.length), h('b', {}, rs(Marks.total(l)))), l.length ? l.slice(0, most).map(x => row(x, () => one(x.id))) : h('div', { class: 'say' }, t('Nothing here')), l.length > most && h('button', { class: 'lite', id: 'moresubs', onclick: () => { const y = scrollY; open(id, '', most + 120); scrollTo(0, y); } }, App.pic('moresubs'), t('Show more'))],
+      now = id; const l = c.get(id), name = (c.lists.filter(x => x[0] === id)[0] || [0, c.name && c.name(id)])[1];
+      screen([said && h('div', { class: 'say', id: 'reply' }, h('p', {}, said)), h('div', { class: 'count' }, h('span', {}, t(name) + ' · ' + l.length), h('b', {}, rs(Marks.total(l)))), c.foot && c.foot() > 0 && h('div', { class: 'count', id: 'nodate' }, h('span', {}, t('Purchase date not known') + ' · ' + c.foot())), l.length ? l.slice(0, most).map(x => row(x, () => one(x.id))) : h('div', { class: 'say' }, h('p', {}, t((c.empty && c.empty(id)) || 'Nothing here'))), l.length > most && h('button', { class: 'lite', id: 'moresubs', onclick: () => { const y = scrollY; open(id, '', most + 120); scrollTo(0, y); } }, App.pic('moresubs'), t('Show more'))],
         [said && ['Undo', () => { Stock.undo(); open(id); }, 'undo'], ...lists().filter(x => x[2] !== 'x-' + id), ['What I marked', marked, 'marked']]);
     }
     function one(id) {
@@ -26,6 +26,7 @@
       const l = Marks.list(c.why);
       screen([l.length ? l.map(m => h('div', { class: 'item' }, h('span', {}, h('b', {}, m.name), h('small', {}, [m.batch, m.exp && t('Exp') + ' ' + Stock.showExp(m.exp), App.amount(m.qty * (Stock.per(m) || 1) + (m.loose || 0), Stock.per(m))].filter(Boolean).join(' · ')), h('small', {}, h('span', { class: 'chip' }, t(NAME[m.kind]) + (m.pct ? ' ' + m.pct + '%' : '')))), h('span', { class: 'n' }, rs(m.value)))) : h('div', { class: 'say' }, t('Nothing here'))], [...lists(), ['Close', home, 'close']]);
     }
+    (App.lists = App.lists || {})[c.key] = open; /* Ask my shop opens the list of the period that was asked */
     App.part({
       key: c.key, title: c.title, color: c.color, options: lists,
       typed(name, said) { const l = Stock.list(name).filter(x => Stock.units(x) > 0); screen([said && h('div', { class: 'me' }, said), l.length ? l.map(x => row(x, () => one(x.id))) : h('div', { class: 'say', id: 'reply' }, h('p', {}, name + ': ' + t('Not in stock')))], lists()); }
@@ -33,11 +34,11 @@
   }
   review({
     key: 'exp', title: 'Expiry', color: 'peach', why: 'expiry', lists: [['expired', 'Already expired'], ['soon', 'Expiring soon'], ['missing', 'Expiry missing'], ['all', 'All expiry dates']],
-    get: Marks.expiry, tag: x => x.mk && NAME[x.mk],
+    get: k => (/^m\d+$/.test(k) ? Marks.till(+k.slice(1)) : Marks.expiry(k)), name: k => t('Expiring') + ' · ' + App.span(+k.slice(1)), tag: x => x.mk && NAME[x.mk],
     acts: x => ({ expired: ['return', 'discard', 'review'], none: ['fill', 'review', 'keep'] }[Stock.state(x.exp)] || ['first', 'discount', 'return', 'keep', 'review', 'discard'])
   }, { 'Already expired': 'గడువు ముగిసినవి', 'All expiry dates': 'అన్ని గడువులు', 'Expiry missing': 'గడువు రాయనివి', 'Sell first': 'ముందు అమ్మండి', 'Mark for review': 'తర్వాత చూడాలి', 'Fill expiry': 'గడువు రాయండి', 'Write month and year, like 06/2028': 'నెల, సంవత్సరం రాయండి: 06/2028', Keep: 'ఉంచు', 'Nothing here': 'ఏమీ లేదు', 'What I marked': 'నేను గుర్తించినవి', Return: 'తిరిగి పంపు', Discard: 'పారేయి', Discount: 'తగ్గింపు', Back: 'వెనుకకు' });
   review({
-    key: 'slow', title: 'Non-moving', color: 'sky', why: 'slow', lists: [['3', '3 months'], ['6', '6 months'], ['12', '12 months']],
-    get: k => Marks.slow(+k), acts: () => ['keep', 'return', 'clear'], note: x => (Marks.lastSale(x) ? t('Last sale') : t('Never sold, came on')) + ' ' + App.day(Marks.moved(x).slice(0, 10))
-  }, { 'Non-moving': 'కదలనివి', '3 months': '3 నెలలు', '6 months': '6 నెలలు', '12 months': '12 నెలలు', Keep: 'ఉంచు', Clear: 'తీసేయి', 'Last sale': 'చివరి అమ్మకం', 'Never sold, came on': 'అమ్మలేదు, వచ్చింది' });
+    key: 'slow', title: 'Non-moving', color: 'sky', why: 'slow', lists: [['12', '1 year'], ['6', '6 months']],
+    get: k => Marks.slow(+k), name: k => App.span(+k), foot: () => Marks.undated().length, empty: () => (Marks.undated().length ? 'No purchase date is known yet, so this cannot be told now' : ''), acts: () => ['keep', 'return', 'clear'], note: x => t('Last bought') + ' ' + App.day(Marks.bought(x))
+  }, { 'Non-moving': 'కదలనివి', '6 months': '6 నెలలు', '1 year': '1 సంవత్సరం', Keep: 'ఉంచు', Clear: 'తీసేయి' });
 }
