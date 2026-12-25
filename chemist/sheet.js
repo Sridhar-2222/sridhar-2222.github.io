@@ -188,6 +188,6 @@
   function accept() { const l = list().ok; const r = Stock.many(S => { l.forEach(x => into(S, x.d)); mark(S, D.id, l.length); }); return { n: l.length, kept: r.kept }; }
   function one(i, d) { const b = Stock.check(d); if (Object.keys(b).length) return { ok: false, bad: b }; const r = Stock.many(S => { into(S, d); mark(S, D.id + '-' + i, 1); }); return { ok: true, kept: r.kept }; }
   const leave = (i, on) => { D.left = D.left.filter(x => x !== i); if (on !== false) D.left.push(i); return keep(); };
-  root.Sheet = { rows, fault, find, heads, line, month, title, packOf, KEYS, load, begin, drop, set, list, accept, one, leave, took, get now() { return D; }, _: { inflate, put: d => { D = d; L = null; } } };
+  root.Sheet = { names: shop, rows, fault, find, heads, line, month, title, packOf, KEYS, load, begin, drop, set, list, accept, one, leave, took, get now() { return D; }, _: { inflate, put: d => { D = d; L = null; } } };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Sheet;
 })(typeof window !== 'undefined' ? window : globalThis);

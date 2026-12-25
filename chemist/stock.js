@@ -252,8 +252,10 @@
     return t.replace(/\b(\d{1,2})\s+hundred(?:\s+and)?(?:\s+(\d{1,2}))?\b/gi, (x, a, b) => +a * 100 + (+b || 0)).replace(/\b(\d+)\s+point\s+(\d+)\b/gi, '$1.$2');
   }
   const FIELDWORD = /^(m\.?r\.?p|rate|ptr|free|purchase|cost|rs|₹|price|exp|expiry|expires|expiring|qty|quantity|batch|b\.?no|strips?|packs?|pack|pcs|boxes|bottles?|of|rupees|tablets?|tabs?|capsules?|\d)/i;
+  /* a name in English letters only when the list or his own stock has it; otherwise in the letters he used */
+  const mineOr = (name, raw) => (!root.Say || !name || suggest(name, 1).length || load().items.some(x => norm(x.name).startsWith(norm(name))) ? name : root.Say.back(name, raw));
   function fromText(raw) {
-    const out = []; if (root.Say && root.Say.indic(raw)) raw = root.Say.en(raw);
+    const raw0 = String(raw), out = []; if (root.Say && root.Say.indic(raw)) raw = root.Say.en(raw);
     digits(String(raw)).split(/\n|;/).forEach(line => {
       let segs = [];
       line.split(/,(?!\d{3}\b)|\band\b|\.\s+(?=[a-z])/i).map(s => s.trim()).filter(Boolean).forEach(s => {
@@ -271,7 +273,7 @@
         one(w.slice(start));
       });
     });
-    return out;
+    if (root.Say && root.Say.indic(raw0)) out.forEach(d => { if (d.ask && d.ask.name) d.name = mineOr(d.name, raw0); }); return out;
     function one(w) {
       while (w.length && /^(add|stock|i|have|there|are|is|the|of|new|received|got|tab\.?|cap\.?|syp\.?|inj\.?)$/i.test(w[0])) w = w.slice(1);
       if (!w.length || !/[a-z]{2}/i.test(w.join(''))) return;
@@ -543,7 +545,7 @@
   function group(fn) { load(); if (deep) return { kept: true, r: fn() }; last = snap(); deep = 1; let r; busy++; try { r = fn(); } finally { deep = 0; busy--; turn++; } return { kept: write(), r }; }
 
   const blank = () => ({ name: '', strength: '', pack: '', qty: '', mrp: '', exp: '', batch: '', rate: '', free: '', ask: {} });
-  const api = { turn: () => turn, FIELDS, setMeds, ready: () => !!M, suggest, bank, inside, others, keyOf, fits, med, added, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, held, maybe, whyHeld, notKids, known, price, fromText, fromPhoto, billish, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, named, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, touch, reload() { S = null; last = null; fresh = []; cells = {}; turn++; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt, digits } };
+  const api = { mineOr, turn: () => turn, FIELDS, setMeds, ready: () => !!M, suggest, bank, inside, others, keyOf, fits, med, added, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, held, maybe, whyHeld, notKids, known, price, fromText, fromPhoto, billish, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, named, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, touch, reload() { S = null; last = null; fresh = []; cells = {}; turn++; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt, digits } };
   root.Stock = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

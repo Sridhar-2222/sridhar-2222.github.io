@@ -92,6 +92,6 @@
   const link = () => { if (location.hash !== '#pencil') return; try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { } turn(true); };
   try { on = localStorage.getItem(PEN) === '1'; } catch (e) { } read(); paint(); link(); addEventListener('hashchange', link);
   addEventListener('storage', e => { if (e.key === PEN) { on = e.newValue === '1'; paint(); } if (e.key === KEY && mode === 'list') show(); });
-  App.notes = { text: () => text(read().filter(n => !n.out)) };
+  App.notes = { on: () => on, put: v => { const ok = write(read().concat(Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now(), text: v, on: '' }, place()))); toast(ok ? 'Noted' : 'Saved until you close this page'); }, text: () => text(read().filter(n => !n.out)) };
   App.words({ Noted: 'రాసుకున్నాను', 'Write a change': 'మార్పు రాయండి', 'What to change?': 'ఏం మార్చాలి?', 'My changes': 'నా మార్పులు', 'First page': 'మొదటి పేజీ', 'Copy all': 'అన్నీ కాపీ చేయండి', Copied: 'కాపీ అయింది', 'Remove all': 'అన్నీ తీసేయండి', 'Removed all': 'అన్నీ తీసేశాను', Removed: 'తీసేశాను', 'Already sent': 'పంపినవి', 'No new notes': 'కొత్తవి ఏమీ లేవు', 'Copy again': 'మళ్లీ కాపీ చేయండి', 'The pencil is here': 'పెన్సిల్ వచ్చింది', 'The pencil is hidden': 'పెన్సిల్ దాచాను', 'Press and hold the words to copy': 'కాపీ చేయడానికి మాటలను నొక్కి పట్టుకోండి', 'Chemist app': 'కెమిస్ట్ యాప్', Distributor: 'డిస్ట్రిబ్యూటర్' });
 }

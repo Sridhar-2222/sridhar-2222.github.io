@@ -178,6 +178,7 @@
   }
 
   /* a photo made small enough to keep */
+  App.small = f => small(f);
   async function small(f) { try { const m = await createImageBitmap(f, { imageOrientation: 'from-image' }), k = Math.min(1, 1600 / Math.max(m.width, m.height)), c = document.createElement('canvas'); c.width = Math.round(m.width * k); c.height = Math.round(m.height * k); c.getContext('2d').drawImage(m, 0, 0, c.width, c.height); m.close(); return await new Promise(ok => c.toBlob(ok, 'image/jpeg', .8)); } catch (e) { return null; } }
   /* ---- 5. keep ready: a prescription photo is made smaller and stays on this phone ---- */
   async function take(files) {

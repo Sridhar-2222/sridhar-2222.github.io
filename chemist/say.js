@@ -61,14 +61,17 @@
     return t.replace(/\u0001/g, '');
   }
   const nums = s => (indic(s) ? count(cut(s).map(w => (NUM.has(w) ? '\u0001' + NUM.get(w) + '\u0001' : WORD.get(w) === 'rs' ? 'rs' : w)).join('')) : String(s));
+  /* the letters he used, for every word that was written in English letters from its sound */
+  const heard = new Map();
   const Say = {
+    back: (name, raw) => (indic(raw) && !indic(name) ? String(name).split(' ').map(w => heard.get(w.toLowerCase()) || w).join(' ') : name),
     indic, nums, sound, hit: false, digits: v => (indic(v) ? v.replace(/[\u0966-\u096F\u0C66-\u0C6F\u06F0-\u06F9\u0660-\u0669]/g, c => flat(c)) : v),
     en(s) {
       Say.hit = false; if (!indic(s)) return String(s); let last = '';
       const l = cut(s).map(w => {
         if (!indic(w)) { if (/\S/.test(w)) last = ''; return w; }
         let o; if (NUM.has(w)) { o = '\u0001' + NUM.get(w) + '\u0001'; last = ''; } else if (WORD.has(w)) { o = WORD.get(w); last = ''; } else if (LETTER.has(w)) { o = (last === 'L' ? '\u0002' : '') + LETTER.get(w); last = 'L'; } else { o = brand(w); if (o) Say.hit = true; else o = cap(sound(w)); last = ''; }
-        return o;
+        if (!NUM.has(w)) { if (heard.size > 2000) heard.clear(); heard.set(String(o).replace(/\u0002/g, '').toLowerCase(), w); } return o;
       });
       return count(l.join('').replace(/\s*\u0002/g, '')).replace(/[।۔]/g, '.').replace(/[،؛]/g, ',');
     }

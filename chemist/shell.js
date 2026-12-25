@@ -80,7 +80,7 @@ const App = (() => {
   }
   const back = () => { shutUps(); up(); base(); };
   PARTS.wake = p => { p.resume = () => { const w = p.held; if (!w) return; shots = w.shots || []; meta = w.meta; openDrafts(w.drafts); }; };
-  function open(p) { const from = grp || (!P && GROUPS && App.front ? null : groupOf(p)); if (P) park(); P = p; p.from = from; grp = null; mark(); menu(); home(); if (p.plus && bare()) $('plus').click(); if (p.opens) p.opens(); }
+  function open(p) { if (talk(typed)) typed = ''; /* a sentence stays on its own page */ const from = grp || (!P && GROUPS && App.front ? null : groupOf(p)); if (P) park(); P = p; p.from = from; grp = null; mark(); menu(); home(); if (p.plus && bare()) $('plus').click(); if (p.opens) p.opens(); }
   function plain() { if (P) park(); grp = null; P = null; menu(); home(); base(); }
   function group(g) { if (P) park(); grp = g; P = null; mark(); menu(); home(); }
   /* he types or adds a photo before choosing a function: the group's own first job, otherwise stock */
@@ -112,6 +112,12 @@ const App = (() => {
   const held = () => P.held && [t('Unsaved list') + ' (' + P.held.drafts.length + ')', () => { const w = P.held; shots = w.shots || []; meta = w.meta; openDrafts(w.drafts); }, 'held'];
   const pick = a => { $('up').accept = a; $('up').click(); };
   /* what the + opens. A page that takes only photos (P.take) has no file choice */
+  /* a long line with no medicine, number or price in it is talk, not a medicine (owner, 25 Dec 2026: "Telugu is not proper."). Shorter lines are left alone: a name can have four words */
+  const ASKS = /మార్చ|తీసేయ|తీసివేయ|తొలగించ|డిలీట్|పెట్టండి|పెట్టాలి|చేర్చ|రాయండి|ఉండాలి|కావాలి|చేయండి|बदल|हटा|डिलीट|लगा|जोड़|रख|चाहिए|लिख|بدل|ہٹا|ڈیلیٹ|لگا|جوڑ|رکھ|چاہیے|لکھ|\b(delete|remove|change|should|instead|move|bigger|smaller)\b/i;
+  const takes = p => !!p && !(p.raw && p.raw()) && (['mkb', 'quick'].includes(p.key) || !!p.typed || !p.words) && !p.accept;
+  const talk = s => { s = String(s || '').trim(); const w = s.split(/\s+/).length; if (w < 5 || !Stock.ready() || /[\d\u0966-\u096F\u0C66-\u0C6F\u06F0-\u06F9]/.test(s) || !(Say.indic(s) || ASKS.test(s) || w > 8)) return false; const l = Stock.fromText(s); return l.length > 0 && l.every(d => d.ask && d.ask.name && d.mrp === '' && !d.exp && (d.qty === '' || ASKS.test(s))); };
+  /* a line that does not fit beside the buttons gets the whole width, above them */
+  let pen2 = null; const long = e => { const f = e.form; if (!f) return; const c = getComputedStyle(e); pen2 = pen2 || document.createElement('canvas').getContext('2d'); pen2.font = c.fontSize + ' ' + c.fontFamily; f.classList.toggle('tall', !!e.value && pen2.measureText(e.value).width > f.clientWidth - 176); };
   const ways = () => P && P.accept ? [['Choose the file', () => pick(P.accept)]] : [['Take photo', takePhoto], ['Upload photo', () => pick('image/*')], !(P && P.take && !P.files) && ['Upload file', () => pick('application/pdf,image/*' + (P && P.take ? '' : ',.xlsx,.xls,.csv,.txt,text/csv,text/comma-separated-values,text/plain,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/octet-stream'))], P && P.apart && ['Type it', () => $('say').focus()]].filter(Boolean);
   /* a page of bills: a new bill never mixes with the items of an earlier bill that wait unsaved. then = what he wanted to do, same = the case that it is the same bill */
   function apart(then, same) {
@@ -180,7 +186,7 @@ const App = (() => {
   /* always there: + for photo or file, the words, the mic; while checking a list, what he types joins the list */
   function dock(options, main) {
     if (options) extra = [options, main]; const [opts, big] = extra;
-    const inp = h('input', { id: 'say', type: 'text', inputmode: asking && asking.num ? 'decimal' : null, placeholder: t(asking ? asking.hint : P && P.ask ? (typeof P.ask === 'function' ? P.ask() : P.ask) : !P && !grp && App.question ? 'Medicine name, or ask how' : 'Type medicine'), autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'go', 'aria-label': t(asking ? asking.hint : 'Type medicine') });
+    const inp = h('textarea', { id: 'say', rows: '1', dir: 'auto', spellcheck: 'false', inputmode: asking && asking.num ? 'decimal' : null, placeholder: t(asking ? asking.hint : P && P.ask ? (typeof P.ask === 'function' ? P.ask() : P.ask) : !P && !grp && App.question ? 'Medicine name, or ask how' : 'Type medicine'), autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'go', 'aria-label': t(asking ? asking.hint : 'Type medicine') });
     const mic = h('button', { type: 'button', id: 'mic', 'aria-label': t('Speak'), onclick: e => speak(e.currentTarget) }, icon('mic')), go = h('button', { id: 'go', class: 'go', 'aria-label': t('Send') }, icon('send')), chips = h('div', { id: 'opts' }), title = h('p', { id: 'name' });
     let rows = false; /* plain middle: the function's options stand in the middle as emoji boxes; otherwise they are small buttons in the bottom box */
     const chip = o => h('button', { type: 'button', id: o[2] || null, class: 'opt' + (o[2] === 'held' ? ' held' : ''), onclick: o[1] }, pic(o[2], o[0]) || (rows && emo('')), h('span', {}, t(o[0])));
@@ -197,12 +203,13 @@ const App = (() => {
       show($('boxes'), fr ? App.front() : mid && made.length > 0 && [title, P && P.top && l.length > 0 && h('h2', { class: 'ghead' }, t(P.top)), every && grp.head && h('h2', { class: 'ghead' }, t(grp.head)), h('div', { class: 'boxes' + (every && grp.cards ? ' cards' : every && grp.box ? ' long' : every && made.length > 6 ? ' all' : '') }, made, every && grp.box && h('p', { class: 'ltop' }, t(grp.box)))]); show(chips, mid ? [] : made); chips.hidden = mid || !made.length; 
       if (lone && pair.childNodes.length === 1) pair.prepend(chip(l0[0]));
     };
-    const face = () => { go.hidden = !inp.value.trim(); };
+    const tall = window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'), face = () => { go.hidden = !inp.value.trim(); long(inp); if (!tall) { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 120) + 'px'; } };
     /* the hint is made a little smaller when it does not fit, so that its end is never cut */
     queueMicrotask(() => { if (!inp.isConnected || !inp.placeholder) return; const m = h('span', { class: 'hint' }, inp.placeholder), c = getComputedStyle(inp); inp.parentNode.append(m); const w = m.getBoundingClientRect().width; m.remove(); inp.style.setProperty('--fit', Math.max(.68, Math.min(1, (inp.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - 3) / w)).toFixed(3)); });
-    inp.value = typed; inp.addEventListener('input', () => { typed = inp.value; face(); hints(); });
+    inp.value = typed; const push = () => { if (inp.form) inp.form.requestSubmit(); };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); push(); } }); inp.addEventListener('input', () => { if (/\n/.test(inp.value)) { const end = /\n$/.test(inp.value); inp.value = inp.value.replace(/\s*\n+\s*/g, ' ').trimEnd(); if (end) { typed = inp.value; push(); return; } } typed = inp.value; face(); hints(); });
     /* suggestions above the box while he types (Make bill) */
-    const near = h('div', { id: 'near', hidden: true }), hints = () => { const l = P && P.live && !asking && inp.value.trim() ? P.live(inp.value) : []; near.hidden = !l.length; show(near, l.map(g => [h('p', {}, t(g.head)), g.rows.map(r => h('button', { type: 'button', id: r.id, onpointerdown: e => e.preventDefault(), onclick: () => { typed = ''; inp.value = ''; near.hidden = true; r.go(); } }, h('b', { 'data-raw': '' }, r.name), h('small', { 'data-raw': '' }, r.sub)))])); near.scrollTop = 0; };
+    const near = h('div', { id: 'near', hidden: true }), hints = () => { if (!asking && takes(P) && talk(inp.value)) { near.hidden = false; show(near, [h('p', { id: 'nomed' }, t('No medicine found. Say only the name of the medicine.')), App.notes && App.notes.on() && h('button', { type: 'button', id: 'tonote', onpointerdown: e => e.preventDefault(), onclick: () => { App.notes.put(inp.value.trim()); typed = ''; inp.value = ''; near.hidden = true; face(); } }, h('b', {}, '✏️ ' + t('Write it as a change note')), h('small', {}, P ? t(P.title) : t('First page')))]); return; } const l = P && P.live && !asking && inp.value.trim() ? P.live(inp.value) : []; near.hidden = !l.length; show(near, l.map(g => [h('p', {}, t(g.head)), g.rows.map(r => h('button', { type: 'button', id: r.id, onpointerdown: e => e.preventDefault(), onclick: () => { typed = ''; inp.value = ''; near.hidden = true; r.go(); } }, h('b', { 'data-raw': '' }, r.name), h('small', { 'data-raw': '' }, r.sub)))])); near.scrollTop = 0; };
     const send = async e => {
       e.preventDefault(); if (Voice.on) { Voice.drop(); mic.classList.remove('on'); } const said = inp.value.trim(); if (!said) { inp.focus(); return; }
       if (asking) { asking.answer(asking.num ? Say.nums(said).trim() : said); return; }
@@ -213,7 +220,7 @@ const App = (() => {
       const land = sign(P, 'We are searching…'); try { await answer(said); } finally { land(); } if (first && App.tip && !drafts.length && !asking) App.tip();
     };
     const answer = async said => {
-      const mine = P; await meds(); if (P !== mine) return; if (P.words) { typed = ''; const en = Say.en(said), who = Stock.norm(said), known = ['sales', 'orders', 'buys', 'refills'].some(k => Stock.book(k).some(x => Stock.norm(x.who).includes(who))); P.words(P.raw && P.raw() ? said : Say.hit && !known ? en : Say.nums(said)); return; } if (P.typed) { typed = ''; const x = Stock.fromText(said)[0], w = Say.en(said); P.typed(Stock.list(w).length || !x ? w : x.name, said); return; } const d = P.fromText(said); if (!d.length) { toast('Type the medicine name'); return; }
+      const mine = P; await meds(); if (P !== mine) return; if (takes(P) && talk(said)) { typed = said; const e = $('say'); e.value = said; e.dispatchEvent(new Event('input')); return; } if (P.words) { typed = ''; const en = Say.en(said), who = Stock.norm(said), known = ['sales', 'orders', 'buys', 'refills'].some(k => Stock.book(k).some(x => Stock.norm(x.who).includes(who))); P.words(P.raw && P.raw() ? said : Say.hit && !known ? en : Say.nums(said), said); return; } if (P.typed) { typed = ''; const x = Stock.fromText(said)[0], w = Say.en(said); P.typed(Stock.list(w).length || !x ? w : x.name, said); return; } const d = P.fromText(said); if (!d.length) { toast('Type the medicine name'); return; }
       typed = ''; inp.value = ''; face(); inp.blur();
       if (drafts.length && !editId) { openDrafts(drafts.filter(x => x.name || x.exp).concat(d), '', true); return; }
       if (P.answer && !P.held && P.answer(d, Say.en(said))) return;
@@ -231,10 +238,10 @@ const App = (() => {
   let deaf = false; const net = v => { deaf = v; const e = $('nonet'); if (e) e.hidden = !(deaf || navigator.onLine === false); }; addEventListener('offline', () => net(deaf)); addEventListener('online', () => net(false));
   function speak(btn) {
     try { speechSynthesis.cancel(); } catch (e) { } const inp = $('say'); if (Voice.on) { Voice.stop(); return; }
-    let done = inp.value ? inp.value.trim() + ' ' : '';
+    let done = inp.value ? inp.value.trim() + ' ' : ''; const face0 = () => { long(inp); if (!(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'))) { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 120) + 'px'; } inp.scrollTop = inp.scrollHeight; };
     const noVoice = () => { inp.focus(); toast('Voice does not work here. Tap the mic on your keyboard and speak', null, 9000); };
     const off = why => { btn.classList.remove('on'); btn.setAttribute('aria-label', t('Speak')); typed = inp.value.trim(); if (why === 'net') { net(true); inp.focus(); return; } net(false); if (why === 'no') noVoice(); else if (!typed && why !== 'hidden') toast('Nothing heard. Speak again'); else if (typed && inp.isConnected) { inp.dispatchEvent(new Event('input')); $('go').hidden = false; const c = $('opts'); c.hidden = false; show(c, h('button', { class: 'opt', id: 'use', onclick: () => inp.form.requestSubmit() }, t('Use these words')), h('button', { class: 'opt', onclick: () => { inp.value = typed = ''; dock(); } }, t('Say again'))); } };
-    const ok = Voice.start(now().voice, (heard, final) => { inp.value = done + heard; if (final) done += heard.trim() + ' '; typed = inp.value; }, off);
+    const ok = Voice.start(now().voice, (heard, final) => { inp.value = done + heard; if (final) done += heard.trim() + ' '; typed = inp.value; face0(); }, off);
     if (ok) { btn.classList.add('on'); btn.setAttribute('aria-label', t('Stop')); } else noVoice();
   }
 
@@ -436,7 +443,7 @@ const App = (() => {
   /* how high the bottom box is now: the row above it on the front page stands on it (app.css, .corners) */
   if (window.ResizeObserver) new ResizeObserver(() => { const d = $('low'); if (d) document.body.style.setProperty('--lowh', d.offsetHeight + 'px'); }).observe($('low'));
   function start() {
-    if (!Keep.ready) { Keep.on(w => toast(w, null, 12000), fresh); Keep.start().then(start); return; }
+    if (!Keep.ready) { Keep.on(w => toast(w, null, 12000), fresh); Keep.start().then(() => window.Old && Old.start()).then(start); return; }
     ['cam', 'up'].forEach(id => $(id).addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; photos(f); }));
     PARTS.forEach(p => { try { const d = JSON.parse(localStorage.getItem(slot(p)) || 'null'); if (d && Array.isArray(d.drafts) && d.drafts.length) p.held = { meta: d.meta, drafts: d.drafts.map(x => Object.assign(Stock.blank(), x)) }; } catch (e) { } });
     ear(); $('ear').onclick = () => { aloud = !aloud; try { localStorage.setItem('chemist.aloud', aloud ? '1' : '0'); } catch (e) { } ear(); if (aloud) { const q = $('q') || $('reply'); speakOut(q ? q.textContent : t(P ? P.title : 'Tap a button on top')); } else try { speechSynthesis.cancel(); } catch (e) { } };

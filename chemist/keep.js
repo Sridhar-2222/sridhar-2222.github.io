@@ -78,7 +78,7 @@
   /* the same file with the photos in it (owner, 25 Dec 2026: papers in the backup). Up to MOST bytes of photos, the newest first; photos() is given by part-care.js. left = how many had no place */
   const MOST = 4e7, b64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(b); });
   async function full() {
-    const f = file(), out = [f.text.slice(0, -1), ',"pics":{']; let size = 0, n = 0, left = 0; for (const k of (root.Keep.photos ? root.Keep.photos() : [])) { const b = await get(k).catch(() => null); if (!b || !b.size) continue; if (size + b.size > MOST) { left++; continue; } size += b.size; out.push(new Blob([(n++ ? ',' : '') + JSON.stringify(k) + ':' + JSON.stringify(await b64(b))])); }
+    const f = file(), past = await get('old').catch(() => null), out = [f.text.slice(0, -1), past ? ',"old":' + JSON.stringify(past) + ',"oldsum":"' + sum(past) + '"' : '', ',"pics":{']; let size = 0, n = 0, left = 0; for (const k of (root.Keep.photos ? root.Keep.photos() : [])) { const b = await get(k).catch(() => null); if (!b || !b.size) continue; if (size + b.size > MOST) { left++; continue; } size += b.size; out.push(new Blob([(n++ ? ',' : '') + JSON.stringify(k) + ':' + JSON.stringify(await b64(b))])); }
     out.push('}}'); return { name: f.name, blob: new Blob(out, { type: 'application/json' }), pics: n, left };
   }
   const unpack = u => { const m = /^data:(image\/[a-z+.-]+|video\/[a-z0-9+.-]+|application\/pdf);base64,([A-Za-z0-9+/=]*)$/.exec(u); if (!m) return null; const s = atob(m[2]), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: m[1] }); };
@@ -87,21 +87,23 @@
   function read(t) {
     let f; try { f = JSON.parse(t); } catch (e) { return { ok: false, why: 'This is not a backup file' }; }
     if (!f || f.app !== APP || typeof f.data !== 'string') return { ok: false, why: 'This is not a backup file' }; if (!(f.v <= 1)) return { ok: false, why: 'This backup is from a newer app. Update the app first.' };
-    const j = good(f.data); if (!j || j._b || sum(f.data) !== f.sum) return { ok: false, why: 'This backup file is damaged' };
-    return { ok: true, at: f.at, shop: f.shop, items: j.items.length, bills: (j.sales || []).length, buys: (j.buys || []).length, f };
+    const j = good(f.data); if (!j || j._b || sum(f.data) !== f.sum || (typeof f.old === 'string' && sum(f.old) !== f.oldsum)) return { ok: false, why: 'This backup file is damaged' };
+    return { ok: true, at: f.at, shop: f.shop, items: j.items.length, bills: (j.sales || []).length, buys: (j.buys || []).length, old: typeof f.old === 'string' ? (o => o.buy.length + o.sale.length)(JSON.parse(f.old)) : 0, f };
   }
   const extra = () => { const o = {}; MINE.forEach(k => { o[k] = ls.get(PRE + k); }); return o; }, lay = o => MINE.forEach(k => { o && o[k] ? ls.set(PRE + k, o[k]) : ls.del(PRE + k); });
   /* what is on the phone now is kept as 'before', so that one tap brings it back */
-  async function change(data, more, dirty) { const now = await now0(); await put('before', now === null ? null : JSON.stringify({ at: new Date().toISOString(), data: now, more: extra() })); await put('guard', null); await put('stock', data); lay(more); ls.set(PRE + 'dirty', dirty); await to('own'); }
+  /* the old purchases and sales belong to their shop: they come and go with it. short = one record for each medicine (old.js) */
+  const short = t => { try { return t && root.Old ? JSON.stringify(root.Old.sum(JSON.parse(t))) : null; } catch (e) { return null; } };
+  async function change(data, more, dirty, past) { const had = await get('old'); await putAll({ oldwas: had, old: past || null, oldsum: short(past) }); const now = await now0(); await put('before', now === null ? null : JSON.stringify({ at: new Date().toISOString(), data: now, more: extra() })); await put('guard', null); await put('stock', data); lay(more); ls.set(PRE + 'dirty', dirty); if (root.Old) await root.Old.fresh(); await to('own'); }
   /* the shared shop onto this phone (share.js); what was here is kept as 'before' */
-  async function swap(data, more) { const now = await now0(); await putAll(Object.assign({ stock: data, before: now === null || await get('sync') ? await get('before') : JSON.stringify({ at: new Date().toISOString(), data: now, more: extra() }) }, more)); lay(null); ls.set(PRE + 'dirty', '0'); await to('own'); }
+  async function swap(data, more) { const now = await now0(); await putAll(Object.assign({ stock: data, before: now === null || await get('sync') ? await get('before') : JSON.stringify({ at: new Date().toISOString(), data: now, more: extra() }) }, now === null || await get('sync') ? {} : { oldwas: await get('old'), old: null, oldsum: null }, more)); if (root.Old) await root.Old.fresh(); lay(null); ls.set(PRE + 'dirty', '0'); await to('own'); }
   /* signed out: the shared shop leaves this phone, it stays with the others */
-  async function drop() { await putAll({ stock: null, sync: null, base: null }); lay(null); ls.set(PRE + 'dirty', '0'); await to('sample'); }
+  async function drop() { await putAll({ stock: null, sync: null, base: null, old: null, oldsum: null }); lay(null); ls.set(PRE + 'dirty', '0'); await to('sample'); }
   /* photos first: a shop that says a photo is there must have it. Only photo names are taken */
-  async function bring(r) { const p = r.f.pics || {}; for (const k of Object.keys(p)) if (/^(doc|rx|vid)-/.test(k)) { let b = null; try { b = unpack(p[k]); } catch (e) { } if (b) await putAll({ [k]: b }); } return change(r.f.data, r.f.more, '0'); }
+  async function bring(r) { const p = r.f.pics || {}; for (const k of Object.keys(p)) if (/^(doc|rx|vid)-/.test(k)) { let b = null; try { b = unpack(p[k]); } catch (e) { } if (b) await putAll({ [k]: b }); } return change(r.f.data, r.f.more, '0', typeof r.f.old === 'string' ? r.f.old : null); }
   const wipe = () => { const j = good(cur.head); return change(JSON.stringify(empty(j.shop && j.shop[0])), null, '0'); };
   const before = async () => { try { return JSON.parse(await get('before')); } catch (e) { return null; } };
-  async function back() { const b = await before(); if (!b) return false; await change(b.data, b.more, '1'); return true; }
+  async function back() { const b = await before(); if (!b) return false; await change(b.data, b.more, '1', await get('oldwas')); return true; }
   /* a small reminder: something changed since the last backup, and that was not today */
   const due = () => own && ls.get(PRE + 'dirty') === '1' && ls.get(PRE + 'backup') !== today() && (root.Stock.list().length > 0 || root.Stock.book('sales').length > 0);
   root.Keep = { own, key, start, get ready() { return ready; }, has, begin, to, file, full, made, read, bring, wipe, back, before, due, last: () => ls.get(PRE + 'backup') || '', empty, sum, get: k => (k === 'stock' ? now0() : get(k)), same, putAll, swap, drop, flush: () => flying, text: () => whole(cur), changed: () => { news(true); }, on: (t, n) => { tell = t; news = n; } };

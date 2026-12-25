@@ -9,7 +9,7 @@
   const count = (w, n) => h('div', { class: 'count' }, h('span', {}, t(w) + (n == null ? '' : ' · ' + n)));
   /* a file that can't be read: its name and size as they are, and the reason in plain words, so one photo of the screen tells all */
   const size = n => (n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB');
-  function cant(f, e) { const w = e.why !== undefined && e.sign !== undefined ? e : Sheet.fault(e); screen([h('div', { class: 'cant', id: 'cant' }, h('span', { class: 'e', 'aria-hidden': 'true' }, '📄'), h('b', { 'data-raw': '', dir: 'auto' }, f.name || '?'), h('small', { 'data-raw': '', dir: 'ltr' }, size(f.size) + (w.sign ? ' · ' + w.sign : '')), h('p', { id: 'reply' }, t(w.why)))], opts()); }
+  function cant(f, e, back) { const w = e.why !== undefined && e.sign !== undefined ? e : Sheet.fault(e); screen([h('div', { class: 'cant', id: 'cant' }, h('span', { class: 'e', 'aria-hidden': 'true' }, '📄'), h('b', { 'data-raw': '', dir: 'auto' }, f.name || '?'), h('small', { 'data-raw': '', dir: 'ltr' }, size(f.size) + (w.sign ? ' · ' + w.sign : '')), h('p', { id: 'reply' }, t(w.why)))], back || opts()); } App.cant = cant;
   async function take(files) {
     const f = [...files][0]; if (/^image\//.test(f.type)) { toast('Choose an Excel or CSV file'); return; } if (f.size > 1e8) { cant(f, { message: 'big' }); return; } reply('Reading the file', []); await App.meds(); await new Promise(ok => setTimeout(ok, 30));
     let s; try { s = Sheet.rows(new Uint8Array(await f.arrayBuffer())); } catch (e) { cant(f, e); return; }
