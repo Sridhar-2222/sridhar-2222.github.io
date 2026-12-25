@@ -210,7 +210,7 @@ const T={
  askdoc:["Ask the doctor first","ముందు డాక్టర్‌ను అడగండి"],sametype:["Same type only","అదే రకం మాత్రమే"],nodocswap:["Not a plain swap. No substitutes are shown for this medicine.","ఇది నేరుగా మార్చే మందు కాదు. దీనికి ప్రత్యామ్నాయాలు చూపించం."],
  pricenote:["Prices come from different sites and may differ. Check the MRP on the strip.","ధరలు వేర్వేరు సైట్ల నుండి వచ్చాయి, తేడా ఉండవచ్చు. స్ట్రిప్ పై MRP చూడండి."],
  loading:["Loading medicines","మందుల జాబితా లోడ్ అవుతోంది"],loadfail:["Could not load the medicine list.","మందుల జాబితా లోడ్ కాలేదు."],
- dataday:["Medicine data: master v62, 25 Dec 2026","మందుల డేటా: మాస్టర్ v62, 25 డిసెం 2026"],
+ dataday:["Medicine data: master v65, 25 Dec 2026","మందుల డేటా: మాస్టర్ v65, 25 డిసెం 2026"],
  websearch:["Search the web","వెబ్‌లో వెతకండి"],webmore:["Not here? Search the web","ఇక్కడ లేదా? వెబ్‌లో వెతకండి"],webnot:["Not in our list yet.","ఇంకా మా జాబితాలో లేదు."],websaved:["Searched names are saved to improve this list.","వెతికిన పేర్లు ఈ జాబితాను మెరుగుపరచడానికి సేవ్ అవుతాయి."],
  docsame:["Same medicine, other brands. Ask the doctor before changing.","అదే మందు, వేరే బ్రాండ్లు. మార్చే ముందు డాక్టర్‌ను అడగండి."],notck:["Not checked","తనిఖీ కాలేదు"],notckwhy:["Details come from one source and are not checked yet. Check the strip.","వివరాలు ఒకే చోటు నుండి వచ్చాయి, ఇంకా తనిఖీ కాలేదు. స్ట్రిప్ చూడండి."],showmore:["Show more","ఇంకా చూపించు"],holdlab:["Not offered as a substitute","ప్రత్యామ్నాయంగా చూపించము"],
  blklikely:["May be banned • Do not sell until checked","నిషేధం అయి ఉండవచ్చు • తనిఖీ అయ్యే వరకు అమ్మవద్దు"],blkdoubt:["Doubtful • Check before selling","అనుమానం • అమ్మే ముందు తనిఖీ చేయండి"],blknote:["Not offered as a substitute, and no substitutes are shown for it.","దీన్ని ప్రత్యామ్నాయంగా చూపించము, దీనికి ప్రత్యామ్నాయాలూ చూపించము."],blkfail:["The safety list did not load, so substitutes are hidden. Open the page again.","భద్రతా జాబితా లోడ్ కాలేదు, అందుకే ప్రత్యామ్నాయాలు దాచాం. పేజీని మళ్ళీ తెరవండి."],
@@ -260,8 +260,8 @@ const SHELVES=[
  ["Temple",[["Travel bank",FO("1vToafvufI8a42GClnwB1jVAqrmmcOVbh")],["Daily rituals bank",FO("1byloBeI_ioUIonwGpeNSyIlrRjZL2UXa")],["Devotee bank",FO("19oldYBNT_0XfKhTdXknCOT3dwV_WSCC0")],["History bank",FO("1IOOE9dKQ0nbXOlDW6ZkA46w4LZWlqHk1")]]],
  ["All data",[["Decisions we made","https://docs.google.com/spreadsheets/d/1i5PXnAIyCm7cUt2eKaiyxdXqiWa-NCMtn6YLTaJEhAU/edit"],["Inbox for all helpers","https://docs.google.com/document/d/1-nOSRFaO3ITVlcP_WI6vhGJ1Ji_jvKAp_bQWDa7rW44/edit"],["Whole work folder",FO("17POipIdsxOMe_gZ1g1B9nkuJiguWzU2C")]]]
 ];
-const FACTS=`Bharose project data as of 25 Dec 2026 (master v62) (owner Sridhar, a chemist in Karimnagar).
-- Medicine master v62 is the one master file. Store Box shows about 60,000 brands; 2,381 have a checked price with source and date, the rest show a price with ? or MRP ?. Brands on the safety list are never offered as substitutes.
+const FACTS=`Bharose project data as of 25 Dec 2026 (master v65) (owner Sridhar, a chemist in Karimnagar).
+- Medicine master v65 is the one master file. Store Box shows about 60,000 brands; 2,381 have a checked price with source and date, the rest show a price with ? or MRP ?. Brands on the safety list are never offered as substitutes.
 - Cheaper options come only from the 36 approved big companies (Jan Aushadhi prices are not in the master yet).
 - Drug Bank website shows 35,082 big-list rows; 1,85,008 rows from PCD, small or unknown makers are on a scrap list.
 - 10 brands need the printed MRP read from the strip: Acnesol, Fucidin, Nova 75, Tryptomer 10, Zerodol-P, Acimol, Aceclo, P-Ppi 40, Zipant 40, Maxgalin NT.
@@ -545,7 +545,7 @@ const dataReady=(async()=>{
  try{
   const bp=fetch("block.json",{cache:"no-cache"}).then(x=>x.ok?x.json():Promise.reject(0)).then(j=>Array.isArray(j.list)?j.list:Promise.reject(0)).catch(()=>null);
   const r=await fetch("data.json");if(!r.ok)throw 0;
-  const total=+r.headers.get("content-length")||6382298,rd=r.body.getReader(),parts=[];let got=0;
+  const total=+r.headers.get("content-length")||6418704,rd=r.body.getReader(),parts=[];let got=0;
   for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;dataPct=Math.min(99,Math.round(got/total*100));progress()}
   const d=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
   const F=d.f,C=d.c;if(C)for(const r of d.b)r[1]=C[r[1]];

@@ -1,6 +1,6 @@
 {
  "about": "Brands that must never be offered as a substitute. Each one shows a warning in its own result. A brand with status likely is also kept out of browsing and shows only when its own name is typed, with no price. Matching: the brand name and its contents must both match (company is for reading only). status: likely (may be banned, do not sell until checked) or doubt (doubtful, check before selling). match: name (default), family (every brand whose name starts with this word), contents (every brand with exactly these contents, any name). status hold = shown as usual, but not offered as a substitute (discontinued or being checked).",
- "updated": "25 Dec 2026, 9:50 PM IST: 5 brands added as doubtful (AS-108)",
+ "updated": "25 Dec 2026 (master v65; v48 and v49 holds kept)",
  "source": "Ban_Check_Skin_Eye_Early_List_24Dec2026 (corrected) and List4_Ban_Differs_v45 / StoreBox_List4_Banned_No_Warning_24Dec2026 (Data Lead), matched to the live list by contents, strength, form and company",
  "list": [
   {
@@ -2364,6 +2364,22 @@
    "status": "doubt",
    "reason": "Doubtful, not offered as a substitute. These salts match a 2018 government ban, and our copy does not show which strengths. Held under the doubt rule until checked.",
    "from": "owner yes 25 Dec 9:42 PM (live fix AS-108)"
+  },
+  {
+   "name": "Olmezest-AZ 20 Tablet",
+   "company": "Sun Pharmaceutical Industries Ltd",
+   "contents": "Olmesartan Medoxomil + Azelnidipine",
+   "status": "hold",
+   "reason": "Marked discontinued on 1mg. Not offered as a substitute.",
+   "from": "master v65 export"
+  },
+  {
+   "name": "Zita Plus-Pio Tablet",
+   "company": "Glenmark Pharmaceuticals Ltd",
+   "contents": "Teneligliptin + Pioglitazone",
+   "status": "hold",
+   "reason": "Marked discontinued on 1mg. Not offered as a substitute.",
+   "from": "master v65 export"
   }
  ]
 }
