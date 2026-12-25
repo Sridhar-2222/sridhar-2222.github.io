@@ -11,7 +11,9 @@
   /* ---------- medicine list ---------- */
   let twins = new Map(), young = new Set(), generic = new Set(), M = null, exact = new Map(), base = new Map(), byLen = new Map();
   /* letters and numbers of every language count: a customer's name written in Telugu must not become empty */
-  const norm = s => { s = String(s || '').toLowerCase(); return /[^\x00-\x7F]/.test(s) ? s.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]/gu, '') : s.replace(/[^a-z0-9]/g, ''); };
+  const normed = new Map(); /* the same names are asked thousands of times in a big shop */
+  const norm = s => { if (typeof s !== 'string' || s.length > 60) return norm1(s); let v = normed.get(s); if (v === undefined) { if (normed.size > 6e4) normed.clear(); normed.set(s, v = norm1(s)); } return v; };
+  const norm1 = s => { s = String(s || '').toLowerCase(); return /[^\x00-\x7F]/.test(s) ? s.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]/gu, '') : s.replace(/[^a-z0-9]/g, ''); };
   const STOP = new Set(('tablet tablets tab tabs capsule capsules cap caps syrup strip strips each contains store dosage warning schedule physician directed keep children protect light moisture ' +
     'date price limited ltd pvt pharma pharmaceuticals laboratories labs india indian made manufactured marketed mfg mfd exp expiry batch mrp incl inclusive taxes all sold retail prescription registered ' +
     'medical practitioner only not reach cool dry place below temperature colour color coated film uncoated composition excipients paracetamol tax invoice total amount rate qty quantity pack item name product ' +
@@ -419,17 +421,20 @@
      In memory nothing is different: S.sales is the whole list, so every total is counted as before. A block is the same as long as its records are the same objects and none was given to touch(): whoever changes an OLD record of these lists must say so with Stock.touch(record). sweep() looks through all blocks now and then and saves again if one was forgotten.
      A pack = { head: text, cells: { sales: [{ id, text, refs }] } }; refs = the records themselves, or null when they are no longer what the text says */
   const BLOCK = root.BLOCK_SIZE || 400, BIG = ['sales', 'buys', 'reg', 'rand', 'backs', 'pays'];
+  /* A shop with tens of thousands of batches (25 Dec 2026, a stock list of 1,14,000 lines): the stock itself is in blocks too, from 4,000 batches on. Any page may change a batch, so nobody has to say so here: each block keeps a copy of what its batches were, and all are compared at a save (some thousandths of a second) */
+  const FLAT = root.FLAT_SIZE || 10 * BLOCK, flat = refs => refs.map(x => { const c = Object.assign({}, x); for (const k in c) if (c[k] && typeof c[k] === 'object') return null; return c; });
+  const unlike = (x, c) => { if (!c) return true; let k, m = 0; for (k in x) { if (x[k] !== c[k]) return true; m++; } for (k in c) m--; return m !== 0; };
   let cells = {}, hot = new WeakSet(), warm = false, nth = 0;
   const touch = x => { if (x && typeof x === 'object') { hot.add(x); warm = true; } return x; }, blockId = () => Date.now().toString(36) + '-' + (++nth).toString(36) + Math.random().toString(36).slice(2, 6);
   function pack(o, old, all) {
     const h = {}, c = {}; let b = null;
     Object.keys(o).forEach(k => {
       const a = o[k], was = old[k] || []; if (k === '_b') { b = Object.assign(b || {}, a); return; } /* blocks that could not be read here (an older keep.js): they stay where they are */
-      const n = BIG.includes(k) && Array.isArray(a) && a.length >= 2 * BLOCK ? Math.floor(a.length / BLOCK) : 0; was.slice(n).forEach(w => { w.refs = null; }); if (!n) { h[k] = a; return; }
+      const it = k === 'items', n = (it ? a.length >= FLAT : BIG.includes(k) && Array.isArray(a) && a.length >= 2 * BLOCK) ? Math.floor(a.length / BLOCK) : 0; was.slice(n).forEach(w => { w.refs = null; }); if (!n) { h[k] = a; return; }
       c[k] = []; for (let i = 0; i < n; i++) {
-        const w = was[i], at = i * BLOCK; let same = !all && !!w && !!w.refs; for (let j = 0; same && j < BLOCK; j++) { const x = a[at + j]; if (x !== w.refs[j] || (warm && hot.has(x))) same = false; }
+        const w = was[i], at = i * BLOCK; let same = !all && !!w && !!w.refs; for (let j = 0; same && j < BLOCK; j++) { const x = a[at + j]; if (x !== w.refs[j] || (it ? !w.was || unlike(x, w.was[j]) : warm && hot.has(x))) same = false; }
         if (same) { if (root.BLOCK_CHECK && JSON.stringify(w.refs) !== w.text) root.BLOCK_CHECK(k, i); c[k].push(w); continue; }
-        const refs = a.slice(at, at + BLOCK), text = JSON.stringify(refs); if (w && w.text === text) { w.refs = refs; c[k].push(w); continue; } if (w) w.refs = null; c[k].push({ id: blockId(), text, refs });
+        const refs = a.slice(at, at + BLOCK), text = JSON.stringify(refs); if (w && w.text === text) { w.refs = refs; if (it) w.was = flat(refs); c[k].push(w); continue; } if (w) w.refs = null; c[k].push(it ? { id: blockId(), text, refs, was: flat(refs) } : { id: blockId(), text, refs });
       }
       h[k] = a.slice(n * BLOCK); (b = b || {})[k] = c[k].map(w => w.id);
     });
@@ -438,7 +443,7 @@
   /* live = the records in memory are used again where they are still right */
   function unpack(p, live) {
     const j = JSON.parse(p.head || 'null'); if (!j || !j._b || !Object.keys(p.cells).length) return j; const o = {};
-    Object.keys(j).forEach(k => { if (k === '_b') return; const l = p.cells[k]; o[k] = l ? [].concat(...l.map(w => { if (live && w.refs) return w.refs; const r = JSON.parse(w.text); if (live) w.refs = r; return r; }), j[k]) : j[k]; }); return o;
+    Object.keys(j).forEach(k => { if (k === '_b') return; const l = p.cells[k]; o[k] = l ? [].concat(...l.map(w => { if (live && w.refs) return w.refs; const r = JSON.parse(w.text); if (live) { w.refs = r; if (k === 'items') w.was = flat(r); } return r; }), j[k]) : j[k]; }); return o;
   }
   /* the shop as it is now, as a pack */
   const snap = all => { const p = pack(S, cells, all); cells = p.cells; hot = new WeakSet(); warm = false; return p; };
@@ -451,19 +456,20 @@
   const later = () => { if (!api.store.putPack || !root.document) return; clearTimeout(sweeper); sweeper = setTimeout(() => { if (Date.now() - swept > 6e5 && Object.keys(cells).length) sweep(); }, 5000); };
   function load() { if (S) return S; let j = null; try { if (api.store.pack) { const p = api.store.pack(); if (p) { j = unpack(p, true); cells = p.cells; } } else j = JSON.parse(api.store.get() || 'null'); } catch (e) { cells = {}; } S = j && Array.isArray(j.items) ? j : mine() ? root.Keep.empty() : seed(); if (!S.seen) { S.seen = {}; S.items.forEach(x => { S.seen[x.id] = units(x); }); S.flow = []; S.flowFrom = new Date().toISOString(); } return S; }
   /* every change of a quantity, in tablets (or packs), for the stock statement: { t, id, n: name, p: pack, k: kind, d: change, c: cost of one pack }. Only the newest are kept; flowFrom = the day from which they are complete */
-  const FLOWS = 6000;
+  const FLOWS = 6000; let seenOf = null, seenN = 0; /* how many names S.seen has */
   function flow() {
-    if (!S.seen) return; const now = {}, was = S.seen, t = new Date().toISOString(), kind = {}; fresh.forEach(m => { kind[m.id] = m; }); const any = fresh.length ? fresh[fresh.length - 1].kind : 'edit'; fresh = [];
-    S.items.forEach(x => { const u = units(x), d = u - (was[x.id] || 0); now[x.id] = u; if (d) S.flow.push(Object.assign(tag(), { t, id: x.id, n: x.name, p: x.pack || '', k: (kind[x.id] || { kind: any }).kind, d }, x.cost > 0 ? { c: x.cost } : {})); });
-    Object.keys(was).forEach(id => { if (now[id] === undefined && was[id]) { const m = kind[id]; S.flow.push(Object.assign(tag(), { t, id, n: m ? m.name : '', p: m ? m.pack || '' : '', k: m ? m.kind : any, d: -was[id] }, m && m.cost > 0 ? { c: m.cost } : {})); } });
-    S.seen = now; if (S.flow.length > FLOWS) { const cut = S.flow.splice(0, S.flow.length - FLOWS); S.flowFrom = cut[cut.length - 1].t; }
+    if (!S.seen) return; const was = S.seen, t = new Date().toISOString(), kind = {}; fresh.forEach(m => { kind[m.id] = m; }); const any = fresh.length ? fresh[fresh.length - 1].kind : 'edit'; fresh = [];
+    if (seenOf !== was) { seenOf = was; seenN = Object.keys(was).length; }
+    S.items.forEach(x => { const u = units(x), b = was[x.id], d = u - (b || 0); if (b === undefined) seenN++; if (b !== u) was[x.id] = u; if (d) S.flow.push(Object.assign(tag(), { t, id: x.id, n: x.name, p: x.pack || '', k: (kind[x.id] || { kind: any }).kind, d }, x.cost > 0 ? { c: x.cost } : {})); });
+    if (seenN !== S.items.length) { const on = new Set(S.items.map(x => x.id)); Object.keys(was).forEach(id => { if (on.has(id)) return; if (was[id]) { const m = kind[id]; S.flow.push(Object.assign(tag(), { t, id, n: m ? m.name : '', p: m ? m.pack || '' : '', k: m ? m.kind : any, d: -was[id] }, m && m.cost > 0 ? { c: m.cost } : {})); } delete was[id]; }); seenN = on.size; }
+    if (S.flow.length > FLOWS) { const cut = S.flow.splice(0, S.flow.length - FLOWS); S.flowFrom = cut[cut.length - 1].t; }
   }
   let fresh = [];
   /* a line of these two lists needs a name of its own once the shop is on many phones (share.js) */
   const tag = () => (root.Share && root.Share.on ? { u: root.Share.dev + '.' + (S.nextLog = (S.nextLog || 0) + 1) } : {});
   /* records of the other phones: into the shop and into what Undo would bring back. Gives the new text, share.js keeps it */
-  function mix(f) { load(); f(S); if (last) { const l = unpack(last, false); f(l); last = pack(l, {}, true); } const p = snap(true); return api.store.putPack ? p : JSON.stringify(S); }
-  const write = () => { flow(); const k = put2(snap()); later(); return k; };
+  function mix(f) { load(); f(S); turn++; if (last) { const l = unpack(last, false); f(l); last = pack(l, {}, true); } const p = snap(true); return api.store.putPack ? p : JSON.stringify(S); }
+  const write = () => { turn++; flow(); const k = put2(snap()); later(); return k; };
   const mine = () => !!(root.Keep && root.Keep.own); /* his own shop: never any sample in it */
   function seed() {
     const ex = n => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
@@ -502,7 +508,13 @@
     write(); return true;
   }
   function reset() { if (mine()) return; load(); last = snap(); S = seed(); S.seen = {}; S.items.forEach(x => { S.seen[x.id] = units(x); }); S.flow = []; S.flowFrom = new Date().toISOString(); fresh = []; write(); }
-  function list(q) { q = norm(q); return load().items.filter(x => !q || norm(x.name + x.strength).indexOf(q) >= 0).sort((a, b) => a.name.localeCompare(b.name) || (a.exp || '9').localeCompare(b.exp || '9')); }
+  /* the stock by name and expiry. The order of the last time is used again as long as every batch still has the same name, strength and expiry */
+  const byName = new Intl.Collator().compare; let kept = null, turn = 0, busy = 0; /* turn = one more at every change; between two changes the look at every batch is needed only once */
+  function rows() { const a = load().items, m = a.length; if (kept && !busy && kept.turn === turn && kept.of === a && kept.a.length === m) return kept; let ok = !!kept && kept.a.length === m; for (let i = 0; ok && i < m; i++) { const x = a[i]; if (x !== kept.a[i] || x.name !== kept.n[i] || x.strength !== kept.s[i] || x.exp !== kept.e[i]) ok = false; }
+    if (!ok) { const l = a.slice().sort((x, y) => byName(x.name, y.name) || byName(x.exp || '9', y.exp || '9')); kept = { a: a.slice(), n: a.map(x => x.name), s: a.map(x => x.strength), e: a.map(x => x.exp), l, k: null, m: null }; } kept.turn = busy ? -1 : turn; kept.of = a; return kept; }
+  /* the batches of one medicine, in the same order as in list() */
+  function named(name) { const r = rows(); if (!r.m) { r.m = new Map(); r.l.forEach(x => { const k = norm(x.name), o = r.m.get(k); o ? o.push(x) : r.m.set(k, [x]); }); } return (r.m.get(norm(name)) || []).slice(); }
+  function list(q) { q = norm(q); const r = rows(); if (!q) return r.l.slice(); if (!r.k) r.k = r.l.map(x => norm(x.name + x.strength)); return r.l.filter((x, i) => r.k[i].indexOf(q) >= 0); }
 
   /* other functions keep their own list in the same saved data, so one entry can update them all */
   /* loose tablets: an item has full packs (qty) and tablets from an opened strip (loose) */
@@ -510,13 +522,13 @@
   const units = x => (per(x) ? x.qty * per(x) + (x.loose || 0) : x.qty);
   function setUnits(x, u) { const p = per(x); if (p) { x.qty = Math.floor(u / p); x.loose = u % p; } else x.qty = u; x.at = new Date().toISOString(); }
   const book = name => { load(); return S[name] || (S[name] = []); };
-  let deep = 0; function change(fn) { load(); if (!deep) last = snap(); const r = fn(S); return { kept: deep ? true : write(), r }; }
+  let deep = 0; function change(fn) { load(); if (!deep) last = snap(); let r; busy++; try { r = fn(S); } finally { busy--; turn++; } return { kept: deep ? true : write(), r }; }
   /* many savings that are one step for Undo, and one write */
   function many(fn) { load(); pool = new Map(); S.items.forEach(x => { const k = norm(x.name); pool.has(k) ? pool.get(k).push(x) : pool.set(k, [x]); }); try { return change(fn); } finally { pool = null; } }
-  function group(fn) { load(); if (deep) return { kept: true, r: fn() }; last = snap(); deep = 1; let r; try { r = fn(); } finally { deep = 0; } return { kept: write(), r }; }
+  function group(fn) { load(); if (deep) return { kept: true, r: fn() }; last = snap(); deep = 1; let r; busy++; try { r = fn(); } finally { deep = 0; busy--; turn++; } return { kept: write(), r }; }
 
   const blank = () => ({ name: '', strength: '', pack: '', qty: '', mrp: '', exp: '', batch: '', rate: '', free: '', ask: {} });
-  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, inside, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, held, maybe, whyHeld, notKids, known, price, fromText, fromPhoto, billish, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, touch, reload() { S = null; last = null; fresh = []; cells = {}; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt, digits } };
+  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, inside, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, held, maybe, whyHeld, notKids, known, price, fromText, fromPhoto, billish, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, named, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, touch, reload() { S = null; last = null; fresh = []; cells = {}; turn++; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt, digits } };
   root.Stock = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

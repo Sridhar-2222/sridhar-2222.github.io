@@ -9,7 +9,7 @@
   /* expired | soon (this month and the next 3) | missing | all */
   const expiry = kind => Stock.list().filter(x => has(x) && (kind === 'all' || Stock.state(x.exp) === (kind === 'missing' ? 'none' : kind))).sort(byDate);
   /* not sold for so many months: from the last sale of that medicine, or the day it came if never sold; "keep" rests it for 3 months */
-  const lastSale = x => Stock.list().filter(i => Stock.norm(i.name) === Stock.norm(x.name)).reduce((a, i) => (i.sold && i.sold > a ? i.sold : a), '');
+  const lastSale = x => Stock.named(x.name).reduce((a, i) => (i.sold && i.sold > a ? i.sold : a), '');
   const moved = x => lastSale(x) || x.since || x.at || '';
   const ago = n => { const d = new Date(); d.setMonth(d.getMonth() - n); return d.toISOString(); };
   const slow = n => Stock.list().filter(x => has(x) && moved(x) <= ago(n) && !(x.keep && x.keep > ago(3))).sort((a, b) => (moved(a) < moved(b) ? -1 : 1));

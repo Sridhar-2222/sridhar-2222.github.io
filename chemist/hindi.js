@@ -1654,5 +1654,10 @@ App.words({
   "This mixture is on the ban list of January 2019. Look at the strip or bottle, and ask the drug office.": "यह मिश्रण जनवरी 2019 की प्रतिबंध सूची में है। स्ट्रिप या बोतल देखें, और ड्रग ऑफिस से पूछें।",
   "On a ban list, stopped by a court. Check first": "प्रतिबंध सूची में है, अदालत ने रोका है। पहले जाँचें",
   "Not for children below 4": "4 साल से छोटे बच्चों को नहीं",
+  "Expired, left out": "एक्सपायर हो चुके, छोड़ दिए",
+  "No expiry, left out": "बिना एक्सपायरी वाले, छोड़ दिए",
+  "Same batch, made one line": "एक ही बैच, एक लाइन में जोड़े",
+  "Leave out all without expiry": "बिना एक्सपायरी वाले सब छोड़ें",
+  "Putting in stock": "स्टॉक में डाल रहा हूँ",
   "Some old bills could not be read": "कुछ पुराने बिल पढ़े नहीं जा सके"
 }, 'hi');

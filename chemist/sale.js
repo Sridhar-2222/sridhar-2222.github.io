@@ -8,7 +8,7 @@
   /* batches he may sell, first to expire first; expired ones never; no expiry written goes last */
   /* pick = the batch he chose himself on Make bill: then only that one, never another in its place */
   const picked = d => { const x = d.pick && Stock.get(d.pick); return !d.pick || (x && n(x.name) !== n(d.name)) ? '' : d.pick; };
-  const batches = (d, pick = picked(d)) => Stock.list().filter(x => (!pick || x.id === pick) && n(x.name) === n(d.name) && alike(x.strength, d.strength) && Stock.state(x.exp) !== 'expired' && Stock.units(x) > 0).sort((a, b) => (!!a.first !== !!b.first ? (a.first ? -1 : 1) : (a.exp || '9') !== (b.exp || '9') ? ((a.exp || '9') < (b.exp || '9') ? -1 : 1) : !!b.off - !!a.off)); /* one he marked "Sell first" goes before the others */
+  const batches = (d, pick = picked(d)) => Stock.named(d.name).filter(x => (!pick || x.id === pick) && alike(x.strength, d.strength) && Stock.state(x.exp) !== 'expired' && Stock.units(x) > 0).sort((a, b) => (!!a.first !== !!b.first ? (a.first ? -1 : 1) : (a.exp || '9') !== (b.exp || '9') ? ((a.exp || '9') < (b.exp || '9') ? -1 : 1) : !!b.off - !!a.off)); /* one he marked "Sell first" goes before the others */
   const loose = d => batches(d).some(x => Stock.per(x));
   /* where each line comes from, counting the lines above it too: {from, amount, short, left} */
   function plan(list) {

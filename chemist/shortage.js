@@ -5,7 +5,7 @@
   const Stock = root.Stock, n = Stock.norm;
   const alike = (a, b) => !a || !b || n(a) === n(b);
   const same = d => Stock.book('short').filter(x => n(x.name) === n(d.name) && alike(x.strength, d.strength))[0] || null;
-  const inStock = d => Stock.list().filter(x => n(x.name) === n(d.name) && alike(x.strength, d.strength) && Stock.state(x.exp) !== 'expired').reduce((a, x) => a + x.qty, 0);
+  const inStock = d => Stock.named(d.name).filter(x => alike(x.strength, d.strength) && Stock.state(x.exp) !== 'expired').reduce((a, x) => a + x.qty, 0);
   function check(d) { const b = Stock.check(Object.assign({}, d, { mrp: '', exp: '', how: 'add' })); if (+d.qty < 1) b.qty = true; return b; }
   const bad = l => l.map(check);
   function save(list) {
