@@ -1659,5 +1659,16 @@ App.words({
   "Same batch, made one line": "एक ही बैच, एक लाइन में जोड़े",
   "Leave out all without expiry": "बिना एक्सपायरी वाले सब छोड़ें",
   "Putting in stock": "स्टॉक में डाल रहा हूँ",
+  "Distributors and suppliers": "डिस्ट्रीब्यूटर और सप्लायर",
+  "Distributor or supplier": "डिस्ट्रीब्यूटर या सप्लायर",
+  "What do they supply?": "ये क्या सप्लाई करते हैं?",
+  "Tablets, surgical, baby food": "टैबलेट, सर्जिकल, बेबी फ़ूड",
+  "Add your distributors and suppliers here": "अपने डिस्ट्रीब्यूटर और सप्लायर यहाँ जोड़ें",
+  "No bill yet": "अभी कोई बिल नहीं",
+  "Last bill": "पिछला बिल",
+  "This name is on your bills": "यह नाम आपके बिलों में है",
+  "Distributor's page": "डिस्ट्रीब्यूटर का पेज",
+  "Order, bill, return, all in one place.": "ऑर्डर, बिल, वापसी, सब एक जगह।",
+  "Tap to write": "लिखने के लिए दबाएँ",
   "Some old bills could not be read": "कुछ पुराने बिल पढ़े नहीं जा सके"
 }, 'hi');

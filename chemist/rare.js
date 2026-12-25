@@ -25,7 +25,9 @@
   function given(id) { const x = get(id); if (!x || state(x) !== 'came') return { ok: false }; if (!x.rx) return { ok: false, why: 'Prescription not seen' }; return step(id, y => { y.state = 'given'; }); }
   function off(id) { const x = get(id); if (!x || !live(x)) return { ok: false }; return step(id, (y, S) => { y.state = 'off'; const o = (S.orders || []).filter(q => q.id === y.order)[0]; if (o && (o.state === 'sent' || o.state === 'answered')) { o.state = 'cancelled'; o.log.push({ at: now(), state: 'cancelled' }); } }); }
   function addBy(v) { if (!text(v.name) || !phoneOk(v.phone)) return { ok: false }; const { kept, r } = Stock.change(S => { S.rareby = (S.rareby || []).filter(q => n(q.name) !== n(v.name)); const k = S.nextRareBy = (S.nextRareBy || 0) + 1; S.rareby.push({ id: 'W' + k, name: tidy(v.name), phone: tidy(v.phone), what: tidy(v.what) }); return 'W' + k; }); return { ok: true, kept, ids: [r] }; }
+  /* one word of a supplier changed */
+  function editBy(id, v) { const o = by().filter(x => x.id === id)[0]; if (!o || ('name' in v && (!text(v.name) || by().some(x => x !== o && n(x.name) === n(v.name)))) || ('phone' in v && !phoneOk(v.phone))) return { ok: false }; const { kept } = Stock.change(S => { const x = S.rareby.filter(q => q.id === id)[0]; ['name', 'phone', 'what'].forEach(k => { if (k in v) x[k] = tidy(v[k]); }); }); return { ok: true, kept }; }
   const dropBy = id => { const { kept } = Stock.change(S => { S.rareby = (S.rareby || []).filter(q => q.id !== id); }); return { ok: true, kept }; };
-  root.Rare = { list, get, state, refused, add, seen, order, came, given, off, by: () => by().slice(), addBy, dropBy, phoneOk, text };
+  root.Rare = { list, get, state, refused, add, seen, order, came, given, off, by: () => by().slice(), addBy, editBy, dropBy, phoneOk, text };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Rare;
 })(typeof window !== 'undefined' ? window : globalThis);

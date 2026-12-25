@@ -15,6 +15,7 @@
     const all = Orders.wanted(), l = all.filter(s => s.left > 0); if (!l.length) { reply(all.length ? 'All shortages are already ordered' : 'Shortage list is empty', [['Shortage', () => go('short'), 'toshortlist'], ...opts().slice(1)]); return; }
     ask(t('New order'), [{ k: 'who', q: 'To which distributor?', hint: "Distributor's name", ok: v => /[^\s\d]{2}/.test(v), picks: () => Orders.distributors().map(w => [w, w]) }], {}, v => pick(v.who, l.map(s => ({ name: s.name, strength: s.strength, qty: s.left, on: true }))), home);
   }
+  App.orderTo = who => { const l = Orders.wanted().filter(s => s.left > 0); if (!l.length) { fresh(); return; } pick(who, l.map(s => ({ name: s.name, strength: s.strength, qty: s.left, on: true }))); };
   function pick(who, l) {
     const n = l.filter(x => x.on).length;
     screen([h('p', { class: 'q', id: 'q' }, who), l.map(x => line((x.on ? '✓ ' : '') + x.name, x.strength, String(x.qty), () => { x.on = !x.on; pick(who, l); }, x.on))], [['Cancel', home, 'cancel']], ['Send order', () => { const r = Orders.send(who, l.filter(x => x.on)); if (!r.ok) { toast('Choose at least one medicine'); return; } done([who + ': ' + t('order sent'), n + ' ' + t(n === 1 ? 'medicine' : 'medicines'), Keep.own ? 'Nothing was sent. Print it, or give the PDF.' : 'Sample only. No message went out.'], [...paperOf(r.ids[0]), ...opts()]); }, 'sendorder']);
