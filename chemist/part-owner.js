@@ -39,7 +39,7 @@
       r.quick > 0 && h('div', { class: 'say' }, t('Quick bills, not counted yet') + ': ' + rs(r.quick))], [['Back', leave(R), 'back'], ['Add expense', () => App.expense(null, saved), 'expense']], known ? ['Add salary', () => pay(profit), 'addpay'] : ['Write the buying price', () => App.costs(r.gone, profit), 'price']);
   }
   const saved = (w, r) => { profit(); toast(w, () => { Stock.undo(); profit(); }); };
-  const R = { key: 'profit', title: 'My real profit', name: 'Real profit', color: 'mint', options: auto('My real profit', profit) };
+  const R = { key: 'profit', title: 'See profit', also: 'My real profit', color: 'mint', options: auto('See profit', profit) };
 
   /* ---- salaries: an expense with the person's name ---- */
   const V = v => Acc.money(v) > 0, BY = { k: 'by', q: 'Cash or UPI?', only: true, picks: () => [['cash', 'Cash', null, 'by-cash'], ['upi', 'UPI', null, 'by-upi']] };

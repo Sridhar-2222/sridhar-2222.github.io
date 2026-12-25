@@ -1670,5 +1670,9 @@ App.words({
   "Distributor's page": "ڈسٹری بیوٹر کا صفحہ",
   "Order, bill, return, all in one place.": "آرڈر، بل، واپسی، سب ایک جگہ۔",
   "Tap to write": "لکھنے کے لیے دبائیں",
+  "Stop expiry": "ایکسپائری روکیں",
+  "Special category medicines": "اسپیشل کیٹیگری دوائیں",
+  "See profit": "پرافٹ دیکھیں",
+  "Your stock is here. See expiry before you lose money.": "آپ کا اسٹاک یہیں ہے۔ نقصان سے پہلے ایکسپائری دیکھیں۔",
   "Some old bills could not be read": "کچھ پرانے بل پڑھے نہیں جا سکے"
 }, 'ur');
