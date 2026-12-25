@@ -30,17 +30,26 @@
      Before that: five boxes and nothing else: a name, one sentence, one emoji. Everything else is inside them or under All. A thin edge blinks softly on one box at a time (app.css, .sell). No numbers here ("will confuse them") */
   /* his names of 25 Dec 2026, 5:50 PM: ఎక్స్‌పైరీ ఆపుదాం, ప్రాఫిట్ చూద్దాం, స్పెషల్ కేటగిరీ మందులు (before: Save my stock, My real profit, H drugs ready) */
   const SELL = [['g-pat', 'Patients', 'Fast bill. Your patient comes back.'], ['g-sold', 'Bill on mobile', 'Make the bill. Stock counts itself.'], ['g-stock', 'Stop expiry', 'Your stock is here. See expiry before you lose money.'], ['g-h', 'Special category medicines', 'Bought and forgot? See what is not billed.'], ['g-prof', 'See profit', 'Sales, less expenses and salaries.'], ['g-dist', 'Distributors', 'Order, bill, return, all in one place.']];
-  /* a touch or a key stops the boxes; they go on after 20 quiet seconds */
-  let rest = 0; const calm = () => { const s = document.querySelector('.sells'); if (!s) return; s.classList.add('still'); clearTimeout(rest); const on = () => { const b = $('say'), a = document.querySelector('.sells'); if (!a) return; if (b && b.value) { rest = setTimeout(on, 5000); return; } a.classList.remove('still'); }; rest = setTimeout(on, 20000); };
-  ['pointerdown', 'keydown', 'input'].forEach(e => document.addEventListener(e, calm, { passive: true, capture: true }));
+  /* owner, 25 Dec 2026, 6:16 PM: "Let the popping up get done randomly and stop after 1 minute or 30 seconds. 1-2 rounds, not in an order." One box at a time (class up), a new order in each round, never the same box twice in a row; two rounds of about 15 seconds, then all stand still until the page is opened again. A touch or typing stops it, it goes on after 5 quiet seconds, never later than a minute */
+  let run = null, timer = 0, quiet = 0, away = 0; const STEP = 2500, UP = 1900, boxesNow = () => [...document.querySelectorAll('.sells .sell')], low = () => boxesNow().forEach(b => b.classList.remove('up'));
+  const mix = not => { const a = SELL.map((x, i) => i); do { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } } while (a[0] === not); return a; };
+  const next = () => {
+    const l = boxesNow(), b = $('say'); clearTimeout(timer); if (!run || !l.length) { run = null; return; } if (run.at >= run.l.length || Date.now() > run.end) { low(); run = null; return; }
+    if (document.hidden || Date.now() < quiet || (b && b.value)) { timer = setTimeout(next, 500); return; }
+    low(); const x = l[run.l[run.at++]]; x.classList.add('up'); setTimeout(() => x.classList.remove('up'), UP); timer = setTimeout(next, STEP);
+  };
+  const popAll = () => { if (window.Sign && !Sign.on) return; const a = mix(-1); run = { l: [...a, ...mix(a[a.length - 1])], at: 0, end: Date.now() + 60000 }; quiet = 0; clearTimeout(timer); timer = setTimeout(next, 700); };
+  ['pointerdown', 'keydown', 'input'].forEach(e => document.addEventListener(e, () => { if (run) { low(); quiet = Date.now() + 5000; } }, { passive: true, capture: true }));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) away = Date.now(); else if (away && Date.now() - away > 30000 && boxesNow().length) popAll(); });
   const LINE = 'Any data for patient and pharmacy'; /* the one small line under the name (owner, 23 Dec 2026, 7:44 PM). To change it: here, its Telugu above, and lists/hi, lists/ur */
   App.front = () => {
+    if (!document.querySelector('.sells')) setTimeout(popAll, 0); /* opened, not only drawn again */
     const chose = news().map(([k]) => h('button', { type: 'button', class: 'opt', id: 'news-' + k, onclick: () => { if (A[k]) { A[k].seen = today(); keep(); } WHAT[k][2](); } }, emo(k), h('span', {}, t(WHAT[k][0]))));
     /* only one small line, and only when something waits: a request, an unsaved bill, the pile, a backup, or what he chose himself */
     const now = [App.reqNews && App.reqNews(), App.heldNews && App.heldNews(), App.pileNews && App.pileNews(), App.licNews && App.licNews(), App.due && App.due(), ...chose].filter(Boolean)[0], small = (id, k, w, f) => h('button', { type: 'button', class: 'corner', id, onclick: f }, emo(k), ' ', t(w));
     return [h('div', { class: 'front' }, h('div', { class: 'lead' }, h('h1', {}, t('Chemist Book')), h('small', { id: 'forall' }, t(LINE)), h('p', {}, t('Patient First'))),
-      h('div', { class: 'sells' }, SELL.map(([k, w, line], i) => h('button', { type: 'button', class: 'sell', id: k === 'g-pat' ? 'h-pat' : 'h-' + k, style: '--i:' + i, onclick: () => App.inside(k) }, emo(k), h('span', {}, h('b', {}, t(w)), h('small', {}, t(line)))))),
+      h('div', { class: 'sells' }, SELL.map(([k, w, line]) => h('button', { type: 'button', class: 'sell', id: k === 'g-pat' ? 'h-pat' : 'h-' + k, onclick: () => App.inside(k) }, emo(k), h('span', {}, h('b', {}, t(w)), h('small', {}, t(line)))))),
       now && h('div', { class: 'news' }, now),
-      h('div', { class: 'corners' }, small('h-help', 'help', 'Help', () => App.go('help')), App.mine && App.mine(), small('h-g-all', 'g-all', 'All', () => App.inside('g-all'))))];
+      h('div', { class: 'corners' }, small('h-help', 'help', 'Help', () => App.go('help')), App.has('news') && small('h-news', 'news', 'News', () => App.go('news')), App.mine && App.mine(), small('h-g-all', 'g-all', 'All', () => App.inside('g-all'))))];
   };
 }

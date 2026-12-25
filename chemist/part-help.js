@@ -3,7 +3,7 @@
 {
   const { h, t, screen, toast } = App, $ = id => document.getElementById(id), L = () => document.documentElement.lang || 'te', FIRST = [11, 33, 40, 45, 27, 22];
   let load = null, turn = 0, asked = false;
-  const ready = () => load || (load = new Promise(ok => document.head.append(h('script', { src: 'help.js', onload: () => ok(true), onerror: () => { load = null; ok(false); } }))));
+  const ready = () => load || (load = new Promise(ok => document.head.append(h('script', { src: App.ver('help.js'), onload: () => ok(true), onerror: () => { load = null; ok(false); } }))));
   const leave = () => (me.from ? App.inside(me.from.key) : App.plain()), clean = (s, f) => s.split(/\{([^}]+)\}/).map((x, i) => (i % 2 ? f(t(x)) : x));
   /* the phone may need a moment to list its voices */
   function talk(text, note) {

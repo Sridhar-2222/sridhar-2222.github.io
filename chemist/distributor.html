@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>window.BUILD = '202612251938';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Distributor</title>
@@ -11,7 +12,7 @@
 <link rel="manifest" href="distributor.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=202612251938">
 </head>
 <body>
 <header id="top"><nav id="menu" aria-label="Menu"></nav></header>
@@ -22,30 +23,45 @@
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 <input id="up" type="file" accept="image/*" multiple hidden>
 <script>window.SAMPLE_ONLY = true;</script>
-<script src="keep.js"></script>
-<script src="share.js"></script>
-<script src="stock.js"></script>
-<script src="say.js"></script>
-<script src="purchase.js"></script>
-<script src="sale.js"></script>
-<script src="acc.js"></script>
-<script src="orders.js"></script>
-<script src="dist.js"></script>
-<script src="links.js"></script>
-<script src="erp.js"></script>
-<script src="trade.js"></script>
-<script src="paper.js"></script>
-<script src="reader.js"></script>
-<script src="voice.js"></script>
-<script src="emo.js"></script>
-<script src="shell.js"></script>
-<script src="part-dist.js"></script>
-<script src="part-join.js"></script>
-<script src="notes.js"></script>
-<script src="hindi.js"></script>
-<script src="urdu.js"></script>
+<script src="keep.js?v=202612251938"></script>
+<script src="share.js?v=202612251938"></script>
+<script src="stock.js?v=202612251938"></script>
+<script src="say.js?v=202612251938"></script>
+<script src="purchase.js?v=202612251938"></script>
+<script src="sale.js?v=202612251938"></script>
+<script src="acc.js?v=202612251938"></script>
+<script src="orders.js?v=202612251938"></script>
+<script src="dist.js?v=202612251938"></script>
+<script src="links.js?v=202612251938"></script>
+<script src="erp.js?v=202612251938"></script>
+<script src="trade.js?v=202612251938"></script>
+<script src="paper.js?v=202612251938"></script>
+<script src="reader.js?v=202612251938"></script>
+<script src="voice.js?v=202612251938"></script>
+<script src="emo.js?v=202612251938"></script>
+<script src="shell.js?v=202612251938"></script>
+<script src="part-dist.js?v=202612251938"></script>
+<script src="part-join.js?v=202612251938"></script>
+<script src="notes.js?v=202612251938"></script>
+<script src="hindi.js?v=202612251938"></script>
+<script src="urdu.js?v=202612251938"></script>
 <script>App.start();</script>
-<script>window.BUILD = '202612251802';</script>
-<script src='renew.js'></script>
+<script>/* The web link only: an app left open on the phone, or opened by its icon, takes a new version by itself (22 Dec 2026: the owner kept seeing an old screen).
+   Only the app's own files change. The shop's data, an unsaved list and the photos of a pile stay on the phone as they are. */
+(() => {
+  if (!('serviceWorker' in navigator)) return; const sw = navigator.serviceWorker, had = !!sw.controller; let fresh = false, asked = 0, reg = null;
+  /* only from the front page or an empty screen, never while he types, checks a list or reads bills */
+  const free = () => { const m = document.getElementById('main'), s = document.getElementById('say'); return m && !m.childElementCount && !(s && s.value) && document.activeElement === document.body && !(window.Pile && Pile.busy); };
+  const go = async () => { if (!fresh || !free()) return; fresh = false; if (window.Keep && Keep.flush) await Keep.flush(); location.reload(); };
+  /* a page opened from the internet is the newest already; then nothing is loaded again */
+  sw.addEventListener('controllerchange', async () => { if (!had) return; let same = false; try { same = (await caches.keys()).filter(k => /^chemist-\d+$/.test(k)).sort().pop() === 'chemist-' + window.BUILD; } catch (e) { }
+    /* once on each phone: the keeper of files before 25 Dec 2026 could give old files to this new page, so it is opened one time more */
+    let once = false; try { once = !localStorage.getItem('chemist.keeper2'); localStorage.setItem('chemist.keeper2', '1'); } catch (e) { }
+    if (!same || once) { fresh = true; go(); } });
+  const look = () => { if (reg && navigator.onLine !== false && Date.now() - asked > 6e4) { asked = Date.now(); reg.update().catch(() => { }); } };
+  sw.register('sw.js', { updateViaCache: 'none' }).then(r => { reg = r; asked = Date.now(); }); if (!had) try { localStorage.setItem('chemist.keeper2', '1'); } catch (e) { }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { look(); go(); } }); addEventListener('focus', look); setInterval(() => { look(); go(); }, 6e5); setInterval(go, 5000);
+})();
+</script>
 </body>
 </html>

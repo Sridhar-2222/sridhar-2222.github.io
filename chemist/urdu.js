@@ -1674,5 +1674,15 @@ App.words({
   "Special category medicines": "اسپیشل کیٹیگری دوائیں",
   "See profit": "پرافٹ دیکھیں",
   "Your stock is here. See expiry before you lose money.": "آپ کا اسٹاک یہیں ہے۔ نقصان سے پہلے ایکسپائری دیکھیں۔",
+  "Lively screen": "چلتی اسکرین",
+  "On": "آن",
+  "Off": "بند",
+  "We are searching…": "ڈھونڈ رہے ہیں…",
+  "News": "خبریں",
+  "No news now": "ابھی کوئی خبر نہیں",
+  "Rules (draft)": "اصول (تجویز)",
+  "Market": "بازار",
+  "Trade and distribution": "تجارت اور سپلائی",
+  "World": "دنیا",
   "Some old bills could not be read": "کچھ پرانے بل پڑھے نہیں جا سکے"
 }, 'ur');

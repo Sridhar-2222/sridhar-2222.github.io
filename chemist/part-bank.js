@@ -16,7 +16,7 @@
     screen([me, own, h('div', { class: 'count' }, h('span', {}, t('Medicines') + ' · ' + l.length)), l.slice(0, n).map(row)], [l.length > n && ['Show more', () => { const y = scrollY; list(q, true); scrollTo(0, y); }, 'more'], end]);
   }
   /* uses and advice: a big file, opened only when somebody looks at a medicine */
-  let guide = null; const uses = () => guide || (guide = new Promise(ok => document.head.append(h('script', { src: 'guide.js', onload: ok, onerror: () => { guide = null; ok(); } }))));
+  let guide = null; const uses = () => guide || (guide = new Promise(ok => document.head.append(h('script', { src: App.ver('guide.js'), onload: ok, onerror: () => { guide = null; ok(); } }))));
   const NOTE = 'Not checked, for chemist only', none = () => t('Not available yet'), title = (w, id, n) => h('div', { class: 'count', id }, h('span', {}, t(w) + (n == null ? '' : ' · ' + n)));
   /* each medicine inside by itself; Urdu has no words of its own yet, so English is shown and said so */
   function advice(m) {

@@ -94,7 +94,9 @@ const App = (() => {
 
   /* ---------- medicine names, loaded once ---------- */
   let medsP = null;
-  const meds = () => medsP || (medsP = new Promise(ok => { const s = h('script', { src: 'meds.js', onload: () => { Stock.setMeds(window.MEDS); ok(); }, onerror: () => { medsP = null; ok(); } }); document.head.append(s); }));
+  /* on the web link every file has the version in its address, so that a slow line never gives an old file to a new page (25 Dec 2026) */
+  const ver = f => f + (window.BUILD ? '?v=' + window.BUILD : '');
+  const meds = () => medsP || (medsP = new Promise(ok => { const s = h('script', { src: ver('meds.js'), onload: () => { Stock.setMeds(window.MEDS); ok(); }, onerror: () => { medsP = null; ok(); } }); document.head.append(s); }));
 
   function toast(text, undo, ms, label) {
     clearTimeout(toast.t); show($('toast'), h('span', {}, t(text)), undo && h('button', { onclick: () => { $('toast').hidden = true; undo(); } }, t(label || 'Undo')));
@@ -171,12 +173,8 @@ const App = (() => {
   /* a tap anywhere else, or Escape, closes the + menu */
   let shutUps = () => { };
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#ups,#plus')) shutUps(); }); document.addEventListener('keydown', e => { if (e.key === 'Escape') shutUps(); });
-  /* small pictures fly over the page while the app searches (owner, 22 Dec 2026, 7:57 PM). They never hold back the answer: when it is there they finish and go. Not where the phone asks for less movement */
-  const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
-  function fly() {
-    if (calm() || $('fly')) return () => { }; const box = h('div', { id: 'fly', 'aria-hidden': 'true' }, ['💊', '🔎', '🧴', '📦', '💉', '🧾'].map((e, i) => h('i', { style: `top:${[16, 34, 52, 25, 61, 43][i]}%;animation-delay:${i * 90}ms;--up:${[40, -50, 30, -34, -60, 46][i]}px` }, e))), born = Date.now(); document.body.append(box);
-    return () => setTimeout(() => { box.classList.add('end'); setTimeout(() => box.remove(), 260); }, Math.max(0, 950 - (Date.now() - born)));
-  }
+  /* the sign while the app works: part-sign.js */
+  const sign = (P, line) => (window.Sign ? Sign.start(drafts.length ? { head: 1 } : P, { line: line && t(line) }) : () => { });
   /* always there: + for photo or file, the words, the mic; while checking a list, what he types joins the list */
   function dock(options, main) {
     if (options) extra = [options, main]; const [opts, big] = extra;
@@ -207,10 +205,13 @@ const App = (() => {
       e.preventDefault(); if (Voice.on) { Voice.drop(); mic.classList.remove('on'); } const said = inp.value.trim(); if (!said) { inp.focus(); return; }
       if (asking) { asking.answer(asking.num ? Say.nums(said).trim() : said); return; }
       if (App.said && App.said(said)) { typed = ''; inp.value = ''; face(); return; } /* the owner's pencil, notes.js */
-      if (App.question && App.question(said)) { typed = ''; inp.value = ''; return; } /* a question about the app, part-help.js */
+      if (App.question) { const land = sign(P, 'We are searching…'); if (App.question(said)) { typed = ''; inp.value = ''; land(); return; } if (window.Sign) Sign.stop(); } /* a question about the app, part-help.js */
       if (tapped(said)) return;
-      if (!P) begin();
-      const mine = P, land = fly(); try { await meds(); } finally { land(); } if (P !== mine) return; if (P.words) { typed = ''; const en = Say.en(said), who = Stock.norm(said), known = ['sales', 'orders', 'buys', 'refills'].some(k => Stock.book(k).some(x => Stock.norm(x.who).includes(who))); P.words(Say.hit && !known ? en : Say.nums(said)); return; } if (P.typed) { typed = ''; const x = Stock.fromText(said)[0], w = Say.en(said); P.typed(Stock.list(w).length || !x ? w : x.name, said); return; } const d = P.fromText(said); if (!d.length) { toast('Type the medicine name'); return; }
+      const first = !P && !grp; if (!P) begin();
+      const land = sign(P, 'We are searching…'); try { await answer(said); } finally { land(); } if (first && App.tip && !drafts.length && !asking) App.tip();
+    };
+    const answer = async said => {
+      const mine = P; await meds(); if (P !== mine) return; if (P.words) { typed = ''; const en = Say.en(said), who = Stock.norm(said), known = ['sales', 'orders', 'buys', 'refills'].some(k => Stock.book(k).some(x => Stock.norm(x.who).includes(who))); P.words(Say.hit && !known ? en : Say.nums(said)); return; } if (P.typed) { typed = ''; const x = Stock.fromText(said)[0], w = Say.en(said); P.typed(Stock.list(w).length || !x ? w : x.name, said); return; } const d = P.fromText(said); if (!d.length) { toast('Type the medicine name'); return; }
       typed = ''; inp.value = ''; face(); inp.blur();
       if (drafts.length && !editId) { openDrafts(drafts.filter(x => x.name || x.exp).concat(d), '', true); return; }
       if (P.answer && !P.held && P.answer(d, Say.en(said))) return;
@@ -263,10 +264,11 @@ const App = (() => {
 
   /* ---------- photos ---------- */
   function freeShots() { shots.forEach(s => s.blob && URL.revokeObjectURL(s.url)); shots = []; }
-  async function photos(files) {
+  async function photos(files) { const l = [...files].filter(Boolean); if (!l.length) return; const land = asking || (window.Sign && Sign.quiet(P)) ? () => { } : sign(P); try { await photos1(l); } finally { land(); } }
+  async function photos1(files) {
     files = [...files].filter(Boolean).slice(0, P && P.take ? 60 : 20); if (!files.length) return; camStop();
     /* a stock list is not a photo: it opens Stock from Excel, from any page (owner's desktop, 25 Dec 2026) */
-    const xl = !(P && P.take) && files.filter(f => /\.(xlsx?|csv)$/i.test(f.name || '') || /spreadsheet|ms-excel|\bcsv\b|comma-separated/i.test(f.type || ''))[0]; if (xl && PARTS.some(p => p.key === 'xl')) { go('xl'); P.take([xl]); return; } if (P && P.take) { P.take(files); return; } if (asking) { asking = null; typed = ''; } if (!P) begin();
+    const xl = !(P && P.take) && files.filter(f => /\.(xlsx?|csv)$/i.test(f.name || '') || /spreadsheet|ms-excel|\bcsv\b|comma-separated/i.test(f.type || ''))[0]; if (xl && PARTS.some(p => p.key === 'xl')) { go('xl'); await P.take([xl]); return; } if (P && P.take) { await P.take(files); return; } if (asking) { asking = null; typed = ''; } if (!P) begin();
     const waiting = drafts.length && !editId ? drafts : P.held && P.held.drafts, wasMeta = drafts.length && !editId ? meta : P.held && P.held.meta, run = ++busy; if (waiting) P.held = { drafts: waiting, meta: wasMeta }; drafts = []; editId = null; freeShots(); shots = files.map(f => ({ url: URL.createObjectURL(f), blob: true }));
     const img = h('img', { alt: t('Your photo') }), bar = h('i'), txt = h('span'), stage = h('small');
     show($('main'), h('div', { class: 'wait' }, img, h('div', { class: 'bar' }, bar), stage, txt));
@@ -464,5 +466,5 @@ const App = (() => {
   const where = () => { const g = grp || groupOf(P); return [g && g.title, P && P.title].filter(Boolean); };
   /* a list on its last check waits again while one more medicine is added to it */
   const hold = () => { if (drafts.length && !editId) { P.held = { drafts, shots: [], meta }; drafts = []; full = null; tried = false; freeShots(); } };
-  return { plain, hold, heldNews, photos, where, fresh, opener: {}, emo, pic, takePhoto, pick, words: (w, l) => { DICT[l || 'te'] = Object.assign(DICT[l || 'te'] || {}, w); }, dict: DICT, pk, groups: g => { GROUPS = g; g.forEach(x => { EMO[x.key] = x.emo; }); }, groupOf: k => { if (!GROUPS) return GROUPS; const g = groupOf(part(k)); return g && (g.hid && !g.cards ? GROUPS[GROUPS.length - 1] : g).key; }, inside: k => { const g = GROUPS.filter(x => x.key === k)[0]; g ? group(g) : open(part(k)); }, has: k => !!part(k), go, plus: () => { const b = $('plus'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, see, undoSave, meds, voice: x => { words = x; return 'speechSynthesis' in window ? voice() : null; }, read: x => { const was = aloud; aloud = true; speakOut(x); aloud = was; } };
+  return { at: () => P && P.key, ver, plain, hold, heldNews, photos, where, fresh, opener: {}, emo, pic, takePhoto, pick, words: (w, l) => { DICT[l || 'te'] = Object.assign(DICT[l || 'te'] || {}, w); }, dict: DICT, pk, groups: g => { GROUPS = g; g.forEach(x => { EMO[x.key] = x.emo; }); }, groupOf: k => { if (!GROUPS) return GROUPS; const g = groupOf(part(k)); return g && (g.hid && !g.cards ? GROUPS[GROUPS.length - 1] : g).key; }, inside: k => { const g = GROUPS.filter(x => x.key === k)[0]; g ? group(g) : open(part(k)); }, has: k => !!part(k), go, plus: () => { const b = $('plus'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }, ask, rxAsk, day, part: (p, words) => { PARTS.push(p); PARTS.wake(p); Object.assign(W, words || {}); }, start, h, t, rs, toast, choice, home, reply, screen, stockRow, listView, openDrafts, see, undoSave, meds, voice: x => { words = x; return 'speechSynthesis' in window ? voice() : null; }, read: x => { const was = aloud; aloud = true; speakOut(x); aloud = was; } };
 })();
