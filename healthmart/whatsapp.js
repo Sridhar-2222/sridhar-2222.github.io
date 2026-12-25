@@ -38,7 +38,7 @@ PAGES['wa-in'] = (k, d) => {
   const T = k === 'trade' ? TRADE[d] : ROLE[k], form = k === 'trade' ? T[2] : k === 'chem' ? '20, 21' : '';
   return [h('h2', {}, T[0] + ' ', t(T[1])), h('p', {}, t('The link knows your number. No SMS code.')), field('pin', 'Make your own PIN, 4 numbers', '', { inputmode: 'numeric', maxlength: 4, enterkeyhint: 'go', onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); $('wa-go').click(); } }, oninput: () => { $('pin-no').textContent = ''; } }), h('p', { class: 'no', id: 'pin-no', role: 'alert' }),
     form && [field('lic', 'Drug licence', 'SAMPLE', { inputmode: 'text', maxlength: 30 }), h('p', {}, n(form))],
-    main('Open my side', () => { if (!/^\d{4}$/.test($('pin').value.trim())) { $('pin-no').textContent = '☝️ ' + t('Write 4 numbers'); $('pin').focus(); return; } if (form && !$('lic').value.trim()) return toast('Write the drug licence'); open(k === 'pat' ? 'p-join' : k === 'chem' ? 'c' : d); }, { id: 'wa-go' }),
+    main('Open my side', () => { if (!/^\d{4}$/.test($('pin').value.trim())) { $('pin-no').textContent = t('Write 4 numbers'); $('pin').focus(); return; } if (form && !$('lic').value.trim()) return toast('Write the drug licence'); open(k === 'pat' ? 'p-join' : k === 'chem' ? 'c' : d); }, { id: 'wa-go' }),
     h('p', { class: 'note' }, t('Sample. The PIN is not kept.'))];
 };
 UP['wa-in'] = 'wa';
