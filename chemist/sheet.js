@@ -115,7 +115,7 @@
     const m = nice(); let x = s, form = ''; for (let i = 0; i < 4; i++) { const v = [x, x.replace(/(\d)\s?mg\b/i, '$1')].map(y => m.get(n(y))).filter(Boolean)[0]; if (v) { const k = Stock.med(v); if (!form || (k && k.form && (FORM.tab.test(form) ? FORM.tab.test(k.form) : FORM.cap.test(form) ? FORM.cap.test(k.form) : true))) return { name: v, strength: (k && k.strength) || '' }; } const t = TAIL.exec(x); if (!t) break; if (/[a-z]{3}/i.test(t[1])) form = /cap/i.test(t[1]) ? 'cap' : 'tab'; x = x.slice(0, t.index); } return { name: s, strength: '' }; }
   const none = s => /^(|[-./0\s]+|n\.?\/?a\.?|nil|null)$/i.test(s);
   function month(c) {
-    if (typeof c === 'number') return c > 30000 && c < 80000 ? iso(c).slice(0, 7) : Stock.readExp(('0' + c).slice(-4)); const s = String(c == null ? '' : c).trim(); if (none(s)) return ''; let m;
+    if (typeof c === 'number') return c > 30000 && c < 80000 ? iso(c).slice(0, 7) : Stock.readExp(('0' + c).slice(-4)); const s = String(c == null ? '' : c).trim().replace(/\\/g, '/'); /* Profit Maker writes 04\2027 */ if (none(s)) return ''; let m;
     if ((m = /^(\d{4})[-/.](\d{1,2})(?:[-/.]\d{1,2})?(?:[ T].*)?$/.exec(s))) return +m[2] >= 1 && +m[2] <= 12 ? Stock.readExp(m[2] + '/' + m[1]) : null;
     if ((m = /^(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{4}|\d{2})(?: .*)?$/.exec(s))) { const a = +m[1], b = +m[2], mm = b <= 12 ? b : a <= 12 ? a : 0; return mm ? Stock.readExp(mm + '/' + m[3]) : null; }
     if ((m = /^(?:(\d{1,2})[-/. ]?)?([a-z]{3})[a-z]*[-/.' ]*(\d{4}|\d{2})$/i.exec(s))) { const k = MON.indexOf(m[2].toLowerCase()); return k >= 0 ? Stock.readExp(k + 1 + '/' + m[3]) : null; }

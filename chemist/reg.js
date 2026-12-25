@@ -33,7 +33,7 @@
   /* the old value stays with the line */
   function correct(id, v) {
     const x = get(id); if (!x || x.off || KEYS.some(k => !okText(v[k]))) return { ok: false }; const ch = KEYS.filter(k => String(v[k]).trim() !== x[k]); if (!ch.length) return { ok: true, same: true, ids: [id] };
-    const { kept } = Stock.change(S => { const y = S.reg.filter(r => r.id === id)[0], at = new Date().toISOString(); ch.forEach(k => { y.was.push({ at, k, v: y[k] }); y[k] = String(v[k]).trim(); }); }); return { ok: true, kept, ids: [id] };
+    const { kept } = Stock.change(S => { const y = S.reg.filter(r => r.id === id)[0], at = new Date().toISOString(); if (Stock.touch) Stock.touch(y); ch.forEach(k => { y.was.push({ at, k, v: y[k] }); y[k] = String(v[k]).trim(); }); }); return { ok: true, kept, ids: [id] };
   }
   /* H, H1 and X medicines that came in a purchase bill and that the app still has in stock: bought, not billed. The newest purchase holds what is left. A reminder only: nothing is sold here
      (owner, 23 Dec 2026, 4:37 PM: "chemist tend to buy the stock and forget ... That stock is not billed") */

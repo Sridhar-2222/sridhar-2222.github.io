@@ -415,7 +415,41 @@
   }
   let mem = null, S = null, last = null;
   const store = { get() { try { return localStorage.getItem(KEY); } catch (e) { return mem; } }, set(v) { mem = v; try { localStorage.setItem(KEY, v); return true; } catch (e) { return false; } } };
-  function load() { if (S) return S; let j = null; try { j = JSON.parse(api.store.get() || 'null'); } catch (e) { } S = j && Array.isArray(j.items) ? j : mine() ? root.Keep.empty() : seed(); if (!S.seen) { S.seen = {}; S.items.forEach(x => { S.seen[x.id] = units(x); }); S.flow = []; S.flowFrom = new Date().toISOString(); } return S; }
+  /* A shop with many bills (25 Dec 2026, "Yes, fix it"): the whole shop was written again at every save. Now the long lists are kept in blocks of 400 beside the rest (the head), and a save writes only the head and the blocks that changed.
+     In memory nothing is different: S.sales is the whole list, so every total is counted as before. A block is the same as long as its records are the same objects and none was given to touch(): whoever changes an OLD record of these lists must say so with Stock.touch(record). sweep() looks through all blocks now and then and saves again if one was forgotten.
+     A pack = { head: text, cells: { sales: [{ id, text, refs }] } }; refs = the records themselves, or null when they are no longer what the text says */
+  const BLOCK = root.BLOCK_SIZE || 400, BIG = ['sales', 'buys', 'reg', 'rand', 'backs', 'pays'];
+  let cells = {}, hot = new WeakSet(), warm = false, nth = 0;
+  const touch = x => { if (x && typeof x === 'object') { hot.add(x); warm = true; } return x; }, blockId = () => Date.now().toString(36) + '-' + (++nth).toString(36) + Math.random().toString(36).slice(2, 6);
+  function pack(o, old, all) {
+    const h = {}, c = {}; let b = null;
+    Object.keys(o).forEach(k => {
+      const a = o[k], was = old[k] || []; if (k === '_b') { b = Object.assign(b || {}, a); return; } /* blocks that could not be read here (an older keep.js): they stay where they are */
+      const n = BIG.includes(k) && Array.isArray(a) && a.length >= 2 * BLOCK ? Math.floor(a.length / BLOCK) : 0; was.slice(n).forEach(w => { w.refs = null; }); if (!n) { h[k] = a; return; }
+      c[k] = []; for (let i = 0; i < n; i++) {
+        const w = was[i], at = i * BLOCK; let same = !all && !!w && !!w.refs; for (let j = 0; same && j < BLOCK; j++) { const x = a[at + j]; if (x !== w.refs[j] || (warm && hot.has(x))) same = false; }
+        if (same) { if (root.BLOCK_CHECK && JSON.stringify(w.refs) !== w.text) root.BLOCK_CHECK(k, i); c[k].push(w); continue; }
+        const refs = a.slice(at, at + BLOCK), text = JSON.stringify(refs); if (w && w.text === text) { w.refs = refs; c[k].push(w); continue; } if (w) w.refs = null; c[k].push({ id: blockId(), text, refs });
+      }
+      h[k] = a.slice(n * BLOCK); (b = b || {})[k] = c[k].map(w => w.id);
+    });
+    if (b) h._b = b; return { head: JSON.stringify(h), cells: c };
+  }
+  /* live = the records in memory are used again where they are still right */
+  function unpack(p, live) {
+    const j = JSON.parse(p.head || 'null'); if (!j || !j._b || !Object.keys(p.cells).length) return j; const o = {};
+    Object.keys(j).forEach(k => { if (k === '_b') return; const l = p.cells[k]; o[k] = l ? [].concat(...l.map(w => { if (live && w.refs) return w.refs; const r = JSON.parse(w.text); if (live) w.refs = r; return r; }), j[k]) : j[k]; }); return o;
+  }
+  /* the shop as it is now, as a pack */
+  const snap = all => { const p = pack(S, cells, all); cells = p.cells; hot = new WeakSet(); warm = false; return p; };
+  const put2 = p => (api.store.putPack ? api.store.putPack(p) : api.store.set(Object.keys(p.cells).length ? JSON.stringify(S) : p.head));
+  let swept = 0, sweeper = 0;
+  function sweep() {
+    const l = [].concat(...Object.values(cells)), at = cells; let bad = 0; swept = Date.now(); const idle = root.requestIdleCallback || (f => setTimeout(f, 30));
+    const next = () => { if (cells !== at) { swept = 0; later(); return; } const w = l.pop(); if (w) { if (w.refs && JSON.stringify(w.refs) !== w.text) { touch(w.refs[0]); bad++; } idle(next); } else if (bad) { console.warn('blocks saved again', bad); put2(snap()); } }; next();
+  }
+  const later = () => { if (!api.store.putPack || !root.document) return; clearTimeout(sweeper); sweeper = setTimeout(() => { if (Date.now() - swept > 6e5 && Object.keys(cells).length) sweep(); }, 5000); };
+  function load() { if (S) return S; let j = null; try { if (api.store.pack) { const p = api.store.pack(); if (p) { j = unpack(p, true); cells = p.cells; } } else j = JSON.parse(api.store.get() || 'null'); } catch (e) { cells = {}; } S = j && Array.isArray(j.items) ? j : mine() ? root.Keep.empty() : seed(); if (!S.seen) { S.seen = {}; S.items.forEach(x => { S.seen[x.id] = units(x); }); S.flow = []; S.flowFrom = new Date().toISOString(); } return S; }
   /* every change of a quantity, in tablets (or packs), for the stock statement: { t, id, n: name, p: pack, k: kind, d: change, c: cost of one pack }. Only the newest are kept; flowFrom = the day from which they are complete */
   const FLOWS = 6000;
   function flow() {
@@ -428,8 +462,8 @@
   /* a line of these two lists needs a name of its own once the shop is on many phones (share.js) */
   const tag = () => (root.Share && root.Share.on ? { u: root.Share.dev + '.' + (S.nextLog = (S.nextLog || 0) + 1) } : {});
   /* records of the other phones: into the shop and into what Undo would bring back. Gives the new text, share.js keeps it */
-  function mix(f) { load(); f(S); if (last) { const l = JSON.parse(last); f(l); last = JSON.stringify(l); } return JSON.stringify(S); }
-  const write = () => { flow(); return api.store.set(JSON.stringify(S)); };
+  function mix(f) { load(); f(S); if (last) { const l = unpack(last, false); f(l); last = pack(l, {}, true); } const p = snap(true); return api.store.putPack ? p : JSON.stringify(S); }
+  const write = () => { flow(); const k = put2(snap()); later(); return k; };
   const mine = () => !!(root.Keep && root.Keep.own); /* his own shop: never any sample in it */
   function seed() {
     const ex = n => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
@@ -449,7 +483,7 @@
   function ready2(d) { const b = check(d); if (d.mrp === '' || d.mrp == null) b.mrp = true; Object.keys(d.ask || {}).forEach(k => { b[k] = true; }); return b; }
   function save(list) {
     load(); const bad = list.map(ready2); if (!list.length || bad.some(b => Object.keys(b).length)) return { ok: false, bad };
-    last = JSON.stringify(S); const ids = [];
+    last = snap(); const ids = [];
     list.forEach(d => ids.push(receive(d, d.how === 'set' ? 'count' : 'add').id));
     return { ok: true, kept: write(), ids };
   }
@@ -459,15 +493,15 @@
       if (x) { if (d.how === 'set') { x.qty = +d.qty; x.loose = +d.loose || 0; } else if (+d.loose) setUnits(x, units(x) + d.qty * per(x) + +d.loose); else x.qty += +d.qty; x.at = new Date().toISOString(); ['strength', 'pack', 'mrp', 'batch'].forEach(k => { if (d[k] !== '' && d[k] != null && (k === 'batch' || x[k] === '')) x[k] = d[k]; }); } else { x = { id: 'M' + S.next++, since: new Date().toISOString() }; put(x, d); S.items.push(x); if (pool) { const k = norm(x.name); pool.has(k) ? pool.get(k).push(x) : pool.set(k, [x]); } }
       note(kind, x, before); return x;
   }
-  function update(id, d) { load(); const x = S.items.filter(i => i.id === id)[0], b = check(d, true); if (!x || Object.keys(b).length) return { ok: false, bad: [b] }; last = JSON.stringify(S); const q = x.qty; put(x, d); note('edit', x, q); return { ok: true, kept: write(), ids: [id] }; }
-  function remove(id) { load(); const x = S.items.filter(i => i.id === id)[0]; if (!x) return; last = JSON.stringify(S); note('remove', x, x.qty); S.items = S.items.filter(i => i !== x); write(); }
+  function update(id, d) { load(); const x = S.items.filter(i => i.id === id)[0], b = check(d, true); if (!x || Object.keys(b).length) return { ok: false, bad: [b] }; last = snap(); const q = x.qty; put(x, d); note('edit', x, q); return { ok: true, kept: write(), ids: [id] }; }
+  function remove(id) { load(); const x = S.items.filter(i => i.id === id)[0]; if (!x) return; last = snap(); note('remove', x, x.qty); S.items = S.items.filter(i => i !== x); write(); }
   /* the special drug register is never rubbed out: a line taken back with Undo stays, marked as cancelled */
   function undo() {
-    if (!last) return false; const was = S; fresh = []; S = JSON.parse(last); last = null;
+    if (!last) return false; const was = S; fresh = []; S = unpack(last, true); cells = last.cells; last = null;
     const gone = (was.reg || []).filter(r => !(S.reg || []).some(x => x.id === r.id)); if (gone.length) { S.reg = (S.reg || []).concat(gone.map(r => Object.assign(r, { off: new Date().toISOString() }))); S.nextReg = was.nextReg; if (was.nextSale) S.nextSale = was.nextSale; }
     write(); return true;
   }
-  function reset() { if (mine()) return; last = JSON.stringify(load()); S = seed(); S.seen = {}; S.items.forEach(x => { S.seen[x.id] = units(x); }); S.flow = []; S.flowFrom = new Date().toISOString(); fresh = []; write(); }
+  function reset() { if (mine()) return; load(); last = snap(); S = seed(); S.seen = {}; S.items.forEach(x => { S.seen[x.id] = units(x); }); S.flow = []; S.flowFrom = new Date().toISOString(); fresh = []; write(); }
   function list(q) { q = norm(q); return load().items.filter(x => !q || norm(x.name + x.strength).indexOf(q) >= 0).sort((a, b) => a.name.localeCompare(b.name) || (a.exp || '9').localeCompare(b.exp || '9')); }
 
   /* other functions keep their own list in the same saved data, so one entry can update them all */
@@ -476,13 +510,13 @@
   const units = x => (per(x) ? x.qty * per(x) + (x.loose || 0) : x.qty);
   function setUnits(x, u) { const p = per(x); if (p) { x.qty = Math.floor(u / p); x.loose = u % p; } else x.qty = u; x.at = new Date().toISOString(); }
   const book = name => { load(); return S[name] || (S[name] = []); };
-  let deep = 0; function change(fn) { load(); if (!deep) last = JSON.stringify(S); const r = fn(S); return { kept: deep ? true : write(), r }; }
+  let deep = 0; function change(fn) { load(); if (!deep) last = snap(); const r = fn(S); return { kept: deep ? true : write(), r }; }
   /* many savings that are one step for Undo, and one write */
   function many(fn) { load(); pool = new Map(); S.items.forEach(x => { const k = norm(x.name); pool.has(k) ? pool.get(k).push(x) : pool.set(k, [x]); }); try { return change(fn); } finally { pool = null; } }
-  function group(fn) { load(); if (deep) return { kept: true, r: fn() }; last = JSON.stringify(S); deep = 1; let r; try { r = fn(); } finally { deep = 0; } return { kept: write(), r }; }
+  function group(fn) { load(); if (deep) return { kept: true, r: fn() }; last = snap(); deep = 1; let r; try { r = fn(); } finally { deep = 0; } return { kept: write(), r }; }
 
   const blank = () => ({ name: '', strength: '', pack: '', qty: '', mrp: '', exp: '', batch: '', rate: '', free: '', ask: {} });
-  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, inside, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, held, maybe, whyHeld, notKids, known, price, fromText, fromPhoto, billish, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, reload() { S = null; last = null; fresh = []; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt, digits } };
+  const api = { FIELDS, setMeds, ready: () => !!M, suggest, bank, inside, others, keyOf, fits, med, brands: () => (M ? M.b.map(b => clean(b[0])) : []), schedule, maker, banned, held, maybe, whyHeld, notKids, known, price, fromText, fromPhoto, billish, join, blank, check, checkNew: ready2, same, save, update, remove, undo, reset, list, get: id => load().items.filter(x => x.id === id)[0], moves: () => load().moves.slice(), book, change, group, many, mix, whole: () => load(), norm, receive, per, units, setUnits, note: (kind, x, before) => note(kind, x, before), dates, state, showExp, readExp, store, touch, reload() { S = null; last = null; fresh = []; cells = {}; }, flow: () => load().flow.slice(), flowFrom: () => load().flowFrom, _: { fields, dates, brandAt, digits } };
   root.Stock = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

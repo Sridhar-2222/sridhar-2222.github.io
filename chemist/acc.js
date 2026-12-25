@@ -49,13 +49,13 @@
     const drop = v.drop === true, m = drop ? 0 : money(v.amount), what = x.kind === 'expense' && !drop ? String(v.what || '').trim() : x.what, by = drop ? x.by : v.by; if (!drop && (!(m > 0) || !['cash', 'upi'].includes(by) || !/[^\s\d]{2}/.test(what))) return { ok: false };
     if (x.kind !== 'expense' && !drop) { const d = due(x.kind).filter(q => q.ref === x.ref)[0]; if (m > (d ? d.left : 0) + x.amount + 0.001) return { ok: false, why: 'This is more than what is due' }; }
     if (!drop && m === x.amount && by === x.by && what === x.what) return { ok: true, same: true, ids: [id] };
-    const { kept } = Stock.change(S => { const y = S.pays.filter(p => p.id === id)[0], at = new Date().toISOString(); (y.was = y.was || []).push({ at, why: v.why.trim(), what: y.what, amount: y.amount, by: y.by }); Object.assign(y, { what, amount: m, by }); if (drop) y.off = at; }); return { ok: true, kept, ids: [id] };
+    const { kept } = Stock.change(S => { const y = S.pays.filter(p => p.id === id)[0], at = new Date().toISOString(); if (Stock.touch) Stock.touch(y); (y.was = y.was || []).push({ at, why: v.why.trim(), what: y.what, amount: y.amount, by: y.by }); Object.assign(y, { what, amount: m, by }); if (drop) y.off = at; }); return { ok: true, kept, ids: [id] };
   }
   const owed = kind => add(due(kind), d => d.left);
   /* the price of one pack, for stock that came before the app knew it; also fills the sales already made from it */
   function setCost(item, price) {
     const m = money(price); if (!(m > 0)) return { ok: false };
-    const { kept } = Stock.change(S => { const x = S.items.filter(i => i.id === item)[0]; if (x) x.cost = m; (S.sales || []).forEach(s => s.lines.forEach(l => l.from.forEach(f => { if (f.item === item && f.cost == null) f.cost = m / (Stock.per({ pack: f.pack }) || 1); }))); }); return { ok: true, kept };
+    const { kept } = Stock.change(S => { const x = S.items.filter(i => i.id === item)[0]; if (x) x.cost = m; (S.sales || []).forEach(s => s.lines.forEach(l => l.from.forEach(f => { if (f.item === item && f.cost == null) { f.cost = m / (Stock.per({ pack: f.pack }) || 1); if (Stock.touch) Stock.touch(s); } }))); }); return { ok: true, kept };
   }
   /* a salary is an expense with a mark of its own, so it is counted once */
   const isPay = p => p.kind === 'expense' && (p.ref === 'salary' || /salar|\bwages?\b|జీతం|जीत|वेतन|तनख|تنخواہ/i.test(p.what)), paidTo = p => (p.ref === 'salary' ? p.what.replace(/^Salary: /, '') : p.what);

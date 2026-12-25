@@ -1653,5 +1653,6 @@ App.words({
   "This mixture is on the ban list of 2001. The maker may have changed it. Look at the strip or bottle.": "یہ مرکب 2001 کی ممنوع فہرست میں ہے۔ کمپنی نے اسے بدلا ہو سکتا ہے۔ اسٹرپ یا بوتل دیکھیں۔",
   "This mixture is on the ban list of January 2019. Look at the strip or bottle, and ask the drug office.": "یہ مرکب جنوری 2019 کی ممنوع فہرست میں ہے۔ اسٹرپ یا بوتل دیکھیں، اور ڈرگ آفس سے پوچھیں۔",
   "On a ban list, stopped by a court. Check first": "ممنوع فہرست میں ہے، عدالت نے روکا ہے۔ پہلے دیکھیں",
-  "Not for children below 4": "4 سال سے چھوٹے بچوں کے لیے نہیں"
+  "Not for children below 4": "4 سال سے چھوٹے بچوں کے لیے نہیں",
+  "Some old bills could not be read": "کچھ پرانے بل پڑھے نہیں جا سکے"
 }, 'ur');

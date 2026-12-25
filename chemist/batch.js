@@ -37,7 +37,7 @@
   /* only when he says so: the stock is made what he counted. What was sold or came after the count stays counted */
   function correct(note) {
     const e = root.Rand.get(note); if (!e || e.kind !== 'count' || e.state !== 'check') return { ok: false }; const x = Stock.get(e.fix.item), to = x ? Stock.units(x) + e.fix.shelf - e.fix.app : -1; if (to < 0) return { ok: false };
-    const { kept } = Stock.change(S => { const y = S.items.filter(q => q.id === e.fix.item)[0], was = y.qty; Stock.setUnits(y, to); Stock.note('count', y, was); S.rand.filter(q => q.id === note).forEach(q => { q.state = 'done'; q.to = 'stock'; }); S.counts.filter(c => c.id === e.fix.count).forEach(c => { c.state = 'done'; c.to = to; }); }); return { ok: true, kept, ids: [e.fix.item] };
+    const { kept } = Stock.change(S => { const y = S.items.filter(q => q.id === e.fix.item)[0], was = y.qty; Stock.setUnits(y, to); Stock.note('count', y, was); S.rand.filter(q => q.id === note).forEach(q => { q.state = 'done'; q.to = 'stock'; if (Stock.touch) Stock.touch(q); }); S.counts.filter(c => c.id === e.fix.count).forEach(c => { c.state = 'done'; c.to = to; }); }); return { ok: true, kept, ids: [e.fix.item] };
   }
   root.Batch = { rows, products, swapped, due, pick, count, correct, last, counts: all }; if (typeof module !== 'undefined' && module.exports) module.exports = root.Batch;
 })(typeof window !== 'undefined' ? window : globalThis);

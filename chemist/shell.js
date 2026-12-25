@@ -108,7 +108,7 @@ const App = (() => {
   const held = () => P.held && [t('Unsaved list') + ' (' + P.held.drafts.length + ')', () => { const w = P.held; shots = w.shots || []; meta = w.meta; openDrafts(w.drafts); }, 'held'];
   const pick = a => { $('up').accept = a; $('up').click(); };
   /* what the + opens. A page that takes only photos (P.take) has no file choice */
-  const ways = () => P && P.accept ? [['Choose the file', () => pick(P.accept)]] : [['Take photo', takePhoto], ['Upload photo', () => pick('image/*')], !(P && P.take && !P.files) && ['Upload file', () => pick('application/pdf,image/*')], P && P.apart && ['Type it', () => $('say').focus()]].filter(Boolean);
+  const ways = () => P && P.accept ? [['Choose the file', () => pick(P.accept)]] : [['Take photo', takePhoto], ['Upload photo', () => pick('image/*')], !(P && P.take && !P.files) && ['Upload file', () => pick('application/pdf,image/*' + (P && P.take ? '' : ',.xlsx,.xls,.csv'))], P && P.apart && ['Type it', () => $('say').focus()]].filter(Boolean);
   /* a page of bills: a new bill never mixes with the items of an earlier bill that wait unsaved. then = what he wanted to do, same = the case that it is the same bill */
   function apart(then, same) {
     const w = P && P.apart && !drafts.length && !asking && P.held; if (!w) return false; const m = w.meta || {}, n = w.drafts.filter(x => x.name).length || w.drafts.length, open = held()[1];
@@ -264,7 +264,9 @@ const App = (() => {
   /* ---------- photos ---------- */
   function freeShots() { shots.forEach(s => s.blob && URL.revokeObjectURL(s.url)); shots = []; }
   async function photos(files) {
-    files = [...files].filter(Boolean).slice(0, P && P.take ? 60 : 20); if (!files.length) return; camStop(); if (P && P.take) { P.take(files); return; } if (asking) { asking = null; typed = ''; } if (!P) begin();
+    files = [...files].filter(Boolean).slice(0, P && P.take ? 60 : 20); if (!files.length) return; camStop();
+    /* a stock list is not a photo: it opens Stock from Excel, from any page (owner's desktop, 25 Dec 2026) */
+    const xl = !(P && P.take) && files.filter(f => /\.(xlsx?|csv)$/i.test(f.name || '') || /spreadsheet|ms-excel|\bcsv\b|comma-separated/i.test(f.type || ''))[0]; if (xl && PARTS.some(p => p.key === 'xl')) { go('xl'); P.take([xl]); return; } if (P && P.take) { P.take(files); return; } if (asking) { asking = null; typed = ''; } if (!P) begin();
     const waiting = drafts.length && !editId ? drafts : P.held && P.held.drafts, wasMeta = drafts.length && !editId ? meta : P.held && P.held.meta, run = ++busy; if (waiting) P.held = { drafts: waiting, meta: wasMeta }; drafts = []; editId = null; freeShots(); shots = files.map(f => ({ url: URL.createObjectURL(f), blob: true }));
     const img = h('img', { alt: t('Your photo') }), bar = h('i'), txt = h('span'), stage = h('small');
     show($('main'), h('div', { class: 'wait' }, img, h('div', { class: 'bar' }, bar), stage, txt));

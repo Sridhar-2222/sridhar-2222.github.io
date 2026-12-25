@@ -75,7 +75,7 @@
       const r = await mine('cb_pull', { p_since: sync.rev }); plainText(r.rows); if (r.rows.length) {
         /* our own change whose answer was lost: it is there already, so it counts as agreed */
         if (sync.pend && !sync.pend.late) { const w = new Map(sync.pend.rows.map(x => [x[0] + '|' + x[1], x[2]])); learn(base, r.rows.filter(x => w.has(x[0] + '|' + x[1]) && w.get(x[0] + '|' + x[1]) === x[2])); }
-        const B = base, l = r.rows; let hit = false; const text = root.Stock.mix(S => { mix(S, l, B); }); hit = text !== root.Keep.text(); learn(base, l); sync.rev = r.rev; sync.ver = ++ver;
+        const B = base, l = r.rows; let hit = false; const text = root.Stock.mix(S => { mix(S, l, B); }); hit = typeof text === 'string' ? text !== root.Keep.text() : !root.Keep.same(text); learn(base, l); sync.rev = r.rev; sync.ver = ++ver;
         await root.Keep.putAll({ stock: text, sync: JSON.stringify(sync), base: JSON.stringify(base) }); if (hit) n++;
       } else if (r.rev > sync.rev) { sync.rev = r.rev; await save(); }
       if (!r.more) break;

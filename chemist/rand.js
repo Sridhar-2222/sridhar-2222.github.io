@@ -12,7 +12,7 @@
   function split(s) { s = String(s).replace(/\b(rs|rupees|inr)\b\.?|₹/gi, ' ').replace(/\s+/g, ' ').trim(); const m = /^(.*?)\s*(\d[\d,]*(?:\.\d{1,2})?)$/.exec(s); return m && money(m[2]) ? { text: m[1].trim(), amount: money(m[2]) } : { text: s, amount: '' }; }
   const put = (S, o) => { const x = Object.assign({ id: 'N' + (S.nextRand = (S.nextRand || 0) + 1), at: new Date().toISOString(), date: root.Sale.today(), text: '', who: '', amount: '', pic: '', state: 'check' }, o); (S.rand = S.rand || []).push(x); return x; };
   function add(o) { if (!KINDS.includes(o.kind) || (!String(o.text || '').trim() && !o.pic && !String(o.who || '').trim())) return { ok: false }; if (o.kind === 'credit' && (!money(o.amount) || !/[^\s\d]{2}/.test(o.who || ''))) return { ok: false }; const { kept, r } = Stock.change(S => put(S, o).id); return { ok: true, kept, ids: [r] }; }
-  const edit = (id, v) => { const { kept } = Stock.change(S => { const x = (S.rand || []).filter(q => q.id === id)[0]; if (x) Object.assign(x, v); }); return { ok: true, kept, ids: [id] }; };
+  const edit = (id, v) => { const { kept } = Stock.change(S => { const x = (S.rand || []).filter(q => q.id === id)[0]; if (x) { Object.assign(x, v); if (Stock.touch) Stock.touch(x); } }); return { ok: true, kept, ids: [id] }; };
   const done = (id, to) => edit(id, { state: 'done', to: to || '' }), off = id => edit(id, { state: 'off' });
   /* an expense goes to Accounts at once; what stays here (a photo, or an unpaid bill now paid) says so and has no money of its own */
   function expense(o, by, id) {
@@ -43,7 +43,7 @@
   const need = (l, x, u) => (l.unit === 'loose' ? u : u * (Stock.per(x) || 1) / (Stock.per({ pack: l.from[0].pack }) || 1));
   function meet(sale, i) {
     const t = temps().filter(x => x.sale.id === sale && x.i === i)[0]; if (!t || !t.item) return { ok: false }; const id = t.item.id, u = need(t.line, t.item, t.units);
-    const { kept } = Stock.change(S => { const x = S.items.filter(q => q.id === id)[0], l = S.sales.filter(q => q.id === sale)[0].lines[i], f = l.from[0], was = x.qty, k = u / t.units; Stock.setUnits(x, Stock.units(x) - u); Stock.note('sale', x, was); l.met = true; l.from.forEach(q => { q.units *= k; q.item = id; q.pack = x.pack; if (!q.batch) q.batch = x.batch || ''; if (!q.exp) q.exp = x.exp || ''; if (x.cost > 0) q.cost = x.cost / (Stock.per(x) || 1); }); }); return { ok: true, kept, ids: [id] };
+    const { kept } = Stock.change(S => { const x = S.items.filter(q => q.id === id)[0], s = S.sales.filter(q => q.id === sale)[0], l = s.lines[i], f = l.from[0], was = x.qty, k = u / t.units; if (Stock.touch) Stock.touch(s); Stock.setUnits(x, Stock.units(x) - u); Stock.note('sale', x, was); l.met = true; l.from.forEach(q => { q.units *= k; q.item = id; q.pack = x.pack; if (!q.batch) q.batch = x.batch || ''; if (!q.exp) q.exp = x.exp || ''; if (x.cost > 0) q.cost = x.cost / (Stock.per(x) || 1); }); }); return { ok: true, kept, ids: [id] };
   }
   root.Rand = { KINDS, letter, money, split, add, edit, done, off, expense, quick, open, strict, credits, left, waits, list, get, temps, meet, put, check: () => all().filter(waits).length + temps().filter(t => t.item).length };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Rand;

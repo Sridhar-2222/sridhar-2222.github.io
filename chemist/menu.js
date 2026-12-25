@@ -9,7 +9,7 @@ App.groups([
     now: () => (App.buyPart.held ? 'buy' : Shortage.list('').length ? 'order' : Orders.list('', true).length ? 'many' : Orders.missing().length ? 'nosup' : 'short'),
     leads: k => ({ short: 'order', order: 'many', many: Orders.missing().length ? 'nosup' : 'clr', buy: Orders.missing().length ? '' : 'clr', nosup: 'clr' }[k]) }, /* flow = the steps, joined by arrows (owner, 23 Dec 2026, 7:16 to 7:25 AM; his names of 8:21 AM) */
   { key: 'g-sold', emo: '🧾', title: 'Bill on mobile', main: 'mkb', list: ['mkb', 'quick', 'bills', 'prn', 'sale', 'cret', 'bill'], off: ['bill'], now: () => 'mkb' }, /* owner, 8:22 AM: these boxes. Billing has no box of its own any more; its bills are in See bills of Make bill, and old links still open it */
-  { key: 'g-stock', emo: '🛟', title: 'Save my stock', main: 'exp', list: ['exp', 'slow', 'short', 'g-buy', 'g-shop'], now: () => (Marks.expiry('expired').length || Marks.expiry('soon').length ? 'exp' : 'short') },
+  { key: 'g-stock', emo: '⛑️', title: 'Save my stock', main: 'exp', list: ['exp', 'slow', 'short', 'g-buy', 'g-shop'], now: () => (Marks.expiry('expired').length || Marks.expiry('soon').length ? 'exp' : 'short') },
   { key: 'g-h', emo: '🔐', title: 'H drugs ready', main: 'reg', list: ['nobill', 'reg', 'insp', 'lic', 'ban', 'rarep'], now: () => (Lic.list().some(x => Lic.state(x).k !== 'ok') ? 'lic' : 'nobill') },
   { key: 'g-prof', emo: '💰', title: 'My real profit', main: 'xpn', list: ['profit', 'xpn', 'pay', 'acc', 'rand'], now: () => 'profit' },
   { key: 'g-shop', emo: '📦', title: 'In shop', main: 'stock', list: ['stock', 'bst', 'xl', 'bell'], up: 'g-stock', now: () => (Batch.due() ? 'bst' : 'stock') },

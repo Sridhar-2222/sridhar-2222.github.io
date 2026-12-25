@@ -117,7 +117,7 @@
     const p = planChange(b, list); if (p.why) return { ok: false, bad: p.bad, why: p.why };
     const { kept } = Stock.change(S => {
       const at = new Date().toISOString(), oldC = costs(b.lines, b.total), C = costs(list, total), row = i => S.items.filter(x => x.id === i)[0], from = b.lines.map(l => row(l.item));
-      (b.was = b.was || []).push({ at, why: String(h.why || '').trim(), who: b.who, no: b.no, date: b.date, total: b.total, lines: b.lines });
+      if (Stock.touch) Stock.touch(b); (b.was = b.was || []).push({ at, why: String(h.why || '').trim(), who: b.who, no: b.no, date: b.date, total: b.total, lines: b.lines });
       const only = b.lines.map(l => l.first && !S.buys.some(q => q !== b && q.lines.some(z => z.item === l.item)) && b.lines.filter(z => z.item === l.item).length === 1);
       b.lines.forEach((l, k) => {
         const x = from[k], u = x ? Stock.units(x) : 0, t = p.short[k].take;
@@ -131,7 +131,7 @@
         if (c !== null) x.cost = r4(had && u > 0 ? (had * u + c * add) / (u + add) : c);
         if (l && from[d.ln] && from[d.ln] !== x && n(x.name) === n(l.name)) { x.sold = from[d.ln].sold || x.sold || ''; if (!old) x.since = from[d.ln].since; }
         /* this bill was the only one for this batch: the sales made from it get the right cost, and a return goes to the corrected batch. What the sale says stays */
-        const lone = l && only[d.ln] && (!old || old === from[d.ln]); if (lone) (S.sales || []).forEach(s => s.lines.forEach(q => q.from.forEach(f => { if (f.item === l.item) { f.item = x.id; if (c !== null) f.cost = c / per(d); } })));
+        const lone = l && only[d.ln] && (!old || old === from[d.ln]); if (lone) (S.sales || []).forEach(s => s.lines.forEach(q => q.from.forEach(f => { if (f.item === l.item) { f.item = x.id; if (c !== null) f.cost = c / per(d); if (Stock.touch) Stock.touch(s); } })));
         b.lines.push(lineOf(x, d, c, { first: l ? !!lone : !old, short: unshort(S, d) }));
       });
       /* a batch written wrongly before, now empty, leaves the stock list */
