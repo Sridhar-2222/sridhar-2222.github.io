@@ -3255,7 +3255,8 @@ self.MEDS={
 ["Amoxicillin + Clavulanic Acid","200mg + 28.5mg","Dispersible tablet","H"],
 ["Amoxicillin + Clavulanic Acid","200mg + 28.5mg/5ml","Dry syrup","H"],
 ["Amoxicillin + Clavulanic Acid","400mg + 57mg/5ml","Dry syrup","H"],
-["Naphazoline + Chlorpheniramine + Methylcellulose","0.1% + 0.01% + 0.2%","Eye drops",""]
+["Naphazoline + Chlorpheniramine + Methylcellulose","0.1% + 0.01% + 0.2%","Eye drops",""],
+["Sevelamer","800mg","Tablet",""]
 ],
 "b":[
 ["Amicin 500","Cipla",0,1],
@@ -4196,7 +4197,7 @@ self.MEDS={
 ["Nebicard 5","Torrent",238,1],
 ["Nebicip 5","Cipla Ltd.",238,0],
 ["Nebicon 5","Concept Pharmaceuticals",238,1],
-["Nebictiva 2.5","Alkem Laboratories",238,1],
+["Nebictiva 2.5","Alkem Laboratories",238,1,2],
 ["Nebilol 5","J B Chemicals",238,1],
 ["Nebistar 5","Lupin",238,1],
 ["Nodon 5","Cadila",238,0],
@@ -9425,7 +9426,7 @@ self.MEDS={
 ["Extraneal (Icodextrin 7.5%) PD Bag","Baxter India",1813,0],
 ["Stay-Safe CAPD Solution (1.5% / 2.5%)","Fresenius Medical Care",1813,0],
 ["Evrenzo 50 mg / 100 mg","AstraZeneca Pharma",1814,0],
-["Phosgood 800mg","Cipla",1815,0],
+["Phosgood 800mg","Morepen Laboratories Ltd",3255,0,2],
 ["Siromus 1mg","Zydus Lifesciences",1816,0],
 ["Sobisis 500","La Renon",1817,0],
 ["Udosis 500","Micro Labs",1817,0],
@@ -12242,7 +12243,6 @@ self.MEDS={
 ["Hosit","GSK",2530,0],
 ["Mecodila Sl","Cadila Pharmaceuticals",2530,1],
 ["Meconerv 1500","Micro Labs",2530,0],
-["Methycobal 500","Mankind",2530,0],
 ["Methynerve 1500","Elder Pharmaceuticals",2530,1],
 ["Alamin-M","Jenburkt",2531,0],
 ["Nurokind Plus-RF","Mankind",2531,0],
