@@ -1,6 +1,6 @@
 {
  "about": "Brands that must never be offered as a substitute. Each one shows a warning in its own result. A brand with status likely is also kept out of browsing and shows only when its own name is typed, with no price. Matching: the brand name and its contents must both match (company is for reading only). status: likely (may be banned, do not sell until checked) or doubt (doubtful, check before selling). match: name (default), family (every brand whose name starts with this word), contents (every brand with exactly these contents, any name). status hold = shown as usual, but not offered as a substitute (discontinued or being checked).",
- "updated": "25 Dec 2026 (master v66; v48 and v49 holds kept)",
+ "updated": "26 Dec 2026, 3:15 PM IST: Nebictiva 2.5 held, strength being checked (AS-112)",
  "source": "Ban_Check_Skin_Eye_Early_List_24Dec2026 (corrected) and List4_Ban_Differs_v45 / StoreBox_List4_Banned_No_Warning_24Dec2026 (Data Lead), matched to the live list by contents, strength, form and company",
  "list": [
   {
@@ -2388,6 +2388,14 @@
    "status": "hold",
    "reason": "Company being checked: 1mg lists a brand of this name under another company. Not offered as a substitute.",
    "from": "master v66 export"
+  },
+  {
+   "name": "Nebictiva 2.5",
+   "company": "Alkem Laboratories",
+   "contents": "Nebivolol",
+   "status": "hold",
+   "reason": "Strength being checked. Not offered as a substitute.",
+   "from": "owner yes 26 Dec 3:11 PM (live fix AS-112)"
   }
  ]
 }
