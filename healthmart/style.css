@@ -142,3 +142,16 @@ a.buy{flex:none;background:var(--c);color:#fff;font-size:20px;display:inline-fle
 .spark{display:none}
 #dock #send{background:var(--mint);color:var(--dark)}#send svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 .idc strong small{font-size:14px;font-weight:500;color:#3d5a4e;padding:0}
+/* the pencil of pen.js: its bar, the note box and the lists */
+html{overflow-anchor:none}body:has(#penbar:not([hidden])) .gate{grid-auto-rows:clamp(94px,calc((100dvh - 225px)/5),130px)}
+#penbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 12px 8px}#penbar[hidden],#notebox[hidden],#notelist[hidden],#notego[hidden],.nrow[hidden],#notesent[hidden]{display:none}
+#penbar button{min-height:44px;padding:4px 6px;border-radius:14px;border:1.5px dashed #9A6A12;background:#FFF8E8;color:#6B4700;font-size:14px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}#penbar [aria-pressed=true]{background:#6B4700;color:#fff;border-style:solid}
+.meant{outline:3px solid #9A6A12!important;outline-offset:2px;border-radius:12px}
+body.noting #dock,body.mynotes #dock,body.mynotes main,body.noting #plus,body.mynotes #plus{display:none!important}body.noting #low.bare,body.mynotes #low.bare{background:var(--bg-c);pointer-events:auto;padding-block:8px calc(10px + env(safe-area-inset-bottom))}
+#notebox{display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--line)}.opts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.opts .lite{width:auto;margin:0;padding:8px 14px;min-height:44px}#noteon{flex:1 1 150px;margin:0;font-weight:600;color:#6B4700;overflow-wrap:anywhere}
+#noteform{display:flex;align-items:flex-end;gap:6px;padding:6px;border-radius:28px;background:#fff;border:1.5px solid #9A6A12}#note{flex:1;min-width:0;border:0;outline:0;background:none;resize:none;font:inherit;padding:11px 10px;max-height:132px}
+#noteform button{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--fill)}#noteform svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#noteform .on{background:var(--red);color:#fff}#notego{background:var(--mint)!important;color:#fff}
+#notelist{flex:1;padding:16px 12px 24px;display:flex;flex-direction:column;gap:12px}#notelist h3{margin:14px 4px 0;font-size:18px}#notelist [aria-current]{border-color:#9A6A12;background:#FFF8E8}
+.nrow{display:flex;align-items:stretch;border:1.5px solid var(--line);border-radius:16px;background:#fff}.nopen{flex:1;min-width:0;padding:12px;text-align:start;display:grid;gap:4px;overflow-wrap:anywhere}.nopen small{color:var(--soft);font-size:14.5px}.nx{flex:none;width:52px;font-size:20px;color:var(--red)}
+.copybox{position:fixed;inset:0 auto auto -999px}.copyshow{width:100%;min-height:50vh;font:15px/1.5 monospace;padding:12px;border:1px solid var(--line);border-radius:12px}
+#michelp{display:grid;gap:6px;margin:0 0 8px;padding:12px 14px;border-radius:18px;border:2px solid #C98A00;background:#FFF6DF;color:#5C4000;font-size:17px}#michelp p{margin:0;color:inherit}#michelp .lite{justify-self:start;margin:0;width:auto;min-height:44px}
