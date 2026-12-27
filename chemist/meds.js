@@ -3256,7 +3256,8 @@ self.MEDS={
 ["Amoxicillin + Clavulanic Acid","200mg + 28.5mg/5ml","Dry syrup","H"],
 ["Amoxicillin + Clavulanic Acid","400mg + 57mg/5ml","Dry syrup","H"],
 ["Naphazoline + Chlorpheniramine + Methylcellulose","0.1% + 0.01% + 0.2%","Eye drops",""],
-["Sevelamer","800mg","Tablet",""]
+["Sevelamer","800mg","Tablet",""],
+["S-metoprolol Succinate","47.5mg","Tablet","H","ER"]
 ],
 "b":[
 ["Amicin 500","Cipla",0,1],
@@ -4168,13 +4169,13 @@ self.MEDS={
 ["Ramistar-M XL 50","Lupin",231,0],
 ["Met XL 100","Ajanta Pharma",232,0],
 ["Metolar XR 100","Cipla",232,0],
-["Metpure-XL 100","Emcure",232,0],
+["Metpure-XL 100","Emcure",232,0,2],
 ["Met XL 12.5","Ajanta Pharma",233,0],
 ["Metolar XR 12.5","Cipla",233,0],
 ["Starpress-XL 12.5","Lupin",233,0],
 ["Met XL 50","Ajanta Pharma",234,0],
 ["Metocard XL 50","Torrent Pharmaceuticals",234,1],
-["Metpure-XL 50","Emcure Pharmaceuticals",234,0],
+["Metpure-XL 50","Emcure Pharmaceuticals",3256,0,2],
 ["Revelol XL 50","Ipca Laboratories",234,0],
 ["Seloken XL 50","AstraZeneca Pharma",234,0],
 ["Starpress-XL 50","Lupin",234,0],
