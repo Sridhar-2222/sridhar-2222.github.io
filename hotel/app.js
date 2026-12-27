@@ -11,7 +11,7 @@ const label=p=>p==='P'?'New parcel':p[0]==='P'?'Parcel '+p.slice(1):'Table '+p.s
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,x=>(x^crypto.getRandomValues(new Uint8Array(1))[0]&15>>x/4).toString(16));
 const sum=ls=>ls.reduce((a,l)=>a+Math.round(l.price*100)*l.qty,0)/100;
 const sleep=n=>new Promise(r=>setTimeout(r,n));
-const PAYS=['Cash','UPI','Card'], CATS0=['Tiffins','Meals','Biryani','Drinks','Sweets'], MAXP=5;
+const PAYS=['Cash','UPI','Card'], CATS0=['Tiffins','Meals','Biryani','Drinks','Sweets'], CATLINE=['Starters','Tiffins','Meals','Mains','Biryani','Drinks','Sweets','Desserts'], MAXP=5;
 const okPrice=v=>String(v).trim()!==''&&Number(v)>0&&Number(v)<=99999;
 
 /* ---------- what this phone keeps ---------- */
@@ -82,7 +82,7 @@ function ring1(){ try{ navigator.vibrate?.([120,60,120]); const a=ring1.a||=new 
 /* ---------- reading the data ---------- */
 const menu=()=>D?.menu||G?.menu||P0?.menu||[];
 const item=id=>menu().find(i=>i.id===+id);
-const cats=()=>{const m=menu();return [...new Set([...CATS0.filter(c=>m.some(i=>i.cat===c)),...m.map(i=>i.cat)])]};
+const cats=()=>{const m=menu();return [...new Set([...CATLINE.filter(c=>m.some(i=>i.cat===c)),...m.map(i=>i.cat)])]};
 const allCats=()=>[...new Set([...cats(),...CATS0])];
 const me=()=>D.people.find(p=>p.id===D.me), owner=()=>!!me()?.owner;
 const ord=p=>D.orders.find(o=>o.place===p);
