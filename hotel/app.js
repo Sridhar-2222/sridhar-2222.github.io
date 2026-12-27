@@ -19,7 +19,7 @@ const KEY='hotel-billing', read=(k,d)=>{try{return JSON.parse(localStorage.getIt
 let L=read(KEY,{}); L.cart||={}; L.box||=[]; L.guest||=uid()+uid();
 let D=L.data||null; // last thing read from the online database
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({...L,data:L.token?D:null}))}catch{}};
-let sheet=null, cat='All', up=null, upBad=false, offline=false, G=null, P0=null, report=null, dayAt=null, installer=null, newFrom=0, viewWas='', busy=0;
+let needText='', sheet=null, cat='All', up=null, upBad=false, offline=false, G=null, P0=null, report=null, dayAt=null, installer=null, newFrom=0, viewWas='', busy=0;
 
 /* ---------- pictures the owner added, kept on the phone after the first time ---------- */
 const PH=new Map(); let db=null;
@@ -100,6 +100,12 @@ function status(p){
 const base=()=>location.origin+location.pathname;
 const upiLink=b=>`upi://pay?pa=${encodeURIComponent(D?D.hotel.upi:G.order.upi)}&pn=${encodeURIComponent((D||G).hotel.name)}&am=${r2(b.total)}&cu=INR&tn=${encodeURIComponent('Bill '+b.no)}`;
 
+const waText=b=>[`*${b.hotel}*`,...(D.hotel.place?[D.hotel.place]:[]),...(b.gst&&b.gstin?['GSTIN '+b.gstin]:[]),...(b.sample?['TRIAL BILL, not a real bill']:[]),`Bill ${b.no}, ${label(b.place)}`,`${date(b.t)}, ${time(b.t)}`,'',...b.lines.map(l=>`${l.qty} x ${l.name}: ₹${r2(l.price*l.qty)}`),'',
+  `Items total: ₹${r2(b.sub)}`,...(b.gst?[`CGST 2.5%: ₹${r2(b.half)}`,`SGST 2.5%: ₹${r2(b.half)}`]:[]),...(b.round?[`Round off: ${b.round>0?'+':''}${r2(b.round)}`]:[]),`*Total: ${rs(b.total)}*`,...(b.state==='paid'?['Paid by '+b.pay]:[]),'','Thank you'].join('\n');
+// a customer's number is used once to open WhatsApp and is not kept anywhere
+const waNumber=v=>{let n=v.replace(/[^\d+]/g,'');const plus=n[0]==='+';n=n.replace(/\D/g,'');if(!plus)n=n.replace(/^0+/,'');if(!plus&&/^[6-9]\d{9}$/.test(n))return '91'+n;if(/^91\d+$/.test(n))return /^91[6-9]\d{9}$/.test(n)?n:'';return plus&&/^[1-9]\d{7,14}$/.test(n)?n:''};
+const anyBill=no=>[...D.orders.map(o=>o.bill).filter(Boolean),...D.bills,...(report?.bills||[])].find(b=>b.no===+no);
+
 /* ---------- pieces of a screen ---------- */
 const btn=(a,v,t,cls='',x='')=>`<button type="button" data-a="${a}" data-v="${esc(v)}" class="${cls}" ${x}>${t}</button>`;
 const names=l=>`${esc(l.name)}${l.te?`<span class="te" lang="te">${esc(l.te)}</span>`:''}`;
@@ -121,12 +127,18 @@ function home(v,body){
 const sub=(back,t,right,body,extra='')=>`<header class="top"><div class="row">${btn('go',back,'‹','back','aria-label="Back"')}<h1>${t}</h1>${right}</div></header><main>${body}</main>${extra}`;
 const tabs=(p,on)=>`<div class="seg">${btn('go','table-'+p,'Order',on==='table'?'on':'')}${btn('go','add-'+p,'Add items',on==='add'?'on':'')}</div>`;
 const ownerOnly=f=>w=>editor()?f(w):V.tables(); // owner, or a person with Full edit
+// the hotel's own photo and name, first on the home screen
+const banner=(h,x='')=>`<section class="hot">${pic({photo:h.photo,art:'meals'})}${x}</section>`;
 /* ---------- staff screens ---------- */
 const V={
   tables(){
     const tile=p=>{const [c,t]=status(p),o=ord(p),n=o?sum(o.lines):0;return btn('open',p,`<span class="num" style="color:inherit">${p[0]==='P'?p:p.slice(1)}</span>${n?`<b>${rs(n)}</b>`:''}<span>${t}</span>`,'tab '+c,`aria-label="${label(p)}, ${t}"`)};
     const par=[...new Set([...D.orders.map(o=>o.place),...Object.keys(L.cart).filter(k=>/^P\d/.test(k)&&cartLines(k).length)])].filter(p=>p[0]==='P').sort((a,b)=>a.slice(1)-b.slice(1)), np=cartLines('P').length, wp=waiting('P').length;
-    return home('tables',`${menu().length?'':editor()?`<section class="note"><h2>Add your menu first</h2>${btn('upload','','Upload menu','main')}</section>`:'<p class="empty">The owner has not added the menu yet</p>'}${D.hotel.sample?'<p class="tiny" style="margin:0 0 10px">Sample, made-up data</p>':''}<div class="tables">${Array.from({length:D.hotel.tables},(_,i)=>tile('T'+(i+1))).join('')}</div><h2>Parcel</h2><div class="tables">${par.map(tile).join('')}${btn('go','add-P',`<span class="num" style="color:inherit">+</span><span>${wp?wp+' waiting':np?'Not sent':'New parcel'}</span>`,'tab '+(np||wp?'busy':''))}</div>`);
+    return home('tables',`${editor()?banner(D.hotel,btn('editHotel','','Change photo and name','pill')):D.hotel.photo?banner(D.hotel):''}${menu().length?'':editor()?`<section class="note"><h2>Add your menu first</h2>${btn('upload','','Upload menu','main')}</section>`:'<p class="empty">The owner has not added the menu yet</p>'}${D.hotel.sample?'<p class="tiny" style="margin:0 0 10px">Sample, made-up data</p>':''}<div class="tables">${Array.from({length:D.hotel.tables},(_,i)=>tile('T'+(i+1))).join('')}</div><h2>Parcel</h2><div class="tables">${par.map(tile).join('')}${btn('go','add-P',`<span class="num" style="color:inherit">+</span><span>${wp?wp+' waiting':np?'Not sent':'New parcel'}</span>`,'tab '+(np||wp?'busy':''))}</div>${D.needs?`<div style="height:22px"></div>${btn('go','needs',owner()&&D.needs.length?`What we need (${D.needs.length})`:'Write what you need','plain')}`:''}`);
+  },
+  needs(){
+    if(!D.needs)return V.tables();
+    return sub('tables','What we need','',`<form id="needForm"><label>What do you need in this app?<textarea id="fNeed" maxlength="500" style="min-height:110px">${esc(needText)}</textarea></label><button class="main" type="submit">Send to the owner</button></form>${D.needs.length?`<h2>${owner()?'From everyone':'You wrote'}</h2>`:''}<div class="list">${D.needs.map(n=>`<div class="li"><span class="g">${esc(n.text)}<span class="te">${esc(n.by)}, ${date(n.t)}, ${time(n.t)}</span></span>${owner()&&!n.done?btn('needdone',n.id,'Done','pill2'):n.done?'<b>Done</b>':''}</div>`).join('')}</div>`);
   },
   add({p}){
     const ct=L.cart[p]||{}, ls=cartLines(p), n=ls.reduce((a,l)=>a+l.qty,0);
@@ -144,9 +156,9 @@ const V={
   },
   bill({p}){
     const o=ord(p); if(!o?.bill)return V.tables();
-    return sub('table-'+p,'Bill '+o.bill.no,'',(D.hotel.gstin||D.hotel.sample?`<div class="seg">${btn('gst',o.id+'|1','With GST',o.bill.gst?'on':'')}${btn('gst',o.id+'|','Without GST',o.bill.gst?'':'on')}</div>`:'')+billHtml(o.bill,D.hotel)+`<div class="noprint"><div class="pay">${PAYS.map(x=>btn('pay',p+'|'+x,x)).join('')}</div><div style="height:10px"></div>${btn('print','','Print','plain')}</div>`);
+    return sub('table-'+p,'Bill '+o.bill.no,'',(D.hotel.gstin||D.hotel.sample?`<div class="seg">${btn('gst',o.id+'|1','With GST',o.bill.gst?'on':'')}${btn('gst',o.id+'|','Without GST',o.bill.gst?'':'on')}</div>`:'')+billHtml(o.bill,D.hotel)+`<div class="noprint"><div class="pay">${PAYS.map(x=>btn('pay',p+'|'+x,x)).join('')}</div><div class="two">${btn('wa',o.bill.no,'Send on WhatsApp','plain')}${btn('print','','Print','plain')}</div></div>`);
   },
-  paid({p}){ const b=[...D.bills,...(report?.bills||[])].find(b=>b.no===+p); return b?sub('day','Bill '+b.no,'',billHtml(b,D.hotel)+`<div class="noprint">${btn('go','tables','Done','main')}<div style="height:10px"></div>${btn('print','','Print','plain')}</div>`):V.day() },
+  paid({p}){ const b=[...D.bills,...(report?.bills||[])].find(b=>b.no===+p); return b?sub('day','Bill '+b.no,'',billHtml(b,D.hotel)+`<div class="noprint">${btn('go','tables','Done','main')}<div class="two">${b.state==='cancelled'?'':btn('wa',b.no,'Send on WhatsApp','plain')}${btn('print','','Print','plain')}</div></div>`):V.day() },
   kitchen(){ return home('kitchen',kitchen().map(k=>slipHtml(k,btn('ready',k.id,k.cancel?'Seen':'Ready','main'))).join('')||'<p class="empty">No slips waiting</p>') },
   menu(){
     const o=editor();
@@ -164,7 +176,7 @@ ${b?`<div class="split">${PAYS.map(x=>`<section><div><span>${x}</span><span clas
   },
   hotel:ownerOnly(()=>{
     const row=(a,v,t,d='')=>btn(a,v,`<span class="g"><span class="big1">${t}</span>${d?`<span class="te">${d}</span>`:''}</span><span class="go" aria-hidden="true">›</span>`,'li');
-    return sub('tables','Hotel','',`<div class="list">${row('editHotel','','Hotel name',esc(D.hotel.name))}${row('editUpi','',owner()?'UPI and GST':'GST number',owner()?D.hotel.upi?esc(D.hotel.upi):'UPI ID not added':esc(D.hotel.gstin)||'Not added')}${row('go','people','People',D.people.length+' of '+MAXP)}${row('upload','','Upload menu',menu().length+' items')}${row('editTables','','Tables',D.hotel.tables)}${row('go','qrs','Table QR','')}${row('menuqr','','Menu QR','')}${row('website','','Website',D.hotel.site_on?'Online':'Not online')}${D.hotel.sample&&owner()?row('golive','','Start for real','Clears all sample data'):''}</div>`);
+    return sub('tables','Hotel','',`<div class="list">${row('editHotel','','Photo and name',esc(D.hotel.name))}${row('editUpi','',owner()?'UPI and GST':'GST number',owner()?D.hotel.upi?esc(D.hotel.upi):'UPI ID not added':esc(D.hotel.gstin)||'Not added')}${row('go','people','People',D.people.length+' of '+MAXP)}${row('upload','','Upload menu',menu().length+' items')}${row('editTables','','Tables',D.hotel.tables)}${row('go','qrs','Table QR','')}${row('menuqr','','Menu QR','')}${row('website','','Website',D.hotel.site_on?'Online':'Not online')}${D.hotel.sample&&owner()?row('golive','','Start for real','Clears all sample data'):''}</div>`);
   }),
   people:ownerOnly(()=>sub('hotel','People','',`<div class="list">${D.people.map(x=>{const t=`<span class="g big1">${esc(x.name)}</span><span>${x.owner?'Owner':x.full?'Full edit':'Change'}</span>`;return owner()||x.id===D.me||!(x.owner||x.full)?btn('person',x.id,t,'li'):`<div class="li">${t}</div>`}).join('')}</div><div style="height:12px"></div>${D.people.length<MAXP?btn('person','','+ Add person','main'):`<p class="tiny">${MAXP} people added</p>`}<h2>Link for their phones</h2><div class="link" id="joinLink">${esc(base()+'#j-'+D.hotel.join_code)}</div><div class="two">${btn('share','j','Share link','main')}${btn('askjoin','','New link','plain')}</div>`)),
   qrs:ownerOnly(()=>sub('hotel','Table QR',btn('print','','Print','pill'),`<div class="qrs">${Object.entries(D.seats).map(([n,c])=>`<div class="qr"><span class="hotelname">${esc(D.hotel.name)}</span>${qr(base()+'#t-'+c)}<b>Table ${n}</b><span>Scan to order</span></div>`).join('')}</div>`)),
@@ -177,12 +189,12 @@ ${b?`<div class="split">${PAYS.map(x=>`<section><div><span>${x}</span><span clas
 const siteHtml=(h,top)=>{const tel=h.phone.replace(/[^\d+]/g,'');return `<div class="site">${top}<section class="hero">${pic({photo:h.photo,art:'meals'})}<h1>${esc(h.name)}</h1>${h.place?`<p>${esc(h.place)}</p>`:''}${btn('jump','siteMenu','See the menu','main')}</section>${h.hours?`<div class="band">Open ${esc(h.hours)}</div>`:''}<main id="siteMenu">${menuList()}</main><footer class="foot"><h2>${esc(h.name)}</h2>${h.place?`<div>${esc(h.place)}</div>`:''}${h.hours?`<div>Open ${esc(h.hours)}</div>`:''}${tel?`<a href="tel:${esc(tel)}">Call ${esc(h.phone)}</a>`:''}</footer></div>`};
 
 /* ---------- screens without a staff sign-in ---------- */
-const hero=t=>`<div class="welcome">${pic({art:'meals'})}<h1>${t}</h1></div>`;
+const hero=(t,photo)=>`<div class="welcome">${pic({photo,art:'meals'})}<h1>${t}</h1></div>`;
 const U={
   welcome:()=>hero('Hotel billing')+`<main><form id="codeForm"><label>Staff code<input id="fCode" autocapitalize="none" autocomplete="off" maxlength="200"></label><p class="err" id="codeErr" role="alert"></p><button class="main" type="submit">Open my hotel</button></form><div style="height:12px"></div>${btn('go','start','Set up a new hotel','plain')}</main>`,
   start:()=>hero('New hotel')+`<main><form id="startForm"><label>Setup code<input id="sCode" autocapitalize="none" autocomplete="off" maxlength="60"></label><label>Hotel name<input id="sHotel" maxlength="40" value="Sample Hotel" autocomplete="off"></label><label>Your name<input id="sOwner" maxlength="20" autocomplete="off"></label><label>Choose a PIN, 6 numbers<input id="sPin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label><p class="err" id="startErr" role="alert"></p><button class="main" type="submit">Start</button></form></main>`,
   join(){ const j=U.j; if(!j)return hero('Hotel billing')+'<main><p class="empty">Opening…</p></main>'; if(j.none)return hero('Hotel billing')+`<main><p class="empty">This link does not work. Ask the owner for a new one.</p></main>`;
-    return hero(esc(j.hotel))+`<main>${j.who?`<form id="pinForm"><h2>${esc(j.who.name)}</h2><label>PIN<input id="fPin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><p class="err" id="pinErr" role="alert"></p><button class="main" type="submit">Sign in</button></form><div style="height:10px"></div>${btn('notme','','Not me','plain')}`:`<h2>Who are you?</h2><div class="list">${j.people.map(x=>btn('iam',x.id,`<span class="g big1">${esc(x.name)}</span>`,'li')).join('')}</div>`}</main>` }
+    return hero(esc(j.hotel),j.photo)+`<main>${j.who?`<form id="pinForm"><h2>${esc(j.who.name)}</h2><label>PIN<input id="fPin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><p class="err" id="pinErr" role="alert"></p><button class="main" type="submit">Sign in</button></form><div style="height:10px"></div>${btn('notme','','Not me','plain')}`:`<h2>Who are you?</h2><div class="list">${j.people.map(x=>btn('iam',x.id,`<span class="g big1">${esc(x.name)}</span>`,'li')).join('')}</div>`}</main>` }
 };
 function guestHtml(){
   if(!G)return `<main><p class="empty">${offline?'No internet. Trying again…':'Opening the menu…'}</p></main>`;
@@ -196,7 +208,7 @@ function guestHtml(){
   else if(o?.lines.length)b+=`<h2 style="margin-top:0">Your order</h2><div class="list">${o.lines.map(l=>`<div class="li"><span class="q">${l.qty}</span><span class="g">${names(l)}</span><b>${rs(l.price*l.qty)}</b></div>`).join('')}</div><div class="sum"><span>${o.cooking?'Being cooked':'Ready'}</span><span class="num">${rs(sum(o.lines))}</span></div>${ask}<h2>Order more</h2>`;
   else if(G.busy&&!G.asked.length)b+=ask;
   b+=chips()+shown().map(i=>{const q=ct[i.id]||0;return `<div class="ci ${i.ok?'':'off'}">${pic(i)}<div class="g">${names(i)}${rs(i.price)}</div>${!i.ok?'<b class="red">Finished</b>':q?step(k,i,q):btn('more',k+'|'+i.id,'Add','add',`aria-label="Add ${esc(i.name)}"`)}</div>`}).join('');
-  return `<div class="cust"><header class="top"><div class="row"><h1 class="hn">${esc(G.hotel.name)}</h1><b class="num" style="font-size:22px">${label(G.place)}</b></div></header><main>${b}</main>${n?`<div class="bar"><div><span>${n} item${n>1?'s':''}<b class="num">${rs(sum(ls))}</b></span>${btn('gorder','','Place order','main')}</div></div>`:''}</div>`;
+  return `<div class="cust"><header class="top"><div class="row"><h1 class="hn">${esc(G.hotel.name)}</h1><b class="num" style="font-size:22px">${label(G.place)}</b></div></header><main>${G.hotel.photo?banner(G.hotel):''}${b}</main>${n?`<div class="bar"><div><span>${n} item${n>1?'s':''}<b class="num">${rs(sum(ls))}</b></span>${btn('gorder','','Place order','main')}</div></div>`:''}</div>`;
 }
 const publicHtml=site=>!P0?`<main><p class="empty">${offline?'No internet. Trying again…':'Opening…'}</p></main>`:P0.none?hero('Sorry')+'<main><p class="empty">This page is not open now.</p></main>':site?siteHtml(P0.hotel,''):`<div class="cust"><header class="top"><div class="row"><h1 class="hn">${esc(P0.hotel.name)}</h1><b class="num" style="font-size:22px">Menu</b></div></header><main>${menuList()}</main></div>`;
 
@@ -204,12 +216,13 @@ const publicHtml=site=>!P0?`<main><p class="empty">${offline?'No internet. Tryin
 const X={
   slip:({k})=>`<h2>${k.cancel?'Kitchen told':'Sent to kitchen'}</h2>${slipHtml(k)}${sheet.left?`<p class="err">Finished, left out: ${esc(sheet.left)}</p>`:''}${btn('close','','OK','main')}${btn('print','','Print','plain')}`,
   pay:({p,x})=>{const b=ord(p)?.bill;if(!b)return `<h2>Already closed</h2>${btn('close','','OK','main')}`;return `<h2>${x}</h2>${x==='UPI'?b.sample?`<div class="qr">${qr('SAMPLE ONLY, NOT A PAYMENT. Bill '+b.no+', Rs '+r2(b.total),true)}<b>Sample. Do not pay.</b></div>`:D.hotel.upi?`<div class="qr">${qr(upiLink(b))}<span>${esc(D.hotel.upi)}</span></div>`:`<p>${owner()?'Add your UPI ID in Hotel to show a QR here.':'The owner has not added a UPI ID yet.'}</p>`:''}<p class="num big" style="margin:10px 0 0">${rs(b.total)}</p>${btn('paid',`${p}|${x}|${b.total}`,'Money received','main')}${btn('close','','Back','plain')}`},
+  wa:({no,v='',err})=>`<h2>Send bill ${no} on WhatsApp</h2><form id="waForm"><label>Customer's number<input id="fWa" type="tel" inputmode="tel" maxlength="20" value="${esc(v)}" autocomplete="off"></label>${err?`<p class="err" role="alert">${err}</p>`:''}<button class="main" type="submit">Open WhatsApp</button></form>${btn('close','','Close','plain')}`,
   cancel:({o,id,price})=>{const l=D.orders.find(q=>q.id===o)?.lines.find(l=>l.id===id&&+l.price===price);return `<h2>Cancel 1 ${esc(l?.name)}?</h2><div class="two">${btn('cancel',o+'|'+id+'|'+price,'Yes, cancel','main')}${btn('close','','No','plain')}</div>`},
   me:()=>`<h2>${esc(me()?.name)}</h2>${installer?btn('install','','Put on home screen','main'):''}${btn('signout','','Sign out','plain')}${btn('close','','Close','plain')}`,
   menuqr:()=>`<h2>Menu QR</h2><div class="qr">${qr(base()+'#m-'+D.hotel.menu_code)}<span>Menu only, no ordering</span></div>${btn('share','m','Share link','main')}${btn('close','','Close','plain')}`,
   website:()=>`<h2>Website</h2>${D.hotel.site_on?`<div class="link">${esc(base()+'#w-'+D.hotel.menu_code)}</div><div class="two">${btn('share','w','Share link','main')}${btn('site','','Take offline','plain')}</div>`:`<p>Anyone with the link will see your hotel name, place, phone, photo and menu.</p>${btn('site','1','Put it online','main')}`}${btn('preview','','See it','plain')}${btn('close','','Close','plain')}`,
   preview:()=>`<div style="margin:-18px -16px 0">${siteHtml(D.hotel,'')}</div><div style="height:120px"></div>${btn('close','','Close','main')}`,
-  hotel:({f,err})=>`<h2>Hotel</h2><form id="hotelForm"><label class="photo">${pic({...f,art:'meals'})}<span>${f.photo||f.photo_data?'Change photo':'Add photo'}</span><input class="vh" id="fPhoto" type="file" accept="image/*"></label><label>Hotel name<input id="fName" maxlength="40" value="${esc(f.name)}" autocomplete="off"></label><label>Place<input id="fPlace" maxlength="80" value="${esc(f.place)}" autocomplete="off"></label><label>Phone<input id="fPhone" type="tel" maxlength="20" value="${esc(f.phone)}" autocomplete="off"></label><label>Open<input id="fHours" maxlength="40" placeholder="7 AM to 10 PM" value="${esc(f.hours)}" autocomplete="off"></label>${err?`<p class="err" role="alert">${err}</p>`:''}<button class="main" type="submit">Save</button></form>${btn('close','','Close','plain')}`,
+  hotel:({f,err})=>`<h2>Photo and name</h2><form id="hotelForm"><label class="photo">${pic({...f,art:'meals'})}<span>${f.photo||f.photo_data?'Change photo':'Add photo'}</span><input class="vh" id="fPhoto" type="file" accept="image/*"></label><label>Hotel name<input id="fName" maxlength="40" value="${esc(f.name)}" autocomplete="off"></label><label>Place<input id="fPlace" maxlength="80" value="${esc(f.place)}" autocomplete="off"></label><label>Phone<input id="fPhone" type="tel" maxlength="20" value="${esc(f.phone)}" autocomplete="off"></label><label>Open<input id="fHours" maxlength="40" placeholder="7 AM to 10 PM" value="${esc(f.hours)}" autocomplete="off"></label>${err?`<p class="err" role="alert">${err}</p>`:''}<button class="main" type="submit">Save</button></form>${btn('close','','Close','plain')}`,
   upi:({f})=>`<h2>${owner()?'UPI and GST':'GST number'}</h2><form id="upiForm">${owner()?`<label>UPI ID<input id="fUpi" maxlength="130" autocapitalize="none" placeholder="name@bank" value="${esc(f.upi)}" autocomplete="off"></label>`:''}<label>GST number, if you have one<input id="fGst" maxlength="15" autocapitalize="characters" value="${esc(f.gstin)}" autocomplete="off"></label><button class="main" type="submit">Save</button></form>${btn('close','','Close','plain')}`,
   tables:({v})=>`<h2>How many tables?</h2><form id="tablesForm"><input id="fTables" inputmode="numeric" maxlength="2" value="${esc(v)}" aria-label="How many tables"><button class="main" type="submit">Save</button></form>${btn('close','','Close','plain')}`,
   person:({f})=>{const n=f.owner||f.full?6:4,give=f.full&&!f.was;return `<h2>${f.id?'Change person':'Add person'}</h2><form id="personForm"><label>Name<input id="fPerson" maxlength="20" value="${esc(f.name)}" autocomplete="off"></label>${owner()&&!f.owner?`<label class="tick"><input id="fFull" type="checkbox" ${f.full?'checked':''}><span>Full edit<span class="te">Can change menu, prices, hotel and people</span></span></label>`:''}<label>${give&&f.id?'New PIN':f.id?'New PIN, only to change it':'PIN'}, ${n} numbers<input id="fPin" class="pin" inputmode="numeric" maxlength="${n}" value="${esc(f.pin||'')}" autocomplete="off"></label><button class="main" type="submit">Save</button></form>${f.id&&f.id!==D.me?btn('unperson',f.id,'Remove person','plain red'):''}${btn('close','','Close','plain')}`},
@@ -244,7 +257,7 @@ const A={
   ready(id){queue('ready',{slip:+id})}, ok:id=>act('itemok',{id:+id,ok:!item(id).ok}),
   edit(id){const i=item(id);sheet={n:'edit',f:i?{...i}:{id:null,name:'',te:'',price:'',cat:cat!=='All'?cat:allCats()[0],art:'plate',photo:null}}},
   async del(id){if((await act('itemdel',{id:+id}))?.ok){sheet=null;say('Item removed')}},
-  upload(){sheet={n:'up'}}, drop(i){up.splice(+i,1);if(!up.length){up=null;go('menu')}}, askreplace(){if(upReady())sheet={n:'replace'}},
+  needdone:id=>act('needdone',{id:+id}), upload(){sheet={n:'up'}}, drop(i){up.splice(+i,1);if(!up.length){up=null;go('menu')}}, askreplace(){if(upReady())sheet={n:'replace'}},
   async upsave(how){if(!upReady())return;const n=up.length,r=await act('menu',{how,rows:up.map(x=>({name:x.name.trim(),te:x.te,price:Math.round(x.price*100)/100,cat:x.cat,art:art(x.name)}))});if(r?.ok){up=null;cat='All';go('menu');say(n+' items saved')}},
   undo:()=>act('undo',{}), me(){sheet={n:'me'}},
   async signout(v){if(L.box.length&&v!=='yes'){sheet={n:'signout'};return}const t=L.token;out();rpc('resto_signout',{p_token:t}).catch(()=>{})},
@@ -253,7 +266,7 @@ const A={
   site:on=>act('site',{on:!!on}), person(id){const p=D.people.find(p=>p.id===+id)||{name:''};sheet={n:'person',f:{...p,was:!!p.full,pin:''}}},
   async unperson(id){if((await act('unperson',{id:+id}))?.ok)sheet=null}, askjoin(){sheet={n:'join'}}, async joincode(){if((await act('joincode',{}))?.ok)sheet=null},
   async share(k){const url=linkOf(k);try{if(navigator.share)return await navigator.share({title:D.hotel.name,url});await navigator.clipboard.writeText(url);say('Link copied')}catch(e){if(e?.name!=='AbortError')say('Press and hold the link to copy it')}},
-  print:()=>window.print(), jump:id=>$('#'+id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}),
+  wa(no){sheet={n:'wa',no:+no}}, print:()=>window.print(), jump:id=>$('#'+id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}),
   async dayto(n){const d=new Date((dayAt||D.day)+'T12:00Z');d.setUTCDate(d.getUTCDate()+ +n);const x=d.toISOString().slice(0,10);if(x>D.day)return;dayAt=x===D.day?null:x;if(!dayAt)return;draw();const r=await ask('resto_day',{p_token:L.token,p_from:x,p_to:x});if(r?.bills)report={day:x,bills:r.bills}},
   async month(){const d=dayAt||D.day,a=d.slice(0,8)+'01',e=new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7),0)).toISOString().slice(0,10),r=await ask('resto_day',{p_token:L.token,p_from:a,p_to:e<D.day?e:D.day});if(!r?.bills)return;
     const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}, rows=[['Bill','Sample','Date','Time','Table','Status','Items total','CGST','SGST','Round off','Total','Paid by','Taken by','GST number'],...r.bills.map(b=>[b.no,b.sample?'Sample':'',date(b.t),time(b.t),label(b.place),b.state,b.sub,b.half,b.half,b.round,b.total,b.pay,b.by,b.gstin])];
@@ -297,7 +310,7 @@ function draw(){
   if(!draw.quiet){ const s=sheet?`<div class="sheet" role="dialog" aria-modal="true"><div tabindex="-1">${X[sheet.n](sheet)}</div></div>`:''; if(s!==sheetWas){$('#sheet').innerHTML=sheetWas=s; if(sheet&&sheetN!==sheet.n)$('.sheet>div').focus()} sheetN=sheet?.n; }
   $('#app').inert=!!sheet; document.body.style.overflow=sheet?'hidden':''; bar();
 }
-const readForm=e=>{ if($('#personForm')&&sheet?.f){Object.assign(sheet.f,{name:$('#fPerson').value,pin:$('#fPin').value,...($('#fFull')?{full:$('#fFull').checked}:{})});if(e?.target?.id==='fFull'){draw.quiet=false;draw();$('#fFull').focus()}return} const d=e?.target?.dataset; if(d?.r&&up?.[d.r]){up[d.r][d.f]=e.target.value;return} if(!sheet)return; const v=i=>$(i)?.value;
+const readForm=e=>{ if($('#fNeed'))needText=$('#fNeed').value; if($('#personForm')&&sheet?.f){Object.assign(sheet.f,{name:$('#fPerson').value,pin:$('#fPin').value,...($('#fFull')?{full:$('#fFull').checked}:{})});if(e?.target?.id==='fFull'){draw.quiet=false;draw();$('#fFull').focus()}return} const d=e?.target?.dataset; if(d?.r&&up?.[d.r]){up[d.r][d.f]=e.target.value;return} if(!sheet)return; const v=i=>$(i)?.value;
   if($('#fList'))sheet.t=v('#fList'); if($('#hotelForm')||$('#liveForm'))Object.assign(sheet.f,{name:v('#fName'),place:v('#fPlace'),phone:v('#fPhone'),hours:v('#fHours')}); if($('#itemForm'))Object.assign(sheet.f,{name:v('#fName'),te:v('#fTe'),price:v('#fPrice'),cat:v('#fCat')}) };
 addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');
@@ -310,6 +323,9 @@ const F={
   async codeForm(){const v=$('#fCode').value.trim(),c=(v.match(/#j-([a-z0-9]+)/)||v.match(/^([a-z0-9]{10,20})$/)||[])[1];if(!c)return $('#codeErr').textContent='Paste the staff link or code from the owner';go('j-'+c)},
   async startForm(){const r=await ask('resto_start',{p_code:$('#sCode').value,p_hotel:$('#sHotel').value,p_owner:$('#sOwner').value,p_pin:$('#sPin').value});if(r?.err)$('#startErr').textContent=r.err;if(r?.token)await signed(r.token)},
   async pinForm(){const r=await ask('resto_signin',{p_join:view().p,p_person:U.j.who.id,p_pin:$('#fPin').value});if(r?.err)$('#pinErr').textContent=r.err;if(r?.token)await signed(r.token)},
+  waForm(){sheet.v=$('#fWa').value;const n=waNumber(sheet.v),b=anyBill(sheet.no);if(!n){sheet.err='Type a 10 number mobile';return}if(!b){sheet=null;return}
+    window.open(`https://wa.me/${n}?text=${encodeURIComponent(waText(b))}`,'_blank','noopener');sheet=null},
+  async needForm(){const r=await act('need',{text:$('#fNeed').value});if(r?.ok){needText='';$('#fNeed')?.blur();say('Sent to the owner')}},
   async hotelForm(){const f=sheet.f;if(!f.name.trim()){sheet.err='Type the hotel name';return}const r=await act('hotel',{name:f.name,place:f.place,phone:f.phone,hours:f.hours,photo:f.photo,...(f.photo_data?{photo_data:f.photo_data}:{})});if(r?.ok){sheet=null;say('Saved')}},
   async liveForm(){const f=sheet.f,r=await act('golive',{name:f.name,place:f.place,phone:f.phone,hours:f.hours});if(r?.ok){await sync();go('hotel');say('The app is ready for real use')}},
   async upiForm(){const r=await act('upi',{...($('#fUpi')?{upi:$('#fUpi').value}:{}),gstin:$('#fGst').value});if(r?.ok){sheet=null;say('Saved')}},
@@ -322,10 +338,10 @@ const F={
 addEventListener('submit',async e=>{ e.preventDefault(); if(busy)return; readForm(); const typed=['fPerson','fPin','fUpi','fGst','fTables'].map(i=>[i,$('#'+i)?.value]); draw.quiet=false; await F[e.target.id](); draw.quiet=false; if(['codeForm','startForm','pinForm'].includes(e.target.id)&&mode()!=='staff'&&document.contains(e.target))return; draw(); for(const [i,v] of typed)if(v!==undefined&&$('#'+i)&&$('#'+i).value!==v)$('#'+i).value=v });
 addEventListener('change',async e=>{
   const f=e.target.files?.[0]; if(!f)return; readForm(); const s=sheet;
-  if(e.target.id==='fMenu'){const rows=readList(await f.text());if(rows.length){up=rows;upBad=false;go('check')}else{s.err='No items with prices found in this file';draw()}return}
+  if(e.target.id==='fMenu'){const rows=readList(await f.text());if(rows.length){up=rows;upBad=false;go('check')}else{s.err='No items with prices found in this file';draw.quiet=false;draw()}return}
   if(e.target.id!=='fPhoto')return;
   try{ const c=await shrink(f,s.n==='hotel'?800:260); let d=c.toDataURL('image/webp',.75); if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',.75); s.f.photo_data=d; s.err='' }catch{ s.err='This photo did not open. Try another one.' }
-  readForm(); draw();
+  readForm(); draw.quiet=false; draw(); // also when an update is being fetched at this moment
 });
 async function signed(t){ L.token=t; L.cart={}; L.box=[]; D=null; keep(); U.j=null; location.hash='tables'; await sync(); draw() }
 /* ---------- keep up to date: every 3 seconds, only while the app is on the screen ---------- */
@@ -334,7 +350,7 @@ let n=0;
 async function tick(){ const m=mode(); n++; if(document.visibilityState==='hidden')return; draw.quiet=true;
   try{ if(m==='staff'){ if(L.box.length)await flush(); if(!busy)await sync() } else if(m==='guest'&&(n%2===1||G?.asked?.length))await guestSync();
     else if((m==='menu'||m==='site')&&!P0){ try{const r=await rpc('resto_public',{p_code:view().p,p_site:m==='site'});online(true);P0=r||{none:true};draw();if(r)photos([r.hotel.photo,...r.menu.map(i=>i.photo)])}catch{online(false);draw()} }
-    else if(m==='join'&&!U.j){ const r=await rpc('resto_names',{p_join:view().p}).catch(()=>{online(false)}); if(r!==undefined){online(true);U.j=r||{none:true};draw()} } }
+    else if(m==='join'&&!U.j){ const r=await rpc('resto_names',{p_join:view().p}).catch(()=>{online(false)}); if(r!==undefined){online(true);U.j=r||{none:true};draw();if(r?.photo)photos([r.photo])} } }
   finally{ draw.quiet=false } }
 (async function loop(){ for(;;){ await tick(); await sleep(3000) } })();
 addEventListener('online',()=>tick()); document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick()});
