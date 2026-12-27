@@ -131,3 +131,6 @@ a.main,a.plain{display:flex;align-items:center;justify-content:center;text-decor
 .hotelname{font-weight:700}
 @media print{@page{margin:3mm}body{background:#fff;color:#000}.top,.bar,.noprint,#toast,.off1,.sheet button,.sheet h2:first-child{display:none!important}#app{max-width:none;padding:0}main{padding:0}.qrs{grid-template-columns:1fr 1fr 1fr}
 body:has(.sheet) #app{display:none}.sheet{position:static;display:block;background:none}.sheet>div{max-height:none;padding:0;max-width:72mm}.bill,.slip{box-shadow:none;background:#fff;color:#000;max-width:72mm;padding:0}}
+
+label.tick{display:flex;align-items:center;gap:12px;min-height:48px}
+label.tick input:not([type=file]){width:26px;height:26px;min-height:0;margin:0;padding:0;flex:none;accent-color:#0c5a35}
