@@ -4219,7 +4219,7 @@ self.MEDS={
 ["K-Cor 5","Ipca",245,0],
 ["Korandil 5","Sun Pharma",245,1],
 ["Nikoran 5","Torrent",245,0],
-["Depin 30","Zydus",246,0],
+["Depin 30","Zydus",246,0,2],
 ["Nicardia XL 30","JB Chemicals",246,0],
 ["Angispan-TR 2.5","USV",247,0],
 ["Monit-GTN 2.6","Intas",247,0],
