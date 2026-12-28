@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<script src="own.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Health Bharose, test</title>
+<meta name="claude:search" content="A test copy of a patient's page in large letters: forward a prescription, delivery, papers, help. Sample data only.">
+<meta name="theme-color" content="#0B3A2E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="orbs.css">
+<link rel="stylesheet" href="hb.css">
+</head>
+<body>
+<header id="top"><nav id="menu" aria-label="Menu"></nav></header>
+<div id="side"><span id="badge"></span><button id="ear"></button><div id="lang" role="group" aria-label="Language"></div></div>
+<main id="main" tabindex="-1"></main>
+<div id="boxes"></div>
+<footer id="low"><div id="toast" role="status" aria-live="polite" hidden></div><div id="dock"></div></footer>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden>
+<input id="up" type="file" accept="image/*" multiple hidden>
+<script>/* the sample shop shows a made-up family; the chemist's own shop shows the patient he picked; the Health Bharose app (HB_OWN) has its own person */ if (!window.HB_OWN) { let m = ''; try { m = localStorage.getItem('chemist.mode'); } catch (e) { } if (m !== 'own') window.SAMPLE_ONLY = true; }</script>
+<script src="patient.js"></script>
+<script>App.start();</script>
+</body>
+</html>

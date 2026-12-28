@@ -1,0 +1,6 @@
+/* Health Bharose in the same look (glass.css and orbs.css do the rest) */
+/* the owner's phone makes letters 35% bigger (12:07 PM pictures): the question in one line where it can, the ask box lower with its words in the centre */
+main .q{font-size:calc(20px*min(1.08,var(--z,1))/var(--z,1))!important;line-height:1.35!important}
+#say{font-size:calc(17px*min(1.12,var(--z,1))/var(--z,1))!important;line-height:calc(26px/var(--z,1))!important;padding-block:9px!important;min-height:44px!important}
+#dock .pill:not(.tall){align-items:center;padding-block:1px!important}#dock :is(#plus,#mic,#go){align-self:center}
+#here#here{font-size:calc(20px*min(1.1,var(--z,1))/var(--z,1))}

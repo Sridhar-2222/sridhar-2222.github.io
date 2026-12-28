@@ -1,0 +1,21 @@
+/* The one look of Patient First (owner, 26 Dec 2026, with a picture of the Store Box page: "The glassy appearance on screen should be used all plans next"): dark green light from one corner, see-through panels with thin edges, glowing rings, line pictures, one glass box at the bottom.
+   Shared by the first page, Bharose Store, Chemist Book and Health Bharose; load it after the app's own css. No blur: it is slow on small phones, a plain see-through colour looks the same. Paper that is printed stays white, emergency stays red. */
+:root{color-scheme:dark;--g1:#144737;--g2:#09291F;--g3:#051812;--g-panel:rgba(18,56,44,.86);--g-line:#366250;--g-mint:#72F0AC;--g-aqua:#5FE3F2;--g-violet:#B69CFF;--g-coral:#FF8F7A;--g-ink:#F4FAFF;--g-soft:#CFE9DC;--g-peach:#FFB98A;--g-red:#FF9BA6;--soft:#CFE9DC}
+html{background:var(--g3)}
+/* the light stands on a layer of its own: a background that is fixed to the screen is painted again at every scroll and leaves ghosts on some phones */
+@media screen{body{background:none!important}body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--g3) radial-gradient(120% 70% at 15% 0%,var(--g1),var(--g2) 55%,var(--g3))}}
+/* the glass box at the bottom, one edge only */
+.orbs #dock{background:#12382C;border:1px solid var(--g-line);box-shadow:0 -6px 24px rgba(0,0,0,.3)}.orbs #dock .pill{background:none;border-color:transparent;box-shadow:none}
+/* long words, forms and lists inside stand on firm glass, so that they are easy to read */
+.orbs main :is(.card,.item,.rec,.say):not(.paper *){background-color:rgba(14,46,36,.9)}
+.orbs #top{background:linear-gradient(rgba(9,41,31,.97) calc(100% - 8px),transparent)}
+.orbs .pulse,.orbs div.front .corners{background:linear-gradient(165deg,#1B4C3C,#103A2D)}
+/* See photo beside Other brands (26 Dec 2026) */
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0;padding-inline-start:10px}.duo .acts .sub{margin-inline-start:0}.acts .nosub{margin:0 8px;flex:1 1 100%}.rec .acts{padding:10px 0 0}.acts .sub{min-height:44px}
+
+#found{display:grid;gap:4px;margin:2px 0 6px}#found .note{margin:0 12px}#found .acts,#under{padding:0}
+/* Ordered, Received, Balance under a medicine of a purchase bill; small counts on the first page (27 Dec 2026) */
+.o3h:empty{display:none}.o3h{flex:1 0 100%;width:100%}.item:has(>.o3){flex-wrap:wrap}.o3{flex:1 0 100%;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.o3b.o3b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;padding:5px 4px;border-radius:12px;border:1px solid var(--g-line);background:rgba(255,255,255,.05);text-align:center}.o3b small{margin:0!important;font-size:calc(12.5px*min(1.06,var(--z,1))/var(--z,1))!important;line-height:1.35;color:var(--g-soft);overflow-wrap:anywhere}.o3b b{font-size:calc(19px*min(1.1,var(--z,1))/var(--z,1))!important;line-height:1.25;color:#fff}
+.o3b.left{border-color:var(--g-peach);background:rgba(255,185,138,.16)}.o3b.left b{color:var(--g-peach)}.o3b.ok b{color:var(--g-mint)}.o3 .o3n{grid-column:1/-1;margin:0}.o3go{width:100%;margin:10px 0;border-color:var(--g-peach)!important}
+#boxes#boxes#boxes .sells.duo small.cnt{display:inline-block!important;width:auto;margin:4px auto 0!important;padding:1px 10px 2px!important;border-radius:99px;border:1px solid var(--g-peach);background:rgba(255,185,138,.2);color:#FFE3CF!important;font-size:calc(13px*min(1.05,var(--z,1))/var(--z,1))!important;line-height:1.4!important}#boxes#boxes#boxes .sells.duo small.cnt b{display:inline!important;font-size:inherit!important;line-height:inherit!important;color:#fff;font-weight:800!important}

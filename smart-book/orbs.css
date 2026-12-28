@@ -1,0 +1,33 @@
+/* Round glowing buttons for Chemist Book and Health Bharose, with orbs.js. Colours and light as on the owner's Store Box page: mint, aqua, violet, coral on dark green. Nothing moves by itself */
+.orbs{--o:#72f0ac;--od:74px}
+.orbs #boxes .sells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 6px!important;align-content:space-evenly;padding:4px 0}
+.orbs #boxes :is(.sells .sell,.boxes:not(.long,.loops,#prboxes) .opt){position:relative;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;min-height:0!important;padding:2px 1px!important;border:0!important;border-radius:18px!important;background:none!important;box-shadow:none!important;transform:none!important;text-align:center!important;overflow:visible;color:var(--ink)}
+.orbs #boxes :is(.sells .sell,.boxes:not(.long,.loops,#prboxes) .opt)>.e{display:grid!important;place-items:center;flex:none;width:var(--od);height:var(--od);margin:0!important;border-radius:50%;font-size:calc(var(--od)*.4)!important;line-height:1!important;color:var(--o);background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.18),rgba(18,56,44,.9) 60%);border:1.5px solid var(--o);box-shadow:0 0 22px -4px var(--o)}
+.orbi svg{display:block;width:44%;height:44%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.orbs #boxes .sells .sell b,.orbs #boxes .boxes:not(.long,.loops,#prboxes) .opt>span:not(.e){font-size:calc(15px*min(1.1,var(--z,1))/var(--z,1))!important;font-weight:700;line-height:1.28!important;overflow-wrap:break-word;text-wrap:balance}
+:lang(te).orbs #boxes .sells .sell b,:lang(te).orbs #boxes .boxes .opt>span:not(.e){font-size:calc(14px*min(1.1,var(--z,1))/var(--z,1))!important;line-height:1.4!important}
+.orbs #boxes .sells .sell small{display:none!important}.orbs #boxes .sells .sell #instock{display:block!important;font-size:12px!important;line-height:1.3!important;color:var(--soft)}
+.orbs #boxes .boxes .opt>small{font-size:12px;line-height:1.3}.orbs #boxes .boxes .opt .pics{display:none!important}
+/* colours in turn; the emergency button is red and first */
+.orbs #boxes :is(.sell,.opt):nth-of-type(4n+2){--o:#5fe3f2}.orbs #boxes :is(.sell,.opt):nth-of-type(4n+3){--o:#b69cff}.orbs #boxes :is(.sell,.opt):nth-of-type(4n){--o:#ff8f7a}
+.orbs #boxes .st:nth-of-type(4n+2) .opt{--o:#5fe3f2}.orbs #boxes .st:nth-of-type(4n+3) .opt{--o:#b69cff}.orbs #boxes .st:nth-of-type(4n) .opt{--o:#ff8f7a}
+.orbs #boxes .redbox{--o:#ff8b98}.orbs #boxes .sells .redbox>.e{background:radial-gradient(circle at 30% 25%,#d8434b,#8c1620 65%)!important;color:#fff!important;border-width:2.5px!important;box-shadow:0 0 26px -2px #ff6b78!important}
+/* the group pages: three across, the one to do now has a ring */
+.orbs #boxes .boxes:not(.long,.loops,#prboxes){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px 6px!important;align-content:center;padding:10px 0}
+.orbs #boxes .boxes.cards .opt{grid-column:auto!important}.orbs #boxes .opt.now>.e{outline:2px solid var(--o);outline-offset:4px}.orbs #boxes .ghead{text-align:center}
+.orbs #boxes .flow{gap:20px 14px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}.orbs #boxes .flow .st:last-child:nth-child(odd){grid-column:auto}.orbs #boxes .flow .arr{display:none}.orbs #boxes .flow .num{top:-2px;inset-inline-start:calc(50% - var(--od)/2 - 6px);z-index:1}
+/* the box that comes up now and then on the first page */
+.orbs #boxes .sell.up>.e{transform:scale(1.1);box-shadow:0 0 34px 0 var(--o)}.orbs #boxes .sell>.e{transition:transform .35s,box-shadow .35s}
+.orbs #boxes :is(.sell,.opt):active>.e{transform:scale(.95)}.orbs #boxes :is(.sell,.opt):focus-visible{outline:0}.orbs #boxes :is(.sell,.opt):focus-visible>.e{outline:3px solid #fff;outline-offset:3px}
+.orbs .corners .corner .orbi{display:grid;place-items:center;width:26px;height:24px;color:#72f0ac}.orbs .corners .orbi svg{width:22px;height:22px}
+.orbs .front .ptmore{display:flex!important;align-items:center;justify-content:center;gap:9px;border-radius:99px!important}.orbs .front .ptmore .orbi{display:grid;color:#72f0ac;flex:none}.orbs .front .ptmore .orbi svg{width:24px;height:24px}
+/* Health Bharose: older eyes and fingers, so two across and larger */
+.orbs #boxes .front.pt .six{--od:clamp(62px,calc((100dvh - 336px)/3 - 46px*var(--z,1)*var(--z,1)),104px);grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 10px!important}.orbs #boxes .front.pt .six .sell b{font-size:calc(17px*min(1.2,var(--z,1))/var(--z,1))!important}
+.orbs #boxes .front:not(.pt) .sells{--od:clamp(58px,calc((100dvh - 486px)/2 - 46px*var(--z,1)),88px)}
+/* nothing lies over the lowest buttons: the small row stands after them, and the page ends clear of the bottom box */
+.orbs div.front .corners{position:static}.orbs .ptabs button,.orbs .parea{font-size:calc(12.5px*min(1.08,var(--z,1))/var(--z,1));padding-inline:7px}
+@media(max-height:620px){.orbs #boxes .front.pt .six{grid-template-columns:repeat(3,minmax(0,1fr))!important;--od:66px}.orbs #boxes .front.pt .six .sell b{font-size:14.5px!important}}
+@media(max-width:340px){.orbs{--od:66px}.orbs #boxes .sells .sell b,.orbs #boxes .boxes .opt>span:not(.e){font-size:13.5px!important}}
+@media(min-width:760px){.orbs{--od:104px}.orbs #boxes .sells .sell b,.orbs #boxes .boxes .opt>span:not(.e){font-size:18px!important}}
+@media(prefers-reduced-motion:reduce){.orbs #boxes .sell>.e{transition:none}}
+.orbs .pline{height:calc(43px*var(--z,1));line-height:1.48}.orbs .pline span{line-height:1.48}
