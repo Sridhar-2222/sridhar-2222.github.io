@@ -1,6 +1,6 @@
 {
  "about": "Brands that must never be offered as a substitute. Each one shows a warning in its own result. A brand with status likely is also kept out of browsing and shows only when its own name is typed, with no price. Matching: the brand name and its contents must both match (company is for reading only). status: likely (may be banned, do not sell until checked) or doubt (doubtful, check before selling). match: name (default), family (every brand whose name starts with this word), contents (every brand with exactly these contents, any name). status hold = shown as usual, but not offered as a substitute (discontinued or being checked).",
- "updated": "27 Dec 2026, 6:10 PM IST: Metpure-XL 100 and 50 held (AS-113)",
+ "updated": "28 Dec 2026, 9:35 AM IST: Depin 30 held, slow-release type being checked (AS-114)",
  "source": "Ban_Check_Skin_Eye_Early_List_24Dec2026 (corrected) and List4_Ban_Differs_v45 / StoreBox_List4_Banned_No_Warning_24Dec2026 (Data Lead), matched to the live list by contents, strength, form and company",
  "list": [
   {
@@ -2412,6 +2412,14 @@
    "status": "hold",
    "reason": "Salt corrected, not used as a substitute.",
    "from": "owner yes 27 Dec 6:03 PM (live fix AS-113)"
+  },
+  {
+   "name": "Depin 30",
+   "company": "Zydus",
+   "contents": "Nifedipine",
+   "status": "hold",
+   "reason": "Slow-release type being checked. Not offered as a substitute.",
+   "from": "owner yes 28 Dec 9:19 AM and 9:28 AM (live fix AS-114)"
   }
  ]
 }
