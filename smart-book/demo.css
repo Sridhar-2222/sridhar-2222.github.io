@@ -1,0 +1,26 @@
+#dm-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%;margin:6px 0 12px;grid-column:1/-1;flex:none}
+#dm-go,#dm-ask{display:flex;align-items:center;justify-content:center;width:fit-content;min-height:44px;margin:0;padding:6px 16px;border-radius:99px;border:0;background:#ffd15c;color:#2b2000;font:700 16px/1.3 Inter,"Noto Sans Telugu",system-ui,sans-serif;cursor:pointer;flex:none}
+#dm-ask{background:#12382c;color:#f4faf7;border:1px solid #74f2ac}
+#care .cq-want{margin:0;padding:14px;border-radius:16px;background:#ffd15c;color:#2b2000;border:0;font-weight:700;font-size:17px;line-height:1.4;text-align:start;cursor:pointer}
+#care-demo{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 45%,#0f3a2b,#04120e 75%);color:#f4faf7;font:500 16px/1.5 Inter,"Noto Sans Telugu",system-ui,sans-serif}
+#care-demo *{box-sizing:border-box}#care-demo button{font:inherit;cursor:pointer}
+#care-demo header{display:flex;justify-content:flex-end;padding:calc(10px + env(safe-area-inset-top)) 12px 0;height:auto;position:static;border:0;background:none}
+#dm-x{width:46px;height:46px;border-radius:50%;border:1px solid #4a8a6c;background:#12382c;color:#fff;font-size:20px!important;line-height:1;padding:0}
+#dm-cap{margin:6px 20px 0;min-height:3.9em;display:grid;place-items:center;text-align:center;font-size:25px;font-weight:700;line-height:1.35;color:#ffd15c}
+#dm-pic{flex:1;min-height:0;display:grid;place-items:center;padding:10px 18px;overflow:hidden}
+#dm-pop{position:relative;max-width:min(86vw,380px);filter:drop-shadow(0 18px 34px rgba(0,0,0,.6))}
+#dm-pop img{display:block;width:min(78vw,340px);max-height:42vh;object-fit:contain;border-radius:22px}
+#dm-pop.come{animation:dmc 1s cubic-bezier(.2,.9,.3,1.15) both}#dm-pop.press{animation:dmp 1.1s ease both}#dm-pop.still{animation:none}
+#dm-dot{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;border:5px solid #ff4b3e;background:#ff4b3e55;opacity:0}#dm-pop.press #dm-dot{animation:dmd 1.1s ease both}
+@keyframes dmc{from{transform:scale(.25);opacity:0}to{transform:none;opacity:1}}
+@keyframes dmp{0%{transform:none}30%{transform:scale(.9)}55%{transform:scale(1.04)}80%{transform:none;opacity:1}100%{transform:scale(1.25);opacity:0}}
+@keyframes dmd{0%{opacity:0;transform:scale(1.5)}30%{opacity:1;transform:none}70%{opacity:0;transform:scale(1.7)}100%{opacity:0}}
+#dm-num{margin:0;text-align:center;color:#a9cdbd;font-size:15px}
+#care-demo footer{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;padding:10px 14px calc(14px + env(safe-area-inset-bottom));position:static;background:none;border:0}
+#care-demo footer button{min-height:54px;border-radius:16px;font-weight:700}#dm-back,#dm-next{font-size:26px!important;border:1px solid #4a8a6c;background:#12382c;color:#fff}#dm-mid{border:0;background:#74f2ac;color:#04261a}
+#sb-box{display:flex;gap:8px;margin:4px 0 8px}#sb-in{flex:1;min-width:0;min-height:52px;padding:8px 16px;border-radius:16px;border:2px solid #74f2ac;background:#0b2a20;color:#f4faf7;font:600 17px/1.3 inherit;font-family:inherit}
+#sb-v{width:52px;min-height:52px;border-radius:16px;border:0;background:#74f2ac;color:#04261a;font-size:24px;cursor:pointer}
+#sb-drop{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;padding:6px;border-radius:16px;border:1px solid #74f2ac;background:#0f3a2b}#sb-drop[hidden]{display:none}
+.jn-cats .sbtn small{display:block;opacity:.8;font-size:13px;line-height:1.35;font-weight:500;margin-top:2px}
+
+.gsin{width:100%;box-sizing:border-box;min-height:52px;margin:4px 0 12px;padding:8px 16px;border-radius:16px;border:2px solid #74f2ac;background:#0b2a20;color:#f4faf7;font:600 17px/1.3 Inter,"Noto Sans Telugu",system-ui,sans-serif}
