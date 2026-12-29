@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="te"><head><meta charset="utf-8">
+<title>Bharose Health Jobs</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="కరీంనగర్ దగ్గర ఆరోగ్య ఉద్యోగాలు. Health jobs near Karimnagar.">
+<meta name="theme-color" content="#0f6b63">
+<link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css">
+</head><body><div id="shell">
+<header id="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 5.500V12c0 5-3.500 8-8 9.500C7.500 20 4 17 4 12V5.500zM12 8v7M8.500 11.500h7"/></svg><div><b>Bharose Health Jobs</b><small data-i="tag"></small></div><button id="lang"></button></header>
+<main id="main" tabindex="-1">
+<section id="v-jobs" hidden><h1 data-i="jobsH"></h1><p class="mut" data-i="area"></p><select id="jobf" data-ph="jobtype"></select><p class="mut" id="count" role="status"></p><div id="list"></div></section>
+<section id="v-job" hidden></section>
+<section id="v-tools" hidden><h1 data-i="toolsH"></h1><p class="mut" data-i="toolsP"></p>
+<div class="card"><label for="cb" data-i="pick" style="margin-top:0"></label><div class="combo"><input id="cb" role="combobox" aria-expanded="false" aria-controls="opts" aria-autocomplete="list" autocomplete="off" data-ph="pickph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div><ul id="opts" role="listbox" hidden></ul><div id="picked"></div></div>
+<p class="mut foot" id="tlnone" data-i="pickfirst"></p><div id="tl"><div class="card"><h2 data-i="skH"></h2><p class="mut" data-i="skP"></p><div id="sk"></div><label><span data-i="skOwn"></span><input id="m-own" maxlength="150"></label></div>
+<div class="card" id="cvcard"><h2 data-i="cvH"></h2><label><span data-i="mName"></span><input id="m-name" maxlength="60" autocomplete="name"></label><label><span data-i="mPhone"></span><input id="m-phone" type="tel" maxlength="14" autocomplete="tel"></label><label><span data-i="fPlace"></span><input id="m-place" maxlength="60"></label><label><span data-i="mEdu"></span><input id="m-edu" maxlength="100" placeholder="D.Pharm, 2025"></label>
+<label for="less" data-i="mExp"></label><div class="step"><button id="less" type="button">−</button><output id="yrs"></output><button id="more" type="button">+</button></div><label><span data-i="mWork"></span><textarea id="m-work" rows="2" maxlength="300"></textarea></label>
+<article id="cv"></article><a class="a" id="cvsend" target="_blank" rel="noopener" data-i="cvsend"></a><button id="cvpdf" data-i="pdf" style="width:100%;margin-top:8px"></button><button id="cvcopy" data-i="copy" style="width:100%;margin-top:8px"></button><p class="ok" id="cvok" role="status"></p></div>
+<div class="card"><h2 data-i="iqH"></h2><ol id="iq"></ol></div>
+<div class="card"><h2 data-i="simH"></h2><p id="simn"></p><button class="solid foot" id="sim" data-i="simB" style="width:100%"></button></div></div></section>
+<section id="v-saved" hidden><h1 data-i="saved"></h1><form class="saveform card" id="nf"><input id="note" data-ph="noteph" maxlength="120"><button class="solid" data-i="save"></button></form><div id="notes"></div><div id="sjobs"></div></section>
+<section id="v-owner" hidden><h1 data-i="ownerH"></h1>
+<form class="card" id="lock"><h2 data-i="lockH"></h2><label><span data-i="pin"></span><input id="pin" type="password" autocomplete="current-password" maxlength="80"></label><p class="err" id="perr" role="alert"></p><button class="solid" data-i="enter"></button></form>
+<div id="desk" hidden><p class="mut" data-i="ownerP"></p>
+<form class="card" id="jf" novalidate><h2 id="jfh"></h2>
+<label><span data-i="fTitle"></span><select id="f-role_id"></select></label><label><span data-i="fName"></span><input id="f-title" maxlength="80"></label><label><span data-i="fEmp"></span><input id="f-employer" maxlength="80"></label><label><span data-i="fPlace"></span><input id="f-place" maxlength="80"></label><label><span data-i="fPay"></span><input id="f-pay" maxlength="50" placeholder="₹15,000"></label><label><span data-i="fTime"></span><input id="f-timing" maxlength="50"></label>
+<label><span data-i="fWa"></span><input id="f-whatsapp" type="tel" inputmode="numeric" maxlength="16"></label><p class="mut" data-i="pubnum"></p>
+<label class="check"><input type="checkbox" id="f-urgent"><span data-i="fUrg"></span></label>
+<p class="err" id="ferr" role="alert"></p><div class="two"><button type="button" id="jcancel" data-i="cancel"></button><button class="solid" id="jsave"></button></div><p class="ok" id="fok" role="status"></p></form>
+<p class="err" id="oerr" role="alert"></p><div id="olist"></div><button id="out" class="foot" data-i="out"></button></div></section>
+</main>
+<form id="ask" role="search"><input id="q" type="search" data-ph="ask" enterkeyhint="search" autocomplete="off"><button class="solid icon" id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.500 16.500 4 4"/></svg></button></form>
+<nav id="nav"><button data-v="jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM9 8V4h6v4M3 13h18"/></svg><span data-i="navJobs"></span></button><button data-v="tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3"/></svg><span data-i="navTools"></span></button><button data-v="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg><span data-i="saved"></span></button></nav>
+</div>
+<dialog id="dlg" aria-labelledby="dh"><h2 id="dh" data-i="dlgH"></h2><p class="mut" id="dto"></p><blockquote id="dmsg"></blockquote><p class="mut" id="dwait" role="status"></p><a class="a" id="dgo" target="_blank" rel="noopener" data-i="openwa"></a><button id="dagain" data-i="retry"></button><button id="dx" data-i="close"></button></dialog>
+<script type="module" src="app.js"></script>
+</body></html>
