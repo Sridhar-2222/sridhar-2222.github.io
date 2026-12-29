@@ -45,7 +45,7 @@ const online=v=>{if(offline===!v)return;offline=!v;bar()};
 function bar(){ const n=L.box.length; const t=offline?'No internet'+(n?`. ${n} waiting to be sent`:''):n>0&&stuck?`Sending ${n}…`:''; $('#net').innerHTML=t?`<div class="off1">${t}</div>`:'' }
 let stuck=false;
 
-function out(){ L.token=null; D=null; L.box=[]; L.cart={}; keep(); sheet=null; location.hash=''; draw(); say('Signed out') }
+function out(){ L.token=null; D=null; L.box=[]; L.cart={}; keep(); sheet=null; location.hash=''; draw(); say('Signed out'); setTimeout(tick) }
 function merge(r){
   if(r.out){out();return false}
   if(r.hotel===undefined){ if(D)D.seen=r.seen; return false }
@@ -55,7 +55,7 @@ function merge(r){
   D={...r,menu:r.menu||old.menu||[],bills:[...(sameDay?(old.bills||[]).filter(b=>!seenB.has(b.no)):[]),...r.bills],news:[...(old.news||[]).filter(n=>n.id<(r.news[0]?.id??Infinity)),...r.news].slice(-300)};
   for(const k in L.cart)for(const id in L.cart[k]){const i=item(id);if(!i||!i.ok)delete L.cart[k][id]}
   if(!first&&r.news.some(n=>n.id>last&&n.by==='Customer'))ring1();
-  keep(); photos([D.hotel.photo,...D.menu.map(i=>i.photo)]); return true
+  if(D.hotel.join_code)L.join=D.hotel.join_code; keep(); photos([D.hotel.photo,...D.menu.map(i=>i.photo)]); return true
 }
 let syncing=null;
 const sync=()=>syncing||=(async()=>{ try{ const T=L.token, r=await rpc('resto_sync',{p_token:T,p_rev:D?.rev||0,p_menu:D?.menu_rev||0,p_news:D?.news?.at(-1)?.id||0,p_bill:Math.max(0,...(D?.bills||[]).map(b=>b.seq||0)),p_day:D?.day||null}); online(true); if(T===L.token&&merge(r))draw() }catch{ online(false) }finally{ syncing=null } })();
@@ -176,7 +176,7 @@ ${editor()?`<div class="two" style="margin:0 0 14px">${btn('go','rep-sum','All r
   hotel:ownerOnly(()=>{
     repFrom='hotel';
     const row=(a,v,t,d='')=>btn(a,v,`<span class="g"><span class="big1">${t}</span>${d?`<span class="te">${d}</span>`:''}</span><span class="go" aria-hidden="true">›</span>`,'li');
-    return sub('tables','Hotel','',`<div class="list">${row('go','rep-sum','Reports','Sales, dishes, stock, profit')}${row('go','accounts','Accounts','Money in, money out, GST')}${row('editHotel','','Photo and name',esc(D.hotel.name))}${row('editUpi','',owner()?'UPI and GST':'GST number',owner()?D.hotel.upi?esc(D.hotel.upi):'UPI ID not added':esc(D.hotel.gstin)||'Not added')}${row('go','people','People',D.people.length+' of '+MAXP)}${row('upload','','Upload menu',menu().length+' items')}${row('editTables','','Tables',D.hotel.tables)}${row('go','qrs','Table QR','')}${row('menuqr','','Menu QR','')}${row('website','','Website',D.hotel.site_on?'Online':'Not online')}${D.hotel.sample&&owner()?row('golive','','Start for real','Clears all sample data'):''}</div>`);
+    return sub('tables','Hotel','',`<div class="list">${D.seats[1]?row('go','t-'+D.seats[1],'Customer page','What customers see at Table 1'):''}${row('go','rep-sum','Reports','Sales, dishes, stock, profit')}${row('go','accounts','Accounts','Money in, money out, GST')}${row('editHotel','','Photo and name',esc(D.hotel.name))}${row('editUpi','',owner()?'UPI and GST':'GST number',owner()?D.hotel.upi?esc(D.hotel.upi):'UPI ID not added':esc(D.hotel.gstin)||'Not added')}${row('go','people','People',D.people.length+' of '+MAXP)}${row('upload','','Upload menu',menu().length+' items')}${row('editTables','','Tables',D.hotel.tables)}${row('go','qrs','Table QR','')}${row('menuqr','','Menu QR','')}${row('website','','Website',D.hotel.site_on?'Online':'Not online')}${D.hotel.sample&&owner()?row('golive','','Start for real','Clears all sample data'):''}</div>`);
   }),
   people:ownerOnly(()=>sub('hotel','People','',`<div class="list">${D.people.map(x=>{const t=`<span class="g big1">${esc(x.name)}</span><span>${x.owner?'Owner':x.full?'Full edit':'Change'}</span>`;return owner()||x.id===D.me||!(x.owner||x.full)?btn('person',x.id,t,'li'):`<div class="li">${t}</div>`}).join('')}</div><div style="height:12px"></div>${D.people.length<MAXP?btn('person','','+ Add person','main'):`<p class="tiny">${MAXP} people added</p>`}<h2>Link for their phones</h2><div class="link" id="joinLink">${esc(base()+'#j-'+D.hotel.join_code)}</div><div class="two">${btn('share','j','Share link','main')}${btn('askjoin','','New link','plain')}</div>`)),
   qrs:ownerOnly(()=>sub('hotel','Table QR',btn('print','','Print','pill'),`<div class="qrs">${Object.entries(D.seats).map(([n,c])=>`<div class="qr"><span class="hotelname">${esc(D.hotel.name)}</span>${qr(base()+'#t-'+c)}<b>Table ${n}</b><span>Scan to order</span></div>`).join('')}</div>`)),
@@ -296,14 +296,14 @@ Object.assign(STA,{
 });
 STF.outForm=async()=>{outRead();const f=sheet.f,m=num(f.paid);sheet.err=!(m>0)?'Type the money in rupees':!f.day||f.day>D.day?'Pick a day up to today':'';if(sheet.err)return;const r=await act('save',{...(f.id?{id:f.id}:{}),day:f.day,kind:f.kind,what:f.what,paid:m,how:f.how},'resto_expense');if(r?.ok){sheet=null;say('Saved')}};
 
-const siteHtml=h=>{const tel=h.phone.replace(/[^\d+]/g,'');return `<div class="cust site">${cover(h,`${h.place?`<p>${esc(h.place)}</p>`:''}${h.hours?`<span class="tb">Open ${esc(h.hours)}</span>`:''}${btn('jump','siteMenu','See the menu','main')}`,true)}<main id="siteMenu">${dishes(false)}</main><footer class="foot"><h2>${esc(h.name)}</h2>${h.place?`<div>${esc(h.place)}</div>`:''}${h.hours?`<div>Open ${esc(h.hours)}</div>`:''}${tel?`<a href="tel:${esc(tel)}">Call ${esc(h.phone)}</a>`:''}</footer></div>`};
+const siteHtml=h=>{const tel=h.phone.replace(/[^\d+]/g,'');return `<div class="cust site">${cover(h,`${h.place?`<p>${esc(h.place)}</p>`:''}${h.hours?`<span class="tb">Open ${esc(h.hours)}</span>`:''}${btn('jump','siteMenu','See the menu','main')}${btn('table','','Order at my table','ot')}`,true,btn('staff','',L.token?'My app':'Staff sign in','cl sg'))}<main id="siteMenu">${dishes(false)}</main><footer class="foot"><h2>${esc(h.name)}</h2>${h.place?`<div>${esc(h.place)}</div>`:''}${h.hours?`<div>Open ${esc(h.hours)}</div>`:''}${tel?`<a href="tel:${esc(tel)}">Call ${esc(h.phone)}</a>`:''}</footer></div>`};
 
 /* ---------- screens without a staff sign-in ---------- */
 const hero=(t,photo)=>`<div class="welcome">${pic({photo,art:'meals'})}<h1>${t}</h1></div>`;
 const U={
-  welcome:()=>hero('Hotel billing')+`<main><form id="codeForm"><label>Staff code<input id="fCode" autocapitalize="none" autocomplete="off" maxlength="200"></label><p class="err" id="codeErr" role="alert"></p><button class="main" type="submit">Open my hotel</button></form><div style="height:12px"></div>${btn('go','start','Set up a new hotel','plain')}</main>`,
+  welcome:()=>hero('Staff sign in')+`<main><form id="codeForm"><label>Staff link, only the first time<input id="fCode" autocapitalize="none" autocomplete="off" maxlength="200"></label><p class="err" id="codeErr" role="alert"></p><button class="main" type="submit">Open my hotel</button></form><div style="height:12px"></div>${CONFIG.home&&!P0?.none?btn('go','','Back to the website','plain'):btn('go','start','Set up a new hotel','plain')}</main>`,
   start:()=>hero('New hotel')+`<main><form id="startForm"><label>Setup code<input id="sCode" autocapitalize="none" autocomplete="off" maxlength="60"></label><label>Hotel name<input id="sHotel" maxlength="40" value="Sample Hotel" autocomplete="off"></label><label>Your name<input id="sOwner" maxlength="20" autocomplete="off"></label><label>Choose a PIN, 6 numbers<input id="sPin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label><p class="err" id="startErr" role="alert"></p><button class="main" type="submit">Start</button></form></main>`,
-  join(){ const j=U.j; if(!j)return hero('Hotel billing')+'<main><p class="empty">Opening…</p></main>'; if(j.none)return hero('Hotel billing')+`<main><p class="empty">This link does not work. Ask the owner for a new one.</p></main>`;
+  join(){ const j=U.j; if(!j)return hero('Hotel billing')+'<main><p class="empty">Opening…</p></main>'; if(j.none)return hero('Hotel billing')+`<main><p class="empty">This link does not work. Ask the owner for a new one.</p>${btn('go','staff','I have the new link','main')}</main>`;
     return hero(esc(j.hotel),j.photo)+`<main>${j.who?`<form id="pinForm"><h2>${esc(j.who.name)}</h2><label>PIN<input id="fPin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><p class="err" id="pinErr" role="alert"></p><button class="main" type="submit">Sign in</button></form><div style="height:10px"></div>${btn('notme','','Not me','plain')}`:`<h2>Who are you?</h2><div class="list">${j.people.map(x=>btn('iam',x.id,`<span class="g big1">${esc(x.name)}</span>`,'li')).join('')}</div>`}</main>` }
 };
 /* ---------- what customers see: table page, menu and website ---------- */
@@ -322,7 +322,7 @@ function dishes(buy){
    +(cs.filter(c=>on==='All'||c===on).map(c=>`<h2>${esc(c)}</h2><div class="grid">${m.filter(i=>i.cat===c).map(i=>dish(i,buy)).join('')}</div>`).join('')||'<p class="empty">No dishes yet</p>');
 }
 // the top picture: the hotel's own photo, or three dishes of the menu
-const cover=(h,right,big)=>`<header class="cv ${big?'tall':''}">${h.photo&&PH.get(h.photo)?pic({photo:h.photo}):`<div class="cvd">${[...new Map(menu().filter(i=>i.ok&&(i.photo||i.art!=='plate')).sort((a,b)=>(b.tag==='best')-(a.tag==='best')).map(i=>[i.photo||i.art,i])).values()].slice(0,3).map(pic).join('')}</div>`}<div class="cvt"><h1>${esc(h.name)}</h1>${right}</div></header>`;
+const cover=(h,right,big,top='')=>`<header class="cv ${big?'tall':''}">${top}${h.photo&&PH.get(h.photo)?pic({photo:h.photo}):`<div class="cvd">${[...new Map(menu().filter(i=>i.ok&&(i.photo||i.art!=='plate')).sort((a,b)=>(b.tag==='best')-(a.tag==='best')).map(i=>[i.photo||i.art,i])).values()].slice(0,3).map(pic).join('')}</div>`}<div class="cvt"><h1>${esc(h.name)}</h1>${right}</div></header>`;
 const steps=(at,t)=>`<section class="trk"><h2>${t}</h2><ol>${['Sent','Cooking','Ready'].map((x,i)=>`<li class="${i<at?'on':''}">${x}</li>`).join('')}</ol>`;
 function guestHtml(){
   if(!G)return `<main><p class="empty">${offline?'No internet. Trying again…':'Opening the menu…'}</p></main>`;
@@ -341,6 +341,7 @@ function guestHtml(){
 }
 const publicHtml=site=>!P0?`<main><p class="empty">${offline?'No internet. Trying again…':'Opening…'}</p></main>`:P0.none?hero('Sorry')+'<main><p class="empty">This page is not open now.</p></main>':site?siteHtml(P0.hotel):`<div class="cust">${cover(P0.hotel,'<div class="cvr"><span class="tb">Menu</span></div>')}<main>${dishes(false)}</main></div>`;
 const GX={
+  scan:()=>`<h2>Order at your table</h2><p>Open your phone's camera and point it at the QR on your table. The menu opens and you can order.</p>${btn('close','','OK','main')}`,
   dish:({id,s,t})=>{const i=item(id);if(!i)return `<h2>Finished</h2>${btn('close','','OK','main')}`;const buy=mode()==='guest'&&i.ok,q=sheet.q;return `<div class="dsh">${pic(i)}${tagOf(i)}</div><h2>${mark(i.veg)} ${esc(i.name)}</h2>${i.te?`<span class="te" lang="te">${esc(i.te)}</span>`:''}${i.about?`<p>${esc(i.about)}</p>`:''}${buy?`${spicy(i)?`<div class="seg">${['Less spicy','Normal','Extra spicy'].map(x=>btn('spice',x,x,(s||'Normal')===x?'on':'')).join('')}</div>`:''}<input id="fNote" maxlength="50" placeholder="Note for the kitchen, like no onion" value="${esc(t)}" aria-label="Note for the kitchen" autocomplete="off"><div class="buy"><div class="stp">${btn('dq',-1,'−','','aria-label="One less"')}<b>${q}</b>${btn('dq',1,'+','','aria-label="One more"')}</div>${btn('dadd','',q?`Add, ${rs(i.price*q)}`:'Take out','main')}</div>`:`<p class="num" style="font-size:28px">${i.ok?rs(i.price):'<span class="red">Finished</span>'}</p>`}${btn('close','','Close','plain')}`},
   cart:()=>{const l=cartLines('c');return `<h2>Your order</h2>${l.length?`<div class="list">${l.map(x=>`<div class="li"><span class="g"><b>${esc(x.name)}</b><span class="te">${rs(x.price*x.qty)}${noteOf('c',x.id)?', '+esc(noteOf('c',x.id)):''}</span>${btn('dish',x.id,'Change or add a note','lk')}</span>${plus(item(x.id),x.qty,true)}</div>`).join('')}</div><p class="tt"><span>Total</span><b class="num">${rs(sum(l))}</b></p>${btn('gorder','','Place order','main')}`:'<p>Nothing here yet</p>'}${btn('close','','Add more','plain')}`},
   snote:({k,id,t})=>`<h2>${esc(item(id)?.name)}</h2><form id="snoteForm"><label>Note for the kitchen<input id="fNote" maxlength="80" value="${esc(t)}" autocomplete="off"></label><button class="main" type="submit">Save</button></form>${btn('close','','Close','plain')}`,
@@ -348,6 +349,7 @@ const GX={
 };
 const setNote=(k,id,x)=>{(L.nt||={})[k]||={};if(x.s||x.t)L.nt[k][id]=x;else delete L.nt[k][id];keep()}, noteRead=()=>{if(sheet?.n==='dish'&&$('#fNote'))sheet.t=$('#fNote').value.trim()};
 const GA={
+  table(){const t=Date.now()-L.seatAt<108e5&&L.seat;if(t)go('t-'+t);else sheet={n:'scan'}}, staff(){go(L.token?'tables':L.join?'j-'+L.join:'staff')},
   gveg(){vegOnly=!vegOnly}, gcat(c){gcat=c}, gcart(){sheet={n:'cart'}}, split(d){split=Math.min(20,Math.max(1,split+ +d))}, star(i){if($('#fStar'))starNote=$('#fStar').value;stars=+i},
   dish(id){const i=item(id);if(!i)return;const x=gt()[id]||{};sheet={n:'dish',id:+id,q:L.cart.c?.[id]||1,s:x.s||'',t:x.t||''}},
   spice(s){noteRead();sheet.s=s==='Normal'?'':s}, dq(d){noteRead();sheet.q=Math.min(99,Math.max(L.cart.c?.[sheet.id]?0:1,sheet.q+ +d))},
@@ -384,7 +386,8 @@ const X={
 const saveFile=(name,rows)=>{const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}, u=URL.createObjectURL(new Blob(['\ufeff'+rows.map(x=>x.map(q).join(',')).join('\r\n')],{type:'text/csv'})), l=document.createElement('a'); l.href=u; l.download=name; l.click(); setTimeout(()=>URL.revokeObjectURL(u),5000)};
 /* ---------- what each button does ---------- */
 let toastT; const say=t=>{$('#toast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').textContent='',3500)};
-const view=()=>{const h=location.hash.slice(1)||'tables',i=h.indexOf('-');return i<0?{v:h}:{v:h.slice(0,i),p:h.slice(i+1)}};
+const front=()=>!location.hash.slice(1)&&!L.token&&CONFIG.home;
+const view=()=>{const h=location.hash.slice(1)||(front()?'w-'+CONFIG.home:'tables'),i=h.indexOf('-');return i<0?{v:h}:{v:h.slice(0,i),p:h.slice(i+1)}};
 const go=h=>{sheet=null;if(location.hash==='#'+h)draw();else location.hash=h;scrollTo(0,0)};
 const bump=(v,d)=>{const [k,id]=v.split('|'),m=L.cart[k]||={};if(d>0&&!item(id)?.ok)return;const q=Math.min(99,(m[id]||0)+d);if(q>0)m[id]=q;else delete m[id];keep()};
 const linkOf=k=>base()+'#'+k+'-'+(k==='j'?D.hotel.join_code:D.hotel.menu_code);
@@ -444,9 +447,11 @@ async function shrink(file,max){
 
 /* ---------- draw and listen ---------- */
 let appWas='', sheetWas='', sheetN;
+// only on a phone where staff are signed in
+const back=()=>L.token?`<div class="bk">${btn('go','tables','‹ Back to my app')}</div>`:'';
 const mode=()=>{const {v,p}=view();return v==='t'&&p?'guest':v==='m'&&p?'menu':v==='w'&&p?'site':v==='j'&&p?'join':L.token?'staff':'none'};
 function page(){
-  const m=mode(), w=view(); if(m==='guest')return guestHtml(); if(m==='menu'||m==='site')return publicHtml(m==='site'); if(m==='join')return U.join(); if(m==='none')return w.v==='start'?U.start():U.welcome();
+  const m=mode(), w=view(); document.title=(m==='guest'?G:m==='site'||m==='menu'?P0:0)?.hotel?.name||'Hotel billing'; if(m==='guest')return back()+guestHtml(); if(front()&&P0?.none)return U.welcome(); if(m==='menu'||m==='site')return back()+publicHtml(m==='site'); if(m==='join')return U.join(); if(m==='none')return w.v==='start'?U.start():U.welcome();
   if(!D)return `<main><p class="empty">${offline?'No internet. Trying again…':'Opening…'}</p></main>`;
   if(['add','table','bill'].includes(w.v)&&!/^([TP]\d+|P)$/.test(w.p||''))w.v='tables';
   const vk=w.v+D.me, last=D.news.at(-1)?.id||0; if(w.v==='news'){if(viewWas!==vk)newFrom=D.seen;if(D.seen<last){D.seen=last;rpc('resto_do',{p_token:L.token,p_op:uid(),p_act:'seen',p_arg:{id:last}}).catch(()=>{})}} viewWas=vk; if(w.v!=='day'&&w.v!=='paid')dayAt=null;
@@ -463,7 +468,7 @@ const readForm=e=>{ if(sheet?.n==='out'){outRead();if(e?.target?.id==='oKind'){d
   if($('#fList'))sheet.t=v('#fList'); if($('#hotelForm')||$('#liveForm'))Object.assign(sheet.f,{name:v('#fName'),place:v('#fPlace'),phone:v('#fPhone'),hours:v('#fHours')}); if($('#itemForm'))Object.assign(sheet.f,{name:v('#fName'),te:v('#fTe'),price:v('#fPrice'),cat:v('#fCat'),veg:v('#fVeg'),about:v('#fAbout')}) };
 addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');
-  if(!b){if(e.target.classList?.contains('sheet')&&['slip','pay','cancel','me','menuqr','dish','cart'].includes(sheet?.n)){sheet=null;draw()}return}
+  if(!b){if(e.target.classList?.contains('sheet')&&['slip','pay','cancel','me','menuqr','dish','cart','scan'].includes(sheet?.n)){sheet=null;draw()}return}
   if(busy)return; draw.quiet=false; await A[b.dataset.a](b.dataset.v); draw.quiet=false; draw();
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet){sheet=null;draw()}});
@@ -496,16 +501,16 @@ addEventListener('change',async e=>{
 });
 async function signed(t){ L.token=t; L.cart={}; L.box=[]; D=null; keep(); U.j=null; location.hash='tables'; await sync(); draw() }
 /* ---------- keep up to date: every 3 seconds, only while the app is on the screen ---------- */
-async function guestSync(){ const code=view().p; try{ const r=await rpc('resto_guest',{p_code:code,p_guest:L.guest,p_menu:G?.menu_rev||0}); online(true); if(view().p!==code)return; r.menu||=G?.menu; if(L.seat!==code){L.seat=code;L.cart.c={};keep()} G=r; if(G.menu)for(const id in L.cart.c||{})if(!item(id)?.ok)delete L.cart.c[id]; draw(); if(G.menu)photos([G.hotel.photo,...G.menu.map(i=>i.photo)]) }catch{ online(false); draw() } }
+async function guestSync(){ const code=view().p; try{ const r=await rpc('resto_guest',{p_code:code,p_guest:L.guest,p_menu:G?.menu_rev||0}); online(true); if(view().p!==code)return; r.menu||=G?.menu; if(!r.none&&!(Date.now()-L.seatAt<6e5&&L.seat===code)){L.seatAt=Date.now();if(L.seat!==code){L.seat=code;L.cart.c={}}keep()} G=r; if(G.menu)for(const id in L.cart.c||{})if(!item(id)?.ok)delete L.cart.c[id]; draw(); if(G.menu)photos([G.hotel.photo,...G.menu.map(i=>i.photo)]) }catch{ online(false); draw() } }
 let n=0;
 async function tick(){ const m=mode(); n++; if(document.visibilityState==='hidden')return; draw.quiet=true;
   try{ if(m==='staff'){ if(L.box.length)await flush(); if(!busy)await sync() } else if(m==='guest'&&(n%2===1||G?.asked?.length))await guestSync();
     else if((m==='menu'||m==='site')&&!P0){ try{const r=await rpc('resto_public',{p_code:view().p,p_site:m==='site'});online(true);P0=r||{none:true};draw();if(r)photos([r.hotel.photo,...r.menu.map(i=>i.photo)])}catch{online(false);draw()} }
-    else if(m==='join'&&!U.j){ const r=await rpc('resto_names',{p_join:view().p}).catch(()=>{online(false)}); if(r!==undefined){online(true);U.j=r||{none:true};draw();if(r?.photo)photos([r.photo])} } }
+    else if(m==='join'&&!U.j){ const r=await rpc('resto_names',{p_join:view().p}).catch(()=>{online(false)}); if(r!==undefined){online(true);U.j=r||{none:true};if(r)L.join=view().p;else if(L.join===view().p)delete L.join;keep();draw();if(r?.photo)photos([r.photo])} } }
   finally{ draw.quiet=false } }
 (async function loop(){ for(;;){ await tick(); await sleep(3000) } })();
 addEventListener('online',()=>tick()); document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick()});
-addEventListener('hashchange',()=>{ if(sheet&&sheet.n!=='slip')sheet=null; const m=mode(); if(m==='guest'&&G&&L.seat!==view().p)G=null; if(m!==hashMode){hashMode=m;P0=null;U.j=null;tick()} draw() }); let hashMode=mode();
+addEventListener('hashchange',()=>{ if(sheet&&sheet.n!=='slip')sheet=null; draw.quiet=false; const m=mode(); if(m==='guest'&&G&&L.seat!==view().p)G=null; if(m!==hashMode){hashMode=m;P0=null;U.j=null;tick()} draw() }); let hashMode=mode();
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 draw();
