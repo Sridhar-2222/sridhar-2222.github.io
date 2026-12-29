@@ -62,9 +62,9 @@ const sync=()=>syncing||=(async()=>{ try{ const T=L.token, r=await rpc('resto_sy
 const fresh1=async()=>{if(syncing)await syncing;return sync()};
 /* a press gets one number; sending it again can never do it twice */
 const again=new Map();
-async function act(name,arg){
-  const key=name+JSON.stringify(arg), op=again.get(key)||uid(); again.set(key,op); busy++; $('#app').classList.add('wait'); $('#sheet').classList.add('wait');
-  try{ let r; for(let i=0;;i++){ try{ r=await rpc('resto_do',{p_token:L.token,p_op:op,p_act:name,p_arg:arg}); break }catch(e){ if(i>=1)throw e; await sleep(900) } }
+async function act(name,arg,fn='resto_do'){
+  const key=(fn==='resto_do'?'':fn)+name+JSON.stringify(arg), op=again.get(key)||uid(); again.set(key,op); busy++; $('#app').classList.add('wait'); $('#sheet').classList.add('wait');
+  try{ let r; for(let i=0;;i++){ try{ r=await rpc(fn,{p_token:L.token,p_op:op,p_act:name,p_arg:arg}); break }catch(e){ if(i>=1)throw e; await sleep(900) } }
     again.delete(key); online(true); if(r.out){out();return null} if(r.err)say(r.err); await fresh1(); return r
   }catch{ online(false); say('No internet. Please try again.'); return null }
   finally{ if(!--busy){$('#app').classList.remove('wait');$('#sheet').classList.remove('wait')} }
@@ -172,7 +172,7 @@ const V={
   day(){
     const d=dayAt||D.day, now=d===D.day, b=now?D.bills:report?.day===d?report.bills:null, by=x=>total((b||[]).filter(y=>y.pay===x)), mx=Math.max(1,...PAYS.map(by));
     return home('day',`<div class="day"><div class="dnav">${editor()?btn('dayto','-1','‹','','aria-label="Day before"'):''}<span>${new Date(d+'T12:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</span>${editor()?btn('dayto','1','›','',(now?'disabled ':'')+'aria-label="Next day"'):''}</div>${b?`<div class="num" id="dayTotal">${rs(total(b))}</div><div>${paid(b).length} bill${paid(b).length===1?'':'s'} paid</div>`:'<div class="num">…</div>'}</div>
-${b?`<div class="split">${PAYS.map(x=>`<section><div><span>${x}</span><span class="num" id="day${x}">${rs(by(x))}</span></div><u><i style="width:${by(x)/mx*100}%"></i></u></section>`).join('')}</div><h2>Bills</h2><div class="list">${[...b].reverse().map(x=>btn('go','paid-'+x.no,`<span class="g"><b>Bill ${x.no}</b><br>${label(x.place)}, ${time(x.t)}</span><span style="text-align:right"><b>${rs(x.total)}</b><br>${x.state==='cancelled'?'Cancelled':x.pay}</span>`,'li')).join('')||'<p class="empty">No bills</p>'}</div>${editor()?`<div style="height:18px"></div>${btn('month','',"Download this month's bills",'plain')}`:''}`:''}`);
+${editor()?btn('go','rep-sum','All reports','main')+'<div style="height:14px"></div>':''}${b?`<div class="split">${PAYS.map(x=>`<section><div><span>${x}</span><span class="num" id="day${x}">${rs(by(x))}</span></div><u><i style="width:${by(x)/mx*100}%"></i></u></section>`).join('')}</div><h2>Bills</h2><div class="list">${[...b].reverse().map(x=>btn('go','paid-'+x.no,`<span class="g"><b>Bill ${x.no}</b><br>${label(x.place)}, ${time(x.t)}</span><span style="text-align:right"><b>${rs(x.total)}</b><br>${x.state==='cancelled'?'Cancelled':x.pay}</span>`,'li')).join('')||'<p class="empty">No bills</p>'}</div>${editor()?`<div style="height:18px"></div>${btn('month','',"Download this month's bills",'plain')}`:''}`:''}`);
   },
   hotel:ownerOnly(()=>{
     const row=(a,v,t,d='')=>btn(a,v,`<span class="g"><span class="big1">${t}</span>${d?`<span class="te">${d}</span>`:''}</span><span class="go" aria-hidden="true">›</span>`,'li');
@@ -186,6 +186,82 @@ ${b?`<div class="split">${PAYS.map(x=>`<section><div><span>${x}</span><span clas
       `<div class="bar"><div>${menu().length?btn('askreplace','','Replace old menu','plain'):''}${btn('upsave','add','Add '+up.length+' items','main')}</div></div>`);
   })
 };
+/* ---------- reports, stock and dish cost: owner, and people with Full edit ---------- */
+const TABS=[['sum','Summary'],['dishes','Dishes'],['groups','Groups'],['days','Days'],['weeks','Weeks'],['months','Months'],['hours','Hours'],['profit','Profit'],['stock','Stock']];
+const SPAN=[['today','Today'],['yest','Yesterday'],['week','This week'],['month','This month'],['last','Last month']];
+let rep={}, span='week', repBusy=false, repFail=0;
+const dayN=(s,n)=>new Date(Date.parse(s)+n*864e5).toISOString().slice(0,10), monday=s=>dayN(s,-((new Date(s).getUTCDay()+6)%7)), month1=(s,n)=>new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1+n,1)).toISOString().slice(0,10);
+const spanOf=t=>t==='days'&&(span==='today'||span==='yest')?'week':span;
+const range=(t,d=D.day)=>t==='weeks'?[dayN(monday(d),-49),d]:t==='months'?[month1(d,-11),d]:{today:[d,d],yest:[dayN(d,-1),dayN(d,-1)],week:[monday(d),d],month:[month1(d,0),d],last:[month1(d,-1),dayN(month1(d,0),-1)]}[spanOf(t)];
+// the time just before, up to the same day, so both sides are fair to compare
+const before=(d=D.day)=>({today:[dayN(d,-1),dayN(d,-1),'Yesterday'],yest:[dayN(d,-2),dayN(d,-2),'The day before'],week:[dayN(monday(d),-7),dayN(d,-7),'Last week by this day'],month:[month1(d,-1),[month1(d,-1).slice(0,8)+d.slice(8),dayN(month1(d,0),-1)].sort()[0],'Last month by this day'],last:[month1(d,-2),dayN(month1(d,-1),-1),'The month before']})[span];
+function repLoad(t){
+  const [a,b]=range(t), want=a+b, key=want+'|'+D.rev; if((rep.key===key&&(t!=='sum'||rep.prev))||repBusy||Date.now()-repFail<8000)return;
+  repBusy=true; const T=L.token, get=(f,o)=>rpc('resto_report',{p_token:T,p_from:f,p_to:o}), q=before();
+  (async()=>{ try{ const [r,p]=await Promise.all([get(a,b),t==='sum'?get(q[0],q[1]):null]); online(true); if(T!==L.token)return; if(r.out)return out(); if(r.err){repFail=Date.now();return say(r.err)} rep={...r,want,key,prev:p?.days} }catch{ online(false); repFail=Date.now() }finally{ repBusy=false; if(L.token&&D&&view().v==='rep'){const k=draw.quiet;draw.quiet=!!sheet;draw();draw.quiet=k} } })();
+}
+const add=(l,k)=>l.reduce((a,x)=>a+ +x[k],0), rs0=n=>rs(Math.round(n)), many=(n,w)=>`${n.toLocaleString('en-IN')} ${w}${n===1?'':w.endsWith('sh')?'es':'s'}`;
+const qty=(q,u)=>{q=+q;const s=Math.abs(q)<1&&q&&(u==='kg'||u==='litre');return s?`${+(q*1000).toFixed(1)} ${u==='kg'?'g':'ml'}`:`${(+q.toFixed(2)).toLocaleString('en-IN')} ${u}${Math.abs(q)!==1&&u!=='kg'?'s':''}`}, small=u=>u==='kg'?'g':u==='litre'?'ml':u;
+const hour=h=>{const f=x=>x%12||12,m=x=>x%24<12?'AM':'PM';return m(h)===m(h+1)?`${f(h)} to ${f(h+1)} ${m(h)}`:`${f(h)} ${m(h)} to ${f(h+1)} ${m(h+1)}`};
+const short=(s,o={day:'numeric',month:'short'})=>new Date(s+'T12:00').toLocaleDateString('en-IN',o);
+const row=(name,right,sub,part,x='')=>`<section ${x}><div><span>${name}</span><span class="num">${right}</span></div><u><i style="width:${Math.max(0,Math.min(100,part*100||0))}%"></i></u>${sub?`<span class="te">${sub}</span>`:''}</section>`;
+const lowOf=()=>rep.stock.filter(s=>+s.have<0||+s.low>0&&+s.have<=+s.low);
+const gain=()=>add(rep.dishes,'camt')-add(rep.dishes,'cost');
+// each report gives: big figure, line under it, page, and rows for the file
+const REP={
+  sum(){ const t=add(rep.days,'total'),n=add(rep.days,'bills'),o=add(rep.prev||[],'total'),q=before(),c=o?Math.round((t-o)/o*100):0, best=rep.dishes[0], top=[...rep.hours].sort((a,b)=>b.total-a.total)[0], low=lowOf().length, k=add(rep.dishes,'camt'), mx=Math.max(1,...['cash','upi','card'].map(x=>add(rep.days,x)));
+    const li=(to,a,b)=>btn('go','rep-'+to,`<span class="g"><span class="te">${a}</span><b>${b}</b></span><span class="go" aria-hidden="true">›</span>`,'li');
+    return {big:rs0(t),line:`${many(n,'bill')}${n?`, ${rs0(t/n)} each`:''}<br>${q[2]} ${rs0(o)}${o&&span!=='today'?c?`, now ${Math.abs(c)}% ${c>0?'more':'less'}`:', same now':''}`,
+      page:n||low?`<div class="split">${[['Cash','cash'],['UPI','upi'],['Card','card']].map(([a,b])=>row(a,rs0(add(rep.days,b)),'',add(rep.days,b)/mx)).join('')}</div><div style="height:16px"></div><div class="list">${best?li('dishes','Best dish',`${esc(best.name)}, ${best.qty+' sold'}`):''}${top?li('hours','Busiest hour',`${hour(top.h)}, ${rs0(top.total)}`):''}${best?li('profit','Profit',k?rs0(gain()):'Add dish costs to see it'):''}${li('stock','Stock',low?`${low} running low`:rep.stock.length?'Nothing running low':'Add your stock')}</div>`:'',
+      file:[['Sales','Bills','Cash','UPI','Card','Profit where cost is added'],[t,n,add(rep.days,'cash'),add(rep.days,'upi'),add(rep.days,'card'),gain().toFixed(2)]]} },
+  dishes(){ const l=rep.dishes,mx=+l[0]?.amt||1,all=add(l,'amt'),sold=new Set(l.map(x=>x.name.toLowerCase())),no=rep.plates.filter(x=>!sold.has(x.name.toLowerCase()));
+    return {big:add(l,'qty').toLocaleString('en-IN')+' sold',line:`${rs0(all)} without GST`,page:l.length?`<div class="split">${l.map(x=>row(esc(x.name),rs0(x.amt),`${x.qty} sold, ${Math.round(x.amt/all*100)}% of sales`,x.amt/mx)).join('')}</div>${no.length?`<h2>Not sold</h2><p style="margin:0">${no.map(x=>esc(x.name)).join(', ')}</p>`:''}`:'',file:[['Dish','Group','Plates','Sales without GST'],...l.map(x=>[x.name,x.cat,x.qty,x.amt])]} },
+  groups(){ const m={};for(const x of rep.dishes){const g=m[x.cat]||={cat:x.cat,qty:0,amt:0,best:x};g.qty+=+x.qty;g.amt+=+x.amt} const l=Object.values(m).sort((a,b)=>b.amt-a.amt),all=add(l,'amt');
+    return {big:rs0(all),line:`${many(l.length,'group')}, without GST`,page:l.length?`<div class="split">${l.map(x=>row(esc(x.cat),rs0(x.amt),`${x.qty} sold, ${Math.round(x.amt/all*100)}% of sales. Best: ${esc(x.best.name)}`,x.amt/l[0].amt)).join('')}</div>`:'',file:[['Group','Plates','Sales without GST','Best dish'],...l.map(x=>[x.cat,x.qty,x.amt.toFixed(2),x.best.name])]} },
+  time(l,w){ const t=add(l,'total'),n=add(l,'bills'),mx=Math.max(1,...l.map(x=>x.total)),used=l.filter(x=>x.bills).length;
+    return {big:rs0(t),line:`${many(n,'bill')}${used?`, about ${rs0(t/used)} a ${w}`:''}`,page:n?`<div class="split">${l.map(x=>row(x.name,rs0(x.total),x.bills?`${many(x.bills,'bill')}, ${rs0(x.total/x.bills)} each`:'No bills',x.total/mx)).join('')}</div>`:'',file:[[w[0].toUpperCase()+w.slice(1),'Bills','Sales','Cash','UPI','Card'],...l.map(x=>[x.name,x.bills,x.total,x.cash,x.upi,x.card])]} },
+  days(){ const [a,b]=range('days'),l=[];for(let d=b;d>=a;d=dayN(d,-1))l.push(d);return REP.time(l.map(d=>part([d,d],short(d,{weekday:'short',day:'numeric',month:'short'}))),'day') },
+  weeks(){ const l=[];for(let d=monday(D.day),i=0;i<8;i++,d=dayN(d,-7))l.push(part([d,dayN(d,6)],i||d!==D.day?`${short(d)} to ${short(i?dayN(d,6):D.day)}`:short(d)));return REP.time(l,'week') },
+  months(){ return REP.time(Array.from({length:12},(_,i)=>{const d=month1(D.day,-i);return part([d,dayN(month1(d,1),-1)],short(d,{month:'long',year:'numeric'}))}),'month') },
+  hours(){ const l=rep.hours,mx=Math.max(1,...l.map(x=>x.total)),top=[...l].sort((a,b)=>b.total-a.total)[0];
+    return {big:top?hour(top.h):'No bills',line:top?'Busiest hour':'',page:l.length?`<div class="split">${l.map(x=>row(hour(x.h),rs0(x.total),many(x.bills,'bill'),x.total/mx)).join('')}</div>`:'',file:[['Hour','Bills','Sales'],...l.map(x=>[hour(x.h),x.bills,x.total])]} },
+  profit(){ const by=Object.fromEntries(rep.dishes.map(x=>[x.name.toLowerCase(),x])),k=add(rep.dishes,'camt'),un=add(rep.dishes,'amt')-k,price=id=>rep.stock.find(s=>s.id===id);
+    const l=rep.plates.map(x=>({...x,s:by[x.name.toLowerCase()]})).map(x=>({...x,p:x.s?x.s.camt-x.s.cost:0})).sort((a,b)=>b.p-a.p||(+b.s?.amt||0)-(+a.s?.amt||0));
+    return {big:rs0(gain()),line:`Sales ${rs0(k)}, cost ${rs0(add(rep.dishes,'cost'))}${un>=1?`<br>${rs0(un)} more was sold with no cost added`:''}`,
+      page:l.length?`<div class="list">${l.map(x=>{const miss=x.cost==null&&x.rows.map(r=>price(r.stock)).find(s=>s&&!+s.cost),g=x.price-x.cost;return btn('plate',x.name,`<span class="g"><b>${esc(x.name)}</b><span class="te">${x.cost==null?`Sells ${rs(x.price)}${miss?`. Add the price of ${esc(miss.name)}`:''}`:`Sells ${rs(x.price)}, costs ${rs(x.cost)}`}</span>${x.cost==null?'':`<span class="te ${g<0?'red':''}"><b>${g<0?'Loss':'Gain'} ${rs(Math.abs(g).toFixed(2))} a plate, ${Math.round(g/x.price*100)}%</b></span>`}</span>${x.cost==null?`<span class="pill2">${miss?'Open':'Add cost'}</span>`:`<span class="num" style="font-size:22px">${x.s?rs0(x.p):''}</span>`}`,'li')}).join('')}</div>`:'<p class="empty">No items yet</p>',
+      file:[['Dish','Price','Cost of a plate','Gain on a plate','Plates sold','Sales without GST','Cost','Profit'],...l.map(x=>[x.name,x.price,x.cost??'',x.cost==null?'':(x.price-x.cost).toFixed(2),x.s?.qty||0,x.s?.camt||0,x.s?.cost||0,x.p.toFixed(2)])]} },
+  stock(){ const l=rep.stock,low=lowOf(),v=l.reduce((a,s)=>a+Math.max(0,s.have)*s.cost,0);
+    return {big:rs0(v),line:`${many(l.length,'thing')} in stock${low.length?`, ${low.length} running low`:''}`,
+      page:`${btn('stadd','','+ Add to the list','main')}<div style="height:12px"></div><div class="list">${[...low,...l.filter(s=>!low.includes(s))].map(s=>btn('stock',s.id,`<span class="g"><b>${esc(s.name)}</b><span class="te">Came in ${qty(s.in,s.unit)}, used ${qty(s.used,s.unit)}${+s.diff?`<br>${qty(Math.abs(s.diff),s.unit)} ${s.diff<0?'missing':'extra'} when counted`:''}</span></span><span style="text-align:right"><b class="${low.includes(s)?'red':''}">${qty(s.have,s.unit)}</b><span class="te">${low.includes(s)?'Low':'left'}</span></span>`,'li')).join('')}</div>`,
+      file:[['Stock','Unit','Came in','Used','Difference when counted','Left','Price','Value left','Paid'],...l.map(s=>[s.name,s.unit,s.in,s.used,s.diff,s.have,s.cost,(Math.max(0,s.have)*s.cost).toFixed(2),s.paid])]} }
+};
+function part([a,b],name){const l=rep.days.filter(x=>x.d>=a&&x.d<=b);return {name,bills:add(l,'bills'),total:add(l,'total'),cash:add(l,'cash'),upi:add(l,'upi'),card:add(l,'card')}}
+V.rep=ownerOnly(({p})=>{ const t=TABS.some(x=>x[0]===p)?p:'sum', [a,b]=range(t), sp=spanOf(t); repLoad(t); const have=rep.want===a+b&&(t!=='sum'||rep.prev), r=have?REP[t]():null;
+  const when=t==='weeks'?'Last 8 weeks':t==='months'?'Last 12 months':a===b?short(a,{weekday:'long',day:'numeric',month:'long'}):`${short(a)} to ${short(b)}`;
+  return sub('day','Reports','',`<div class="chips">${TABS.map(([i,n])=>btn('go','rep-'+i,n,t===i?'on':'')).join('')}</div><div class="day" style="margin-top:0"><div>${when}</div><div class="num" id="repBig" style="font-size:${r&&r.big.length>9?40:54}px">${r?r.big:'…'}</div><div>${r?r.line:''}</div></div>${t==='weeks'||t==='months'?'':`<div class="chips">${SPAN.filter(x=>t!=='days'||!['today','yest'].includes(x[0])).map(([i,n])=>btn('span',i,n,sp===i?'on':'')).join('')}</div>`}${r?r.page||'<p class="empty">No bills in this time</p>':''}${r?.page?`<div style="height:18px"></div>${btn('repfile',t,'Download this report','plain')}`:''}`) });
+const num=v=>{v=String(v??'').replace(/[,\s₹]/g,'');return v===''?0:/^\d*\.?\d+$|^\d+\.$/.test(v)?+v:NaN};
+const field=(id,label,v='',x='inputmode="decimal" maxlength="9"')=>`<label>${label}<input id="${id}" ${x} value="${esc(v)}" autocomplete="off"></label>`;
+const STX={
+  stadd:({f,err})=>`<h2>${f.id?'Change':'Add to the list'}</h2><form id="staddForm">${field('sName','Name',f.name,'maxlength="30"')}${f.id?'':`<label>Counted in<select id="sUnit">${['kg','litre','piece','packet'].map(u=>`<option ${u===f.unit?'selected':''}>${u}</option>`).join('')}</select></label>${field('sQty','How much is there now',f.qty)}`}${field('sCost',`Price of 1 ${f.id?f.unit:'kg, litre, piece or packet'} ₹`,f.cost)}${field('sLow','Tell me when it goes below',f.low)}${err?`<p class="err" role="alert">${err}</p>`:''}<button class="main" type="submit">Save</button></form>${f.id?btn('stdel',f.id,'Remove from the list','plain red'):''}${btn('close','','Close','plain')}`,
+  stock:({id,k,qty:v='',paid='',err})=>{const s=rep.stock?.find(s=>s.id===id);if(!s)return `<h2>Not in the list</h2>${btn('close','','OK','main')}`;const T={in:'Came in',out:'Used or wasted',count:'Count'};return `<h2>${esc(s.name)}</h2><p style="margin:0 0 12px">${qty(s.have,s.unit)} left${+s.cost?`, ${rs(+(+s.cost).toFixed(2))} a ${s.unit}`:''}</p><div class="seg">${Object.entries(T).map(([i,n])=>btn('stk',i,n,k===i?'on':'')).join('')}</div><form id="stockForm">${field('sQty',(k==='in'?'How much came in':k==='out'?'How much was used or wasted':'How much is there now')+', '+s.unit,v)}${k==='in'?field('sPaid','Paid for it ₹',paid):''}${err?`<p class="err" role="alert">${err}</p>`:''}<button class="main" type="submit">Save</button></form>${btn('stedit',id,'Change name, price or limit','plain')}${btn('close','','Close','plain')}`},
+  plate:({dish,price,rows,other,err})=>{const st=rep.stock||[];return `<h2>${esc(dish)}</h2><p style="margin:0">Sells ${rs(price)}</p><form id="plateForm">${rows.length?'<label>What goes in one plate</label>':''}${rows.map((r,i)=>{const s=st.find(s=>s.id===+r.stock)||st[0];return `<div class="pl"><select id="pS${i}" aria-label="Stock">${st.map(s=>`<option value="${s.id}" ${s.id===+r.stock?'selected':''}>${esc(s.name)}</option>`).join('')}</select><input id="pQ${i}" inputmode="decimal" maxlength="8" value="${esc(r.q)}" aria-label="How much, ${small(s?.unit)}" autocomplete="off"><span>${small(s?.unit)}</span>${btn('plout',i,'×','minus','aria-label="Take out"')}</div>`}).join('')}${st.length&&rows.length<30?`<div style="height:10px"></div>${btn('pladd','','+ Add from stock','plain')}`:''}${field('pOther',rows.length?'Other cost, like gas and packing ₹':'Cost of one plate ₹',other)}${err?`<p class="err" role="alert">${err}</p>`:''}<button class="main" type="submit">Save</button></form>${btn('close','','Close','plain')}`}
+};
+const plateRead=()=>{if(sheet?.n!=='plate')return;sheet.rows.forEach((r,i)=>{if($('#pS'+i)){r.stock=+$('#pS'+i).value;r.q=$('#pQ'+i).value}});if($('#pOther'))sheet.other=$('#pOther').value};
+const stockRead=()=>{if(sheet?.n==='stock'&&$('#sQty')){sheet.qty=$('#sQty').value;sheet.paid=$('#sPaid')?.value??sheet.paid} if(sheet?.n==='stadd'&&$('#sName'))Object.assign(sheet.f,{name:$('#sName').value,cost:$('#sCost').value,low:$('#sLow').value,...($('#sUnit')?{unit:$('#sUnit').value,qty:$('#sQty').value}:{})})};
+const STA={
+  span(v){span=v;repFail=0}, repfile(t){saveFile(`${t==='sum'?'summary':t}-${rep.want.slice(0,10)}-to-${rep.want.slice(10)}.csv`,REP[t]().file)},
+  stadd(){sheet={n:'stadd',f:{name:'',unit:'kg',qty:'',cost:'',low:''}}}, stedit(id){const s=rep.stock.find(s=>s.id===+id);if(s)sheet={n:'stadd',f:{id:s.id,name:s.name,unit:s.unit,cost:+s.cost?+(+s.cost).toFixed(2):'',was:+s.cost,low:+s.low||''}}},
+  stock(id){sheet={n:'stock',id:+id,k:'in'}}, stk(k){stockRead();sheet.k=k;sheet.err=''}, async stdel(id){if((await act('del',{id:+id},'resto_stock'))?.ok){sheet=null;say('Removed')}},
+  plate(d){const x=rep.plates.find(x=>x.name===d);if(!x)return;sheet={n:'plate',dish:d,price:x.price,other:+x.other||'',rows:x.rows.map(r=>{const u=rep.stock.find(s=>s.id===r.stock)?.unit;return {stock:r.stock,q:+(r.qty*(u==='kg'||u==='litre'?1000:1)).toFixed(2)}})}},
+  pladd(){plateRead();const used=sheet.rows.map(r=>+r.stock),s=rep.stock.find(s=>!used.includes(s.id))||rep.stock[0];sheet.rows.push({stock:s.id,q:''})}, plout(i){plateRead();sheet.rows.splice(+i,1)}
+};
+const STF={
+  async staddForm(){stockRead();const f=sheet.f,q=num(f.qty),c=num(f.cost),l=num(f.low);sheet.err=!f.name.trim()?'Type the name':[q,c,l].some(isNaN)?'Type numbers only':'';if(sheet.err)return;
+    const r=await act('add',{...(f.id?{id:f.id}:{unit:f.unit,qty:q}),name:f.name,cost:f.id&&+f.was.toFixed(2)===c?f.was:c,low:l},'resto_stock');if(r?.ok){sheet=null;say('Saved')}},
+  async stockForm(){stockRead();const q=num(sheet.qty),m=num(sheet.paid);sheet.err=isNaN(q)||isNaN(m)||sheet.qty.trim()===''||!q&&sheet.k!=='count'?'Type how much':'';if(sheet.err)return;const r=await act(sheet.k,{id:sheet.id,qty:q,...(sheet.k==='in'?{paid:m}:{})},'resto_stock');if(r?.ok){sheet=null;say('Saved')}},
+  async plateForm(){plateRead();const o=num(sheet.other),rows=sheet.rows.map(r=>{const u=rep.stock.find(s=>s.id===+r.stock)?.unit;return {stock:+r.stock,qty:num(r.q)/(u==='kg'||u==='litre'?1000:1)}});sheet.err=isNaN(o)||rows.some(r=>!(r.qty>0))?'Type how much of each':'';if(sheet.err)return;const r=await act('recipe',{dish:sheet.dish,other:o,rows},'resto_stock');if(r?.ok){sheet=null;say('Saved')}}
+};
+
 const siteHtml=(h,top)=>{const tel=h.phone.replace(/[^\d+]/g,'');return `<div class="site">${top}<section class="hero">${pic({photo:h.photo,art:'meals'})}<h1>${esc(h.name)}</h1>${h.place?`<p>${esc(h.place)}</p>`:''}${btn('jump','siteMenu','See the menu','main')}</section>${h.hours?`<div class="band">Open ${esc(h.hours)}</div>`:''}<main id="siteMenu">${menuList()}</main><footer class="foot"><h2>${esc(h.name)}</h2>${h.place?`<div>${esc(h.place)}</div>`:''}${h.hours?`<div>Open ${esc(h.hours)}</div>`:''}${tel?`<a href="tel:${esc(tel)}">Call ${esc(h.phone)}</a>`:''}</footer></div>`};
 
 /* ---------- screens without a staff sign-in ---------- */
@@ -233,6 +309,7 @@ const X={
   signout:()=>`<h2>${L.box.length} order${L.box.length>1?'s':''} not sent yet. Sign out?</h2><div class="two">${btn('signout','yes','Yes, sign out','main')}${btn('close','','No','plain')}</div>`,
   edit:({f,err})=>`<h2>${f.id?'Edit item':'Add item'}</h2><form id="itemForm"><label class="photo">${pic(f)}<span>${f.photo||f.photo_data?'Change photo':'Add photo'}</span><input class="vh" id="fPhoto" type="file" accept="image/*"></label><label>Name<input id="fName" maxlength="40" value="${esc(f.name)}" autocomplete="off"></label><label>Telugu name<input id="fTe" maxlength="40" value="${esc(f.te)}" lang="te" autocomplete="off"></label><label>Price ₹<input id="fPrice" inputmode="decimal" maxlength="7" value="${esc(f.price)}" autocomplete="off"></label><label>Group<select id="fCat">${allCats().map(x=>`<option ${x===f.cat?'selected':''}>${esc(x)}</option>`).join('')}</select></label>${err?`<p class="err" role="alert">${err}</p>`:''}<button class="main" type="submit">Save</button></form><div class="two">${f.id?btn('del',f.id,'Remove item','plain red'):''}${btn('close','','Close','plain')}</div>`
 };
+const saveFile=(name,rows)=>{const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}, u=URL.createObjectURL(new Blob(['\ufeff'+rows.map(x=>x.map(q).join(',')).join('\r\n')],{type:'text/csv'})), l=document.createElement('a'); l.href=u; l.download=name; l.click(); setTimeout(()=>URL.revokeObjectURL(u),5000)};
 /* ---------- what each button does ---------- */
 let toastT; const say=t=>{$('#toast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').textContent='',3500)};
 const view=()=>{const h=location.hash.slice(1)||'tables',i=h.indexOf('-');return i<0?{v:h}:{v:h.slice(0,i),p:h.slice(i+1)}};
@@ -269,11 +346,11 @@ const A={
   wa(no){sheet={n:'wa',no:+no}}, print:()=>window.print(), jump:id=>$('#'+id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}),
   async dayto(n){const d=new Date((dayAt||D.day)+'T12:00Z');d.setUTCDate(d.getUTCDate()+ +n);const x=d.toISOString().slice(0,10);if(x>D.day)return;dayAt=x===D.day?null:x;if(!dayAt)return;draw();const r=await ask('resto_day',{p_token:L.token,p_from:x,p_to:x});if(r?.bills)report={day:x,bills:r.bills}},
   async month(){const d=dayAt||D.day,a=d.slice(0,8)+'01',e=new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7),0)).toISOString().slice(0,10),r=await ask('resto_day',{p_token:L.token,p_from:a,p_to:e<D.day?e:D.day});if(!r?.bills)return;
-    const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}, rows=[['Bill','Sample','Date','Time','Table','Status','Items total','CGST','SGST','Round off','Total','Paid by','Taken by','GST number'],...r.bills.map(b=>[b.no,b.sample?'Sample':'',date(b.t),time(b.t),label(b.place),b.state,b.sub,b.half,b.half,b.round,b.total,b.pay,b.by,b.gstin])];
-    const u=URL.createObjectURL(new Blob(['\ufeff'+rows.map(x=>x.map(q).join(',')).join('\r\n')],{type:'text/csv'})), l=document.createElement('a'); l.href=u; l.download='bills-'+d.slice(0,7)+'.csv'; l.click(); setTimeout(()=>URL.revokeObjectURL(u),5000)},
+    saveFile('bills-'+d.slice(0,7)+'.csv',[['Bill','Sample','Date','Time','Table','Status','Items total','CGST','SGST','Round off','Total','Paid by','Taken by','GST number'],...r.bills.map(b=>[b.no,b.sample?'Sample':'',date(b.t),time(b.t),label(b.place),b.state,b.sub,b.half,b.half,b.round,b.total,b.pay,b.by,b.gstin])])},
   iam(id){U.j.who=U.j.people.find(p=>p.id===+id)}, notme(){U.j.who=null},
   async gorder(){const ls=cartLines('c');if(!ls.length)return;const r=await guestDo('order',{lines:ls.map(l=>({id:l.id,qty:l.qty}))});if(r?.ok){L.cart.c={};keep();draw();scrollTo(0,0)}}, gask:()=>guestDo('askbill'), gpaid:()=>guestDo('paid')
 };
+Object.assign(X,STX); Object.assign(A,STA);
 const ask=async(fn,a)=>{try{const r=await rpc(fn,a);online(true);if(r.out){out();return null}if(r.err)say(r.err);return r}catch{online(false);say('No internet. Please try again.');return null}};
 const upReady=()=>{const bad=up.filter(x=>!x.name.trim()||!okPrice(x.price)).length;upBad=!!bad;if(!bad)return true;say(bad+(bad>1?' items need a price or name':' item needs a price or name'));setTimeout(()=>$('.bad')?.scrollIntoView({block:'center'}),0);return false};
 const clean=a=>a.slice(0,300).map(x=>{let g=String(x.group||'Other').slice(0,24);if(g===g.toUpperCase())g=g[0]+g.slice(1).toLowerCase();const p=Number(x.price);return {name:x.name.slice(0,40),te:x.te.slice(0,40),price:p>0&&p<=99999?p:'',cat:allCats().find(c=>c.toLowerCase()===g.toLowerCase())||g}}).filter(x=>x.name);
@@ -304,9 +381,9 @@ function page(){
   return (Object.hasOwn(V,w.v)?V[w.v]:V.tables)(w);
 }
 function draw(){
-  const a=document.activeElement, act1=a?.dataset, key=a?.closest('#app')&&act1?.a&&`[data-a="${act1.a}"][data-v="${CSS.escape(act1.v)}"]`, sx=$('.chips')?.scrollLeft||0, h=page();
+  const a=document.activeElement, act1=a?.dataset, key=a?.closest('#app')&&act1?.a&&`[data-a="${act1.a}"][data-v="${CSS.escape(act1.v)}"]`, sx=[...document.querySelectorAll('#app .chips')].map(c=>c.scrollLeft), h=page();
   // while someone is typing on a page, news from other phones must not wipe the box
-  if(h!==appWas&&!(a?.closest('#app')&&/INPUT|TEXTAREA/.test(a.tagName)&&draw.quiet)){ $('#app').innerHTML=appWas=h; if($('.chips'))$('.chips').scrollLeft=sx; if(key)document.querySelector(key)?.focus({preventScroll:true}) }
+  if(h!==appWas&&!(a?.closest('#app')&&/INPUT|TEXTAREA/.test(a.tagName)&&draw.quiet)){ $('#app').innerHTML=appWas=h; document.querySelectorAll('#app .chips').forEach((c,i)=>{c.scrollLeft=sx[i]||0;const o=view().v==='rep'&&c.querySelector('.on');if(o&&(o.offsetLeft<c.scrollLeft||o.offsetLeft+o.offsetWidth>c.scrollLeft+c.clientWidth))c.scrollLeft=o.offsetLeft-60}); if(key)document.querySelector(key)?.focus({preventScroll:true}) }
   if(!draw.quiet){ const s=sheet?`<div class="sheet" role="dialog" aria-modal="true"><div tabindex="-1">${X[sheet.n](sheet)}</div></div>`:''; if(s!==sheetWas){$('#sheet').innerHTML=sheetWas=s; if(sheet&&sheetN!==sheet.n)$('.sheet>div').focus()} sheetN=sheet?.n; }
   $('#app').inert=!!sheet; document.body.style.overflow=sheet?'hidden':''; bar();
 }
@@ -335,8 +412,10 @@ const F={
   async itemForm(){const f=sheet.f;sheet.err=!f.name.trim()?'Type the name':!okPrice(f.price)?'Type the price in rupees':'';if(sheet.err)return;
     const r=await act('item',{...(f.id?{id:f.id}:{}),name:f.name,te:f.te,price:Math.round(f.price*100)/100,cat:f.cat,art:!f.art||f.art==='plate'?art(f.name):f.art,photo:f.photo,...(f.photo_data?{photo_data:f.photo_data}:{})});if(r?.ok){if(cat!=='All')cat=f.cat;sheet=null;say('Saved')}}
 };
+Object.assign(F,STF);
 addEventListener('submit',async e=>{ e.preventDefault(); if(busy)return; readForm(); const typed=['fPerson','fPin','fUpi','fGst','fTables'].map(i=>[i,$('#'+i)?.value]); draw.quiet=false; await F[e.target.id](); draw.quiet=false; if(['codeForm','startForm','pinForm'].includes(e.target.id)&&mode()!=='staff'&&document.contains(e.target))return; draw(); for(const [i,v] of typed)if(v!==undefined&&$('#'+i)&&$('#'+i).value!==v)$('#'+i).value=v });
 addEventListener('change',async e=>{
+  if(/^pS\d+$/.test(e.target.id)){plateRead();draw.quiet=false;draw();return}
   const f=e.target.files?.[0]; if(!f)return; readForm(); const s=sheet;
   if(e.target.id==='fMenu'){const rows=readList(await f.text());if(rows.length){up=rows;upBad=false;go('check')}else{s.err='No items with prices found in this file';draw.quiet=false;draw()}return}
   if(e.target.id!=='fPhoto')return;
