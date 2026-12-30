@@ -1,5 +1,6 @@
 import { API } from "./config.js";
 import { T } from "./words.js";
+import { AREAS } from "./areas.js";
 import { ROLES, GROUPS, COMMON_QUESTIONS } from "./roles.js";
 
 const $ = (i) => document.getElementById(i);
@@ -13,6 +14,16 @@ let token = "";
 try { token = sessionStorage.getItem(KEY) || ""; } catch { /* private mode */ }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* full or blocked */ } };
 const keepToken = (v) => { token = v; try { sessionStorage.setItem(KEY, v); } catch { /* private mode */ } };
+
+// Logged in with the WhatsApp button: a key kept on this phone. me = what the server says about this person.
+const KEY2 = KEY + "-in";
+let key = "", me = null, pending = "", posting = "", note = null, wl = "";
+try { key = localStorage.getItem(KEY2) || ""; } catch { /* private mode */ }
+const keepKey = (v) => { key = v; try { v ? localStorage.setItem(KEY2, v) : localStorage.removeItem(KEY2); } catch { /* private mode */ } };
+{ // Take the one-time code out of the address at once, so it is not kept in history or shared.
+  const u = new URL(location.href);
+  if (u.searchParams.has("wl")) { wl = u.searchParams.get("wl").trim(); u.searchParams.delete("wl"); history.replaceState(null, "", u.pathname + u.search + u.hash); }
+}
 
 let jobs = null, failed = false, extra = {}, mine = [], editing = "", view = "jobs", cur = "", filter = "all", at = -1, asking = "";
 const t = (k) => T[k][st.l];
@@ -49,9 +60,15 @@ const count = (n) => (st.l ? n + (n === 1 ? " job" : " jobs") : n + (n === 1 ? "
 const I = { pin: '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', mark: '<path d="M6 3h12v18l-6-5-6 5z"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>', chat: '<path d="M4 20l1.300-4A8 8 0 1 1 8.500 19z"/>' };
 const ic = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
+const person = () => me.name || "+" + me.phone;
+function applyButton(j) {
+  if (!j.open || door() === "staff") return "";
+  if (me?.applies.some((a) => a.job_id === j.id)) return `<span class="done wide">${t("applied")}</span>`;
+  return `<button class="go wide" data-apply="${esc(j.id)}">${me || j.inapp ? t("apply2") : ic("chat") + t("apply")}</button>`;
+}
 function card(j, full) {
   const s = st.saved.includes(j.id), tag = !j.open ? t("isfilled") : j.urgent ? t("urgent") : "";
-  return `<article class="card"><div class="head"><div><h2>${esc(title(j))}</h2><p class="emp">${esc(j.employer)}</p></div>${tag && `<span class="tag">${tag}</span>`}</div><div class="facts"><div class="pay">${esc(j.pay)}</div><div>${ic("pin")}<span>${esc(j.place)}</span></div>${j.timing ? `<div>${ic("clock")}<span>${esc(j.timing)}</span></div>` : ""}</div><div class="row">${j.open ? `<button class="go wide" data-apply="${esc(j.id)}">${ic("chat")}${t("apply")}</button>` : ""}${full ? "" : `<button class="wide" data-job="${esc(j.id)}">${t("details")}</button>`}<button class="icon ${s ? "on" : ""}" data-save="${esc(j.id)}" aria-pressed="${s}" aria-label="${t(s ? "unsave" : "save")}: ${esc(title(j))}">${ic("mark")}</button></div></article>`;
+  return `<article class="card"><div class="head"><div><h2>${esc(title(j))}</h2><p class="emp">${esc(j.employer)}</p></div>${tag && `<span class="tag">${tag}</span>`}</div><div class="facts"><div class="pay">${esc(j.pay)}</div><div>${ic("pin")}<span>${esc(j.place)}</span></div>${j.timing ? `<div>${ic("clock")}<span>${esc(j.timing)}</span></div>` : ""}</div><div class="row">${applyButton(j)}${full ? "" : `<button class="wide" data-job="${esc(j.id)}">${t("details")}</button>`}<button class="icon ${s ? "on" : ""}" data-save="${esc(j.id)}" aria-pressed="${s}" aria-label="${t(s ? "unsave" : "save")}: ${esc(title(j))}">${ic("mark")}</button></div></article>`;
 }
 const waiting = () => failed ? `<div class="card"><p>${t("neterr")}</p><button class="solid foot" data-retry>${t("retry")}</button></div>` : `<p class="spin">${t("loading")}</p>`;
 
@@ -69,11 +86,11 @@ function drawList() {
   $("list").innerHTML = r.map((j) => card(j)).join("") || (jobs.length ? `<div class="card"><p>${t("none")}</p><button class="foot" data-clear>${t("clear")}</button></div>` : `<div class="card"><p>${t("nojobs")}</p></div>`);
 }
 function drawJob() {
-  const back = `<button class="link" data-v="jobs">← ${t("back")}</button>`, j = jobs?.find((x) => x.id === cur) || extra[cur];
-  if (!j) { $("v-job").innerHTML = back + waiting(); return; }
-  if (j.err) { $("v-job").innerHTML = back + `<div class="card"><p>${t("neterr")}</p><button class="solid foot" data-retry>${t("retry")}</button></div>`; return; }
+  const j = jobs?.find((x) => x.id === cur) || extra[cur];
+  if (!j) { $("v-job").innerHTML = waiting(); return; }
+  if (j.err) { $("v-job").innerHTML = `<div class="card"><p>${t("neterr")}</p><button class="solid foot" data-retry>${t("retry")}</button></div>`; return; }
   const closed = j.gone || !j.open;
-  $("v-job").innerHTML = back + (closed ? `<h1>${t(j.gone ? "missing" : "filled")}</h1>` : "") + (j.gone ? "" : card(j, true)) + (closed && jobs?.length ? `<h2 class="foot">${t("others")}</h2>${jobs.map((x) => card(x)).join("")}` : "");
+  $("v-job").innerHTML = (closed ? `<h1>${t(j.gone ? "missing" : "filled")}</h1>` : "") + (j.gone ? "" : card(j, true)) + (closed && jobs?.length ? `<h2 class="foot">${t("others")}</h2>${jobs.map((x) => card(x)).join("")}` : "");
 }
 function drawSaved() {
   $("notes").innerHTML = st.notes.map((n, i) => `<div class="note"><span>${esc(n)}</span><button class="icon" data-del="${i}" aria-label="${t("del")}: ${esc(n)}">${ic("x")}</button></div>`).join("");
@@ -104,10 +121,19 @@ function drawTools() {
   $("tl").hidden = !m.jobs.length; $("tlnone").hidden = !!m.jobs.length; $("yrs").textContent = m.yrs; $("cvok").textContent = "";
   $("less").setAttribute("aria-label", t("less")); $("more").setAttribute("aria-label", t("more"));
   $("sk").innerHTML = skillList().map(([k, s]) => `<button data-sk="${k}" aria-pressed="${m.sk.includes(k)}">${s[st.l]}</button>`).join("");
-  $("iq").innerHTML = [...groups().flatMap((g) => GROUPS[g][1]), ...COMMON_QUESTIONS].map((q) => `<li>${q[st.l]}</li>`).join("");
+  drawTool();
   const n = similar().length;
   $("simn").textContent = n ? count(n) : t("simno"); $("sim").hidden = !n;
   drawResume();
+}
+// One tool at a time. Practice shows one question at a time.
+let tool = "", qn = 0;
+const questions = () => [...groups().flatMap((g) => GROUPS[g][1]), ...COMMON_QUESTIONS];
+function drawTool() {
+  for (const [k, c] of [["skills", "skcard"], ["resume", "cvcard"], ["practice", "iqcard"]]) $(c).hidden = tool !== k;
+  const q = questions(), last = qn >= q.length - 1;
+  qn = Math.min(qn, q.length - 1); $("iq").textContent = q[qn][st.l]; $("iqn").textContent = `${qn + 1} / ${q.length}`;
+  $("iqback").hidden = tool !== "practice" || !qn; $("tdone").textContent = t(tool === "practice" && !last ? "next" : "finish");
 }
 function openOptions() {
   const typed = $("cb").value.trim().slice(0, 60), words = typed.toLowerCase().split(/\s+/);
@@ -121,7 +147,108 @@ function openOptions() {
 function closeOptions() { at = -1; $("opts").hidden = true; $("cb").setAttribute("aria-expanded", false); $("cb").removeAttribute("aria-activedescendant"); }
 function pick(id) { if (!st.me.jobs.includes(id)) st.me.jobs.push(id); $("cb").value = ""; keep(); closeOptions(); $("cb").blur(); drawTools(); }
 
+// ---- login with the WhatsApp button
+function say(k, good, extraText = "", again = false) { note = k && { k, good, extraText, again }; drawSay(); }
+function drawSay() {
+  $("say").hidden = !note || (view === "home" && note.extraText === "who" && !!me); if (!note) return;
+  $("say").className = "say" + (note.good ? " good" : ""); $("sayt").textContent = t(note.k) + (note.extraText === "who" ? (me ? person() : "") : note.extraText); $("again").hidden = !note.again;
+}
+async function enter() {
+  say("entering", true);
+  try {
+    const r = await call("", { do: "enter", code: wl }); wl = ""; keepKey(r.token); me = r.me; say("in1", true, "who");
+    home();
+  } catch (e) {
+    const why = { used: "wused", expired: "wexp", bad_code: "wbad" }[e.code];
+    if (!why) return say("wnet", false, "", true);
+    wl = ""; await loadMe();
+    // The same button tapped twice on a phone that is already logged in is not a problem.
+    if (me && e.code !== "bad_code") { say("still", true, "who"); home(); } else say(why, false);
+  }
+}
+// Six doors of the menu. The two jobs buttons in WhatsApp come in at "seek" or "staff"; any other way shows the menu.
+const DOORS = { seek: "jobs", staff: "jobs", bneed: "business", boffer: "business", wneed: "work", woffer: "work" };
+const door = () => DOORS[st.door] ? st.door : "seek", svc = () => DOORS[door()] !== "jobs", kindOf = () => door().slice(1);
+let came = Object.hasOwn(DOORS, location.hash.slice(1));
+const home = () => { if (came) openDoor(me.role === "employer" ? "staff" : "seek"); else go("home"); came = false; };
+function openDoor(d) {
+  if (d === "staff" && !me && !key) return needLogin();
+  st.door = d; keep();
+  go(d === "staff" ? (me && !me.jobs.length ? "post" : "mine") : d === "seek" ? (me && !me.details && came ? "details" : "jobs") : "board");
+}
+function needLogin() {
+  $("dh").textContent = t("needH"); $("dmsg").hidden = $("dto").hidden = $("dgo").hidden = $("dagain").hidden = true;
+  $("dwait").textContent = t("needP"); if (!$("dlg").open) $("dlg").showModal();
+}
+async function loadMe() {
+  if (!key) return;
+  try { me = (await call("", { do: "me", token: key })).me; draw(); } catch (e) { if (e.code === "enter") lost(); else if (view === "mine") $("merr").textContent = t("esrv"); }
+}
+function lost() { keepKey(""); me = null; pending = ""; say("ended", false); go("home"); }
+// One action by the person who is logged in. The answer always holds their fresh list.
+async function act(body, box) {
+  try { me = (await call("", { ...body, token: key })).me; if (box) $(box).textContent = ""; return true; } catch (e) {
+    if (e.code === "enter") { lost(); return false; }
+    if (box) $(box).textContent = t({ job: "ejob", details: ["addpost", "ask"].includes(body.do) ? "ename" : "edet", employer: "e1", place: "e1", pay: "e1", timing: "e1", title: "ejob", filled: "filled", many: "many", cat: "ecat", note: "enote", nonum: "enonum", medicine: "emed", manyposts: "emany", gone: "egone" }[e.code] || "esrv");
+    if (e.code === "gone") loadPosts();
+    if (e.code === "missing" || e.code === "filled") { load(); loadMe(); }
+    return false;
+  }
+}
+const roleOf = (v) => { const s = v.trim(), r = ROLES.find((x) => x[1] === s || x[2].toLowerCase() === s.toLowerCase()); return r ? { role_id: r[0], title: "" } : { role_id: s ? "other" : "", title: s }; };
+const jobText = (d) => d.title || roleName(d.role_id);
+const tel = (p) => "+" + p;
+function peopleHtml(j) {
+  return j.people.map((a) => `<div class="person"><b>${esc(a.name)}</b> <span class="tag">${t("p_" + a.status)}</span><p>${esc([jobText(a), a.years ? a.years + " " + t("yr") : t("fresher"), a.place].join(", "))}</p>${a.edu ? `<p class="mut">${esc(a.edu)}</p>` : ""}${a.work ? `<p class="mut">${esc(a.work)}</p>` : ""}${a.status === "new" && j.open ? `<div class="row foot"><button class="go wide" data-pick2="${a.id}" data-yes="1">${t("choose")}</button><button class="wide" data-pick2="${a.id}">${t("nosuit")}</button></div>` : ""}${a.phone ? `<a class="a call" href="tel:${tel(esc(a.phone))}">${tel(esc(a.phone))}</a>` : ""}</div>`).join("");
+}
+function drawMine() {
+  $("roles").innerHTML = ROLES.map((r) => `<option value="${esc(r[1 + st.l])}">`).join("");
+  $("dsave").textContent = t(pending ? "detGo" : "detBtn"); $("ph").textContent = t(posting ? "editH" : "postH"); $("psave").textContent = t(posting ? "saveBtn" : "postBtn");
+  if (!me) { $("mlist").innerHTML = key ? waiting() : ""; $("who").textContent = $("mineh").textContent = ""; return; }
+  const boss = door() === "staff";
+  $("navmine").textContent = t(boss ? "myJobs" : "navAppl"); $("mineh").textContent = t(boss ? "myJobs" : "myAppl"); $("who").textContent = person();
+  $("mlist").innerHTML = boss
+    ? (me.jobs.map((j) => `<article class="card"><div class="head"><div><h2>${esc(title(j))}</h2><p class="mut">${esc([j.employer, j.place, j.pay].join(", "))}</p></div><span class="${j.open ? "emp" : "tag"}">${t(j.open ? "isopen" : j.stopped ? "stoppedT" : "isfilled")}</span></div>${peopleHtml(j) || (j.open ? `<p class="mut foot">${t("noPeople")}</p>` : "")}${j.stopped ? "" : `<div class="row foot"><button class="wide" data-close="${esc(j.id)}">${t(j.open ? "mfill" : "reopen")}</button><button data-edit2="${esc(j.id)}">${t("edit")}</button></div>`}</article>`).join("") || `<p class="mut foot">${t("noMine")}</p>`) + `<button class="solid foot" data-new>${t(me.jobs.length ? "another" : "postH")}</button>`
+    : (me.applies.map((a) => `<article class="card"><h2>${esc(title(a))}</h2><p class="mut">${esc([a.employer, a.place, a.pay].join(", "))}</p><p class="emp foot">${t("s_" + a.status)}</p>${a.status === "chosen" ? `<p>${t("askNo")}</p><div class="row foot"><button class="go wide" data-reply="${a.id}" data-yes="1">${t("yes")}</button><button class="wide" data-reply="${a.id}">${t("no")}</button></div>` : ""}</article>`).join("") || `<p class="mut foot">${t("noAppl")}</p>`) + `<button class="foot" data-v="details">${t("detEdit")}</button>`;
+}
+// ---- services: business services, and home and daily work
+let posts = null, askId = "";
+async function loadPosts() { try { posts = (await call("?posts=1")).posts; } catch { posts = posts || { bad: 1 }; } draw(); }
+const catName = (a, c) => AREAS[a].find((x) => x[0] === c)?.[1 + st.l] ?? c;
+const postText = (p) => `<h2>${esc(catName(p.area, p.cat))}</h2>${p.note ? `<p>${esc(p.note)}</p>` : ""}<div class="facts">${p.rate ? `<div class="pay">${esc(p.rate)}</div>` : ""}<div>${ic("pin")}<span>${esc([p.place, p.name].filter(Boolean).join(", "))}</span></div></div>`;
+const callBtn = (p) => p ? `<a class="a call" href="tel:${tel(esc(p))}">${tel(esc(p))}</a>` : "";
+function drawServices() {
+  $("homep").textContent = me ? t("in1") + person() : key ? "" : t("homeP1"); $("leave2").hidden = !me;
+  $("doors").innerHTML = [["gJobs", "gJobsP", "seek", "staff"], ["gBiz", "gBizP", "bneed", "boffer"], ["gWork", "gWorkP", "wneed", "woffer"]].map(([h, p, a, b]) => `<div class="grp"><h2>${t(h)}</h2><p class="mut">${t(p)}</p><div class="two"><button data-door="${a}">${t("d_" + a)}</button><button data-door="${b}">${t("d_" + b)}</button></div></div>`).join("");
+  if (!svc()) return;
+  const area = DOORS[door()], k = kindOf(), other = k === "need" ? "offer" : "need";
+  const pickd = $("bcat").value; $("bcat").innerHTML = `<option value="">${t("allc")}</option>` + AREAS[area].map((c) => `<option value="${c[0]}">${esc(c[1 + st.l])}</option>`).join(""); $("bcat").value = AREAS[area].some((c) => c[0] === pickd) ? pickd : "";
+  $("cats").innerHTML = AREAS[area].map((c) => `<option value="${esc(c[1 + st.l])}">`).join("");
+  $("bh").textContent = t("b_" + door()); $("bp").textContent = t(area === "work" ? "gWork" : "gBiz"); $("badd").textContent = $("ah").textContent = t("a_" + k); $("acl").textContent = t("c_" + k);
+  const seen = Array.isArray(posts) ? posts.filter((p) => p.area === area && p.kind === other && (!$("bcat").value || p.cat === $("bcat").value)) : null;
+  $("blist").innerHTML = !posts ? `<p class="spin">…</p>` : !seen ? `<div class="card"><p>${t("neterr")}</p><button class="solid foot" data-posts>${t("retry")}</button></div>` : seen.map((p) => {
+    const mineP = me?.posts.some((x) => x.id === p.id), a = me?.asks.find((x) => x.post_id === p.id);
+    return `<article class="card">${postText(p)}${mineP ? `<span class="done">${t("yours")}</span>` : a ? `<span class="done">${t("k_" + a.status)}</span>` : `<button class="go" data-keen="${esc(p.id)}">${t("keenS")}</button>`}</article>`;
+  }).join("") || `<p class="mut foot">${t("noposts")}</p>`;
+  const p = Array.isArray(posts) && posts.find((x) => x.id === askId);
+  $("keen").innerHTML = p ? postText(p) + `<p>${t("keenP")}</p><p class="safe">${t("safe")}</p>` : posts ? `<p>${t("egone")}</p>` : ""; $("ksend").hidden = !p; $("knl").hidden = !p || !!me?.name;
+  if (!me) { $("plist").innerHTML = key ? waiting() : ""; return; }
+  const mineL = me.posts.filter((x) => x.area === area), asks = me.asks.filter((x) => x.area === area);
+  $("plist").innerHTML = (mineL.map((x) => `<article class="card"><span class="${x.open ? "emp" : "tag"}">${t(x.stopped ? "stoppedT" : x.open ? "isopen" : "isend")}</span>${postText(x)}${x.people.map((q) => `<div class="person"><b>${esc(q.name)}</b> <span class="tag">${t("w_" + q.status)}</span>${q.status === "new" ? `<div class="row foot"><button class="go wide" data-share="${q.id}" data-yes="1">${t("shareB")}</button><button class="wide" data-share="${q.id}">${t("no")}</button></div>` : ""}${callBtn(q.phone)}</div>`).join("")}${x.open ? `<button class="foot" data-end="${x.id}">${t("endB")}</button>` : ""}</article>`).join("") || `<p class="mut foot">${t("nomine")}</p>`)
+    + (asks.length ? `<h2 class="foot">${t("sentH")}</h2>` + asks.map((x) => `<article class="card">${postText(x)}<p class="emp">${t("k_" + x.status)}</p>${callBtn(x.phone)}</article>`).join("") : "");
+}
+function fillDetails() {
+  const d = me?.details, m = st.me;
+  const v = d ? { ...d, job: jobText(d) } : { job: m.jobs[0] ? roleName(m.jobs[0]) : "", name: m.name || me?.name || "", place: m.place, years: m.yrs || "", edu: m.edu, work: m.work };
+  for (const k of ["job", "name", "place", "years", "edu", "work"]) $("d-" + k).value = v[k] ?? "";
+}
+function fillPost() {
+  const j = me?.jobs?.find((x) => x.id === posting), last = me?.jobs?.[0];
+  $("p-job").value = j ? title(j) : ""; for (const k of ["pay", "timing"]) $("p-" + k).value = j?.[k] ?? ""; for (const k of ["employer", "place"]) $("p-" + k).value = (j || last)?.[k] ?? ""; $("p-urgent").checked = !!j?.urgent;
+}
+
 // ---- owner page
+let oposts = [];
 const FIELDS = ["role_id", "title", "employer", "place", "pay", "timing", "whatsapp"];
 const ERR = { pin: "epin", wait: "ewait", pin_not_set: "eset", login: "elog", job: "ejob", title: "ejob", employer: "e1", place: "e1", pay: "e1", timing: "e1", whatsapp: "e2" };
 const errText = (e) => t(ERR[e.code] || "esrv");
@@ -131,14 +258,16 @@ function drawOwner() {
   $("f-role_id").innerHTML = `<option value="">${t("pickph")}</option>` + ROLES.map((r) => `<option value="${r[0]}">${esc(r[1 + st.l])}</option>`).join("");
   $("f-role_id").value = now;
   $("jfh").textContent = t(editing ? "editH" : "add"); $("jsave").textContent = t(editing ? "saveBtn" : "addBtn"); $("jcancel").hidden = !editing;
-  $("olist").innerHTML = mine.map((j) => `<div class="card"><div class="head"><div><h2>${esc(title(j))}</h2><p class="mut">${esc(j.employer)}, ${esc(j.place)}</p></div><span class="${j.open ? "emp" : "tag"}">${t(j.open ? "isopen" : "isfilled")}</span></div><div class="row foot"><button class="wide" data-fill="${esc(j.id)}">${t(j.open ? "mfill" : "reopen")}</button><button data-edit="${esc(j.id)}">${t("edit")}</button><button data-job="${esc(j.id)}">${t("view")}</button></div></div>`).join("");
+  $("oposts").innerHTML = token ? ownerPosts() : "";
+  $("olist").innerHTML = mine.map((j) => `<div class="card"><div class="head"><div><h2>${esc(title(j))}</h2><p class="mut">${esc(j.employer)}, ${esc(j.place)}</p></div><span class="${j.open ? "emp" : "tag"}">${t(j.open ? "isopen" : "isfilled")}</span></div>${j.member_id ? `<p class="mut">${t("byEmp")}+${esc(j.member_phone)}</p>` : peopleHtml(j)}<div class="row foot"><button class="wide" data-fill="${esc(j.id)}">${t(j.open ? "mfill" : "reopen")}</button>${j.member_id ? "" : `<button data-edit="${esc(j.id)}">${t("edit")}</button>`}<button data-job="${esc(j.id)}">${t("view")}</button></div></div>`).join("");
 }
+function ownerPosts() { return oposts.length ? `<h2 class="foot">${t("oPosts")}</h2>` + oposts.map((p) => `<div class="card">${postText(p)}<p class="mut">+${esc(p.phone)}</p><button class="foot" data-stop="${p.id}">${t("endB")}</button></div>`).join("") : ""; }
 function ownerFail(e, box) {
   if (e.code === "login") { keepToken(""); mine = []; editing = ""; drawOwner(); $("perr").textContent = t("elog"); } else $(box).textContent = errText(e);
 }
 async function loadMine() {
   if (!token) return;
-  try { mine = (await call("", { do: "all", token })).jobs; $("oerr").textContent = ""; } catch (e) { ownerFail(e, "oerr"); }
+  try { const all = await call("", { do: "all", token }); mine = all.jobs; oposts = all.posts; $("oerr").textContent = ""; } catch (e) { ownerFail(e, "oerr"); }
   drawOwner();
 }
 function clearForm() { editing = ""; $("jf").reset(); $("ferr").textContent = ""; drawOwner(); }
@@ -146,6 +275,14 @@ function clearForm() { editing = ""; $("jf").reset(); $("ferr").textContent = ""
 // ---- apply
 async function apply(id) {
   const j = jobs?.find((x) => x.id === id) || extra[id];
+  if (me) {
+    if (!me.details) { pending = id; return go("details"); }
+    const ok = await act({ do: "apply", id });
+    if (ok) go("mine"); else if (me) { say("esrv", false); draw(); }
+    return;
+  }
+  if (j.inapp) return needLogin();
+  $("dh").textContent = t("dlgH"); $("dmsg").hidden = $("dto").hidden = false;
   asking = id;
   $("dto").textContent = t("to") + j.employer;
   const msg = st.l ? `Hello, I saw your ${title(j)} job (${j.place}) on Bharose. I am interested. Please share the details.` : `నమస్కారం, Bharose లో మీ "${title(j)}" ఉద్యోగం (${j.place}) చూశాను. నాకు ఆసక్తి ఉంది. దయచేసి వివరాలు చెప్పండి.`;
@@ -166,17 +303,35 @@ function draw() {
   document.documentElement.lang = st.l ? "en" : "te";
   document.querySelectorAll("[data-i]").forEach((e) => { e.textContent = t(e.dataset.i); });
   document.querySelectorAll("[data-ph]").forEach((e) => { e.placeholder = t(e.dataset.ph); e.setAttribute("aria-label", t(e.dataset.ph)); });
-  $("lang").textContent = st.l ? "తెలుగు" : "English"; $("go").setAttribute("aria-label", t("search"));
-  for (const s of ["jobs", "job", "tools", "saved", "owner"]) $("v-" + s).hidden = s !== view;
-  $("nav").hidden = view === "owner"; $("ask").hidden = view !== "jobs";
+  const plain = ["job", "details", "post", "tool", "add", "keen"].includes(view);
+  document.body.classList.toggle("plain", plain); $("bar").hidden = !plain;
+  document.querySelectorAll("[data-who]").forEach((e) => { e.textContent = me ? person() : ""; });
+  $("lang2").textContent = $("lang").textContent = st.l ? "తెలుగు" : "English"; $("go").setAttribute("aria-label", t("search"));
+  for (const s of ["jobs", "job", "tools", "saved", "owner", "mine", "details", "post", "tool", "home", "board", "add", "posts", "keen"]) $("v-" + s).hidden = s !== view;
+  $("nav").hidden = view === "owner" || view === "home"; $("ask").hidden = view !== "jobs";
+  for (const b of $("nav").children) { const f = b.dataset.for; b.hidden = f === "svc" ? !svc() : f === "jobs" ? svc() || !me : f ? door() !== f : false; }
   for (const b of $("nav").children) b.dataset.v === (view === "job" ? "jobs" : view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
-  drawList(); drawJob(); drawSaved(); drawTools(); drawOwner();
+  drawList(); drawJob(); drawSaved(); drawTools(); drawOwner(); drawMine(); drawServices(); drawSay();
 }
 function go(name, id) { const h = name === "job" ? "job-" + id : name; if (location.hash !== "#" + h) location.hash = h; else route(); }
 function route() {
   const h = location.hash.slice(1);
   if (h.startsWith("job-")) { view = "job"; cur = decodeURIComponent(h.slice(4)); if (!jobs?.some((j) => j.id === cur)) { delete extra[cur]; loadOne(cur); } }
-  else view = ["tools", "saved", "owner"].includes(h) ? h : "jobs";
+  else if (["skills", "resume", "practice"].includes(h) && st.me.jobs.length) { view = "tool"; if (tool !== h) qn = 0; tool = h; }
+  else if (Object.hasOwn(DOORS, h)) { st.door = h; view = h === "staff" ? (key ? "mine" : "home") : h === "seek" ? "jobs" : "board"; }
+  else if (h.startsWith("keen-")) { askId = h.slice(5); view = svc() && key ? "keen" : "home"; }
+  else view = ["jobs", "tools", "saved", "owner"].includes(h) || (["mine", "details", "post"].includes(h) && key) || (svc() && (h === "board" || (["add", "posts"].includes(h) && key))) ? h : "home";
+  if (["jobs", "job", "tools", "tool", "saved", "details"].includes(view) && door() !== "seek") st.door = "seek";
+  if (view === "post") st.door = "staff";
+  if (view === "mine" && svc()) st.door = "seek";
+  if (["board", "keen"].includes(view)) loadPosts();
+  if (view === "add") { $("af").reset(); $("a-name").value = me?.name || ""; $("a-place").value = me?.posts?.[0]?.place || me?.place || ""; }
+  $("aerr").textContent = $("kerr").textContent = $("serr").textContent = "";
+  if (view !== "details") pending = "";
+  if (view !== "post") posting = "";
+  if (view === "details") fillDetails();
+  if (view === "post") fillPost();
+  $("derr").textContent = $("pperr").textContent = $("merr").textContent = "";
   $("fok").textContent = $("ferr").textContent = "";
   if (view === "owner") loadMine();
   draw(); $("main").scrollTop = 0;
@@ -186,9 +341,31 @@ const refocus = (sel) => $("v-" + view).querySelector(sel)?.focus({ preventScrol
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset;
-  if (d.v) go(d.v);
+  if (d.v || d.job || d.apply) { if (note && !note.again) note = null; }
+  if (d.v === "add" && !key || d.v === "posts" && !key) needLogin();
+  else if (d.v) { go(d.v); if (["mine", "posts", "home"].includes(d.v)) loadMe(); }
+  else if (b.id === "again") enter();
+  else if (b.id === "leave" || b.id === "leave2") { const k = key; keepKey(""); me = null; call("", { do: "leave", token: k }).catch(() => {}); go("home"); }
+  else if ("new" in d) go("post");
+  else if (d.edit2) { posting = d.edit2; go("post"); }
+  else if (d.reply || d.close || (d.pick2 && view === "mine")) {
+    b.disabled = true;
+    await act(d.reply ? { do: "reply", id: d.reply, yes: !!d.yes } : d.close ? { do: "close", id: d.close, open: !me.jobs.find((j) => j.id === d.close).open } : { do: "pick", id: d.pick2, yes: !!d.yes }, "merr");
+    b.disabled = false; if (d.close) load(); const y = $("main").scrollTop; draw(); $("main").scrollTop = y;
+  }
+  else if (d.pick2) { b.disabled = true; try { await call("", { do: "pick", token, id: d.pick2, yes: !!d.yes }); await loadMine(); } catch (x) { b.disabled = false; ownerFail(x, "oerr"); } }
   else if (d.job) go("job", d.job);
   else if (d.apply) apply(d.apply);
+  else if (b.id === "back") { if (note?.good) note = null; go(view === "add" || view === "keen" ? "board" : view === "tool" ? "tools" : view === "post" && me?.jobs.length ? "mine" : view === "details" && me?.details && !pending ? "mine" : view === "post" ? "home" : "jobs"); }
+  else if (d.door) openDoor(d.door);
+  else if ("posts" in d) loadPosts();
+  else if (d.keen) { if (key) go("keen-" + d.keen); else needLogin(); }
+  else if (b.id === "ksend") { b.disabled = true; const ok = await act({ do: "ask", id: askId, name: $("k-name").value }, "kerr"); b.disabled = false; if (ok) { say("keenOk", true); go("posts"); } }
+  else if (d.share || d.end) { b.disabled = true; await act(d.share ? { do: "share", id: d.share, yes: !!d.yes } : { do: "endpost", id: d.end }, "serr"); b.disabled = false; const y = $("main").scrollTop; draw(); $("main").scrollTop = y; }
+  else if (d.stop) { b.disabled = true; try { await call("", { do: "stoppost", token, id: d.stop }); await loadMine(); } catch (x) { b.disabled = false; ownerFail(x, "oerr"); } }
+  else if (d.tool) { qn = 0; go(d.tool); }
+  else if (b.id === "iqback") { qn--; drawTool(); }
+  else if (b.id === "tdone") { if (tool === "practice" && qn < questions().length - 1) { qn++; drawTool(); } else go("tools"); }
   else if ("retry" in d) { delete extra[cur]; load(); if (view === "job") loadOne(cur); }
   else if ("clear" in d) { filter = "all"; $("q").value = ""; drawList(); }
   else if (d.save) { const y = $("main").scrollTop; st.saved = st.saved.includes(d.save) ? st.saved.filter((x) => x !== d.save) : [...st.saved, d.save]; keep(); draw(); $("main").scrollTop = y; refocus(`[data-save="${CSS.escape(d.save)}"]`); }
@@ -208,7 +385,7 @@ document.addEventListener("click", async (e) => {
   else if (b.id === "cvcopy") { try { await navigator.clipboard.writeText(resumeText()); $("cvok").textContent = t("copied"); } catch { $("cvok").textContent = t("nocopy"); } }
   else if (b.id === "dagain") apply(asking);
   else if (b.id === "dx") $("dlg").close();
-  else if (b.id === "lang") { st.l = st.l ? 0 : 1; keep(); ["ferr", "fok", "perr", "oerr"].forEach((i) => { $(i).textContent = ""; }); draw(); }
+  else if (b.id === "lang" || b.id === "lang2") { st.l = st.l ? 0 : 1; keep(); ["ferr", "fok", "perr", "oerr"].forEach((i) => { $(i).textContent = ""; }); draw(); }
 });
 $("dlg").addEventListener("close", () => { asking = ""; });
 $("jobf").addEventListener("change", (e) => { filter = e.target.value; drawList(); });
@@ -236,6 +413,27 @@ $("jf").addEventListener("submit", async (e) => {
   try { const was = editing; await call("", { do: "save", token, id: editing, job }); clearForm(); $("fok").textContent = t(was ? "saved2" : "added"); load(); await loadMine(); } catch (x) { ownerFail(x, "ferr"); }
   $("jsave").disabled = false;
 });
+$("df").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("dsave").disabled = true;
+  const v = (k) => $("d-" + k).value.trim(), then = pending;
+  const ok = await act({ do: "details", details: { ...roleOf(v("job")), name: v("name"), place: v("place"), years: v("years") === "" ? 0 : Number(v("years")), edu: v("edu"), work: v("work") } }, "derr");
+  $("dsave").disabled = false; if (!ok) return;
+  if (then) { pending = ""; await apply(then); } else go("jobs");
+});
+$("pf").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("psave").disabled = true;
+  const v = (k) => $("p-" + k).value;
+  const ok = await act({ do: "post", id: posting, job: { ...roleOf(v("job")), employer: v("employer"), place: v("place"), pay: v("pay"), timing: v("timing"), urgent: $("p-urgent").checked } }, "pperr");
+  $("psave").disabled = false; if (ok) { say(posting ? "saved2" : "posted", true); load(); go("mine"); }
+});
+$("bcat").addEventListener("change", drawServices);
+$("af").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("asave").disabled = true;
+  const v = (k) => $("a-" + k).value.trim(), area = DOORS[door()], c = AREAS[area].find((x) => x[1] === v("cat") || x[2].toLowerCase() === v("cat").toLowerCase());
+  // A name that is not in the list goes as "Other" with the name in the details.
+  const ok = await act({ do: "addpost", name: v("name"), post: { area, kind: kindOf(), cat: c ? c[0] : v("cat") ? "other" : "", note: c ? v("note") : [v("cat"), v("note")].filter(Boolean).join(": "), place: v("place"), rate: v("rate") } }, "aerr");
+  $("asave").disabled = false; if (ok) { say("postOk", true); go("posts"); }
+});
 addEventListener("hashchange", route);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && view !== "owner") load(); });
-route(); load();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && view !== "owner") { load(); loadMe(); if (view === "board") loadPosts(); } });
+route(); load(); wl ? enter() : loadMe();
