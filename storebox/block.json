@@ -2420,6 +2420,134 @@
    "status": "hold",
    "reason": "Slow-release type being checked. Not offered as a substitute.",
    "from": "owner yes 28 Dec 9:19 AM and 9:28 AM (live fix AS-114)"
+  },
+  {
+   "name": "Angiopril-DU",
+   "company": "Torrent Pharmaceuticals",
+   "contents": "Captopril + Hydrochlorothiazide",
+   "status": "hold",
+   "reason": "Discontinued by the maker, per 1mg. Not offered as a substitute.",
+   "from": "owner yes 30 Dec 11:51 AM (v70 fixes)"
+  },
+  {
+   "name": "Cilogard 20",
+   "company": "Cipla Ltd.",
+   "contents": "Cilnidipine",
+   "status": "hold",
+   "reason": "Discontinued by the maker, per 1mg. Not offered as a substitute.",
+   "from": "owner yes 30 Dec 11:51 AM (v70 fixes)"
+  },
+  {
+   "name": "Losapril",
+   "company": "Micro Labs",
+   "contents": "Enalapril + Losartan",
+   "status": "hold",
+   "reason": "Discontinued by the maker, per 1mg. Not offered as a substitute.",
+   "from": "owner yes 30 Dec 11:51 AM (v70 fixes)"
+  },
+  {
+   "name": "STANLIP EZ",
+   "company": "Sun Pharmaceutical Industries",
+   "contents": "Fenofibrate + Ezetimibe",
+   "status": "hold",
+   "reason": "Discontinued by the maker, per 1mg. Not offered as a substitute.",
+   "from": "owner yes 30 Dec 11:51 AM (v70 fixes)"
+  },
+  {
+   "name": "Fibral EZ",
+   "company": "Micro Labs",
+   "contents": "Fenofibrate + Ezetimibe",
+   "status": "hold",
+   "reason": "Discontinued by the maker, per 1mg. Not offered as a substitute.",
+   "from": "owner yes 30 Dec 11:51 AM (v70 fixes)"
+  },
+  {
+   "name": "Fibmet",
+   "company": "Sun Pharmaceutical Industries",
+   "contents": "Fenofibrate + Metformin",
+   "status": "hold",
+   "reason": "Discontinued by the maker, per 1mg. Not offered as a substitute.",
+   "from": "owner yes 30 Dec 11:51 AM (v70 fixes)"
+  },
+  {
+   "name": "Fibmet",
+   "company": "Sun Pharmaceutical Industries",
+   "contents": "Fenofibrate + Metformin",
+   "status": "hold",
+   "reason": "Discontinued by the maker, per 1mg. Not offered as a substitute.",
+   "from": "owner yes 30 Dec 11:51 AM (v70 fixes)"
+  },
+  {
+   "name": "Aspitrate G 30",
+   "company": "Aristo",
+   "contents": "Isosorbide Mononitrate + Aspirin",
+   "status": "hold",
+   "reason": "Strength corrected, details being checked. Not offered as a substitute.",
+   "from": "owner yes 30 Dec 11:51 AM (v70 fixes)"
+  },
+  {
+   "name": "Aspitrate G 60",
+   "company": "Aristo",
+   "contents": "Isosorbide Mononitrate + Aspirin",
+   "status": "hold",
+   "reason": "Strength corrected, details being checked. Not offered as a substitute.",
+   "from": "owner yes 30 Dec 11:51 AM (v70 fixes)"
+  },
+  {
+   "name": "IVA Met XLTablet",
+   "company": "Ajanta Pharma",
+   "contents": "Ivabradine + Metoprolol Tartrate",
+   "status": "hold",
+   "reason": "Discontinued by the maker, per 1mg. Not offered as a substitute.",
+   "from": "owner yes 30 Dec 11:51 AM (v70 fixes)"
+  },
+  {
+   "name": "Angispan-TR 2.5",
+   "company": "USV",
+   "contents": "Nitroglycerin",
+   "status": "hold",
+   "reason": "Strength and form wrong in our list; see Angispan - TR 2.5mg Capsule. Not offered as a substitute.",
+   "from": "owner yes 30 Dec 11:51 AM (v70 fixes)"
+  },
+  {
+   "name": "Olmecip-AM",
+   "company": "Cipla",
+   "contents": "Olmesartan + Amlodipine",
+   "status": "hold",
+   "reason": "Discontinued by the maker, per 1mg. Not offered as a substitute.",
+   "from": "owner yes 30 Dec 11:51 AM (v70 fixes)"
+  },
+  {
+   "name": "Olmezest-3D 40",
+   "company": "Sun Pharma",
+   "contents": "Olmesartan + Amlodipine + Hydrochlorothiazide",
+   "status": "hold",
+   "reason": "Name being checked. Not offered as a substitute.",
+   "from": "owner yes 30 Dec 11:51 AM (v70 fixes)"
+  },
+  {
+   "name": "Ramipres-H",
+   "company": "Cipla",
+   "contents": "Ramipril + Hydrochlorothiazide",
+   "status": "hold",
+   "reason": "Discontinued by the maker, per 1mg. Not offered as a substitute.",
+   "from": "owner yes 30 Dec 11:51 AM (v70 fixes)"
+  },
+  {
+   "name": "Rozavel Gold 10",
+   "company": "Sun Pharma",
+   "contents": "Rosuvastatin + Clopidogrel + Aspirin",
+   "status": "hold",
+   "reason": "Name being checked; the Sun product is Rozagold 10. Not offered as a substitute.",
+   "from": "owner yes 30 Dec 11:51 AM (v70 fixes)"
+  },
+  {
+   "name": "Rozavel Gold 20",
+   "company": "Sun Pharma",
+   "contents": "Rosuvastatin + Clopidogrel + Aspirin",
+   "status": "hold",
+   "reason": "Name being checked; the Sun product is Rozagold 20. Not offered as a substitute.",
+   "from": "owner yes 30 Dec 11:51 AM (v70 fixes)"
   }
  ]
 }
