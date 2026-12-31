@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Sri Vasudeva Medical Agencies</title>
-<meta name="claude:search" content="Website of a small firm in Karimnagar, Telangana. Visitors see the firm's name, proprietor, address, phone and email, open directions, and read a short privacy note. Peacock green and white page with a drawing of a street building. The owner can edit the details in the private copy. Also: business profile page, company contact page.">
+<meta name="claude:search" content="Website of a small firm in Karimnagar, Telangana. Visitors see the firm's name, proprietor, address, phone and email, open directions, and read a short privacy note. Peacock green and white page with a drawing of a street building. Also: business profile page, company contact page.">
 <meta name="description" content="Sri Vasudeva Medical Agencies, Kaman Road, Kothirampur, Karimnagar, Telangana. Address, phone, email and privacy.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -42,7 +42,7 @@ form .acts{position:sticky;bottom:-20px;background:#fff;margin:0;padding:10px 0 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <header class="hero"><div class="in"><div class="txt"><h1>Sri Vasudeva Medical Agencies</h1><p>Karimnagar, Telangana</p>
-<div class="acts"><a class="b" id="call" href="#contact">Call</a><a class="b two" id="map" href="#contact" target="_blank" rel="noopener">Directions</a></div></div>
+<div class="acts"><a class="b" id="call" href="tel:+918374815773">Call</a><a class="b two" id="map" href="https://www.google.com/maps/search/?api=1&amp;query=8-7-344%2F1%2C%20Opp%20Modi%20Ford%20Show%20Room%2C%20Kaman%20Road%2C%20Kothirampur%2C%20Karimnagar%2C%20Telangana%20505001" target="_blank" rel="noopener">Directions</a></div></div>
 <svg viewBox="0 0 620 400" role="img" aria-label="Drawing of a street building with the firm on the first floor">
 <circle cx="505" cy="84" r="46" fill="#ffb52e"/>
 <path d="M0 372V214h64v-36h52v62h46v132zM470 372V196h58v40h92v136z" fill="#0b6d78"/>
@@ -64,51 +64,10 @@ form .acts{position:sticky;bottom:-20px;background:#fff;margin:0;padding:10px 0 
 <path d="M0 372h620v28H0z" fill="#043f47"/><path d="M20 387h60m40 0h60m40 0h60m40 0h60m40 0h60m40 0h60m40 0h40" stroke="#ffb52e" stroke-width="3"/>
 <g><path d="M392 340h52c14 0 22 8 24 22h-88c0-10 4-18 12-22z" fill="#e0527d"/><path d="M400 340l8-16h28l12 16z" fill="#fff"/><circle cx="398" cy="366" r="10" fill="#0f2e33"/><circle cx="450" cy="366" r="10" fill="#0f2e33"/><circle cx="398" cy="366" r="4" fill="#fff"/><circle cx="450" cy="366" r="4" fill="#fff"/></g>
 </svg></div></header>
-<div id="own" hidden><div class="in"><p id="miss"></p><button id="ed">Edit details</button><p id="es" role="status"></p></div></div>
 <main>
-<section><div class="in duo"><h2>The firm</h2><dl id="firm"></dl></div></section>
-<section class="contact" id="contact"><div class="in duo"><h2>Contact</h2><dl id="con"></dl></div></section>
+<section><div class="in duo"><h2>The firm</h2><dl id="firm"><div><dt>Proprietor</dt><dd>Renukunta Preetham</dd></div><div><dt>Type of firm</dt><dd>Proprietorship</dd></div><div><dt>Registered under GST since</dt><dd>6 September 2020</dd></div></dl></div></section>
+<section class="contact" id="contact"><div class="in duo"><h2>Contact</h2><dl id="con"><div><dt>Address</dt><dd>First Floor, 8-7-344/1, Opp Modi Ford Show Room, Kaman Road, Kothirampur, Karimnagar, Telangana 505001</dd></div><div><dt>Phone</dt><dd><a href="tel:+918374815773">+91 83748 15773</a></dd></div><div><dt>Email</dt><dd><a href="mailto:sridharrenukunta91@gmail.com">sridharrenukunta91@gmail.com</a></dd></div></dl></div></section>
 <section class="priv" id="privacy"><div class="in duo"><h2>Privacy</h2><div><p>This website has no sign-in and no form. It does not ask for your details, save them, or set cookies.</p><p>If you call or email us, we use your number or email address only to answer you.</p><p>The company that hosts this website may keep the usual visit records, such as the time of a visit. The Directions button opens Google Maps, which has its own privacy rules.</p><p>For any question about privacy, <a href="#contact">contact us</a>.</p></div></div></section>
 </main>
 <footer><div class="in"><span>Sri Vasudeva Medical Agencies, Karimnagar</span><a href="#privacy">Privacy</a></div></footer>
-<dialog id="e" aria-labelledby="eh"><h2 id="eh">Edit details</h2><form id="ef"></form></dialog>
-<script>{
-// The firm's details. An empty one is not shown to visitors. Saved edits (private copy only) replace these.
-const FIRM={proprietor:'Renukunta Preetham',work:'',time:'',licence:'',phone:'+91 83748 15773',email:'sridharrenukunta91@gmail.com',
-address:'First Floor, 8-7-344/1, Opp Modi Ford Show Room, Kaman Road, Kothirampur, Karimnagar, Telangana 505001'};
-// key, label for visitors, label in the edit form
-const F=[['proprietor','Proprietor'],['work','What we do'],['time','Timings'],['licence','Drug licence number'],['phone','Phone'],['email','Email'],['address','Address']];
-const $=q=>document.querySelector(q),tel=p=>'tel:'+(p.trim().startsWith('+')?'+':'')+p.replace(/\D/g,'');
-const row=(k,v,href)=>{const d=document.createElement('div'),t=document.createElement('dt'),x=document.createElement('dd');t.textContent=k;if(href){const a=document.createElement('a');a.href=href;a.textContent=v;x.append(a)}else x.textContent=v;d.append(t,x);return d};
-function show(){
- const r=k=>FIRM[k]&&row(F.find(f=>f[0]===k)[1],FIRM[k],k==='phone'?tel(FIRM.phone):k==='email'?'mailto:'+FIRM.email:'');
- $('#firm').replaceChildren(...[r('proprietor'),row('Type of firm','Proprietorship'),r('work'),r('time'),row('Registered under GST since','6 September 2020'),r('licence')].filter(Boolean));
- $('#con').replaceChildren(...['address','phone','email'].map(r).filter(Boolean));
- $('#call').hidden=!FIRM.phone;if(FIRM.phone)$('#call').href=tel(FIRM.phone);
- $('#map').hidden=!FIRM.address;$('#map').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(FIRM.address.replace(/^First Floor,\s*/i,''));
- const m=F.filter(f=>!FIRM[f[0]]).map(f=>f[0]==='work'?'what the firm does':f[1].toLowerCase());
- $('#miss').textContent=m.length?'Not added yet: '+m.join(', ')+'. Visitors do not see this box.':'All details are filled in. Visitors do not see this box.';
-}
-show();
-$('#ef').innerHTML=F.map(([k,l])=>`<label>${l}${k==='work'||k==='address'?`<textarea id="f-${k}" rows="2" maxlength="300"></textarea>`:`<input id="f-${k}" maxlength="150"${k==='phone'?' type="tel"':k==='email'?' type="email"':''}>`}</label>`).join('')+'<p id="em" role="alert" style="margin:0"></p><div class="acts"><button id="sv">Save</button><button type="button" class="pale" id="ex">Close</button></div>';
-// Owner's edit box: only in the private Claude copy, and only for its owner.
-(async()=>{
- const db=await window.claude?.use?.('db').catch(()=>null);if(!db)return;
- const doc=db.doc('firm/details'),E=$('#e'),val=()=>Object.fromEntries(F.map(([k])=>[k,$('#f-'+k).value]));
- const put=v=>{for(const [k] of F)if(typeof v?.[k]==='string')FIRM[k]=v[k];show()};
- let ok=false;const load=async()=>{try{const s=await Promise.race([doc.get(),new Promise((_,n)=>setTimeout(()=>n(0),10000))]);if(s.exists)put(s.data());else if(s.metadata?.fromCache)throw 0;ok=true;$('#es').textContent=''}catch{$('#es').textContent='The saved details did not open. Tap Edit details again.'}};
- await load();
- const u=await window.claude.use('user').catch(()=>null);
- if(!((await u?.isOwner())??false))return;
- $('#own').hidden=false;
- const open=v=>{for(const [k] of F)$('#f-'+k).value=v[k]??'';$('#em').textContent='';E.showModal()};
- $('#ed').onclick=async()=>{if(!ok)await load();if(ok)open(FIRM)};
- $('#ex').onclick=()=>E.close();
- $('#ef').onsubmit=async e=>{e.preventDefault();const v=val();for(const k in v)v[k]=v[k].trim();
-  if(v.phone&&v.phone.replace(/\D/g,'').length<10){$('#em').textContent='Check the phone number. It needs 10 digits.';return}
-  $('#sv').disabled=true;$('#em').textContent='Saving…';
-  try{await doc.set(v);put(v);E.close();$('#es').textContent='Saved.'}catch{$('#em').textContent='Not saved. Please try again.'}
-  $('#sv').disabled=false};
- const h=window.claude.hot;h?.snapshot?.(()=>E.open?{v:val()}:{});h?.ready?.(d=>{if(d?.v&&ok&&!E.open)open(d.v)});
-})();
-}</script></body></html>
+</body></html>
