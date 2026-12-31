@@ -98,7 +98,8 @@ function drawChat() {
 const bottom = () => { const m = $("main"); m.scrollTop = m.scrollHeight; };
 async function chatDo(body, down) {
   const was = circle;
-  try { const r = await C.call("", { ...body, token: C.key() }); if (was !== circle || C.view() !== "chat") return true; const n = chat?.at(-1)?.id; chat = r.chat; chatErr = ""; if (r.name && C.me()) C.me().name = r.name; drawChat(); if (down || (n && n !== chat.at(-1)?.id && $("main").scrollHeight - $("main").scrollTop - $("main").clientHeight < 400)) bottom(); return true; }
+  try { const r = await C.call("", { ...body, token: C.key() }); if (was !== circle || C.view() !== "chat") return true; const n = chat?.at(-1)?.id; chat = r.chat; if (body.do !== "chat") chatErr = ""; // the refresh every 8 seconds keeps a message on the screen
+ if (r.name && C.me()) C.me().name = r.name; drawChat(); if (down || (n && n !== chat.at(-1)?.id && $("main").scrollHeight - $("main").scrollTop - $("main").clientHeight < 400)) bottom(); return true; }
   catch (e) { if (e.code === "enter") { C.lost(); return false; } if (body.do !== "chat" || !chat) { chatErr = t({ muted: "muted", slow: "slow", nonum: "nonum", details: "edetails" }[e.code] || "esrv"); $("cerr").textContent = chatErr; } return false; }
 }
 function drawProfile() {
@@ -217,7 +218,7 @@ document.addEventListener("click", async (e) => {
   else if ("delask" in d) deliver("need", true);
   else if (d.delgo) deliver(d.delgo);
   else if (d.unsay) chatDo({ do: "unsay", id: d.unsay });
-  else if (d.report) { b.disabled = true; if (await chatDo({ do: "mark", kind: "report", item: d.report })) { chatErr = ""; $("cerr").textContent = t("reported"); } }
+  else if (d.report) { b.disabled = true; if (await chatDo({ do: "mark", kind: "report", item: d.report })) { chatErr = t("reported"); $("cerr").textContent = chatErr; } }
   else if (d.mark === "chat") chatDo({ do: "mark", kind: "chat", item: d.item, mark: +d.m });
   else if (d.mark) {
     if (!C.key()) return C.needLogin(); b.disabled = true;
