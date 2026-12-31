@@ -1,6 +1,7 @@
 import { API } from "./config.js";
 import { T } from "./words.js";
 import { AREAS } from "./areas.js";
+import { start, loadClub, clubRoute, clubEnter, clubDraw, clubBack, isClub, ownerForms, ownerData } from "./club.js";
 import { ROLES, GROUPS, COMMON_QUESTIONS } from "./roles.js";
 
 const $ = (i) => document.getElementById(i);
@@ -25,14 +26,14 @@ const keepKey = (v) => { key = v; try { v ? localStorage.setItem(KEY2, v) : loca
   if (u.searchParams.has("wl")) { wl = u.searchParams.get("wl").trim(); u.searchParams.delete("wl"); history.replaceState(null, "", u.pathname + u.search + u.hash); }
 }
 
-let jobs = null, failed = false, extra = {}, mine = [], editing = "", view = "jobs", cur = "", filter = "all", at = -1, asking = "";
+let jobs = null, failed = false, extra = {}, mine = [], editing = "", view = "jobs", cur = "", filter = "all", at = -1;
 const t = (k) => T[k][st.l];
 
 // ---- server
-async function call(path, body) {
-  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 12000);
+async function call(path, body, big) {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), big ? 90000 : 12000);
   try {
-    const r = await fetch(API + path, { signal: stop.signal, ...(body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }) });
+    const r = await fetch(API + path, { signal: stop.signal, ...(body && { method: "POST", headers: { "content-type": "application/json", ...(big && { "x-owner": big }) }, body: JSON.stringify(body) }) });
     const d = await r.json();
     if (!r.ok) throw Object.assign(new Error(d.error), { code: d.error });
     return d;
@@ -57,18 +58,20 @@ const cat = (g) => (["pharmacy", "nursing", "lab"].includes(g) ? g : "other");
 const title = (j) => j.title || roleName(j.role_id);
 const count = (n) => (st.l ? n + (n === 1 ? " job" : " jobs") : n + (n === 1 ? " ఉద్యోగం" : " ఉద్యోగాలు"));
 
-const I = { pin: '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', mark: '<path d="M6 3h12v18l-6-5-6 5z"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>', chat: '<path d="M4 20l1.300-4A8 8 0 1 1 8.500 19z"/>' };
+const I = { mark: '<path d="M6 3h12v18l-6-5-6 5z"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>' };
 const ic = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
 const person = () => me.name || "+" + me.phone;
 function applyButton(j) {
   if (!j.open || door() === "staff") return "";
   if (me?.applies.some((a) => a.job_id === j.id)) return `<span class="done wide">${t("applied")}</span>`;
-  return `<button class="go wide" data-apply="${esc(j.id)}">${me || j.inapp ? t("apply2") : ic("chat") + t("apply")}</button>`;
+  return `<button class="go wide" data-apply="${esc(j.id)}">${t("apply2")}</button>`;
 }
+const pic = (e) => `<i class="pic" aria-hidden="true">${e}</i>`;
+const fact = (e, v, c = "") => v ? `<div class="${c}"><i aria-hidden="true">${e}</i><span>${esc(v)}</span></div>` : "";
 function card(j, full) {
-  const s = st.saved.includes(j.id), tag = !j.open ? t("isfilled") : j.urgent ? t("urgent") : "";
-  return `<article class="card"><div class="head"><div><h2>${esc(title(j))}</h2><p class="emp">${esc(j.employer)}</p></div>${tag && `<span class="tag">${tag}</span>`}</div><div class="facts"><div class="pay">${esc(j.pay)}</div><div>${ic("pin")}<span>${esc(j.place)}</span></div>${j.timing ? `<div>${ic("clock")}<span>${esc(j.timing)}</span></div>` : ""}</div><div class="row">${applyButton(j)}${full ? "" : `<button class="wide" data-job="${esc(j.id)}">${t("details")}</button>`}<button class="icon ${s ? "on" : ""}" data-save="${esc(j.id)}" aria-pressed="${s}" aria-label="${t(s ? "unsave" : "save")}: ${esc(title(j))}">${ic("mark")}</button></div></article>`;
+  const s = st.saved.includes(j.id), tag = !j.open ? t("isfilled") : j.urgent ? "⚡ " + t("urgent") : "";
+  return `<article class="card ${j.open && j.urgent ? "hot" : ""}"><div class="head"><div><h2>${esc(title(j))}</h2><p class="emp">${esc(j.employer)}</p></div>${tag && `<span class="tag">${tag}</span>`}</div><div class="facts">${fact("📍", j.place)}${fact("💰", j.pay, "pay")}${fact("🕒", j.timing)}</div><div class="row">${applyButton(j)}${full ? "" : `<button class="wide" data-job="${esc(j.id)}">${t("details")}</button>`}<button class="icon ${s ? "on" : ""}" data-save="${esc(j.id)}" aria-pressed="${s}" aria-label="${t(s ? "unsave" : "save")}: ${esc(title(j))}">${ic("mark")}</button></div></article>`;
 }
 const waiting = () => failed ? `<div class="card"><p>${t("neterr")}</p><button class="solid foot" data-retry>${t("retry")}</button></div>` : `<p class="spin">${t("loading")}</p>`;
 
@@ -113,7 +116,6 @@ function resumeText() {
 function drawResume() {
   const m = st.me, s = skills();
   $("cv").innerHTML = `<h3>${esc(m.name) || t("mName")}</h3><p class="j">${esc(wanted())}</p><p>${esc([m.phone, m.place].filter(Boolean).join(", "))}</p>${m.edu ? `<h4>${t("mEdu")}</h4><p>${esc(m.edu)}</p>` : ""}<h4>${t("mExp").split(" (")[0]}</h4><p>${esc(years())}</p>${m.work ? `<p>${esc(m.work)}</p>` : ""}${s.length ? `<h4>${t("skH")}</h4><ul>${s.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}`;
-  $("cvsend").href = "https://wa.me/?text=" + encodeURIComponent(resumeText());
 }
 function drawTools() {
   const m = st.me;
@@ -168,6 +170,7 @@ async function enter() {
 }
 // Six doors of the menu. The two jobs buttons in WhatsApp come in at "seek" or "staff"; any other way shows the menu.
 const DOORS = { seek: "jobs", staff: "jobs", bneed: "business", boffer: "business", wneed: "work", woffer: "work" };
+const DOORPIC = { seek: "👩‍⚕️", staff: "🏥", bneed: "🧾", boffer: "💼", wneed: "🔧", woffer: "👷" };
 const door = () => DOORS[st.door] ? st.door : "seek", svc = () => DOORS[door()] !== "jobs", kindOf = () => door().slice(1);
 let came = Object.hasOwn(DOORS, location.hash.slice(1));
 const home = () => { if (came) openDoor(me.role === "employer" ? "staff" : "seek"); else go("home"); came = false; };
@@ -177,8 +180,7 @@ function openDoor(d) {
   go(d === "staff" ? (me && !me.jobs.length ? "post" : "mine") : d === "seek" ? (me && !me.details && came ? "details" : "jobs") : "board");
 }
 function needLogin() {
-  $("dh").textContent = t("needH"); $("dmsg").hidden = $("dto").hidden = $("dgo").hidden = $("dagain").hidden = true;
-  $("dwait").textContent = t("needP"); if (!$("dlg").open) $("dlg").showModal();
+  if (!$("dlg").open) $("dlg").showModal();
 }
 async function loadMe() {
   if (!key) return;
@@ -215,16 +217,17 @@ function drawMine() {
 let posts = null, askId = "";
 async function loadPosts() { try { posts = (await call("?posts=1")).posts; } catch { posts = posts || { bad: 1 }; } draw(); }
 const catName = (a, c) => AREAS[a].find((x) => x[0] === c)?.[1 + st.l] ?? c;
-const postText = (p) => `<h2>${esc(catName(p.area, p.cat))}</h2>${p.note ? `<p>${esc(p.note)}</p>` : ""}<div class="facts">${p.rate ? `<div class="pay">${esc(p.rate)}</div>` : ""}<div>${ic("pin")}<span>${esc([p.place, p.name].filter(Boolean).join(", "))}</span></div></div>`;
+const catPic = (a, c) => AREAS[a].find((x) => x[0] === c)?.[3] ?? "🛠️";
+const postText = (p) => `<div class="head">${pic(catPic(p.area, p.cat))}<div><h2>${esc(catName(p.area, p.cat))}</h2>${p.note ? `<p>${esc(p.note)}</p>` : ""}</div></div><div class="facts">${fact("📍", p.place)}${fact("💰", p.rate, "pay")}${fact("👤", p.name)}</div>`;
 const callBtn = (p) => p ? `<a class="a call" href="tel:${tel(esc(p))}">${tel(esc(p))}</a>` : "";
 function drawServices() {
   $("homep").textContent = me ? t("in1") + person() : key ? "" : t("homeP1"); $("leave2").hidden = !me;
-  $("doors").innerHTML = [["gJobs", "gJobsP", "seek", "staff"], ["gBiz", "gBizP", "bneed", "boffer"], ["gWork", "gWorkP", "wneed", "woffer"]].map(([h, p, a, b]) => `<div class="grp"><h2>${t(h)}</h2><p class="mut">${t(p)}</p><div class="two"><button data-door="${a}">${t("d_" + a)}</button><button data-door="${b}">${t("d_" + b)}</button></div></div>`).join("");
+  $("doors").innerHTML = [["gJobs", "seek", "staff"], ["gBiz", "bneed", "boffer"], ["gWork", "wneed", "woffer"]].map(([h, ...two]) => `<div class="grp" data-a="${DOORS[two[0]]}"><h2>${t(h)}</h2><p>${t(h + "P")}</p><div class="two">${two.map((d) => `<button data-door="${d}">${pic(DOORPIC[d])}<span>${t("d_" + d)}</span></button>`).join("")}</div></div>`).join("");
   if (!svc()) return;
   const area = DOORS[door()], k = kindOf(), other = k === "need" ? "offer" : "need";
   const pickd = $("bcat").value; $("bcat").innerHTML = `<option value="">${t("allc")}</option>` + AREAS[area].map((c) => `<option value="${c[0]}">${esc(c[1 + st.l])}</option>`).join(""); $("bcat").value = AREAS[area].some((c) => c[0] === pickd) ? pickd : "";
   $("cats").innerHTML = AREAS[area].map((c) => `<option value="${esc(c[1 + st.l])}">`).join("");
-  $("bh").textContent = t("b_" + door()); $("bp").textContent = t(area === "work" ? "gWork" : "gBiz"); $("badd").textContent = $("ah").textContent = t("a_" + k); $("acl").textContent = t("c_" + k);
+  $("bpic").textContent = DOORPIC[{ bneed: "boffer", boffer: "bneed", wneed: "woffer", woffer: "wneed" }[door()]]; $("bh").textContent = t("b_" + door()); $("bp").textContent = t(area === "work" ? "gWork" : "gBiz"); $("badd").textContent = $("ah").textContent = t("a_" + k); $("acl").textContent = t("c_" + k);
   const seen = Array.isArray(posts) ? posts.filter((p) => p.area === area && p.kind === other && (!$("bcat").value || p.cat === $("bcat").value)) : null;
   $("blist").innerHTML = !posts ? `<p class="spin">…</p>` : !seen ? `<div class="card"><p>${t("neterr")}</p><button class="solid foot" data-posts>${t("retry")}</button></div>` : seen.map((p) => {
     const mineP = me?.posts.some((x) => x.id === p.id), a = me?.asks.find((x) => x.post_id === p.id);
@@ -258,7 +261,7 @@ function drawOwner() {
   $("f-role_id").innerHTML = `<option value="">${t("pickph")}</option>` + ROLES.map((r) => `<option value="${r[0]}">${esc(r[1 + st.l])}</option>`).join("");
   $("f-role_id").value = now;
   $("jfh").textContent = t(editing ? "editH" : "add"); $("jsave").textContent = t(editing ? "saveBtn" : "addBtn"); $("jcancel").hidden = !editing;
-  $("oposts").innerHTML = token ? ownerPosts() : "";
+  $("oposts").innerHTML = token ? ownerPosts() : ""; ownerForms(!!token);
   $("olist").innerHTML = mine.map((j) => `<div class="card"><div class="head"><div><h2>${esc(title(j))}</h2><p class="mut">${esc(j.employer)}, ${esc(j.place)}</p></div><span class="${j.open ? "emp" : "tag"}">${t(j.open ? "isopen" : "isfilled")}</span></div>${j.member_id ? `<p class="mut">${t("byEmp")}+${esc(j.member_phone)}</p>` : peopleHtml(j)}<div class="row foot"><button class="wide" data-fill="${esc(j.id)}">${t(j.open ? "mfill" : "reopen")}</button>${j.member_id ? "" : `<button data-edit="${esc(j.id)}">${t("edit")}</button>`}<button data-job="${esc(j.id)}">${t("view")}</button></div></div>`).join("");
 }
 function ownerPosts() { return oposts.length ? `<h2 class="foot">${t("oPosts")}</h2>` + oposts.map((p) => `<div class="card">${postText(p)}<p class="mut">+${esc(p.phone)}</p><button class="foot" data-stop="${p.id}">${t("endB")}</button></div>`).join("") : ""; }
@@ -267,35 +270,20 @@ function ownerFail(e, box) {
 }
 async function loadMine() {
   if (!token) return;
-  try { const all = await call("", { do: "all", token }); mine = all.jobs; oposts = all.posts; $("oerr").textContent = ""; } catch (e) { ownerFail(e, "oerr"); }
+  try { const all = await call("", { do: "all", token }); mine = all.jobs; oposts = all.posts; ownerData(all); $("oerr").textContent = ""; } catch (e) { ownerFail(e, "oerr"); }
   drawOwner();
 }
 function clearForm() { editing = ""; $("jf").reset(); $("ferr").textContent = ""; drawOwner(); }
 
 // ---- apply
 async function apply(id) {
-  const j = jobs?.find((x) => x.id === id) || extra[id];
   if (me) {
     if (!me.details) { pending = id; return go("details"); }
     const ok = await act({ do: "apply", id });
     if (ok) go("mine"); else if (me) { say("esrv", false); draw(); }
     return;
   }
-  if (j.inapp) return needLogin();
-  $("dh").textContent = t("dlgH"); $("dmsg").hidden = $("dto").hidden = false;
-  asking = id;
-  $("dto").textContent = t("to") + j.employer;
-  const msg = st.l ? `Hello, I saw your ${title(j)} job (${j.place}) on Bharose. I am interested. Please share the details.` : `నమస్కారం, Bharose లో మీ "${title(j)}" ఉద్యోగం (${j.place}) చూశాను. నాకు ఆసక్తి ఉంది. దయచేసి వివరాలు చెప్పండి.`;
-  $("dmsg").textContent = msg; $("dwait").textContent = t("getting"); $("dgo").hidden = $("dagain").hidden = true;
-  if (!$("dlg").open) $("dlg").showModal();
-  try {
-    const { whatsapp } = await call("", { do: "contact", id });
-    if (asking !== id) return;
-    $("dgo").href = `https://wa.me/91${whatsapp}?text=${encodeURIComponent(msg)}`; $("dgo").hidden = false; $("dwait").textContent = "";
-  } catch (e) {
-    if (asking !== id) return;
-    if (e.code === "filled") { $("dwait").textContent = t("filled"); load(); } else { $("dwait").textContent = t("nonum"); $("dagain").hidden = false; }
-  }
+  needLogin();
 }
 
 // ---- page frame
@@ -303,21 +291,24 @@ function draw() {
   document.documentElement.lang = st.l ? "en" : "te";
   document.querySelectorAll("[data-i]").forEach((e) => { e.textContent = t(e.dataset.i); });
   document.querySelectorAll("[data-ph]").forEach((e) => { e.placeholder = t(e.dataset.ph); e.setAttribute("aria-label", t(e.dataset.ph)); });
-  const plain = ["job", "details", "post", "tool", "add", "keen"].includes(view);
-  document.body.classList.toggle("plain", plain); $("bar").hidden = !plain;
+  const plain = ["job", "details", "post", "tool", "add", "keen", "channel", "chat"].includes(view);
+  // Each part has its own colour.
+  document.body.classList.toggle("plain", plain); document.body.dataset.a = ["train", "channel"].includes(view) ? "business" : ["home", "owner"].includes(view) || isClub(view) ? "" : DOORS[door()]; $("bar").hidden = !plain;
   document.querySelectorAll("[data-who]").forEach((e) => { e.textContent = me ? person() : ""; });
+  document.documentElement.dataset.theme = st.dark ? "dark" : "light"; $("dark").textContent = st.dark ? "☀️" : "🌙"; $("dark").setAttribute("aria-label", t(st.dark ? "lightB" : "darkB")); $("quick").hidden = view === "owner";
   $("lang2").textContent = $("lang").textContent = st.l ? "తెలుగు" : "English"; $("go").setAttribute("aria-label", t("search"));
-  for (const s of ["jobs", "job", "tools", "saved", "owner", "mine", "details", "post", "tool", "home", "board", "add", "posts", "keen"]) $("v-" + s).hidden = s !== view;
-  $("nav").hidden = view === "owner" || view === "home"; $("ask").hidden = view !== "jobs";
+  for (const s of ["jobs", "job", "tools", "saved", "owner", "mine", "details", "post", "tool", "home", "board", "add", "posts", "keen", "train", "channel", "circles", "chat", "profile"]) $("v-" + s).hidden = s !== view;
+  $("nav").hidden = view === "owner" || view === "home" || isClub(view); $("tabs").hidden = view === "owner"; $("leave3").hidden = !me; $("ask").hidden = view !== "jobs";
   for (const b of $("nav").children) { const f = b.dataset.for; b.hidden = f === "svc" ? !svc() : f === "jobs" ? svc() || !me : f ? door() !== f : false; }
   for (const b of $("nav").children) b.dataset.v === (view === "job" ? "jobs" : view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
-  drawList(); drawJob(); drawSaved(); drawTools(); drawOwner(); drawMine(); drawServices(); drawSay();
+  drawList(); drawJob(); drawSaved(); drawTools(); drawOwner(); drawMine(); drawServices(); drawSay(); clubDraw(view);
 }
 function go(name, id) { const h = name === "job" ? "job-" + id : name; if (location.hash !== "#" + h) location.hash = h; else route(); }
 function route() {
   const h = location.hash.slice(1);
   if (h.startsWith("job-")) { view = "job"; cur = decodeURIComponent(h.slice(4)); if (!jobs?.some((j) => j.id === cur)) { delete extra[cur]; loadOne(cur); } }
   else if (["skills", "resume", "practice"].includes(h) && st.me.jobs.length) { view = "tool"; if (tool !== h) qn = 0; tool = h; }
+  else if (clubRoute(h)) view = clubRoute(h);
   else if (Object.hasOwn(DOORS, h)) { st.door = h; view = h === "staff" ? (key ? "mine" : "home") : h === "seek" ? "jobs" : "board"; }
   else if (h.startsWith("keen-")) { askId = h.slice(5); view = svc() && key ? "keen" : "home"; }
   else view = ["jobs", "tools", "saved", "owner"].includes(h) || (["mine", "details", "post"].includes(h) && key) || (svc() && (h === "board" || (["add", "posts"].includes(h) && key))) ? h : "home";
@@ -334,7 +325,7 @@ function route() {
   $("derr").textContent = $("pperr").textContent = $("merr").textContent = "";
   $("fok").textContent = $("ferr").textContent = "";
   if (view === "owner") loadMine();
-  draw(); $("main").scrollTop = 0;
+  clubEnter(view); draw(); $("main").scrollTop = 0;
 }
 const refocus = (sel) => $("v-" + view).querySelector(sel)?.focus({ preventScroll: true });
 
@@ -345,7 +336,7 @@ document.addEventListener("click", async (e) => {
   if (d.v === "add" && !key || d.v === "posts" && !key) needLogin();
   else if (d.v) { go(d.v); if (["mine", "posts", "home"].includes(d.v)) loadMe(); }
   else if (b.id === "again") enter();
-  else if (b.id === "leave" || b.id === "leave2") { const k = key; keepKey(""); me = null; call("", { do: "leave", token: k }).catch(() => {}); go("home"); }
+  else if (["leave", "leave2", "leave3"].includes(b.id)) { const k = key; keepKey(""); me = null; call("", { do: "leave", token: k }).catch(() => {}); go("home"); }
   else if ("new" in d) go("post");
   else if (d.edit2) { posting = d.edit2; go("post"); }
   else if (d.reply || d.close || (d.pick2 && view === "mine")) {
@@ -356,7 +347,9 @@ document.addEventListener("click", async (e) => {
   else if (d.pick2) { b.disabled = true; try { await call("", { do: "pick", token, id: d.pick2, yes: !!d.yes }); await loadMine(); } catch (x) { b.disabled = false; ownerFail(x, "oerr"); } }
   else if (d.job) go("job", d.job);
   else if (d.apply) apply(d.apply);
-  else if (b.id === "back") { if (note?.good) note = null; go(view === "add" || view === "keen" ? "board" : view === "tool" ? "tools" : view === "post" && me?.jobs.length ? "mine" : view === "details" && me?.details && !pending ? "mine" : view === "post" ? "home" : "jobs"); }
+  else if (b.id === "back") { if (note?.good) note = null; go(clubBack(view) || (view === "add" || view === "keen" ? "board" : view === "tool" ? "tools" : view === "post" && me?.jobs.length ? "mine" : view === "details" && me?.details && !pending ? "mine" : view === "post" ? "home" : "jobs")); }
+  else if (b.id === "dark") { st.dark = !st.dark; keep(); const y = $("main").scrollTop; draw(); $("main").scrollTop = y; }
+  else if (d.q) { came = false; filter = d.q === "urgent" ? "urgent" : "all"; if (d.q === "resume") go("tools"); else { openDoor(d.q === "urgent" ? "seek" : d.q); draw(); $("main").scrollTop = 0; } }
   else if (d.door) openDoor(d.door);
   else if ("posts" in d) loadPosts();
   else if (d.keen) { if (key) go("keen-" + d.keen); else needLogin(); }
@@ -383,11 +376,9 @@ document.addEventListener("click", async (e) => {
   else if (b.id === "sim") { const c = new Set(similar().map((j) => cat(group(j.role_id)))); filter = c.size === 1 ? [...c][0] : "all"; $("q").value = ""; go("jobs"); }
   else if (b.id === "cvpdf") window.print();
   else if (b.id === "cvcopy") { try { await navigator.clipboard.writeText(resumeText()); $("cvok").textContent = t("copied"); } catch { $("cvok").textContent = t("nocopy"); } }
-  else if (b.id === "dagain") apply(asking);
   else if (b.id === "dx") $("dlg").close();
   else if (b.id === "lang" || b.id === "lang2") { st.l = st.l ? 0 : 1; keep(); ["ferr", "fok", "perr", "oerr"].forEach((i) => { $(i).textContent = ""; }); draw(); }
 });
-$("dlg").addEventListener("close", () => { asking = ""; });
 $("jobf").addEventListener("change", (e) => { filter = e.target.value; drawList(); });
 $("q").addEventListener("input", () => { drawList(); $("main").scrollTop = 0; });
 $("ask").addEventListener("submit", (e) => { e.preventDefault(); $("q").blur(); });
@@ -435,5 +426,6 @@ $("af").addEventListener("submit", async (e) => {
   $("asave").disabled = false; if (ok) { say("postOk", true); go("posts"); }
 });
 addEventListener("hashchange", route);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && view !== "owner") { load(); loadMe(); if (view === "board") loadPosts(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && view !== "owner") { load(); loadMe(); if (view === "board") loadPosts(); if (["train", "circles", "channel"].includes(view)) loadClub(); } });
+start({ st, esc, call, keep, go, draw, act, lost, needLogin, loadMe, loadMine, loadPosts, me: () => me, key: () => key, token: () => token, view: () => view, posts: () => posts, cat: (c) => catName("work", c) });
 route(); load(); wl ? enter() : loadMe();
