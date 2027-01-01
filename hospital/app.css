@@ -45,3 +45,5 @@ select option { background: #0b3328; }
 .say #speed, .say [data-a=auto] { margin: 4px; }
 main nav { display: flex; flex-wrap: wrap; } main nav button { flex: 1 1 30%; }
 textarea { font: inherit; color: inherit; }
+/* once the talk has started, a small microphone with its words beside it */
+.say.small { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; text-align: left; } .say.small #mic { width: 60px; height: 60px; min-height: 60px; padding: 0; font-size: 26px; box-shadow: none; flex: none; } .say.small #mic.live { box-shadow: 0 0 0 5px rgba(255,196,155,.25); } .say.small > #mic + p { flex: 1 0 calc(100% - 76px); min-width: 0; max-width: calc(100% - 76px); margin: 0; overflow-wrap: anywhere; } .say.small > p.soft { flex: 1 0 100%; margin: 0; } .say.small > button:not(#mic) { min-height: 44px; margin: 0; padding: 6px 12px; font-size: 15px; }
