@@ -20,7 +20,7 @@
   async function api(d) {
     if (window.HB_DEMO) return window.HB_DEMO(d);
     let r;
-    try { r = await fetch(window.HB.api, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) }); } catch { throw new Error("net"); }
+    try { r = await fetch(d.do === "ask" ? window.HB.ai : window.HB.api, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) }); } catch { throw new Error("net"); }
     const j = await r.json().catch(() => ({ error: "server" }));
     if (!r.ok) throw new Error(j.error || "server");
     return j;
@@ -143,7 +143,7 @@
 
   const on = {
     lang() { voice.stop(); lang = 1 - lang; keep.set("hb_lang", lang ? "en" : "te"); if (st.view === "talk") return voice.start(); draw(); },
-    talk() { st.view = "talk"; top(); voice.start(); }, mic: () => voice.mic(), opt: (v) => voice.opt(v), listen: () => voice.listen(),
+    talk() { st.view = "talk"; top(); voice.start(); }, mic: () => voice.mic(), opt: (v) => voice.opt(v), listen: () => voice.listen(), speed: () => voice.speed(),
     home() { st.view = "home"; st.ask = st.form = null; st.doc = null; top(); refresh(); },
     again: () => go({ do: "me" }),
     signout: () => go({ do: "leave" }, out),
@@ -170,7 +170,7 @@
     edith() { const h = desk.hospital; st.form = { kind: "hospital", id: h.id, hname: h.name, place: h.place, hphone: h.phone, staff: h.staff.join("\n"), consent: !!h.consent_on, show: h.open }; top(); },
     saveh() { const f = st.form; return go({ do: "hospital", id: f.id, name: f.hname, place: f.place, phone: f.hphone, staff: f.staff.split(/[\n,]+/).map((x) => x.trim()).filter(Boolean), consent: f.consent, open: f.show }, (r) => { st.desk = r.desk.hospital.id; st.form = null; st.tab = "doc"; toast(w("saved")); }); },
   };
-  document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-a]"); if (b && !b.disabled && Object.hasOwn(on, b.dataset.a)) { if (!["mic", "opt", "listen"].includes(b.dataset.a)) voice.stop(); on[b.dataset.a](b.dataset.v); } });
+  document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-a]"); if (b && !b.disabled && Object.hasOwn(on, b.dataset.a)) { if (!["mic", "opt", "listen", "speed"].includes(b.dataset.a)) voice.stop(); on[b.dataset.a](b.dataset.v); } });
   document.addEventListener("submit", (e) => { e.preventDefault(); voice.typed(); });
   document.addEventListener("input", (e) => { const t = e.target; if (t.dataset.n === "name") st.name = t.value; if (t.dataset.f && st.form) st.form[t.dataset.f] = t.type === "checkbox" ? t.checked : t.value; });
   document.addEventListener("change", (e) => { if (e.target.dataset.n === "desk") openDesk(e.target.value); });
