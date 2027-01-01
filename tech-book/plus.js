@@ -37,7 +37,7 @@ let url='';const look=async id=>{const x=S.docs.find(y=>y.id===id);if(!x)return;
 const file=(b,x)=>{$('#dv').innerHTML=`<button class="go" data-k="wget" data-v="${x.id}">ఫోన్‌లో తెరవడానికి సేవ్ చేయండి</button>`};
 
 box.addEventListener('click',e=>{if(e.target===box)return box.close();const p=e.target.closest('[data-p]')?.dataset.p,k=kind;if(p==='ph')pick('image/*,android/allowCamera',!window.ChemistPhone,L=>photos(L,k),!!window.ChemistPhone);
- else if(p==='dc')pick('',false,L=>{box.close();upload({dataset:{v:k}},1);take(L[0])});else if(p==='vo')voice();else if(p==='no')box.close();else if(p==='ok'){stop(true);box.close()}});
+ else if(p==='dc')pick('',false,L=>{if(k==='assoc')return photos(L,k);box.close();upload({dataset:{v:k}},1);take(L[0])});else if(p==='vo')voice();else if(p==='no')box.close();else if(p==='ok'){stop(true);box.close()}});
 box.addEventListener('close',()=>stop(false));d.addEventListener('close',()=>{d.dataset.up='';if(url){URL.revokeObjectURL(url);url=''}});
 C.hook.photos=(f,k)=>photos([f],k);C.hook.sheet=k=>{sheet();kind=k};C.hook.docs=docs;
 return{plus:sheet,wopen:e=>look(+e.dataset.v),wget:async e=>{const x=S.docs.find(y=>y.id===+e.dataset.v),b=await fileGet(x);if(b)C.trade.give(x.name,b,'#fm')},wsort:async e=>{const I=e.dataset.i.split(',').map(Number),o=S.docs;S.docs=o.map(x=>I.includes(x.id)?{...x,kind:e.dataset.v}:x);try{await C.save('docs');document.querySelectorAll('[data-k=wsort]').forEach(b=>b.setAttribute('aria-pressed',b===e));tell('#fm',KIND[e.dataset.v]+' లో ఉంది.')}catch{S.docs=o;tell('#fm',NOSAVE)}},

@@ -1,5 +1,5 @@
 
-window.Boxes=({$,askIt,site,run})=>{
+window.Boxes=({$,askIt,site,run,strip,moved})=>{
 // key, picture, [Telugu, English], border colour ('' = white), inside boxes [picture, name, what it opens, its kind, heading to scroll to], small line
 const PAY=['💰',['పేమెంట్లు','Payments']];
 const H=[
@@ -8,7 +8,7 @@ const H=[
  ['bill','⚡',['ఫాస్ట్ బిల్లు, ప్రింట్','Fast Bill, Fast Print'],'#9b7bff',[['⚡',['ఫాస్ట్ బిల్లు','Fast Bill'],'bill'],['📷',['బార్‌కోడ్‌తో బిల్లు','Bill by barcode'],'scan'],['🖨️',['ఫాస్ట్ ప్రింట్','Fast Print'],'wbills'],['🏷️',['బార్‌కోడ్ స్టిక్కర్లు','Barcode stickers'],'stick']],['రద్దీగా ఉన్న కౌంటర్ కోసం','For the busy counter']],
  ['book','📒',['రోజువారీ బుక్','Daily Book'],'#ffc04d',[['🧾',['పర్చేజ్','Purchases'],'wdocs','buy'],['🛒',['సేల్స్','Sales'],'wdocs','sale'],['💸',['ఖర్చులు','Expenses'],'wdocs','exp'],[...PAY,'info','pay'],['🤝',['కస్టమర్ బాకీలు','Customer dues'],'due'],['🧮',['GST, నెల లెక్క','GST, month'],'gmon']],['మొబైల్‌లో, అన్ని వివరాలతో','On your mobile, with all details']],
  ['shop','🏪',['నా ఫార్మసీ','My Pharmacy'],'#34e07f',[['🔔',['అలర్ట్‌లు','Alerts'],'shop','','హెచ్చరికలు'],['✅',['ఈరోజు పనులు','Things to do'],'shop','','ఈ రోజు చేయాల్సినవి'],['🧾',['ఈరోజు బిల్లులు',"Today's bills"],'wbills'],['📅',['రెన్యూవల్ తేదీలు','Renewal dates'],'shop','','రెన్యూవల్ తేదీలు'],['📁',['నా ఫైల్స్','My files'],'shop','','నా డేటా'],['🔢',['స్టాక్ సరిచూడండి','Check stock'],'cnt'],['💾',['నా డేటా కాపీ','Copy of my data'],'bak'],['🧾',['GST వివరాలు','GST details'],'gst']],['మీ ఫార్మసీ బిజినెస్ అన్ని వివరాలు, డాక్యుమెంట్లు','All your pharmacy business details, documents']],
- ['auth','🛡️',['DI తనిఖీకి రెడీ','Ready for DI inspection'],'#ff7a5c',[['📜',['డ్రగ్ లైసెన్స్','Drug Licence'],'lic'],['📢',['AIOCD అప్‌డేట్స్','AIOCD Updates'],'uni'],['✅',['ఇన్‌స్పెక్షన్‌కు సిద్ధం','Inspection ready'],'insp'],['🔔',['డ్రగ్ అలర్ట్‌లు','Drug Alerts'],'alert'],['📖',['నిబంధనలు','Rules'],'rule'],['📅',['రెన్యూవల్ తేదీలు','Renewal dates'],'shop','','రెన్యూవల్ తేదీలు']],['AIOCD అప్‌డేట్స్','AIOCD Updates']],
+ ['auth','🛡️',['DI తనిఖీకి రెడీ','Ready for DI inspection'],'#ff7a5c',[['📜',['డ్రగ్ లైసెన్స్','Drug Licence'],'lic'],['📢',['AIOCD, లోకల్ అసోసియేషన్','AIOCD, local association'],'uni'],['✅',['ఇన్‌స్పెక్షన్‌కు సిద్ధం','Inspection ready'],'insp'],['🔔',['డ్రగ్ అలర్ట్‌లు','Drug Alerts'],'alert'],['📖',['నిబంధనలు','Rules'],'rule'],['📅',['రెన్యూవల్ తేదీలు','Renewal dates'],'shop','','రెన్యూవల్ తేదీలు']],['AIOCD, లోకల్ అసోసియేషన్ సమాచారం','AIOCD, local association information']],
  ['pat','👥',['నా పేషెంట్లు','My Patients'],'#5fe3f0',[['🤝',['ఆన్‌లైన్ సహాయం','Online Help'],'ser'],['📋',['పేషెంట్ ట్రాకింగ్','Patient Tracking'],'pts'],['⏰',['ఆటో రిమైండర్లు','Auto Reminders'],'rem']],['మీ పేషెంట్లు అందరికీ, ఒక్కొక్కరికీ మీ సేవలు అందుబాటులో','Your services within reach of all your patients, each one']],
  ['trade','🚚',['నా డిస్ట్రిబ్యూటర్లు','My Distributors'],'#7af5b0',[['📤',['ఆర్డర్లు పంపండి','Send Orders'],'snd'],['📥',['ఆర్డర్లు అందుకోండి','Receive Orders'],'rec'],['👤',['ఒకరికి ఆర్డర్','Individual Order'],'one'],['👥',['గ్రూప్ ఆర్డర్','Group Order'],'grp'],['↩️',['రిటర్న్ లిస్ట్','Return list'],'rets'],['⚖️',['బిల్లుల్లో తేడాలు','Bill mismatches'],'twrong'],['💹',['ఎవరి రేటు తక్కువ','Lowest rate'],'tcmp'],['📇',['ఫోన్ నంబర్లు, వివరాలు','Phone numbers, details'],'tdists']],['మీ డిస్ట్రిబ్యూటర్లు అందరూ, ఒక్కొక్కరూ మీకు అందుబాటులో','All your distributors, each one, within your reach']],
  ['drug','💊',['డ్రగ్ బ్యాంక్','Drug Bank'],'#c79bff',[['🔍',['మందుల సమాచారం','Drug information'],'find'],['🔄',['ప్రత్యామ్నాయ మందులు','Substitute options'],'sub'],['📸',['ప్రిస్క్రిప్షన్ చదవడంలో సహాయం','Prescription reading help'],'rx']],['60,000 మల్టీ స్పెషాలిటీ మందుల సమాచారం, ప్రత్యామ్నాయ మందులు, ప్రిస్క్రిప్షన్ చదవడంలో సహాయం','60,000 multi-speciality drugs, substitute options, prescription reading help']],
@@ -17,21 +17,23 @@ const NAV=[['home','🏠',['హోమ్','Home']],['bill','⚡',['బిల్�
 const NOTE=['పరీక్ష యాప్. మీ ఫైల్స్ ఈ ఫోన్‌లోనే ఉంటాయి. కొన్ని పేజీల్లో నమూనా పేర్లు.','Test app. Your files stay on this phone. Some pages show sample names. Inside pages are in Telugu.'];
 let L=0,at='home',old=false;try{L=+localStorage.getItem('ctb-lang')||0;old=localStorage.getItem('ctb-old')==='1'}catch{}
 const put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`,DOWN=svg('M12 4v11M7 11l5 5 5-5M5 20h14'),RIGHT=svg('M5 12h14M13 6l6 6-6 6');
+const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`,LEFT=svg('M19 12H5M11 6l-6 6 6 6'),DOWN=svg('M12 4v11M7 11l5 5 5-5M5 20h14'),RIGHT=svg('M5 12h14M13 6l6 6-6 6');
 const tile=(e,n,attr,c,s,d)=>`<button class="nt${c?'':' wh'}" ${attr}${c?` style="--k:${c}"`:''}><span>${e}</span>${n[L]}${s?`<small>${s[L]}</small>`:''}${d?`<i>${['డౌన్‌లోడ్','Download'][L]}${DOWN}</i>`:''}</button>`;
 const draw=()=>{
  document.body.classList.toggle('old',old);$('#nw').lang=L?'en':'te';$('#lang').textContent=L?'తెలుగు':'English';$('#nsh').textContent=site.d.name||['మీ షాపు పేరు','Your shop name'][L];
  const ask=['ఏదైనా అడగండి','Ask anything'][L];$('#nq').placeholder=ask;$('#nq').setAttribute('aria-label',ask);$('#npl').setAttribute('aria-label',['చేర్చండి','Add'][L]);$('#ngo').setAttribute('aria-label',['వెతకండి','Search'][L]);
  const p=H.find(x=>x[0]===at),grid=a=>`<div class="ng">${a.join('')}</div>`;
  $('#nm').innerHTML=!p
-  ?`<div class="hd"><h1>${['కెమిస్ట్ టెక్ బుక్','Chemist Tech Book'][L]}</h1><button class="bt" data-go="shop" aria-label="${['అలర్ట్‌లు','Alerts'][L]}">🔔</button></div>`+(T=>`<div class="nr">${T[0]}<button class="ar" data-go="get" aria-label="${H[1][2][L]}">${RIGHT}</button>${T[1]}</div>`+grid(T.slice(2)))(H.map(x=>tile(x[1],x[2],`data-go="${x[0]}"`,x[3],x[5],x[0]==='get')))+`<p class="nn">${NOTE[L]}</p><button class="sw" data-sw="1">${['పాత పేజీ చూడండి','See the earlier page'][L]}</button>`
-  :`<div class="hd"><button class="bt" data-go="home" aria-label="${['వెనక్కి','Back'][L]}">←</button><h1>${p[2][L]}</h1></div>`+grid(p[4].map((x,i)=>x[2][0]==='>'?tile(x[0],x[1],`data-go="${x[2].slice(1)}"`,H.find(y=>y[0]===x[2].slice(1))[3]):tile(x[0],x[1],`data-in="${i}"`,p[3],0,at==='get')))+`<p class="nn">${NOTE[L]}</p>`;
- $('#nn').innerHTML=NAV.map(x=>`<button data-go="${x[0]}" ${x[0]===at?'aria-current="page"':''}><span>${x[1]}</span>${x[2][L]}</button>`).join('')};
+  ?`<div class="hd"><h1>${['కెమిస్ట్ టెక్ బుక్','Chemist Tech Book'][L]}</h1><button class="bt" data-go="shop" aria-label="${['అలర్ట్‌లు','Alerts'][L]}">🔔</button></div><div class="vr" id="vr"></div>`+(T=>`<div class="nr">${T[0]}<button class="ar" data-go="get" aria-label="${H[1][2][L]}">${RIGHT}</button>${T[1]}</div>`+grid(T.slice(2)))(H.map(x=>tile(x[1],x[2],`data-go="${x[0]}"`,x[3],x[5],x[0]==='get')))+`<p class="nn">${NOTE[L]}</p><button class="sw" data-sw="1">${['పాత పేజీ చూడండి','See the earlier page'][L]}</button>`
+  :`<div class="hd"><button class="bk" data-go="home" aria-label="${['వెనక్కి','Back'][L]}">${LEFT}</button><h1>${p[2][L]}</h1></div>`+grid(p[4].map((x,i)=>x[2][0]==='>'?tile(x[0],x[1],`data-go="${x[2].slice(1)}"`,H.find(y=>y[0]===x[2].slice(1))[3]):tile(x[0],x[1],`data-in="${i}"`,p[3],0,at==='get')))+`<p class="nn">${NOTE[L]}</p>`;
+ $('#nn').innerHTML=NAV.map(x=>`<button data-go="${x[0]}" ${x[0]===at?'aria-current="page"':''}><span>${x[1]}</span>${x[2][L]}</button>`).join('');fill();moved&&moved()};
+/* the picture cards are counted after the page is on the screen */
+const fill=()=>{if(at==='home'&&strip)setTimeout(()=>strip(L).then(h=>{const e=$('#vr');if(e)e.innerHTML=h}),30)};
 const go=k=>{if(k==='web')return run('web');if(k===at)return;at=k;draw();$('#nmn').scrollTop=0};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-in],[data-sw]');if(!b)return;const x=b.dataset;
  if(x.go)go(x.go);else if(x.sw){old=x.sw==='1';put('ctb-old',old?1:0);draw()}
  else{const y=H.find(h=>h[0]===at)[4][+x.in];run(y[2],y[3]);if(y[4])[...document.querySelectorAll('#in h3')].find(h=>h.textContent===y[4])?.scrollIntoView()}});
-$('#d').addEventListener('close',()=>{$('#nsh').textContent=site.d.name||['మీ షాపు పేరు','Your shop name'][L]});
+$('#d').addEventListener('close',()=>{fill();$('#nsh').textContent=site.d.name||['మీ షాపు పేరు','Your shop name'][L]});
 $('#lang').onclick=()=>{L=1-L;put('ctb-lang',L);draw()};
 $('#nf').onsubmit=e=>{e.preventDefault();const q=$('#nq').value.trim();if(!q)return;$('#nq').value='';$('#nq').blur();const k=q.toLowerCase(),hit=H.find(h=>h[2].some(w=>w.toLowerCase()===k));hit?go(hit[0]):askIt(q)};
-draw()};
+draw();return{at:()=>at,home:()=>go('home')}};
