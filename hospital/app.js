@@ -20,7 +20,7 @@
   async function api(d) {
     if (window.HB_DEMO) return window.HB_DEMO(d);
     let r;
-    try { r = await fetch(d.do === "ask" ? window.HB.ai : ["facts", "marks", "mark", "unmark"].includes(d.do) ? window.HB.facts : window.HB.api, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d.do === "facts" ? { ...d, do: d.facts ? "save" : "get" } : d) }); } catch { throw new Error("net"); }
+    try { r = await fetch(d.do === "ask" ? window.HB.ai : ["facts", "marks", "mark", "unmark", "missed", "forget"].includes(d.do) ? window.HB.facts : window.HB.api, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d.do === "facts" ? { ...d, do: d.facts ? "save" : "get" } : d) }); } catch { throw new Error("net"); }
     const j = await r.json().catch(() => ({ error: "server" }));
     if (!r.ok) throw new Error(j.error || "server");
     return j;

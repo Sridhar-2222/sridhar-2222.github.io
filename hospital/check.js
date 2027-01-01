@@ -82,11 +82,13 @@
       const h = hosp(id); if (!h) throw new Error("missing");
       const r = await api({ do: "marks", hospital: id }), slots = {}; h.qa = r.qa?.[id] ?? []; h.facts = r.facts?.[id] ?? h.facts;
       for (let i = 0; i < h.doctors.length; i += 4) await Promise.all(h.doctors.slice(i, i + 4).map(async (d) => { slots[d.id] = (await api({ do: "slots", doctor: d.id })).days; }));
-      const today = me().today, run = h.doctors.length ? await auto(h, slots, today, breath) : [], marks = await again(h, slots, today, r.marks);
-      return { id, h, slots, today, run, marks };
+      const today = me().today, missed = await open2(h, slots, today, r.missed), run = h.doctors.length ? await auto(h, slots, today, breath) : [], marks = await again(h, slots, today, r.marks);
+      return { id, h, slots, today, run, marks, missed };
     }
+    // of the questions patients got no answer to, those that still have none
+    async function open2(h, slots, today, list) { const out = []; for (const m of list ?? []) { const r = await ask(h, slots, today, m.l, m.q); if (r.gap && !r.own) out.push(m); } return out; }
     const next = () => { const done = new Set(s.marks.map((m) => m.q)), l = list(s.h, lang()); return l.find((q) => !done.has(q) && !s.skip.has(q)) ?? null; };
-    async function show(q) { s.q = q; s.r = null; s.bad = false; s.fix = ""; s.use = true; if (q) { const my = s, l = lang(), r = await ask(s.h, s.slots, s.today, l, q); if (s !== my || s.q !== q) return; s.r = r; s.l = l; } draw(); }
+    async function show(q, l = lang()) { s.q = q; s.r = null; s.bad = false; s.fix = ""; s.use = true; if (q) { const my = s, r = await ask(s.h, s.slots, s.today, l, q); if (s !== my || s.q !== q) return; s.r = r; s.l = l; } draw(); }
     async function open(id) {
       const my = s = { id, wait: true, skip: new Set() }; draw();
       try { const r = await load(id); if (s !== my) return; Object.assign(s, r, { wait: false }); await show(next()); }
@@ -94,7 +96,7 @@
     }
     async function keep(d) {
       if (s.busy) return; const my = s; s.busy = true; draw();
-      try { const r = await api({ hospital: s.id, ...d }); if (s !== my) return; s.h.qa = r.qa?.[s.id] ?? []; s.marks = await again(s.h, s.slots, s.today, r.marks); s.busy = false; toast(w("saved")); await show(next()); }
+      try { const r = await api({ hospital: s.id, ...d }); if (s !== my) return; s.h.qa = r.qa?.[s.id] ?? []; s.marks = await again(s.h, s.slots, s.today, r.marks); s.missed = await open2(s.h, s.slots, s.today, r.missed); s.busy = false; toast(w("saved")); await show(next()); }
       catch (e) { if (s !== my) return; s.busy = false; toast(w(["net", "empty", "long", "full"].includes(e.message) ? "e_" + (e.message === "long" ? "fixlong" : e.message) : "e_server")); draw(); }
     }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
@@ -102,7 +104,8 @@
       again: () => open(s.id), skip() { if (s.q) s.skip.add(s.q); return show(next()); }, hear: () => read(s.r.say ?? s.r.t),
       good: () => keep({ do: "mark", q: s.q, l: s.l, a: s.r.t, good: true }), bad() { s.bad = !s.bad; draw(); },
       save() { const fix = s.fix.trim(); if (fix.length < 2) return toast(w("e_empty")); return keep({ do: "mark", q: s.q, l: s.l, a: s.r.t, good: false, fix, use: gap() && s.use }); },
-      look: (v) => { window.scrollTo?.(0, 0); const m = s.marks[+v]; return show(m.q).then(() => { if (m.fix) { s.fix = m.fix; draw(); } document.getElementById("ck")?.scrollIntoView?.(); }); }, drop: (v) => keep({ do: "unmark", q: s.marks[+v].q }),
+      look: (v) => { window.scrollTo?.(0, 0); const m = s.marks[+v]; return show(m.q, m.l).then(() => { if (m.fix) { s.fix = m.fix; draw(); } document.getElementById("ck")?.scrollIntoView?.(); }); }, drop: (v) => keep({ do: "unmark", q: s.marks[+v].q }),
+      write: (v) => { const m = s.missed[+v]; return show(m.q, m.l).then(() => { s.bad = true; draw(); document.getElementById("ckfix")?.focus(); }); }, forget: (v) => keep({ do: "forget", q: s.missed[+v].q }),
       all() { s.all = !s.all; draw(); },
       ask() { const i = document.getElementById("ckq"), q = i?.value.replace(/\s+/g, " ").trim(); if (q && q.length > 1 && !s.busy) { i.value = ""; return show(q); } },
       mic() { if (rec) { rec.stop(); return; } hush(); if (!SR) return toast(w("v_none")); const r = rec = new SR(); let said = ""; r.lang = lang() ? "en-IN" : "te-IN"; r.maxAlternatives = 4; r.onresult = (e) => { said = T.best(Array.from(e.results[0], (a) => a.transcript.trim()).filter(Boolean), { ...me(), hospitals: [s.h] }) ?? ""; }; r.onerror = (e) => { if (!["no-speech", "aborted"].includes(e.error)) toast(w("v_nomic")); }; r.onend = () => { rec = null; if (said && s?.h) show(said); else draw(); }; try { r.start(); } catch { rec = null; toast(w("v_nomic")); } draw(); },
@@ -125,6 +128,7 @@
           + `<h3 id="ck">${w("c_you")}</h3>` + (s.q && s.r ? `<section class="card"><p class="soft">${w("c_q")}</p><p><b>${esc(s.q)}</b></p><p class="soft">${w("c_a")}</p><p>${esc(s.r.t.trim()).replace(/\n/g, "<br>")}</p>${btn("ck", "🔊 " + w("c_hear"), "", "hear")}
             <p>${w("c_ok")}</p><div class="acts">${btn("ck", "✓ " + w("c_right"), "on", "good")}${btn("ck", "✗ " + w("c_wrong"), "warn", "bad")}</div>${s.bad ? `<label for="ckfix">${w("c_fix")}</label><textarea id="ckfix" data-c="fix" rows="3" maxlength="300">${esc(s.fix)}</textarea>${gap() ? `<label class="tick"><input type="checkbox" data-c="use" ${s.use ? "checked" : ""}>${w("c_use")}</label>` : `<p class="soft">${w("c_else")}</p>`}${btn("ck", w("save"), "main", "save")}` : ""}<p>${btn("ck", w("c_skip"), "", "skip")}</p></section>` : `<p>${s.q ? w("wait") : w("c_end")}</p>`)
           + `<form class="type" id="ckform"><input id="ckq" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="${w("c_own")}" aria-label="${w("c_own")}"><button>${w("c_ask")}</button></form>${btn("ck", rec ? "⏹ " + w("v_hear") : "🎤 " + w("c_speak"), "wide" + (rec ? " on" : ""), "mic")}<p class="soft">${w("c_priv")}</p>`
+          + (s.missed.length ? `<h3>${w("c_miss")} (${s.missed.length})</h3><p class="soft">${w("c_missn")}</p>` + s.missed.slice(0, 50).map((m, i) => `<section class="card"><p><b>${esc(m.q)}</b></p>${m.n > 1 ? `<p class="soft">${fill("c_times", [m.n])}</p>` : ""}<div class="acts">${btn("ck2", w("c_write"), "on", "write|" + i)}${btn("ck2", w("c_drop"), "warn", "forget|" + i)}</div></section>`).join("") : "")
           + (open1.length ? `<h3>${w("c_open")}</h3>` + open1.map(([m, i]) => qa(m.q, m.now, `${m.fix ? `<p>${w("c_want")} ${esc(m.fix)}</p>` : ""}<p><span class="tag ${m.state === "wrong" ? "bad" : "hot"}">${w("c_" + m.state)}</span></p><div class="acts">${btn("ck2", w("c_look"), "", "look|" + i)}${btn("ck2", w("c_drop"), "warn", "drop|" + i)}</div>`)).join("") : "")
           + (old.length ? btn("ck", `${w(s.all ? "q_hide" : "c_done")} (${old.length})`, "wide", "all") + (s.all ? old.map(([m, i]) => qa(m.q, m.now, `<div class="acts">${btn("ck2", w("c_look"), "", "look|" + i)}${btn("ck2", w("c_drop"), "warn", "drop|" + i)}</div>`)).join("") : "") : "");
       },
