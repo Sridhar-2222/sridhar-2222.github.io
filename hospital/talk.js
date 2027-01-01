@@ -4,35 +4,71 @@
 // Facts come only from `me` (hospitals, doctors, bookings) and api({do:"slots"}). It never gives health advice.
 (() => {
   const W = typeof window === "undefined" ? globalThis.HB_WORDS : window.HB_WORDS;
-  const EMERG = /\b(chest|heart attack|breathless|can'?t breathe|bleeding|unconscious|accident|emergency|poison\w*|seizure|stroke|faint\w*)\b|ఛాతి|ఛాతీ|ఊపిరి|రక్తం కార|రక్తస్రావ|బ్లీడింగ్|స్పృహ|ప్రమాదం|యాక్సిడెంట్|అత్యవసర|ఎమర్జెన్సీ|విషం|ఫిట్స్|పక్షవాతం|గుండె ?నొప్పి|గుండె ?పోటు/i;
-  const SELF = /suicid|kill myself|end my life|ఆత్మహత్య|చనిపోవాల|చచ్చిపోవాల/i;
-  const MED = /\b(medicines?|tablets?|dose|dosage|syrup|injection)\b|మందు|టాబ్లెట్|మాత్ర|సిరప్|ఇంజెక్షన్/i;
-  const SYMPTOM = /\b(pain|fever|cough|vomit\w*|headache|dizz\w*|swelling|cold)\b|నొప్పి|జ్వరం|దగ్గు|వాంతు|విరేచన|వాపు|జలుబు|కళ్ళు తిరుగు/i;
-  const YES = /^(yes|yeah|ok|okay|sure|correct|right|confirm|book|అవును|ఔను|సరే|ఓకే|కరెక్ట్|చేయండి|చెయ్యండి|బుక్|ఎస్|యస్)/i;
+  const EMERG = /\b(chest|heart attack|breathless|can'?t breathe|bleeding|unconscious|accident|emergency|poison\w*|seizure|stroke|faint\w*)\b|ఛాతి|ఛాతీ|ఊపిరి|రక్తం కార|రక్తస్రావ|బ్లీడింగ్|స్పృహ|ప్రమాదం|యాక్సిడెంట|అత్యవసర|ఎమర్జెన్సీ|విషం|ఫిట్స్|పక్షవాతం|గుండె ?నొప్పి|గుండె ?పోటు|శ్వాస|చాతి|ఛాతి|చెస్ట్|హార్ట్ ?[ఎఅ]టాక్|బ్రీతింగ్|బ్రీత్|ఊపిర|రక్తం ఆగ|పాము|తేలు కుట్ట|మూతి వంకర|మాట రావడం లేదు|కాలిపోయ|కరెంట్ షాక్|మునిగి|అన్ ?కాన్షి|ఎమర్జన్సీ|ప్రసవ నొప్పు|నొప్పులు వస్తున్నాయి.*డెలివరీ|డెలివరీ నొప్పు|పురిటి నొప్పు|\b(breath\w*|suffocat\w*|choking|snake|scorpion|burn(t|s|ed)|drown\w*|electric shock|swallowed|paraly\w*|labou?r pains?|not waking|collapsed)\b|(గుండె|ఛాతి|ఛాతీ|రొమ్ము|గుండెల)\S*( \S+)? ?(నొప్పి|మంట|బరువు|పట్టేస|ఒత్తిడి)|రక్తం (వస్తు|పోతు|చాలా|ఎక్కువ|ఆపలే)|రక్తం\S* కక్క|కళ్ళు తెరవ|లేవట్లేదు|లేవడం లేదు|స్పందించ|మాట్లాడలేక|(చేయి|కాలు|చెయ్యి|చేతులు|కాళ్ళు|ఒక వైపు)( కాలు| చేయి)? పడిపోయ|మూతి (పక్క|వంక)|మింగే?[సశ]|మింగాడు|మింగింది|నీలం(గా| రంగు)|నీలిరంగు|ఆపస్మారక|కోమా|మూర్ఛ|వణుకుతూ పడి|తలకి దెబ్బ|తలకు దెబ్బ|పై నుంచి పడ|పైనుంచి పడ|బండి మీద నుంచి పడ|ఉరి|కత్తితో|కుక్క కరిచ|గొంతులో (ఇరుక్కు|అడ్డు)|హార్ట్ (అట్టాక్|స్ట్రోక్)|స్ట్రోక్|అంబులెన్స్ (పంప|కావాలి|తొందర|వెంటనే)|ప్రాణా|సీరియస్|\b(turn(ing|ed) blue|blue lips|lot of blood|blood (is )?(coming|everywhere|won'?t stop)|vomiting blood|coughing blood|blood vomit|droop\w*|slurred|one side|not respond\w*|unresponsive|won'?t wake|not breathing|gasping|overdose|too many (tablets|pills)|sleeping pills|hit (his|her|my) head|head injury|dog bite|hanging|stabbed|heart (pain|stroke)|convuls\w*|fits|water broke|dying|serious condition|very serious|(need|send|call) (an? )?ambulance|can'?t (move|speak|feel))\b|(పడిపోయి|పడిపోయిన)\S* (\S+ )?(లేవ|మాట్లాడ)|లేవలేక|ఇరుక్కుంది|ఇరుక్కుపోయ|రక్తపు|రక్త వాంతు|కరెంటు? ?(షాక్|కొట్ట)|ఉమ్మనీరు|కిరోసిన్|యాసిడ్|ఫినాయిల్|పురుగుల మందు|\b(kerosene|acid|phenyl|pesticide|stuck in (his|her|my|the) throat|water (has |is )?(broke|broken|breaking|leaking)|fell (down )?and (can'?t|cannot|not)|fell from|drank (poison|something))\b/i;
+  const SELF = /suicid|kill myself|end my life|ఆత్మహత్య|చనిపోవాల|చచ్చిపోవాల|want to die|(don'?t|do not) want to live|hurt myself|harm myself|బతకాలని లేదు|బతకాలనిపించ|చావాలని|చచ్చిపోవ|సూసైడ్|బతక(డం|టం) (వేస్ట్|అనవసరం|ఇష్టం|వృధా)|బతికి (ఏం|లాభం|వేస్ట్)|బ్రతక|చచ్చిపోత|చనిపోవాల|ప్రాణం తీసుకో|no (point|reason) (in|to) liv\w*|ending (it all|my life)|end it all|better off dead|wish i (was|were) dead|cut myself/i;
+  const MED = /\b(medicines?|tablets?|dose|dosage|syrup|injection)\b|మందు(?!ల షాప)|టాబ్లెట్|మాత్ర|సిరప్|ఇంజెక్షన్|ట్యాబ్లెట్|పారాసిటమాల్|యాంటీ ?బయాటిక్|\b(paracetamol|antibiotics?|dolo|crocin)\b|డోలో|క్రోసిన్|వేసుకోవచ్చా|వేసుకోవాలి/i;
+  const SYMPTOM = /\b(pain|fever|cough|vomit\w*|headache|dizz\w*|swelling|cold)\b|నొప్పి|జ్వరం|దగ్గు|వాంతు|నొప్పు|విరేచన|వాపు|జలుబు|కళ్ళు తిరుగు|ఫీవర్|పెయిన్|జరం|జొరం|బాగాలేదు|బాగా లేదు|బాగోలేదు|షుగర్|బీపీ|విరిగ|వామిట్|కాఫ్|నీరసం|దురద|అలర్జీ|సమస్య|ప్రాబ్లం|నలత|\b(not (feeling )?well|unwell|sick|ill|sugar|bp|diabet\w*|problems?|allergy|rash|itching|weakness|fracture|broken|ache|backache|toothache)\b|బెణికి|మచ్చ|తిరుగుతున్న|కళ్ళు తిరుగ|నలత|పుండు|గాయం|దెబ్బ|\b(twisted|sprain\w*|giddy|weak|nausea|loose motions?|diarrh\w*|infection|injur\w*|wound|hurts?|hurting|coughing|vomiting|pains)\b/i;
+  const YES = /^(yes|yeah|ok|okay|sure|correct|right|confirm|book|అవున|ఔను|సరే|ఓకే|కరెక్ట్|చేయండి|చెయ్యండి|బుక్|ఎస్|యస్)|^(ఆ|ఆఁ|హా|హాఁ|ఊ)(\s|$)|^(please (book|do|confirm|go)|go ahead|that'?s (right|correct|fine)|fine\b|done\b|యా(\s|$)|కన్ఫ(ర్|)మ్|చేసేయ|చేసేయ్|పెట్టండి|ఖరారు)/i;
   const NO = /^(no\b|nope|don'?t|change|wrong|not\b|కాదు|వద్దు|లేదు|మార్చ|తప్పు|నో($|\s))/i;
+  // "do not book", "wait": never taken as a yes
+  const DONT = /వద్దు|అవసరం లేదు|అక్కర్లేదు|తర్వాత (చూ|చే|చెప్)|later\b|చేయ్యకండి|చెయ్యకండి|ొద్దు|ోద్దు|చేయకండి|\b(don'?t|do not|dont|not|no|cheyy?akandi|cheyy?aku|never mind|stop)\b/i, WAIT = /^(wait|one (minute|second)|hold on|just a (minute|moment|second)|ఆగండి|ఆగు|ఒక్క ?నిమిషం|ఒక నిమిషం|ఉండండి)/i;
+  // things people ask that have nothing to do with booking, or an opinion we do not give
+  const OFF = /వర్షం|క్రికెట్|స్కోర్|బంగారం|సినిమా|బస్సు|రైలు|ఉద్యోగ|జోక్|ఎన్నికల|మంచి ?(డాక్టర|వార|హాస్పిటల్)|డాక్టర్ మంచివా|మీ పేరు|\b(rain(ing)?|weather|cricket|score|gold|movie|joke|jobs?|vacanc\w*|prime minister|election|bus|train|your name|good doctor|best doctor|better doctor)\b|పెట్రోల్|బ్యాంక|ఇల్లు|వయసు|పెళ్లి|జీతం|(personal|own) (number|phone)|సొంత నంబర్|పర్సనల్|\b(salary|petrol|bank|robot|married|age of|his house|her house|politic\w*|song)\b|దూరం|మ్యాచ్|చదువు|డిగ్రీ|\b(match|how far|qualifications?|degree|experience)\b/i;
+  // someone is talking about a person: if it was not understood, 108 is mentioned too
+  const KINW = /(నాన్న|అమ్మ|బాబు|పాప|భార్య|భర్త|కొడుకు|కూతురు|తాత|అవ్వ|ఆయన|ఆమె|అతన)|\b(father|mother|husband|wife|son|daughter|baby|he|she|grand\w+)\b/i;
   const ASK = {
-    mine: /\bmy (booking|appointment)s?\b|\btoken\b|\bstatus\b|నా (బుకింగ్|అపాయింట్)|టోకెన్|ఖరారు అయిందా/i,
-    fee: /\b(fees?|cost|charges?|how much)\b|ఫీజు|ఫీజ్|ఖర్చు|ఎంత/i,
-    where: /\b(address|where|location)\b|అడ్రస్|చిరునామా|ఎక్కడ/i,
-    phone: /\b(phone|contact|reception|staff|call)\b|ఫోన్|నంబర్|రిసెప్షన్|సిబ్బంది|కాల్/i,
-    times: /\b(timings?|hours|when|what time|which days?)\b|టైమింగ్|సమయాలు|ఎప్పుడు|ఎన్ని గంటల|ఏ రోజు|ఏ టైం/i,
-    docs: /\b(doctors|departments?|services|who)\b|డాక్టర్లు|ఏ డాక్టర్|ఎవరు|విభాగ|సేవలు/i,
-    nodata: /insurance|aarogyasri|arogyasri|\b(lab|scan|x-?ray|parking|ambulance|reports?|bring)\b|ఇన్సూరెన్స్|ఆరోగ్యశ్రీ|ల్యాబ్|స్కాన్|ఎక్స్|పార్కింగ్|అంబులెన్స్|రిపోర్ట్|తీసుకురా|తీసుకుని రా/i,
-    pay: /\b(upi|cash|card|pay|payment|phonepe|gpay|google pay|paytm)\b|చెల్లించ|క్యాష్|కార్డ్|ఫోన్ ?పే|గూగుల్ ?పే|యూపీఐ|డబ్బు/i,
+    mine: /\bmy (booking|appointment|token)s?\b|\bstatus\b|^(what|which).*\btoken\b|(నా|మై|మా) (బుకి|అపాయి|అప్పాయి|టోకెన్|నంబర్|నెంబర్|booking|appointment|token)|నేను బుక్ చేసి(న|ం)ది|బుక్ చేసుకున్న(ది|ాను)|ఖరారు అయిందా|కన్ఫర్మ్ అయ్యిందా|booking confirm|టోకెన్( నంబర్| నెంబర్)? (ఎంత|ఎప్పుడు|చెప్ప|ఏంటి|వచ్చిందా)|^(టోకెన్|token)$|(ఏ టైమ్?|ఎప్పుడ\S*|ఏ రోజు)\S*( కి)? బుక్ అయ|బుక్ అయిందా|\bam i booked|\b(did|has) the hospital (accept|confirm)|my (slot|visit)/i,
+    nodata: /insur[ae]nce|aa?rogyasri|\b(lab|laboratory|blood tests?|scan\w*|mri|x-?ray|ct|ecg|icu|parking|ambulance|(my|the|test|lab) reports?|reports?|bring|documents?|rooms?|beds?|pharmacy|medical shop|vaccin\w*|canteen|empty stomach|admitted|admission|delivery|package|dialysis|wheelchair|home visit|video call|aadha?ar|health card)\b|(how much|cost|price|charges?) .*\b(operation|surgery)\b|\b(operation|surgery)\b.*(cost|price|how much)|ఇన్సూ?రెన్స్|ఆరోగ్య ?శ్రీ|ల్యాబ్|లాబ్|రక్త ?పరీక్ష|బ్లడ్ ?టెస్ట్|స్కాన్|ఎక్స్ ?రే|ఎంఆర్ఐ|ఈసీజీ|ఐసీయూ|పార్కింగ్|అంబులెన్స్|రిపోర్ట్|తీసుకురా|తీసుకుని రా|తేవాల|రూమ్|రూం|అద్దె|బెడ్|డెలివరీ|ప్యాకేజ్?|(ఆపరేషన్|సర్జరీ)\S*( కి)? ?(ఎంత|ఖర్చు|కాస్ట్)|మెడికల్ షాప్|ఫార్మసీ|టీకా|వ్యాక్సి|క్యాంటీన్|ఖాళీ కడుపు|ఆధార్|హెల్త్ కార్డ్|బీపీ చెక్|షుగర్ టెస్ట్|అడ్మిట్|వీడియో కాల్|గది|షాపు|టెస్ట్ (చేస్తార|చేయిస్తార)|టెస్ట్ ఇక్కడ|\b(tested|tests|generator|lift|wi-?fi|toilet|attender|stay with|food)\b|లిఫ్ట్|జనరేటర్|టాయిలెట్|భోజనం|వైఫై|డయాలసిస్|ఉండటానికి|ఉండడానికి/i,
+    pay: /^(?!.*(how much|ఎంత)).*(\b(upi|cash|cards?|phone ?pe|gpay|google pay|paytm|online payment|payment (mode|method|option)s?)\b|(where|when|how|should|can|do) (do |can |should |to )?(i |we )?(have to )?pay\b(?!.*how much)|క్యాష్|కార్డ్|కార్డు|డబ్బులు (ఆన్ ?లైన్|పంప)|after (seeing|the visit)|[ఫప]ోన్ ?పే|గూగుల్ ?పే|యూపీఐ|పేమెంట్|(ఎలా|ఎక్కడ|ముందే|ముందుగా|ఇప్పుడే|ఆన్ ?లైన్)( డబ్బు\S*| ఫీజు)? (కట్ట|చెల్లించ|పే ))/i,
+    docs: /\b(doctors|docters|departments?|services|speciali[sz]ations?|specialists|specialities)\b|డాక్టర్లు|డాక్టర్స్|డాక్టర్ల\S* (పేర|లిస్ట్|వివర)|ఎంత ?మంది|డాక్టర్ల? లిస్ట్|ఎవరెవరు|విభాగ|సేవలు|సర్వీస|డిపార్ట్|స్పెషలిస్టులు|స్పెషలిస్ట్స్|\bdoctors'? names\b/i,
+    fee: /\b(fees?|cost|charges?|price)\b|[ఫప]ీజు|[ఫప]ీజ్|ఫీస్|ఖర్చు|ఛార్జ్|చార్జ్|రూపాయ|\b(costly|expensive)\b|రేటు|\bamount\b|ఇవ్వాల్సింది/i,
+    times: /\b(timings?|hours|when|what time|which days?|until|closing|opening|schedule of|close(?! to))\b|టైమింగ్|సమయాలు|ఎప్పుడ|ఎపుడ|ఎప్పుడొ|ఎన్ని (గంటల|రోజులు|రోజుల)|ఎన్నింటి|ఏ ?రోజు|ఏ ?టైం|ఏ time|ఏ ?టైమ్|ఏ ?సమయ|ఏ వారాల|తెరుస్తార|మూసే|మూస్తార|ఓపెనింగ్|అవర్స్|ఓపీ టైమ్?|టైమ్ ఏంటి|సమయం ఏంటి|from what time|how late|గంటల నుంచి/i,
+    much: /\bhow much\b|ఎంత/i,
+    where: /\b(add?ress|where|location|directions?|reach|get there|maps?|landmark|which area|route)\b|అడ్ర[సె]|చిరునామా|ఎక్కడ|దారి|ఏరియా|లొకేషన్|ల్యాండ్ ?మార్క్|మ్యాప్|ఎలా రావాల|ఎలా వెళ్ల|ఎలా చేరు|వీధి|దగ్గరలో ఏ|ఎలా వెళ్ళ|\b(find you|near your|near (the|which)|which (street|road)|nearby)\b|\b(close|next) to\b/i,
+    phone: /\b(phone|contact|reception|staff|call|mobile|number)\b|\b(talk|speak) (to|with)\b|\b(human|real person)\b|[ఫప]ోన్|నంబర్|నెంబర్|నంబరు|రిసెప్షన్|సిబ్బంది|స్టాఫ్|కాల్|కాంటాక్ట్|మాట్లాడా|మాట్లాడించ|కస్టమర్ కేర్|\b(speak|ring) (with|me|to)\b|\bspeak with\b|వాళ్ళతో మాట్లాడ|(give|get) me a person|మనిషి/i,
+    pay2: /\b(pay|payment)\b|చెల్లించ|డబ్బు|కట్టాల/i,
+    who: /\bwho (all|is|are|will|comes|sits)\b|ఏ డాక్టర్|ఎవరు/i,
     hosps: /\b(which|what|list|all) (the )?hospitals\b|ఏ హాస్పిటల్స్|ఏ హాస్పిటల్లు|హాస్పిటల్స్ ఏ|ఏ ఆసుపత్రులు|ఎన్ని హాస్పిటల్/i,
   };
-  const BOOK = /\b(book|booking|appointment|visit|doctor|see)\b|బుక్|అపాయింట్|డాక్టర్|చూపించ/i, CANCEL = /\b(cancel|stop)\b|రద్దు|క్యాన్సిల్|క్యాన్సల్/i;
+  const KIN = { much: "fee", pay2: "pay", who: "docs" }, asked = (t) => { const k = ["hosps", ...Object.keys(ASK)].find((y) => ASK[y].test(t)); return KIN[k] ?? k; };
+  const BOOK = /\b(book|booking|appointment|visit|doctor|see)\b|బుక్|అపాయింట్|డాక్టర్|చూపించ|అపాయిట్|అప్పాయి|బుక్కు|చూడాల|కలవాల|మీట్|కన్సల్ట|స్లాట్|చెకప్|చెక్ ?అప్|టోకెన్|టికెట్|రావచ్చా|రావాల|రావొచ్చా|వస్తామ?ు?(ము|ను)(\s|$)|సీరియల్|నంబర్ రాయ|\b(ap+oin\w*|consult\w*|slot|check ?up|token|ticket|come|meet|schedule|reserve)\b/i, CANCEL = /\b(cancel\w*|cancil|stop|delete my|delete the)\b|రద్దు|(క్యా|కా|కే|కె)న్స[ిె]?ల్(?!ట)|(బుకింగ్|అపాయింట్\S*) ?(ని |ను )?(తీసేయ|తీసెయ్)/i;
+  // only when no booking is being made: "I cannot come", "I do not want the appointment"
+  const UNDO = /రాలేను|రాలేం|రాలేక|\b(can ?not|can'?t|won'?t|not able to) (come|make it)\b|(don'?t|do not|no longer) (want|need) (the |my |that )?(appointment|booking)|(బుకింగ్|అపాయింట్\S*|booking|appointment) ?వద్దు|అక్కర్లేదు|అవసరం లేదు|not coming|remove my name|forget (my|the) (appointment|booking)|(remove|drop) (the|my|this) (booking|appointment)/i;
   // other ways of asking
-  const EARLY = /\b(earliest|soonest|asap|as soon as|(first|next) (available|free)|any ?time|any doctor|anyone)\b|త్వరగా|తొందరగా|వీలైనంత|మొదటి ఖాళీ|ఎవరైనా|ఎవరైన|ఏ డాక్టర్ ?అయినా|ఏ డాక్టరైనా|ఏ సమయమైనా|ఎప్పుడైనా|ఏ టైమ్? ?అయినా/i;
-  const FREE = /\b(available|free|slots?|on duty)\b|\bis (there|the doctor)\b|ఖాళీ|ఉన్నార|ఉంటార|ఉండర|లేరా|వస్తార|వచ్చార|రారా/i;
+  const EARLY = /\b(earliest|soonest|asap|as soon as|(first|next) (available|free)|any ?time|any doctor|anyone)\b|త్వరగా|తొందరగా|వీలైనంత|మొదటి ఖాళీ|ఎవరైనా|ఎవరైన|ఏ డాక్టర్ ?అయినా|ఏ డాక్టరైనా|ఏ సమయమైనా|ఎప్పుడైనా|ఏ టైమ్? ?అయినా|ముందుగా ఎప్పుడు|ఎప్పుడు ఖాళీ|ఖాళీ ఎప్పుడు|నెక్స్ట్|ఎర్లీ|ఫాస్ట్|అర్జెంట్|\b(urgent(ly)?|early appointment|next (available )?(free )?slot|when can i (see|come|meet|get)|when is the next)\b|ఎవరు ?ఉ?న్నా(?!ర)|ఎవరున్నా(?!ర)|ఇప్పుడే|quickest|fastest|whoever|right now|immediately|వెంటనే|అందరికంటే ముందు|అన్నిటికంటే ముందు/i;
+  const FREE = /\b(available|free|slots?|on duty)\b|\bis (there|the doctor)\b|ఖాళీ|ఉన్నార|ఉంటార|ఉండర|లేరా|వస్తార|వచ్చార|రారా|ఉన్న[రడ]|ఉన్నాడ|ఉంట[రడ]|ఉంటాడ|లేడా|సెలవ|లీవ్|(ఓపీ|హాస్పిటల్|\bop) ఉందా|ఉంటుంద|ఓపెన్|తెరిచి|అందుబాటు|అవైలబుల్|డ్యూటీ|దొరుకుతార|చూస్తార|\b(will|does|did) (the |dr\.? ?|doctor )\w+.*\b(come|sit|visit)|\b(coming|on leave|working|open|in today|in tomorrow)\b|\b(is|are) (the |there |dr\b|doctor\b)|\bcan i (see|meet)\b|\bany (\w+ ){0,2}(doctor|specialist|\w+ist|\w+ian)\b|\bdo you have an? \b|\bdoctor there\b|ఉన్నట్ట|ఉంటే చెప్ప|\b(be|around) (there|today|tomorrow)\b|\b(is|will) (dr\.? ?|doctor )\w+ (be |around)/i;
   const AGAIN = /\b(repeat|say (it|that) again|pardon|what did you say|come again)\b|మళ్ళీ చెప్ప|మళ్లీ చెప్ప|మరోసారి|ఏమన్నార|ఏం ?చెప్పార|వినపడలేదు|వినిపించలేదు/i;
-  const HELP = /^(help|help me)$|what can (you|i)|how does (this|it) work|సహాయం|హెల్ప్|ఏం ?చేయగల|ఏమి చేయగల|ఏం ?అడగ/i;
-  const HELLO = /^(hi|hello|hey|namaste|నమస్తే|నమస్కారం|హలో|హాయ్)( అండి)?$/i, THANKS = /\bthank|\bthat'?s all\b|^(ok(ay)? )?bye|ధన్యవాద|థాంక్|థ్యాంక్|ఇక చాలు|^చాలు/i;
-  const MOVE = /\b(change|move|shift|postpone|reschedule)\b.*\b(booking|appointment)|reschedule|postpone|(బుకింగ్|అపాయింట్\S*)( సమయం| రోజు| టైమ్?)? ?(ను |ని )?(మార్చ|వాయిదా)|వాయిదా/i;
+  const HELP = /^(help|help me)$|what can (you|i)|how does (this|it) work|సహాయం|హెల్ప్|ఏం ?చేయగల|ఏమి చేయగల|ఏం ?అడగ|^ఎలా (బుక్|అపాయి)|హెల్ప్ కావాలి|how (do|can|to) (i |we )?(book|make)|ఎలా (బుక్|book) చేయ/i;
+  const HELLO = /^(hi|hello|hey|namaste|good (morning|afternoon|evening)|గుడ్ (ఉదయం|మార్నింగ్|ఈవినింగ్|సాయంత్రం|మధ్యాహ్నం|ఆఫ్టర్ ?నూన్)|నమస్తే|నమస్కారం|హలో|హాయ్)( (అండి|సార్|మేడమ్|మేడం|there|sir|madam|doctor|డాక్టర్))*$/i, THANKS = /\bthank|\bthat'?s all\b|^(ok(ay)? )?bye|ధన్యవాద|థాంక్|థ్యాంక్|థాంక్యూ|^బై(\s|$)|ఇక చాలు|^చాలు/i;
+  const MOVE = /\b(change|move|shift|postpone|reschedule)\b.*\b(booking|appointment)|reschedule|postpone|(బుకి|అపాయి|booking|appointment).*(మార్చ|ఛేంజ్|చేంజ్|change)|రీ ?షెడ్యూల్|పోస్ట్ ?పోన్|(బుకింగ్|అపాయింట్\S*)( సమయం| రోజు| టైమ్?)? ?(ను |ని )?(మార్చ|వాయిదా)|వాయిదా|(బుకి|అపాయి)\S* (ఇంకో|వేరే|మరో) (రోజు|టైమ్|సమయ)|(come|be) (later|earlier|late) (than|for) my|(టైమ్|సమయం|రోజు|తేదీ)\S* మార్చ\S*.*(బుకి|అపాయి)/i;
   const FIX = [["doc", /(another|other|different|change( the)?) doctor|(వేరే|మరో|ఇంకో) డాక్టర్|డాక్టర్\S* మార్చ/i], ["day", /(another|other|different|change( the)?) (day|date)|(వేరే|మరో|ఇంకో) (రోజు|తేదీ)|(రోజు|తేదీ)\S* మార్చ/i], ["at", /(another|other|different|change( the)?) (time|timing|slot)|(వేరే|మరో|ఇంకో) (సమయం|టైమ్?)|(సమయం|టైమ్?)\S* మార్చ/i], ["name", /(another|other|different|change( the)?) name|(వేరే|మరో) పేరు|పేరు\S* మార్చ/i]];
-  const DEPT = { children: /child|pediatric|paediatric|\bbaby\b|పిల్లల|చిన్నపిల్ల|చైల్డ్/i, women: /gyn|women|maternity|pregnan|స్త్రీ|గైనిక్|ప్రసూతి|గర్భ/i, bones: /\bbones?\b|ortho|ఎముక|ఆర్థో/i, heart: /\bheart\b|cardio|గుండె|కార్డియ/i,
-    eye: /\beyes?\b|ophthal|కంటి|కళ్ళ|కళ్ల(?! ?తిరు)/i, dental: /dent|teeth|tooth|పంటి|పళ్ళ|పళ్ల|దంత|డెంట/i, ent: /\bent\b|\bear\b|nose|throat|చెవి|ముక్కు|గొంతు|ఈఎన్టీ/i, skin: /skin|derma|చర్మ|స్కిన్/i,
-    nerves: /neuro|nerve|నరాల|న్యూరో/i, kidney: /kidney|nephro|కిడ్నీ/i, surgery: /surg|సర్జ|ఆపరేషన్/i, general: /general|physician|జనరల్|ఫిజీషియన్/i };
+  const DEPT = { children: /child|pediatric|paediatric|\bbaby\b|పిల్లల|చిన్నపిల్ల|చైల్డ్|చిల్డ్రన్|పీడియా|\bkids?\b/i, women: /gyn|women|maternity|pregnan|స్త్రీ|ఆడవా|ఆడవారి|మహిళ|లేడీ|గైన|ప్రెగ్నె|నెలసరి|\bperiods?\b|గైనిక్|ప్రసూతి|గర్భ/i, bones: /\bbones?\b|ortho|ఎముక|ఆర్థో/i, heart: /\bheart\b|cardio|గుండె|కార్డియ/i,
+    eye: /\beyes?\b|ophthal|కంటి|ఐ (స్పెషలిస్ట్|డాక్టర్)|కళ్ళ|కళ్ల(?! ?తిరు)/i, dental: /\bdent|teeth|tooth|పంటి|పళ్ళు|పళ్ళ|పళ్ల|దంత|(?<!సి)డెంట/i, ent: /\bent\b|\bear\b|nose|throat|చెవి|ముక్కు|గొంతు|ఈఎన్టీ/i, skin: /skin|derma|చర్మ|స్కిన్|డెర్మ/i,
+    nerves: /neuro|nerve|నరాల|న్యూర/i, kidney: /kidney|nephro|కిడ్నీ/i, surgery: /surg|సర్జ|ఆపరేషన్/i, general: /general|physician|జనరల్|ఫిజీషియన్/i };
+
+  // what the trouble points to, used only when no department was named and such a doctor is there
+  const HINT = { children: /(బాబు|పాప|పిల్లాడి|పిల్లవాడి|పిల్ల|బిడ్డ|బేబీ|చిన్నోడి|చిన్నోడు|బుడ్డోడి|కొడుకు|కూతురి|అబ్బాయి|అమ్మాయి) ?(కి|కు)|\bbaby\b|my (son|daughter|child|kid)\b/i, bones: /మోకా|బెణికి|భుజం|మెడ నొప్పి|\b(ankle|shoulder|wrist|sprain\w*|neck pain)\b|కీళ్|నడుము|విరిగ|బ్యాక్ పెయిన్|\b(knee|joints?|back ?pain|backache|back pain|fracture|broken)\b/i };
+
+  // ---- the same words said in other ways: English words in Telugu letters, Telugu typed in English letters
+  const SAME = [[/టుడే|ఇయ్యాల|ఇయాల/g, "ఈరోజు"], [/టుమా(ర్)?ర[ోొ]/g, "రేపు"], [/సండే/g, "ఆదివారం"], [/మండే(?= |$|కి)/g, "సోమవారం"], [/ట్యూస్ ?డే/g, "మంగళవారం"], [/వెడ్నెస్ ?డే|వెన్స్ ?డే/g, "బుధవారం"], [/థర్స్ ?డే/g, "గురువారం"], [/ఫ్రైడే/g, "శుక్రవారం"], [/[సశ]ాటర్ ?డే/g, "శనివారం"],
+    [/మార్నింగ్/g, "ఉదయం"], [/ఈవినింగ్/g, "సాయంత్రం"], [/ఆఫ్టర్ ?నూన్/g, "మధ్యాహ్నం"], [/నైట్/g, "రాత్రి"], [/పీ ?ఎం(?= |$)/g, "pm"], [/ఏ ?ఎం(?= |$)/g, "am"], [/ఓ ?క్లాక్/g, "o'clock"], [/హాస్పటల్/g, "హాస్పిటల్"], [/సీరియల్ (నంబర్|నెంబర్)|నంబర్ రాయండి/g, "టోకెన్ కావాలి"]];
+  const NUM = { వన్: 1, టూ: 2, త్రీ: 3, ఫోర్: 4, ఫైవ్: 5, సిక్స్: 6, సెవెన్: 7, ఎయిట్: 8, నైన్: 9, టెన్: 10, లెవెన్: 11, ఎలెవెన్: 11, ట్వెల్వ్: 12, ఫిఫ్టీన్: 15, థర్టీ: 30 };
+  const ROMAN = Object.entries({ "ee ?roju|iroju|iv+ala|ee ?rojuki": "ఈరోజు", "repu|repati(ki)?": "రేపు", ellundi: "ఎల్లుండి", "aa?di ?vaa?ram": "ఆదివారం", "soma ?vaa?ram": "సోమవారం", "mangala ?vaa?ram": "మంగళవారం", "budh?a ?vaa?ram": "బుధవారం", "guru ?vaa?ram": "గురువారం", "sh?ukra ?vaa?ram": "శుక్రవారం", "sh?ani ?vaa?ram": "శనివారం",
+    "udayam|podd?unn?a": "ఉదయం", "saa?yantt?h?ram": "సాయంత్రం", "madh?yaa?h?nn?am": "మధ్యాహ్నం", "raa?tri": "రాత్రి", "gantala(ku|ki)?|gantaku": "గంటలకు", "rendu": "రెండు", "moo?du": "మూడు", "naa?lugu": "నాలుగు", "ai?y?i?dh?u": "ఐదు", "aa?ru": "ఆరు", "y?edu": "ఏడు", "enimidi": "ఎనిమిది", "th?omm?idi": "తొమ్మిది", "padi": "పది", "padakondu": "పదకొండు", "pannendu": "పన్నెండు",
+    "ai?y?i?dh?unnara": "ఐదున్నర", "aa?runnara": "ఆరున్నర", "y?edunnara": "ఏడున్నర", "naa?lugunnara": "నాలుగున్నర", "padinnara": "పదిన్నర", "padakondunnara": "పదకొండున్నర",
+    "unn?aa?raa?|unn?aa?daa?": "ఉన్నారా", "unn?aa?ru": "ఉన్నారు", "unt[aā]a?raa?|unt?aa?daa?": "ఉంటారా", "untaa?ru": "ఉంటారు", "vasth?aa?raa?": "వస్తారా", "vasth?unn?aa?raa?": "వస్తున్నారా", "vasth?aa?ru": "వస్తారు", "leraa?|ledaa?": "లేరా", "unda+|undh?a": "ఉందా", "undi": "ఉంది", "unt?undaa?": "ఉంటుందా", "unnay[ai]?i?": "ఉన్నాయి", "evaru": "ఎవరు", "y?evaraina": "ఎవరైనా", "kaa?vaa?li": "కావాలి", "kalavaa?li": "కలవాలి", "choo?daa?li|chudali": "చూడాలి", "choo?pinchaa?li|chupinchukovali": "చూపించాలి", "raa?vach+aa?": "రావచ్చా", "raa?vaa?li": "రావాలి",
+    "y?enth?aa?": "ఎంత", "th?eesukuntaa?raa?": "తీసుకుంటారా", "th?eesukuntaa?ru": "తీసుకుంటారు", "kattaa?li": "కట్టాలి", "y?epp?udu": "ఎప్పుడు", "enni": "ఎన్ని", "ekkada": "ఎక్కడ", "y?elaa?": "ఎలా", "chepp?andi|cheppu": "చెప్పండి", "pampandi": "పంపండి", "ivv?andi": "ఇవ్వండి", "maa?tlaa?daa?li": "మాట్లాడాలి", "gundelo": "గుండెలో", "sh?waa?sa": "శ్వాస", "vell?aa?li": "వెళ్ళాలి", "chey+akandi": "చేయకండి", "naa": "నా", "naa?ku": "నాకు", "mee": "మీ", "meeru": "మీరు", "pillala": "పిల్లల", "emukala": "ఎముకల", "aa?da ?vaa?ll?a": "ఆడవాళ్ళ", "kanti": "కంటి", "gunde": "గుండె", "pall?u|panti": "పళ్ళ", "charma": "చర్మ", "naraa?la": "నరాల",
+    "noppi": "నొప్పి", "noppulu": "నొప్పులు", "j[wv]a?ram": "జ్వరం", "j[wv]araa?niki": "జ్వరానికి", "daggu": "దగ్గు", "vaa?nth?ulu": "వాంతులు", "mokaa?l[iu]": "మోకాలి", "nadumu": "నడుము", "kadupu": "కడుపు", "tala": "తల", "baa?(ga)?ledu": "బాగాలేదు", "baa?bu ?ki": "బాబుకి", "paa?pa ?ki": "పాపకి", "ch?aa?th?i": "ఛాతి", "oo?piri|upiri": "ఊపిరి", "spru?ha": "స్పృహ", "paa?mu": "పాము", "raktam": "రక్తం కార", "raddu": "రద్దు", "vaddh?u": "వద్దు", "chey+o?ddu": "చేయొద్దు", "maa?rch(andi|ali|aali)": "మార్చండి", "vaa?yidaa?": "వాయిదా", "raa?lenu": "రాలేను",
+    "th?ondh?araga": "తొందరగా", "t[wv]araga": "త్వరగా", "kh?aa?li": "ఖాళీ", "dabbu(lu)?": "డబ్బు", "chachipov\\w*": "చచ్చిపోవాలని", "bath?akaa?lani": "బతకాలని", "ledu": "లేదు", "mand(u|ulu)": "మందు", "vesuko\\w*": "వేసుకోవాలి", "avunu": "అవును", "sare": "సరే", "haa?|aa": "ఆ", "dhanyavaa?d\\w*": "ధన్యవాదాలు", "namaskaa?ram": "నమస్కారం", "em|emi": "ఏం", "enti": "ఏంటి", "cheyagala\\w*": "చేయగలరు", "chey+aa?li": "చేయాలి", "chey+andi|chesey\\w*": "చేయండి", "ch?estaa?raa?": "చేస్తారా", "ch?estaa?ru": "చేస్తారు", "varsham": "వర్షం", "peru": "పేరు", "ippudu": "ఇప్పుడు", "andi": "అండి", "garu": "గారు", "e": "ఏ", "ki": "కి" }).map(([k, v]) => [new RegExp(`^(?:${k})$`, "i"), v]);
+  const PAIR = /\b(ee roju|babu ki|paapa ki|papa ki|aada valla|(?:soma|budha|guru|shukra|shani|adi|aadi|mangala) vaa?ram)\b/gi;
+  function norm(t) {
+    let x = t.replace(/[\u200b-\u200d]/g, "").replace(/\s+/g, " ");
+    for (const [a, b] of SAME) x = x.replace(a, b);
+    // Telugu in English letters: only when at least one clearly Telugu word is there, so English and names stay as they are
+    const words = x.replace(PAIR, (m) => m.replace(" ", "")).split(" "), te = words.map((w) => /^[a-z]+[?.!,]*$/i.test(w) ? ROMAN.find((r) => r[0].test(w.replace(/[?.!,]+$/, "")))?.[1] : undefined);
+    const sure = te.some((v, i) => v && words[i].length > 3) || (te[0] && words.length < 3);
+    return words.map((w, i) => (sure && te[i]) || w.replace(/^([\u0c00-\u0c7f]+?)(కి|కు)?$/, (m, a, b) => Object.hasOwn(NUM, a) ? NUM[a] + (b ? " గంట" : "") : m)).join(" ");
+  }
 
   // A patient's name, or someone talking? Telugu or English letters only, four words at most, and no words that belong to a sentence.
   const TALKING = /(^|\s)(లేదు|కాదు|వద్దు|అర్థం|అర్ధం|భాష|కావాలి|కావాల|చెప్ప\S*|చెబు\S*|ఏమి|ఏంటి|ఏం|ఏ|ఎందుకు|ఎలా|ఎవరు|ఎవరి|ఎప్పుడు|ఎక్కడ|ఉంది|ఉందా|ఉన్నా\S*|అవ్వడం|అవడం|అవుతు\S*|కావడం|రావడం|రావట్లేదు|చేయ\S*|చెయ్య\S*|డాక్టర్\S*|హాస్పిటల్\S*|హలో|సమయం|టైమ్|రోజు|రేపు|ఈరోజు|తెలుగు|తెలుగులో|ఇంగ్లీష్|లాంగ్వేజ్|బుక్|బుకింగ్|ఆగండి|నాకు|మీకు|మీరు|నేను)(?=\s|$)|\b(language|understand|understood|not|don'?t|what|why|how|who|when|where|is|are|was|can|could|want|need|please|doctor|hospital|hello|tomorrow|today|time|the|you|your|speak|speaking|english|telugu|book|booking|wait|yes|no)\b/i;
@@ -93,7 +129,7 @@
     return o.replace(/ch/g, "c").replace(/ph|f/g, "p").replace(/([kgtdbs])h/g, "$1").replace(/ck|q/g, "k").replace(/x/g, "ks").replace(/w/g, "v").replace(/z/g, "j").replace(/ee/g, "i").replace(/oo/g, "u").replace(/y$/, "i").replace(/m(?=[pb])/g, "n").replace(/(avu|ao|au)$/, "av").replace(/(.)\1+/g, "$1");
   }
   function far(a, b) { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = q; } return p[b.length]; }
-  const PLAIN = /^(dr|doctor|hospital|hospitals|clinic|test|the|and|డా|డాక్టర్|హాస్పిటల్|హాస్పటల్|ఆసుపత్రి|క్లినిక్|పరీక్ష|నర్సింగ్|హోమ్)$/i;
+  const PLAIN = /^(late|dr|doctor|hospital|hospitals|clinic|test|the|and|డా|డాక్టర్|హాస్పిటల్|హాస్పటల్|ఆసుపత్రి|క్లినిక్|పరీక్ష|నర్సింగ్|హోమ్)$/i;
   const parts = (n) => n.split(/[\s.,()&-]+/).filter((w) => w && !PLAIN.test(w)).map(sound).filter((x) => x.length > 2);
   // the items whose name was said; the best match only, or several when they tie
   function named(text, list) {
@@ -107,7 +143,7 @@
     const x = (a, b) => l ? b : a, w = (k) => W[k][l], dept = (k) => (W.depts[k] ?? W.depts.other)[l];
     const clock = (t) => `${(+t.slice(0, 2) + 11) % 12 + 1}:${t.slice(3)}`, time = (t) => l ? `${clock(t)} ${t < "12" ? "AM" : "PM"}` : `${w(partOf(t))} ${clock(t)}`;
     const day = (d) => { const g = Math.round((Date.parse(d) - Date.parse(me.today)) / 864e5); return `${g === 0 ? w("today") : g === 1 ? w("tomorrow") : W.week[l][new Date(d).getUTCDay()]} ${+d.slice(8)}/${+d.slice(5, 7)}`; };
-    const hs = me.hospitals.filter((h) => h.doctors.length), said = String(text ?? "").trim().slice(0, 200), s = numbers(said);
+    const hs = me.hospitals.filter((h) => h.doctors.length), raw = String(text ?? "").trim().slice(0, 200), said = norm(raw), s = numbers(said);
     let st = { ...st0, o: [] }, pre = "";
     delete st.last;
     const hosp = () => hs.find((h) => h.id === st.hosp), doc = () => hosp()?.doctors.find((d) => d.id === st.doc);
@@ -183,7 +219,7 @@
     // a question the rules do not know goes to the AI, with the hospitals' saved facts, if it is switched on for this person
     async function think(miss) {
       if (!ai) return miss();
-      const r = await api({ do: "ask", q: said, l, doctor: st.doc ?? null, day: st.day ?? null }).catch(() => null);
+      const r = await api({ do: "ask", q: raw, l, doctor: st.doc ?? null, day: st.day ?? null }).catch(() => null);
       if (!r?.answer) return miss();
       const c = hs.flatMap((h) => h.doctors).find((d) => d.id === r.doctor);
       if (st.k && st.k !== "start") { pre = r.answer + "\n"; return st.k === "which" ? which() : again(); }
@@ -235,9 +271,16 @@
       no: () => { if (st.k === "cancelok") { clear(); return out(x("సరే, రద్దు చేయలేదు.", "Okay, I did not cancel it."), HOME()); } return which(); },
     };
 
+    const lost = () => {
+      if (KINW.test(said)) pre += x("అత్యవసరం అయితే 108 కి కాల్ చేయండి.\n", "If it is an emergency, call 108.\n");
+      if (st.k && st.k !== "start") return think(() => { pre = x("అర్థం కాలేదు. ", "I did not understand. "); return st.k === "which" ? which() : st.k.startsWith("cancel") ? cancel() : again(); });
+      return think(() => { st.k = null; const h = hosp() ?? (hs.length === 1 ? hs[0] : null);
+      return out(x("ఆ వివరం నా దగ్గర లేదు. ", "I do not have that. ") + (h ? reception(h) + " " : "") + x("డాక్టర్ బుకింగ్, ఫీజు, సమయాల గురించి అడగవచ్చు.", "You can ask about booking a doctor, fees and timings."), HOME()); });
+    };
+
     if (!said) { clear(); return out(x("నమస్తే. డాక్టర్‌ను బుక్ చేయాలా, లేదా హాస్పిటల్ గురించి అడగాలా? మాట్లాడండి.", "Namaste. Do you want to book a doctor, or ask about the hospital? Please speak."), HOME(), { say: x("నమస్తే. ఏం కావాలి?", "Namaste. What do you need?") }); }
     if (SELF.test(said)) { clear(); return out(x("మీరు ఒంటరిగా లేరు. ఇప్పుడే 14416 కి కాల్ చేయండి. ఇది టెలి మానస్, ఉచితం, 24 గంటలు. వెంటనే ప్రమాదం ఉంటే 108 కి కాల్ చేయండి.", "You are not alone. Please call 14416 now. It is Tele MANAS, free, 24 hours. If you are in danger right now, call 108."), [], { urgent: "14416" }); }
-    const tap = (st0.o ?? []).find((a) => a[0].toLowerCase() === said.toLowerCase().replace(/[.!]$/, ""));
+    const tap = (st0.o ?? []).find((a) => a[0].toLowerCase() === raw.toLowerCase().replace(/[.!]$/, ""));
     if (tap) return DO[tap[1]](tap[2]);
     if (EMERG.test(said)) { const h = hosp(); clear(); return out(x("ఇది అత్యవసరం కావచ్చు. వెంటనే 108 కి కాల్ చేయండి.", "This may be an emergency. Call 108 now.") + (h?.phone ? " " + reception(h) : ""), [], { urgent: "108" }); }
     if (AGAIN.test(said) && st0.last) { st = st0; return { t: st0.last[0], say: st0.last[1], o: (st0.o ?? []).map((a) => a[0]), st }; }
@@ -248,44 +291,53 @@
     if (num >= 0 && ["hosp", "doc", "cancel", "ok", "cancelok", "which"].includes(st.k) && st0.o?.[num]) return DO[st0.o[num][1]](st0.o[num][2]);
     const fix = st.k && !st.k.startsWith("cancel") && FIX.find((a) => a[1].test(said))?.[0];
     if (fix && (st.doc || fix === "doc") && !/\d/.test(s) && !dayIn(s, me.today)[0]) return DO.fix(fix);
+    if (!st.k && UNDO.test(said)) return cancel();
     if (!st.k && MOVE.test(said)) return out(live().length ? x("సమయం మార్చాలంటే, పాత బుకింగ్ రద్దు చేసి మళ్ళీ బుక్ చేయండి.", "To change it, cancel the old booking and book again.") : w("none") + ".", live().length ? [[w("cancel"), "cancel"], [w("newb"), "book"]] : HOME());
     if (st.k === "sug" && YES.test(said) && !dayIn(s, me.today)[0]) return DO.sug();
-    if (st.k === "ok" || st.k === "cancelok") { if (NO.test(said) && !/\d/.test(s)) return DO.no(); if (YES.test(said)) return DO.yes(); }
-    if (CANCEL.test(said)) return st.k && !st.k.startsWith("cancel") && !ASK.mine.test(said) ? drop() : (clear(), cancel());
+    if (st.k === "ok" || st.k === "cancelok") { if (WAIT.test(said)) return out(x("సరే, ఆగుతాను. సిద్ధమైనప్పుడు చెప్పండి.", "Okay, take your time. Tell me when you are ready."), st0.o); if ((NO.test(said) || (DONT.test(said) && (st.k === "ok" || !YES.test(said)))) && !/\d/.test(s)) return DO.no(); if (YES.test(said)) return DO.yes(); }
+    if (OFF.test(said) && st.k !== "name") return lost();
+    if (CANCEL.test(said) && !MED.test(said)) return st.k && !st.k.startsWith("cancel") && !ASK.mine.test(said) ? drop() : (clear(), cancel());
     if (NO.test(said) && st.k && st.k !== "name") return /^(change|wrong|మార్చ|తప్పు)/i.test(said) && !st.k.startsWith("cancel") ? which() : drop();
     if (MED.test(said)) { pre = x("మందుల గురించి నేను చెప్పలేను. డాక్టర్‌ను అడగండి.\n", "I cannot advise on medicines. Please ask the doctor.\n"); return st.k ? again() : out("", HOME()); }
     const isName = /^(my name is|the name is|patient'?s? name is|name is|(నా|పేషెంట్) పేరు) *(?=\S)/i.test(said) && (st.k === "ok" || st.k === "which");
-    const q = HELP.test(plain) ? "help" : ["hosps", ...Object.keys(ASK)].find((k) => ASK[k].test(said));
-    if ((isName || (st.k === "name" && !/\d/.test(s))) && !(q && /\?\s*$|ఎంత|ఎక్కడ|ఎప్పుడు|ఫీజు|\b(fees?|where|when|how)\b/i.test(said))) {
-      const n = YES.test(said) && okName(me.name) ? me.name : said.replace(/^(my name is|the name is|patient'?s? name is|name is|i am|it is|(నా|పేషెంట్|అతని|ఆమె|వారి|అమ్మ|నాన్న|బాబు|పాప|మా \S+) పేరు|పేరు)\s*/i, "").replace(/\s*(అండి|పేరుతో|అని)$/, "").replace(/[.,!?]+$/, "").trim();
+    const q = HELP.test(plain) ? "help" : asked(said);
+    if ((isName || (st.k === "name" && !/\d/.test(numbers(raw)))) && !(q && /\?\s*$|ఎంత|ఎక్కడ|ఎప్పుడు|ఫీజు|\b(fees?|where|when|how)\b/i.test(said))) {
+      const n = YES.test(said) && okName(me.name) ? me.name : raw.replace(/^(my name is|the name is|patient'?s? name is|name is|i am|it is|(నా|పేషెంట్|అతని|ఆమె|వారి|అమ్మ|నాన్న|బాబు|పాప|మా \S+) పేరు|పేరు)\s*/i, "").replace(/\s*(అండి|పేరుతో|అని)$/, "").replace(/[.,!?]+$/, "").trim();
       if (okName(n)) { st.name = n; return confirm(); }
       if (st.k !== "name" || !TALKING.test(n)) { pre = x("పేరు సరిగ్గా వినిపించలేదు. పేరు మాత్రమే చెప్పండి.\n", "I did not hear the name properly. Please say only the name.\n"); return st.k === "name" ? askName() : again(); }
     }
+
+    // what is not saved about the hospital: say so, before "how much" or "is it free" is taken as the doctor's
+    if (q === "nodata" && !/డాక్టర్|doctor/i.test(said)) return answer(q);
 
     // fill in whatever was said: hospital, doctor, department, day, time
     let hit = false;
     const [d, rest] = dayIn(s, me.today), side = sideIn(d ? rest : s), t = timeIn(d ? rest : s, side || ["at", "ok", "name"].includes(st.k));
     if (side && t && t.h !== null) t.side = side[1];
-    const nm = /(?:^|\s)(\S{2,40}) (?:పేరుతో|పేరు మీద|పేరున)|\b(?:in the name of|(?:patient )?name is) ([\p{L} .]{2,40})$/iu.exec(plain), said1 = (nm?.[1] ?? nm?.[2] ?? "").trim(); if (okName(said1) && !/^(నా|మా)$/.test(said1)) st.name = said1;
-    const nh = hs.length > 1 ? named(said, hs) : []; if (nh.length === 1 && nh[0].id !== st.hosp) { st.hosp = nh[0].id; st.doc = st.at = null; hit = true; }
-    const pool = hosp() && !nh.length ? hosp().doctors : hosp()?.doctors ?? hs.flatMap((h) => h.doctors), nd = named(said, pool);
+    const nm = /(?:^|\s)(\S{2,40}) (?:పేరుతో|పేరు మీద|పేరున)|\b(?:in the name of|(?:patient )?name is) ([\p{L} .]{2,40})$/iu.exec(raw.replace(/[.!?]+$/, "")), said1 = (nm?.[1] ?? nm?.[2] ?? "").trim(); if (okName(said1) && !/^(నా|మా)$/.test(said1)) st.name = said1;
+    const nh = hs.length > 1 ? named(raw, hs) : []; if (nh.length === 1 && nh[0].id !== st.hosp) { st.hosp = nh[0].id; st.doc = st.at = null; hit = true; }
+    const pool = hosp() && !nh.length ? hosp().doctors : hosp()?.doctors ?? hs.flatMap((h) => h.doctors), nd = named(raw, pool);
     if (nd.length === 1) { if (nd[0].id !== st.doc) { st.doc = nd[0].id; st.at = null; } st.hosp = hs.find((h) => h.doctors.some((y) => y.id === st.doc)).id; hit = true; }
-    const dp = Object.keys(DEPT).find((k) => DEPT[k].test(said)); if (dp && nd.length !== 1) { st.dept = dp; if (doc() && doc().dept !== dp) st.doc = st.at = null; hit = true; }
-    const sick = SYMPTOM.test(said); if (sick) pre = x("ఆరోగ్య సలహా నేను ఇవ్వలేను. డాక్టర్‌ను కలవండి.\n", "I cannot give health advice. Please see a doctor.\n");
-    const free1 = FREE.test(said);
-    if (EARLY.test(said)) { if (d) st.day = d; else if (!["at", "ok", "name"].includes(st.k)) st.day = null; st.at = null; st.want = t; return early(); }
+    const has = (k) => (hosp() ? [hosp()] : hs).some((h) => h.doctors.some((y) => y.dept === k)), dp = Object.keys(DEPT).find((k) => DEPT[k].test(said)) ?? Object.keys(HINT).find((k) => HINT[k].test(said) && has(k)); if (dp && nd.length !== 1) { st.dept = dp; if (doc() && doc().dept !== dp) st.doc = st.at = null; hit = true; }
+    const sick = SYMPTOM.test(said); if (sick) pre = x("ఆరోగ్య సలహా నేను ఇవ్వలేను. డాక్టర్‌ను కలవండి. చాలా తీవ్రంగా ఉంటే 108 కి కాల్ చేయండి.\n", "I cannot give health advice. Please see a doctor. If it is severe, call 108.\n");
+    const isQ = /\?\s*$|(రా|చ్చా|దా|నా)[.!]*$|^(is|has|have|will|can|does|what about|how about)\b/i.test(said);
+    const free1 = FREE.test(said) || !!(d && isQ && !t && (nd.length === 1 || dp) && !/బుక్|book/i.test(said) && !q);
+    if (dp && nd.length !== 1 && !hs.some((h) => h.doctors.some((y) => y.dept === dp))) { st.dept = dp; st.k ||= "start"; return next(); }
+    // "is there anyone ...?" on a named day is a yes/no question, not "the earliest"
+    const anyQ = d && free1 && /ఎవరైన|anyone|any ?time|any doctor/i.test(said);
+    if (q === "phone" && /మనిషి|person|human/i.test(said)) return answer(q);
+    if (EARLY.test(said) && !anyQ) { if (d) st.day = d; else if (!["at", "ok", "name"].includes(st.k)) st.day = null; st.at = null; st.want = t; return early(); }
+    if (q === "times" && /కాకుండా|తప్ప|\bexcept\b|other than/i.test(said)) return answer(q);
     if (free1 && (d || !q) && !["ok", "name"].includes(st.k)) { st.day = d ?? st.day ?? me.today; st.at = null; st.want = t; return free(); }
-    if (q && !(d && (BOOK.test(said) || free1))) return answer(q);
+    if (q && !(d && (BOOK.test(said) || free1)) && !(sick && q !== "fee" && q !== "times")) return answer(q);
     if (free1) hit = true;
     if (d) { if (d !== st.day) st.at = null; st.day = d; hit = true; }
     if (t && (t.h !== null || t.part)) { st.at = null; st.want = t; hit = true; }
     if (hit || sick || BOOK.test(said)) { st.k ||= "start"; return next(); }
-    if (st.k && st.k !== "start") return think(() => { pre = x("అర్థం కాలేదు. ", "I did not understand. "); return st.k === "which" ? which() : st.k.startsWith("cancel") ? cancel() : again(); });
-    return think(() => { st.k = null; const h = hosp() ?? (hs.length === 1 ? hs[0] : null);
-    return out(x("ఆ వివరం నా దగ్గర లేదు. ", "I do not have that. ") + (h ? reception(h) + " " : "") + x("డాక్టర్ బుకింగ్, ఫీజు, సమయాల గురించి అడగవచ్చు.", "You can ask about booking a doctor, fees and timings."), HOME()); });
+    return lost();
   }
   (typeof window === "undefined" ? globalThis : window).HB_TALK = { okName,
     // of the phone's guesses at what was said, the first one that means something here
-    best(list, me) { const ds = me.hospitals.flatMap((h) => [h, ...h.doctors]), t = (v) => { const s = numbers(v); return EMERG.test(v) || SELF.test(v) || YES.test(v) || NO.test(v) || BOOK.test(v) || CANCEL.test(v) || EARLY.test(v) || FREE.test(v) || Object.values(ASK).some((r) => r.test(v)) || Object.values(DEPT).some((r) => r.test(v)) || dayIn(s, me.today)[0] || timeIn(s) || named(v, ds).length; }; return list.find(t) ?? list[0]; },
-    turn, numbers, dayIn, timeIn, sound };
+    best(list, me) { const ds = me.hospitals.flatMap((h) => [h, ...h.doctors]), t = (u) => { const v = norm(u), s = numbers(v); return EMERG.test(v) || SELF.test(v) || YES.test(v) || NO.test(v) || BOOK.test(v) || CANCEL.test(v) || EARLY.test(v) || FREE.test(v) || Object.values(ASK).some((r) => r.test(v)) || Object.values(DEPT).some((r) => r.test(v)) || dayIn(s, me.today)[0] || timeIn(s) || named(u, ds).length; }; return list.find(t) ?? list[0]; },
+    turn, norm, numbers, dayIn, timeIn, sound };
 })();
