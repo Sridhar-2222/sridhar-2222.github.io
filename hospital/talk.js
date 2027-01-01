@@ -64,6 +64,29 @@
   // a plain wish to book ("book me, I have old reports") stays a booking, unless the thing itself is not ours to book
   const WANT = /(బుక్ చె(య్|య్యండి)|బుక్ చేయ(ండి|ాలి)|అపాయింట్\S* (కావాల|పెట్ట|ఇవ్వ)|(డాక్టర్|గారి)\S* (ని |కి )?(చూపించాల|కలవాల|చూడాల))|\b(book (a|an|the|me)|(want|need) (to (see|meet)|an? (appointment|doctor)|.*token))\b/i, HARD = /స్కాన్|ల్యాబ్|టెస్ట|ఇన్సూ|బిల్ల|రూమ్|బెడ్|అడ్మి|డెలివరీ|శాంపిల్|\b(scan|lab|mri|ct|tests?|insurance|bill|room|bed|package|sample)\b|ఫీజు|ఎంత/i;
   const VISIT = /(విజిటింగ్|సందర్శన) ?(టైమ|సమయ|అవర్స్)|\bvisiting (hours|time\w*)/i;
+  // which of the details a hospital can fill in (words.js, facts) a question is about. Insurance, bills, stock, and what is happening right now have no place to be filled: null.
+  const T_ = "ఎప్పుడ|ఎప్పటి|ఎన్నింటి|ఎన్ని (గంట|రోజు)|ఎంత (సేప|వరకు|టైమ)|టైమ|సమయ|తెరు|తెరిచి|ఓపెన్|క్లోజ్|మూసే|ఉదయం|రాత్రి|సాయంత్రం|ఆదివారం|24|\\b(when|how long|hours|time|timings?|open\\w*|clos\\w*|night|sunday|morning)\\b";
+  const LAB = "టెస్ట|పరీక్ష|ల్యాబ్|లాబ్|స్కాన్|స్కానింగ్|ఎక్స్ ?-?రే|ఈసీజీ|ఎంఆర్ఐ|ఎకో(?= |$)|యాంజియో|ఆంజియో|మామోగ్ర|అల్ట్రాసౌండ్|చెకప్|డయాగ్నస్టిక్|శాంపిల్|\\b(tests?|lab|laboratory|scans?|scanning|x-?rays?|mri|ct|ecg|eeg|echo|ultrasound|mammo\\w*|diagnostic|check ?-?up|angio\\w*)\\b";
+  const PRICE = "ఎంత|ధర|రేటు|ఖర్చు|ఫీజు|ఛార్జ|చార్జ|\\b(cost|price|fees?|charges?|rates?|how much)\\b", REP = "రిపోర్ట|రిజల్ట్|\\b(reports?|results?)\\b", SHOP = "ఫార్మసీ|మెడికల్ షాప్|మందుల షాప్|\\b(pharmacy|medical shop|chemist)\\b";
+  const re = (a) => new RegExp(a, "i"), both = (a, b) => [re(a), re(b)];
+  const NOT_KEPT = /ఇన్సూ?రెన్స|బీమా|క్యాష్ ?-?లెస్|క్లెయిమ్|పాలసీ|రీ ?-?యింబర్స్|ఆరోగ్య ?శ్రీ|ఆయుష్మాన్|కార్పొరేట్|బిల్ల|రసీదు|రిసిప్ట్|రిఫండ్|వాపస్|డిస్కౌంట్|తగ్గి|స్టాక్|ఖాళీ (ఉందా|ఉన్నాయా)|బెడ్ (దొరుకు|ఉందా)|రెడీ|వచ్చిందా|రాలేదు|పంపారా|తప్పు|పోతే|పోయింది|ముందు ఏం|ఖాళీ కడుపు|నీళ్ళు|ఫాస్టింగ్|తిన్న|మెటల్|ఇంప్లాంట్|లేడీ|బ్రాంచ్|తిరిగి ఇస్త|మిగిలిన|మార్చ|మారిత|మారత|అప్ ?గ్రేడ్|క్యాన్సిల్|రీషెడ్యూల్|ఐడీ|అప్డేట్|రౌండ్స్|వార్డుకి ఎప్పుడు|టీవీ|వై-? ?ఫై|కర్టెన్|ప్రైవసీ|బాత్రూమ్|జనరేటర్|పవర్|వెంటిలేటర్|ఐసోలేషన్|నర్సింగ్|ఫిల్మ్|(స్కాన్|మెషిన్)\S* .*ఎంత (సేపు|సమయం)|డాక్టర్\S* .*(గది|రూమ్)|ఫోన్ నంబర్|(అడ్మిషన్|IP) నంబర్|\b(insur\w+|cash ?-?less|claims?|polic(y|ies)|reimburse\w*|aa?rogyasri|ayushman|corporate|bills?|billing|receipts?|refund\w*|discount\w*|in stock|vacant|beds? available|ready\?|lost|wrong|nabl|preparation|empty stomach|fasting|after meal|metal|implant|female|lady|branch|cancel\w*|reschedule|upgrade|update|rounds|tv|wi-?fi|curtains?|bathroom|generator|ventilator|isolation|nursing|film|waiting room|ip number|container)\b|\bis my\b|\bhow long does\b.*\btake\b|\b(dr|doctor)\b.*\broom\b|\broom\b.*\b(dr|doctor)\b/i;
+  const DETAIL = [
+    ["emergency", /ఎమర్జెన్సీ(?!.*(ఫీజు|ఛార్జ|చార్జ|కట్టాల))|క్యాజువాలిటీ|\b(emergency|casualty)\b(?!.*\b(fees?|charges?)\b)/i], ["ambulance", /అంబులెన్స్|\bambulance\b/i],
+    ["home_sample", ...both("ఇంటికి|ఇంట్లో|హోమ్|\\bhome\\b", "శాంపిల్|బ్లడ్|రక్త|ల్యాబ్|కలెక్షన్|టెస్ట|\\b(sample|blood|lab|collection|tests?)\\b")],
+    ["shop_home", ...both("ఇంటికి|హోమ్|డోర్|డెలివరీ|\\b(home|door|delivery)\\b", "మందు|ఫార్మసీ|టాబ్లెట్|డోర్ డెలివరీ|\\b(medicines?|tablets?|pharmacy)\\b")],
+    ["shop_time", ...both(SHOP, T_ + "|ఉందా|ఉంటుందా|\\b(is there|available|have)\\b")], ["shop_time", /(రాత్రి|ఆదివారం|24)\S* .*మందులు దొరుకు|medicines? available (after|at|on)/i],
+    ["report_get", ...both(REP, "వాట్సాప్|ఆన్ ?లైన్|కలెక్ట్|తీసుకో|పంప|ఎక్కడ|ఎలా|\\b(whats ?app|online|collect|where|how (do|can|to)|email|download|send)\\b")], ["report_time", ...both(REP, T_ + "|అదే రోజు|same day")],
+    ["papers", /సర్టిఫి|రికార్డు|కేస్ షీట్|\b(certificates?|records?|case sheet)\b/i],
+    ["visit", /డర్|అటెండెంట్|విజిటింగ్|పేషెంట్ని ఎ|పేషెంట్\S* .*(ఎవరైనా|ఇద్దరు|ఎంత ?మంది)|పడుకోవ|\b(attend[ae]nts?|attenders?|visiting|sleep in|stay with)\b/i],
+    ["rooms", /రూమ్|రూం|గది|వార్డు|వార్డ్|ఐసీయూ|\b(rooms?|wards?|icu)\b/i], ["admit", /అడ్మి|అడ్వాన్స్|డిపాజిట్|\b(admi\w+|deposit|advance (amount|payment))\b/i],
+    ["lab_time", ...both(LAB, T_)], ["test_fee", ...both(LAB, PRICE)], ["tests", re(LAB)],
+    ["review", /రివ్యూ|రిపోర్ట\S* చూపి\S* .*(ఫీజు|ఎంత)|ఫాలో ?-?అప్|రెండోసారి|రీ ?-?విజిట్|(మళ్ళీ|మళ్లీ|తర్వాత|లోపు|రోజుల్లో) .*(ఫీజు|ఫ్రీ|కట్టాల)|పాత పేషెంట్|\b(review|follow ?-?up|revisit)\b|\b(new|full) fee\b|coming back/i],
+    ["walkin", /వాక్ ?-?ఇన్|walk-?in|లేకుండా|నేరుగా|without (a )?booking|ప్రియారిటీ|priority/i], ["parking", /పార్కింగ్|\bparking\b/i], ["food", /క్యాంటీన్|భోజనం|టిఫిన్|\b(canteen|food|meals?)\b/i],
+    ["video", /వీడియో|ఆన్ ?లైన్ (కన్సల్|డాక్టర్|ఫాలో)|ఇంటికి|హోమ్ విజిట్|డాక్టర్తో ఫోన్|\b(video|online) (consult\w*|call)|home visit|(our|my) (house|home)/i],
+  ];
+  const detail = (t) => NOT_KEPT.test(t) ? null : DETAIL.find(([, ...r]) => r.every((x) => x.test(t)))?.[0] ?? null;
+  // what a report says is for the doctor to tell
+  const MEAN = /(రిపోర్ట|రిజల్ట్|\breports?\b|\bresults?\b).*(అర్థం|అంటే ఏ|నార్మల్|ఏం ఉంది|ఏముంది|చదివి|వివరించ|బాగుందా|బాగున్నా|ఎక్కువ|తక్కువ|పాజిటివ్|నెగటివ్|\b(normal|means?|meaning|explain|understand|high|low|bad|good|positive|negative)\b)|\b(explain|read|understand) (my |the |this )?(\w+ )?(report|result)/i;
   const KIN = { much: "fee", pay2: "pay", who: "docs" }, asked = (t) => { const k = ["hosps", ...Object.keys(ASK)].find((y) => ASK[y].test(t)); return KIN[k] ?? k; };
   const BOOK = /\b(book|booking|appointment|visit|doctor|see)\b|బుక్|బుకింగ్|పేరు (రాసుకో|రాయండి)|టైమ్ ఇవ్వ|అపాయింట్|డాక్టర్|చూపించ|అపాయిట్|అప్పాయి|బుక్కు|చూడాల|కలవాల|మీట్|కన్సల్ట|స్లాట్|చెకప్|చెక్ ?అప్|టోకెన్|టికెట్|రావచ్చా|రావాల|రావొచ్చా|వస్తామ?ు?(ము|ను)(\s|$)|సీరియల్|నంబర్ రాయ|\b(ap+oin\w*|consult\w*|slot|check ?up|token|ticket|come|meet|schedule|reserve)\b/i, CANCEL = /\b(cancel\w*|cancil|stop|delete my|delete the)\b|రద్దు|(క్యా|కా|కే|కె)న్స[ిె]?ల్(?!ట)|(బుకింగ్|అపాయింట్\S*) ?(ని |ను )?(తీసేయ|తీసెయ్|కట్ చే|ఆపే)|టోకెన్ వద్దు|ఒకటి తీసే|remove one|double book/i;
   // only when no booking is being made: "I cannot come", "I do not want the appointment"
@@ -279,16 +302,17 @@
     const help = () => x("డాక్టర్‌ను బుక్ చేయవచ్చు, రద్దు చేయవచ్చు. డాక్టర్లు, ఫీజు, సమయాలు, ఖాళీలు, చిరునామా అడగవచ్చు. ఇలా చెప్పండి: \"రేపు సాయంత్రం పిల్లల డాక్టర్\".", "You can book or cancel a doctor, and ask about doctors, fees, timings, free times and the address. Say it like: \"children's doctor tomorrow evening\".");
     // answer a question from saved facts, then go back to where the booking was
     async function answer(q) {
+      if (q === "nodata") q = "f:" + (detail(said) ?? "");
       let t;
       let brief; if (q === "mine") { const b = live(); brief = b.length > 1 ? x(`${b.length} బుకింగ్‌లు ఉన్నాయి. `, `You have ${b.length} bookings. `) + b.map((y) => `${y.name}, ${day(y.day)} ${time(y.at)}.`).join(" ") : undefined; t = b.length ? b.map(line).join("\n") : w("none") + "."; }
-      else if (q === "pay") t = x("ఫీజు హాస్పిటల్‌లో చెల్లించండి. ఇక్కడ ఏమీ చెల్లించనవసరం లేదు. UPI, కార్డ్ తీసుకుంటారా అనేది రిసెప్షన్‌ను అడగండి.", "You pay the fee at the hospital, nothing here. Please ask the reception if they take UPI or card.");
+      else if (q === "pay") t = x(...(hosp() ?? (hs.length === 1 ? hs[0] : null))?.facts?.pay ? ((v) => [`ఫీజు హాస్పిటల్‌లో చెల్లించండి, ఇక్కడ ఏమీ వద్దు. తీసుకునేవి: ${v}.`, `You pay the fee at the hospital, nothing here. They take: ${v}.`])((hosp() ?? hs[0]).facts.pay.replace(/[.\s]+$/, "")) : ["ఫీజు హాస్పిటల్‌లో చెల్లించండి. ఇక్కడ ఏమీ చెల్లించనవసరం లేదు. UPI, కార్డ్ తీసుకుంటారా అనేది రిసెప్షన్‌ను అడగండి.", "You pay the fee at the hospital, nothing here. Please ask the reception if they take UPI or card."]);
       else if (q === "hosps") t = hs.map((h) => h.name + (h.place ? `, ${h.place}` : "") + ".").join("\n");
       else if (q === "help") t = help();
       else {
         if (!hosp()) { if (hs.length === 1) st.hosp = hs[0].id; else { st.q = q; return next(); } }
         const h = hosp(), d = doc(), of = d ? [d] : st.dept && h.doctors.some((y) => y.dept === st.dept) ? h.doctors.filter((y) => y.dept === st.dept) : h.doctors;
         t = q === "fee" ? of.map((y) => `${y.name}: ${w("fee")} ₹${y.fee}.`).join("\n") : q === "docs" ? `${h.name}:\n` + h.doctors.map((y) => about(y) + ".").join("\n") : q === "times" ? of.map((y) => `${y.name}: ${hours(y)}.`).join("\n")
-          : q === "where" ? (h.place ? `${h.name}, ${h.place}. ` : x("చిరునామా ఇంకా ఇవ్వలేదు. ", "The address is not given yet. ")) + reception(h) : q === "phone" ? reception(h) : q === "late" ? x("దయచేసి రిసెప్షన్‌కు కాల్ చేసి చెప్పండి. ", "Please call the reception and tell them. ") + reception(h) : x("ఆ వివరం నా దగ్గర లేదు. ", "I do not have that. ") + reception(h);
+          : q === "where" ? (h.place ? `${h.name}, ${h.place}. ` : x("చిరునామా ఇంకా ఇవ్వలేదు. ", "The address is not given yet. ")) + reception(h) : q === "phone" ? reception(h) : q.startsWith("f:") && h.facts?.[q.slice(2)] ? `${W.facts.map((g) => g[1][q.slice(2)]).find(Boolean)[0][l]}: ${h.facts[q.slice(2)].replace(/[.\s]+$/, "")}. ` + reception(h) : q === "late" ? x("దయచేసి రిసెప్షన్‌కు కాల్ చేసి చెప్పండి. ", "Please call the reception and tell them. ") + reception(h) : x("ఆ వివరం నా దగ్గర లేదు. ", "I do not have that. ") + reception(h);
       }
       if (st.k && !["hosp", "cancel", "cancelok"].includes(st.k)) { pre += t + "\n"; return again(); }
       st.k = null; return out(t, q === "mine" && live().length ? [[w("cancel"), "cancel"], [w("newb"), "book"]] : HOME(), { say: brief });
@@ -330,6 +354,7 @@
     if (fix && (st.doc || fix === "doc") && !/\d/.test(s) && !dayIn(s, me.today)[0]) return DO.fix(fix);
     const asks = (st.k !== "name" || /\?\s*$|ఎంత|ఉందా/.test(raw)) && !["cancel", "cancelok"].includes(st.k);
     const ladyOf = /లేడీ|మహిళా|\b(female|lady)\b/i.test(said) && /డాక్టర్|doctor/i.test(said) && (/డిపార్ట్|విభాగ/.test(said) || Object.keys(DEPT).some((k) => k !== "women" && DEPT[k].test(said)));
+    if (asks && MEAN.test(said) && !/ఫీజు|\bfees?\b/i.test(said)) { pre = x("రిపోర్ట్‌లో ఏముందో డాక్టర్ మాత్రమే చెప్పాలి. రిపోర్ట్ తీసుకుని డాక్టర్‌ను కలవండి.\n", "Only the doctor can tell you what a report means. Please bring it and see the doctor.\n"); return st.k ? again() : out("", HOME()); }
     if (calm || (asks && (FACTS.test(said) || ladyOf || (VISIT.test(said) && !/డాక్టర్|doctor|\bdr\b/i.test(said))) && !(WANT.test(said) && !HARD.test(said)))) {
       if (calm || CARE.test(said)) pre = x("అత్యవసరం అయితే వెంటనే 108 కి కాల్ చేయండి.\n", "If it is an emergency, call 108 now.\n");
       if (/(తప్పు|వేరే బ్రాండ్) .*(మందు|వచ్చి)|wrong .*medicine/i.test(said)) pre = x("ఫార్మసీ లేదా డాక్టర్ సరే అనే వరకు ఆ మందు వాడకండి.\n", "Do not use that medicine until the pharmacy or doctor says it is right.\n");
