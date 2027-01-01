@@ -1,8 +1,10 @@
 // Microphone and speaker for the page: the phone browser's own speech, free. What to say comes from talk.js.
 // After each spoken answer it listens again, until the person taps Stop, opens something else or says nothing.
-window.HB_VOICE = ({ w, esc, btn, draw, lang, me, api, open, toast }) => {
+window.HB_VOICE = ({ w, esc, btn, draw: paint, lang, me, api, open, toast }) => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition, S = window.speechSynthesis;
   let st = {}, log = [], opts = [], urgent = null, mode = "", note = "", rec = null, run = 0, hands = false, thinking = false, reading = false, mute = false;
+  // what the person is typing stays when the screen is drawn again
+  function draw() { const i = document.getElementById("say"), v = i?.value, on = i && document.activeElement === i; paint(); const j = document.getElementById("say"); if (j && v) j.value = v; if (j && on) j.focus({ preventScroll: true }); }
   S?.getVoices(); // Chrome fills the list a little later
   const code = () => lang() ? "en-IN" : "te-IN";
   const words = (t) => t.replace(/₹ ?(\d+)/g, lang() ? "$1 rupees" : "$1 రూపాయలు").replace(/\b(\d{1,2})\/(\d{1,2})\b/g, (m, d) => lang() ? "the " + d : d + " వ తేదీ").replace(/\bDr\. ?/g, lang() ? "Doctor " : "డాక్టర్ ")
@@ -27,11 +29,17 @@ window.HB_VOICE = ({ w, esc, btn, draw, lang, me, api, open, toast }) => {
   function stop() { run++; hands = false; reading = false; S?.cancel(); const r = rec; rec = null; r?.abort(); mode = ""; }
   function hear() {
     if (!SR) { note = "v_none"; hands = false; mode = ""; return draw(); }
-    const r = new SR(); let said = "", bad = "";
-    rec = r; r.lang = code(); r.interimResults = false; r.maxAlternatives = 1;
-    r.onresult = (e) => { said = e.results[0][0].transcript; }; r.onerror = (e) => { bad = e.error; };
-    r.onend = () => { if (rec !== r) return; rec = null; mode = ""; if (said) return answer(said); hands = false; note = bad && !["no-speech", "aborted"].includes(bad) ? "v_nomic" : "v_quiet"; draw(); };
-    try { r.start(); mode = "v_hear"; note = ""; } catch { rec = null; hands = false; mode = ""; note = "v_nomic"; }
+    const r = new SR(); let said = "", bad = "", live = false, t1, t2;
+    const end = (why) => { clearTimeout(t1); clearTimeout(t2); if (rec !== r) return; rec = null; mode = ""; if (said) return answer(said); hands = false; note = why; draw(); };
+    rec = r; r.lang = code(); r.interimResults = true; r.maxAlternatives = 1;
+    r.onaudiostart = () => { live = true; };
+    r.onresult = (e) => { said = e.results[e.results.length - 1][0].transcript.trim() || said; const m = document.getElementById("heard"); if (m) m.textContent = said; }; // the words show as they are heard
+    r.onerror = (e) => { bad = e.error; };
+    r.onend = () => end(!bad && !live ? "v_dead" : bad && !["no-speech", "aborted"].includes(bad) ? "v_nomic" : "v_quiet");
+    // Some in-app viewers say they can listen but never do, and never say so. Do not stay on "Listening".
+    t1 = setTimeout(() => { if (rec === r && !live) { note = "v_allow"; draw(); } }, 4000);
+    t2 = setTimeout(() => { if (rec === r) { end(live ? "v_quiet" : "v_dead"); r.abort(); } }, 12000);
+    try { r.start(); mode = "v_hear"; note = ""; } catch { clearTimeout(t1); clearTimeout(t2); rec = null; hands = false; mode = ""; note = "v_nomic"; }
     draw();
   }
   async function answer(text) {
@@ -67,7 +75,7 @@ window.HB_VOICE = ({ w, esc, btn, draw, lang, me, api, open, toast }) => {
     },
     view: () => btn("home", "‹ " + w("back")) + `<h2>${w("v_title")}</h2><div id="log">${log.map(([k, t]) => `<p class="${k}">${esc(t)}</p>`).join("")}</div>`
       + (urgent ? `<a class="btn urgent" href="tel:${urgent}">📞 ${urgent}</a>` : "") + `<div class="opts">${opts.map((o, i) => btn("opt", esc(o), "", i)).join("")}</div>`
-      + `<div class="say"><button id="mic" type="button" data-a="mic" class="${mode === "v_hear" ? "live" : ""}" aria-label="${w(mode === "v_hear" ? "v_stop" : "v_mic")}">${mode === "v_hear" ? "⏹" : "🎤"}</button><p><b>${w(mode || "v_mic")}</b></p>${note ? `<p class="soft">${w(note)}</p>` : ""}${mute ? `<p class="soft">${w("v_novoice")}</p>` : ""}</div>`
+      + `<div class="say"><button id="mic" type="button" data-a="mic" class="${mode === "v_hear" ? "live" : ""}" aria-label="${w(mode === "v_hear" ? "v_stop" : "v_mic")}">${mode === "v_hear" ? "⏹" : "🎤"}</button><p><b id="heard">${w(mode || "v_mic")}</b></p>${note ? `<p class="soft">${w(note)}</p>` : ""}${mute ? `<p class="soft">${w("v_novoice")}</p>` : ""}</div>`
       + `<form class="type"><input id="say" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="${w("v_type")}" aria-label="${w("v_type")}"><button>${w("v_send")}</button></form><p class="soft">${w("v_note")}</p>`,
   };
 };
