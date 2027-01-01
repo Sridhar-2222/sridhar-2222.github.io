@@ -96,7 +96,7 @@ const dists=()=>{const P=parties(),A=new Map();S.buys.forEach(b=>{const o=A.get(
 const dist=k=>{const x=S.dist[k]||{n:parties().find(p=>N(p)===k)||'',ph:'',g:''};open(esc(x.n||'కొత్త డిస్ట్రిబ్యూటర్'),`<label class="fl">పేరు<input id="xn" maxlength="80" value="${esc(x.n)}"></label><label class="fl">ఫోన్<input id="xp" type="tel" maxlength="16" value="${esc(x.ph||'')}"></label><label class="fl">GST నంబర్<input id="xg" maxlength="15" value="${esc(x.g||'')}"></label><p class="no" id="tm" role="alert"></p><button class="go" data-k="tdsave" data-v="${esc(k)}">సేవ్ చేయండి</button><button class="go gh" data-k="tdists">వెనక్కి</button>`)};
 const dsave=async k=>{const n=$('#xn').value.trim(),ph=$('#xp').value.trim(),g=C.Tax.tidy($('#xg').value);if(!n)return tell('#tm','పేరు రాయండి.');if(ph&&ph.replace(/\D/g,'').length<10)return tell('#tm','ఫోన్ నంబర్ సరిచూడండి. 10 అంకెలు ఉండాలి.');if(g&&!C.Tax.okGstin(g))return tell('#tm','GST నంబర్ సరిగ్గా లేదు.');const m={...S.dist};if(k&&k===N(n)||!k)m[N(n)]={n,ph,g};else{/* a new name: his old bills go under it */m[N(n)]={n,ph,g};delete m[k];const b0=S.buys;S.buys=S.buys.map(b=>N(b.p)===k?{...b,p:n,k:[N(n),...b.k.split('|').slice(1)].join('|')}:b);S.dist=m;try{await save('buys','dist')}catch{S.buys=b0;return tell('#tm',NOSAVE)}return dists()}if(await keepIt('dist',m))dists()};
 
-/* ================= barcode in Fast Bill ================= */
+/* ================= barcode in Insta Bill ================= */
 let stop=null,last=null;trade.stop=()=>{if(stop){stop();stop=null}trade.live=false;const c=$('#cam');if(c)c.innerHTML=''};
 d.addEventListener('close',()=>trade.stop());
 const cam=t=>{const c=$('#cam');if(c)c.innerHTML=t};
