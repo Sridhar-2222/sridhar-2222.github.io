@@ -109,7 +109,7 @@
   // ---- the same words said in other ways: English words in Telugu letters, Telugu typed in English letters
   const SAME = [[/టుడే|ఇయ్యాల|ఇయాల/g, "ఈరోజు"], [/టుమా(ర్)?ర[ోొ]/g, "రేపు"], [/సండే/g, "ఆదివారం"], [/మండే(?= |$|కి)/g, "సోమవారం"], [/ట్యూస్ ?డే/g, "మంగళవారం"], [/వెడ్నెస్ ?డే|వెన్స్ ?డే/g, "బుధవారం"], [/థర్స్ ?డే/g, "గురువారం"], [/ఫ్రైడే/g, "శుక్రవారం"], [/[సశ]ాటర్ ?డే/g, "శనివారం"],
     [/మార్నింగ్/g, "ఉదయం"], [/ఈవినింగ్/g, "సాయంత్రం"], [/ఆఫ్టర్ ?నూన్/g, "మధ్యాహ్నం"], [/నైట్/g, "రాత్రి"], [/పీ ?ఎం(?= |$)/g, "pm"], [/ఏ ?ఎం(?= |$)/g, "am"], [/ఓ ?క్లాక్/g, "o'clock"], [/హాస్పటల్/g, "హాస్పిటల్"], [/సీరియల్ (నంబర్|నెంబర్)|నంబర్ రాయండి/g, "టోకెన్ కావాలి"]];
-  const NUM = { వన్: 1, టూ: 2, త్రీ: 3, ఫోర్: 4, ఫైవ్: 5, సిక్స్: 6, సెవెన్: 7, ఎయిట్: 8, నైన్: 9, టెన్: 10, లెవెన్: 11, ఎలెవెన్: 11, ట్వెల్వ్: 12, ఫిఫ్టీన్: 15, థర్టీ: 30 };
+  const NUM = { వన్: 1, టూ: 2, త్రీ: 3, ఫోర్: 4, ఫైవ్: 5, సిక్స్: 6, సెవెన్: 7, ఎయిట్: 8, నైన్: 9, టెన్: 10, లెవెన్: 11, ఎలెవెన్: 11, ట్వెల్వ్: 12, ఫిఫ్టీన్: 15, ట్వంటీ: 20, ట్వెంటీ: 20, థర్టీ: 30, ఫార్టీ: 40, ఫోర్టీ: 40, ఫిఫ్టీ: 50 };
   const ROMAN = Object.entries({ "ee ?roju|iroju|iv+ala|ee ?rojuki": "ఈరోజు", "repu|repati(ki)?": "రేపు", ellundi: "ఎల్లుండి", "aa?di ?vaa?ram": "ఆదివారం", "soma ?vaa?ram": "సోమవారం", "mangala ?vaa?ram": "మంగళవారం", "budh?a ?vaa?ram": "బుధవారం", "guru ?vaa?ram": "గురువారం", "sh?ukra ?vaa?ram": "శుక్రవారం", "sh?ani ?vaa?ram": "శనివారం",
     "udayam|podd?unn?a": "ఉదయం", "saa?yantt?h?ram": "సాయంత్రం", "madh?yaa?h?nn?am": "మధ్యాహ్నం", "raa?tri": "రాత్రి", "gantala(ku|ki)?|gantaku": "గంటలకు", "rendu": "రెండు", "moo?du": "మూడు", "naa?lugu": "నాలుగు", "ai?y?i?dh?u": "ఐదు", "aa?ru": "ఆరు", "y?edu": "ఏడు", "enimidi": "ఎనిమిది", "th?omm?idi": "తొమ్మిది", "padi": "పది", "padakondu": "పదకొండు", "pannendu": "పన్నెండు",
     "ai?y?i?dh?unnara": "ఐదున్నర", "aa?runnara": "ఆరున్నర", "y?edunnara": "ఏడున్నర", "naa?lugunnara": "నాలుగున్నర", "padinnara": "పదిన్నర", "padakondunnara": "పదకొండున్నర",
@@ -128,14 +128,16 @@
   }
 
   // A patient's name, or someone talking? Telugu or English letters only, four words at most, and no words that belong to a sentence.
-  const TALKING = /(^|\s)(లేదు|కాదు|వద్దు|అర్థం|అర్ధం|భాష|కావాలి|కావాల|చెప్ప\S*|చెబు\S*|ఏమి|ఏంటి|ఏం|ఏ|ఎందుకు|ఎలా|ఎవరు|ఎవరి|ఎప్పుడు|ఎక్కడ|ఉంది|ఉందా|ఉన్నా\S*|అవ్వడం|అవడం|అవుతు\S*|కావడం|రావడం|రావట్లేదు|చేయ\S*|చెయ్య\S*|డాక్టర్\S*|హాస్పిటల్\S*|హలో|సమయం|టైమ్|రోజు|రేపు|ఈరోజు|తెలుగు|తెలుగులో|ఇంగ్లీష్|లాంగ్వేజ్|బుక్|బుకింగ్|ఆగండి|నాకు|మీకు|మీరు|నేను)(?=\s|$)|\b(language|understand|understood|not|don'?t|what|why|how|who|when|where|is|are|was|can|could|want|need|please|doctor|hospital|hello|tomorrow|today|time|the|you|your|speak|speaking|english|telugu|book|booking|wait|yes|no)\b/i;
+  const TALKING = /(^|\s)(నంబర్\S*|నెంబర్\S*|రిసెప్షన్\S*|బుకింగ్\S*|అపాయి\S*|ఇవ్వ\S*|మాట్లాడ\S*|మార్చ\S*|మనిషి\S*|రూమ్\S*|పార్కింగ్\S*|రిపోర్ట్\S*|ఫీజు\S*|లేట్\S*|క్యాన్సిల్\S*|రద్దు\S*|bookings?|appointments?|reception|number|parking|rooms?|reports?|fees?|cancel|లేదు|కాదు|వద్దు|అర్థం|అర్ధం|భాష|కావాలి|కావాల|చెప్ప\S*|చెబు\S*|ఏమి|ఏంటి|ఏం|ఏ|ఎందుకు|ఎలా|ఎవరు|ఎవరి|ఎప్పుడు|ఎక్కడ|ఉంది|ఉందా|ఉన్నా\S*|అవ్వడం|అవడం|అవుతు\S*|కావడం|రావడం|రావట్లేదు|చేయ\S*|చెయ్య\S*|డాక్టర్\S*|హాస్పిటల్\S*|హలో|సమయం|టైమ్|రోజు|రేపు|ఈరోజు|తెలుగు|తెలుగులో|ఇంగ్లీష్|లాంగ్వేజ్|బుక్|బుకింగ్|ఆగండి|నాకు|మీకు|మీరు|నేను)(?=\s|$)|\b(language|understand|understood|not|don'?t|what|why|how|who|when|where|is|are|was|can|could|want|need|please|doctor|hospital|hello|tomorrow|today|time|the|you|your|speak|speaking|english|telugu|book|booking|wait|yes|no)\b/i;
   const LETTERS = /^[\p{Script=Telugu}\p{Script=Latin}][\p{Script=Telugu}\p{Script=Latin}\s.'\u200c\u200d-]*$/u;
+  // a booking already made, not the one being made now
+  const OLD = /(^|\s)(నా|మా|పాత|ముందు|మొన్న|నిన్న|my|our|old|existing|earlier|previous)(\s+\S+){0,2}\s+(బుకి|అపాయి|టోకెన్|booking|appointment|token)/i, STOP = /^(ఈ |నాకు )?(కొత్త )?(బుకింగ్|అపాయింట్\S*) (వద్దు|అవసరం లేదు|అక్కర)|\b(don'?t|do not) (book|want (to book|this|an? app))/i;
   const okName = (n) => typeof n === "string" && n.length > 1 && n.length <= 60 && LETTERS.test(n) && n.split(/\s+/).length < 5 && !TALKING.test(n);
 
   // ---- words to numbers, days and times
-  const TE = { ఒంటి: 1, ఒకటి: 1, రెండు: 2, రెండి: 2, మూడు: 3, మూడి: 3, నాలుగు: 4, నాలుగి: 4, ఐదు: 5, ఐది: 5, అయిదు: 5, ఆరు: 6, ఆరి: 6, ఏడు: 7, ఏడి: 7, ఎనిమిది: 8, తొమ్మిది: 9, పది: 10, పదకొండు: 11, పదకొండి: 11, పన్నెండు: 12, పన్నెండి: 12, పదిహేను: 15, ముప్పై: 30, నలభై: 40 };
+  const TE = { ఒంటి: 1, ఒకటి: 1, రెండు: 2, రెండి: 2, మూడు: 3, మూడి: 3, నాలుగు: 4, నాలుగి: 4, ఐదు: 5, ఐది: 5, అయిదు: 5, ఆరు: 6, ఆరి: 6, ఏడు: 7, ఏడి: 7, ఎనిమిది: 8, తొమ్మిది: 9, పది: 10, పదకొండు: 11, పదకొండి: 11, పన్నెండు: 12, పన్నెండి: 12, పదిహేను: 15, ఇరవై: 20, ఇరవయ్యి: 20, ముప్పై: 30, ముప్ఫై: 30, నలభై: 40, యాభై: 50, అయిదు: 5 };
   const TEN = new RegExp(`^(${Object.keys(TE).sort((a, b) => b.length - a.length).join("|")})(ంటికి|ంటికే|ంటి|న్నర\\S*|ంపావు\\S*|ంబావు\\S*|కి|కు|గంట\\S*)?$`);
-  const EN = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, thirty: 30, forty: 40 };
+  const EN = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50 };
   const digits = (s) => s.replace(/[౦-౯]/g, (c) => c.charCodeAt(0) - 0x0c66).replace(/[\u200b-\u200d]/g, "");
   // "ఐదున్నర", "half past five", "5.30", "five forty five" all become h:mm marks
   function numbers(s) {
@@ -147,7 +149,10 @@
       return /న్నర/.test(e) ? `${n}:30` : /పావు|బావు/.test(e) ? `${n}:15` : /గంట|ంటి/.test(e) ? `${n} గంట` : n;
     }).join(" ");
     return x.replace(/half past (\d{1,2})\b/g, "$1:30").replace(/quarter past (\d{1,2})\b/g, "$1:15").replace(/quarter to (\d{1,2})\b|పావు తక్కువ (\d{1,2})(?!\d)/g, (_, a, b) => `${(+(a ?? b) + 10) % 12 + 1}:45`)
-      .replace(/(\d{1,2}) (?:గంట )?ముప్పావు/g, "$1:45").replace(/(\d{1,2}) (?:గంట )?పావు/g, "$1:15").replace(/\b40 5\b/g, "45").replace(/(^| )(\d{1,2}) (?:గంటల? )?(15|30|45)(?= )/g, "$1$2:$3");
+      .replace(/(\d{1,2}) (?:గంట )?ముప్పావు/g, "$1:45").replace(/(\d{1,2}) (?:గంట )?పావు/g, "$1:15").replace(/(^| )([2-5])0 ([1-9])(?= )/g, (_, a, b, c) => `${a}${b}${c}`)
+      // the hour and the minutes said apart: "12 10", "12 గంటల 10 నిమిషాలకు", "ten past twelve". not "10 to 12", not a date, not a phone number
+      .replace(/ (\d{1,2}) (?:minutes? )?past (\d{1,2})(?= )/g, (m, a, b) => +a < 60 && +b < 13 ? ` ${b}:${a.padStart(2, "0")}` : m)
+      .replace(/(\S*) (\d{1,2}) (గంట\S* )?(?:దాటి\S* )?(\d{1,2})( నిమిష\S*| minutes?)?(?= (\S*))/g, (m, before, h, g, n, min, after) => +h > 0 && +h < 24 && +n < 60 && (min || ((n.length === 2 || (n === "5" && +h > 5)) && !/^(గంట.|మధ్య|తేదీ|తారీ|వ$)/.test(after))) && !/^\D*\d+$/.test(before) && !/^\d/.test(after) && !MONTH.some((r) => new RegExp(`^(${r.trim()})`, "i").test(before)) ? `${before} ${h}:${n.padStart(2, "0")}` : m);
   }
   const PART = { am: /\bmorning\b|\ba\.? ?m\b|ఉదయ|పొద్దున/i, noon: /\b(after)?noon\b|మధ్యాహ్న/i, eve: /\bevening\b|సాయంత్ర|సాయంకాల/i, night: /\bnight\b|రాత్రి/i };
   const partOf = (t) => { const h = +t.slice(0, 2); return h < 12 ? "am" : h < 16 ? "noon" : h < 19 ? "eve" : "night"; };
@@ -167,7 +172,7 @@
   // a time as spoken: hour 1-12 (or 0-23), minutes, part of the day. loose: a bare number counts as a time.
   function timeIn(s, loose) {
     const part = Object.keys(PART).find((p) => PART[p].test(s)) ?? (/\bp\.? ?m\b/i.test(s) ? "pm" : null);
-    const a = / (\d{1,2}):(\d\d)/.exec(s), b = a ? null : / (\d{1,2})(?= ?(?:గంట|o'? ?clock|a\.? ?m\b|p\.? ?m\b))/i.exec(s) ?? /\bat (\d{1,2})(?= )/.exec(s) ?? (loose || part ? / (\d{1,2})(?= )/.exec(s) : null);
+    const c4 = loose || part ? / (\d{1,2})([0-5]\d)(?= )/.exec(s) : null, a = / (\d{1,2}):(\d\d)/.exec(s) ?? (c4 && +c4[1] > 0 && +c4[1] < 24 ? c4 : null), b = a ? null : / (\d{1,2})(?= ?(?:గంట|o'? ?clock|a\.? ?m\b|p\.? ?m\b))/i.exec(s) ?? /\bat (\d{1,2})(?= )/.exec(s) ?? (loose || part ? / (\d{1,2})(?= )/.exec(s) : null);
     const h = a ? +a[1] : b ? +b[1] : null;
     return h !== null && h < 24 && (!a || +a[2] < 60) ? { h, m: a ? +a[2] : 0, part } : part ? { h: null, part } : null;
   }
@@ -222,7 +227,7 @@
     const day = (d) => { const g = Math.round((Date.parse(d) - Date.parse(me.today)) / 864e5); return `${g === 0 ? w("today") : g === 1 ? w("tomorrow") : W.week[l][new Date(d).getUTCDay()]} ${+d.slice(8)}/${+d.slice(5, 7)}`; };
     const hs = me.hospitals.filter((h) => h.doctors.length), raw = String(text ?? "").trim().slice(0, 200); let said = norm(raw), s = numbers(said);
     let st = { ...st0, o: [] }, pre = "";
-    const missed = st.miss ?? 0, unknown = st.nod, guess = st.g; delete st.last; delete st.miss; delete st.nod; delete st.g;
+    const missed = st.miss ?? 0, unknown = st.nod, guess = st.g, asked12 = st.no; delete st.no; delete st.last; delete st.miss; delete st.nod; delete st.g;
     const hosp = () => hs.find((h) => h.id === st.hosp), doc = () => hosp()?.doctors.find((d) => d.id === st.doc);
     const out = (t, o = [], more = {}) => { const say = pre + (more.say ?? t); st.o = o; st.last = [pre + t, say]; const nums = hs.filter((h, n) => h.phone && (pre + t).includes(h.phone) && hs.findIndex((y) => y.phone === h.phone) === n); // a number in the answer is also a button to call
       return { t: pre + t, o: o.map((a) => a[0]), st, call: nums.slice(0, 4).map((h) => [nums.length > 1 ? h.name : "", h.phone.replace(/[^\d+]/g, "")]), ...more, say }; };
@@ -269,7 +274,11 @@
         const want = st.want, c = f.times.filter((t) => fits(t, want)); st.want = null;
         if (c.length === 1) { st.at = c[0]; return next(); }
         if (c.length) return out(x(`${day(f.day)}, ఏ సమయం?`, `${day(f.day)}, what time?`), pick(some(c)));
-        if (want.h !== null) { const aim = want.side ? aimOf(want) : (want.h % 12 + (want.part ? (want.part === "am" ? 0 : 12) : f.times.some((t) => t >= "12") && !f.times.some((t) => +t.slice(0, 2) === want.h % 12) ? 12 : 0)) * 60 + want.m; const c3 = [...f.times].sort((a, b) => Math.abs(mins(a) - aim) - Math.abs(mins(b) - aim)).slice(0, 3).sort(); return out(x("ఆ సమయం ఖాళీ లేదు. దగ్గరలో ఇవి ఉన్నాయి. ఏది కావాలి?", "That time is not free. These are near it. Which one?"), pick(c3), { say: x(`అది ఖాళీ లేదు. ${c3.map(time).join(", ")} ఉన్నాయి.`, `Not free. I have ${c3.map(time).join(", ")}.`) }); }
+        if (want.h !== null) { const aim = want.side ? aimOf(want) : (want.h % 12 + (want.part ? (want.part === "am" ? 0 : 12) : f.times.some((t) => t >= "12") && !f.times.some((t) => +t.slice(0, 2) === want.h % 12) ? 12 : 0)) * 60 + want.m; const c3 = [...f.times].sort((a, b) => Math.abs(mins(a) - aim) - Math.abs(mins(b) - aim)).slice(0, 3).sort(); const said12 = want.side ? null : hhmm(aim), reason = said12 ? notAt(doc(), f, said12) : x("ఆ సమయం ఖాళీ లేదు.", "That time is not free."), best1 = [...c3].sort((a, b) => Math.abs(mins(a) - aim) - Math.abs(mins(b) - aim))[0];
+          // the same time asked for again: one clear offer, not the same sentence
+          if (said12 && asked12 === f.day + said12) { const o = pick(c3); st.g = ["at", best1, "at", o]; return out(x(`${time(said12)}కి కుదరదు. ${time(best1)}కి బుక్ చేయాలా?`, `${time(said12)} is not possible. Shall I take ${time(best1)}?`), [[w("yes"), "guess", true], [w("no"), "guess", false], ...o]); }
+          if (said12) st.no = f.day + said12;
+          return out(x(`${reason} దగ్గరలో ఇవి ఉన్నాయి. ఏది కావాలి?`, `${reason} These are near it. Which one?`), pick(c3), { say: x(`${reason} ${c3.map(time).join(", ")} ఉన్నాయి.`, `${reason} I have ${c3.map(time).join(", ")}.`) }); }
         pre += x(`${w(want.part === "pm" ? "eve" : want.part)} ఖాళీ లేదు.\n`, `Nothing free then.\n`);
       }
       return out(x(`${day(f.day)}, ఏ సమయం? ${time(f.times[0])} నుంచి ${time(f.times.at(-1))} వరకు ఖాళీలు ఉన్నాయి.`, `${day(f.day)}, what time? There are free times from ${time(f.times[0])} to ${time(f.times.at(-1))}.`), pick(some(f.times)), { say: x(`${day(f.day)}, ఏ సమయం?`, `${day(f.day)}, what time?`) });
@@ -299,6 +308,15 @@
       choose(b.d); st.day = b.day; st.at = b.t;
       pre += x(`మొదటి ఖాళీ: ${full(b.d)}, ${day(b.day)}, ${time(b.t)}.\n`, `First free time: ${full(b.d)}, ${day(b.day)}, ${time(b.t)}.\n`);
       return next();
+    }
+    // why one time cannot be booked, in words
+    const hhmm = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    function notAt(d, f, t) {
+      const now = new Date(Date.now() + 330 * 6e4).toISOString().slice(11, 16), part = [[d.t1_from, d.t1_to], [d.t2_from, d.t2_to]].find(([a, b]) => a && t >= a && t < b);
+      if (f.day === me.today && mins(t) < mins(now) + 15) return t > now ? x(`${time(t)}కి ఇప్పుడు బుక్ చేయలేం, చాలా దగ్గరలో ఉంది.`, `${time(t)} is too soon to book now.`) : x(`${time(t)} అయిపోయింది.`, `${time(t)} has already passed.`);
+      if (!part) return x(`${time(t)}కి డాక్టర్ ఉండరు.`, `The doctor is not there at ${time(t)}.`);
+      if (d.mins && ((mins(t) - mins(part[0])) % d.mins || mins(t) + d.mins > mins(part[1]))) return x(`${time(t)}కి అపాయింట్‌మెంట్ సమయం లేదు. ప్రతి ${d.mins} నిమిషాలకు ఒకటి ఉంటుంది.`, `There is no appointment time at ${time(t)}. They are every ${d.mins} minutes.`);
+      return x(`${time(t)} ఖాళీ లేదు.`, `${time(t)} is not free.`);
     }
     // why a doctor cannot be booked on a day, in words
     const on = (d) => { const g = Math.round((Date.parse(d) - Date.parse(me.today)) / 864e5); return g === 0 ? w("today") : g === 1 ? w("tomorrow") : `${+d.slice(8)}/${+d.slice(5, 7)}`; };
@@ -358,16 +376,19 @@
     }
     const again = () => st.k && !(st.doc && st.day && st.at) ? next() : st.k === "name" ? askName() : st.k === "ok" || st.k === "which" ? confirm() : next();
     const which = () => { st.k = "which"; return out(x("ఏది మార్చాలి?", "What should I change?"), [[x("డాక్టర్", "Doctor"), "fix", "doc"], [x("రోజు", "Day"), "fix", "day"], [x("సమయం", "Time"), "fix", "at"], [x("పేరు", "Name"), "fix", "name"], [x("బుకింగ్ వద్దు", "Do not book"), "drop"]]); };
-    const drop = () => { clear(); return out(x("సరే, బుక్ చేయలేదు.", "Okay, I did not book anything."), HOME()); };
-    const cancel = () => { const b = live(); if (!b.length) { clear(); return out(w("none") + ".", HOME()); } if (b.length === 1) { st.id = b[0].id; st.k = "cancelok"; return out(line(b[0]) + "\n" + w("sure"), [[w("yes"), "yes"], [w("no"), "no"]]); } st.k = "cancel"; return out(x("ఏది రద్దు చేయాలి?", "Which one should I cancel?"), b.map((y) => [`${y.name}, ${day(y.day)}, ${time(y.at)}`, "cid", y.id])); };
+    // an old booking is cancelled in the middle of making a new one: the new one waits, then goes on
+    const park = () => { const { back, hosp, doc, dept, docs, day, at, name, k, want } = st, keep = back ?? (k && !k.startsWith("cancel") && (doc || hosp || dept) ? { hosp, doc, dept, docs, day, at, name, want, k } : null); clear(); if (keep) st.back = keep; return cancel(); };
+    const resume = (t, me1) => { const b = st.back; st = { ...b, o: [] }; pre += t + "\n" + x("మీ కొత్త బుకింగ్ కొనసాగిద్దాం.", "Let us go on with your new booking.") + "\n"; return Promise.resolve(again()).then((r) => me1 ? { ...r, me: me1 } : r); };
+    const drop = () => { if (st.back) return resume(x("సరే, రద్దు చేయలేదు.", "Okay, I did not cancel it.")); clear(); return out(x("సరే, బుక్ చేయలేదు.", "Okay, I did not book anything."), HOME()); };
+    const cancel = () => { const b = live(); if (!b.length) { if (st.back) return resume(w("none") + "."); clear(); return out(w("none") + ".", HOME()); } if (b.length === 1) { st.id = b[0].id; st.k = "cancelok"; return out(line(b[0]) + "\n" + w("sure"), [[w("yes"), "yes"], [w("no"), "no"]]); } st.k = "cancel"; return out(x("ఏది రద్దు చేయాలి?", "Which one should I cancel?"), b.map((y) => [`${y.name}, ${day(y.day)}, ${time(y.at)}`, "cid", y.id])); };
     const DO = {
       restart: () => { clear(); return out(x("సరే, మొదటి నుంచి. ఏం కావాలి?", "Okay, from the beginning. What do you need?"), HOME()); },
       guess: (v) => { const [a, id, k, o] = guess ?? []; if (v && a) return DO[a](id); st.k = k; if (!a) return again(); st.miss = missed; const c = k ? [] : every.slice(0, 6).map((d) => [lab(d), "doc", d.id]); return out(x("సరే. సరైనది కింద నొక్కండి.", "Okay. Please tap the right one below."), [...c, ...(o ?? HOME())]); },
       book: () => { st.k ||= "start"; return next(); }, ask: (v) => answer(v), hosp: (v) => { st.hosp = st.place = v; return st.q ? next() : next(); }, doc: (v) => { st.doc = v; st.docs = null; st.hosp = hs.find((h) => h.doctors.some((y) => y.id === v))?.id ?? st.hosp; return next(); }, early, sug: () => { const [a, b] = st.sug; delete st.sug; st.at = st.docs = null; st.k = "start"; DO.hospOf(a); st.doc = a; st.day = b; return next(); }, hospOf: (v) => { st.hosp = hs.find((h) => h.doctors.some((y) => y.id === v))?.id ?? null; },
       day: (v) => { st.day = v; st.at = null; return next(); }, at: (v) => { st.at = v; return next(); }, name: (v) => { st.name = v; return confirm(); }, drop, cancel, cid: (v) => { const b = live().find((y) => y.id === v); if (!b) return cancel(); st.id = v; st.k = "cancelok"; return out(line(b) + "\n" + w("sure"), [[w("yes"), "yes"], [w("no"), "no"]]); },
       fix: (v) => { if (v === "name") return askName(); if (v === "doc") { st.doc = st.dept = st.docs = null; st.day = st.at = null; } if (v === "day") st.day = st.at = null; if (v === "at") st.at = null; return next(); },
-      yes: async () => { if (st.k === "cancelok") { const r = await api({ do: "cancel", id: st.id }).catch((e) => { if (e.message === "missing") return {}; throw e; }); me = r.me ?? me; clear(); return out(w("cancelled") + ".", HOME(), { me: r.me }); } return book(); },
-      no: () => { if (st.k === "cancelok") { clear(); return out(x("సరే, రద్దు చేయలేదు.", "Okay, I did not cancel it."), HOME()); } return which(); },
+      yes: async () => { if (st.k === "cancelok") { const r = await api({ do: "cancel", id: st.id }).catch((e) => { if (e.message === "missing") return {}; throw e; }); me = r.me ?? me; if (st.back) return resume(w("cancelled") + ".", r.me); clear(); return out(w("cancelled") + ".", HOME(), { me: r.me }); } return book(); },
+      no: () => { if (st.k === "cancelok") { if (st.back) return drop(); clear(); return out(x("సరే, రద్దు చేయలేదు.", "Okay, I did not cancel it."), HOME()); } return which(); },
     };
 
     const AGAIN1 = () => [x("మళ్ళీ మొదటి నుంచి", "Start again"), "restart"], QUOTE = `"${raw.replace(/["“”]/g, "").slice(0, 60)}"`;
@@ -461,7 +482,9 @@
       if (/(తప్పు|వేరే బ్రాండ్) .*(మందు|వచ్చి)|wrong .*medicine/i.test(said)) pre = x("ఫార్మసీ లేదా డాక్టర్ సరే అనే వరకు ఆ మందు వాడకండి.\n", "Do not use that medicine until the pharmacy or doctor says it is right.\n");
       return answer("nodata");
     }
-    if (asks && !st.k && LATE.test(said) && !MOVE.test(said)) return answer("late");
+    if (!(st.k ?? "").startsWith("cancel") && LATE.test(said) && !MOVE.test(said) && (asks || !okName(raw))) return answer("late");
+    if (st.k && !st.k.startsWith("cancel") && STOP.test(said)) return drop();
+    if (st.k && !st.k.startsWith("cancel") && MOVE.test(said) && OLD.test(said) && !/\d/.test(s) && !dayIn(s, me.today)[0] && !timeIn(s)) { if (st.k === "ok" || st.k === "which" || !live().length) return st.at ? which() : again(); pre += x("పాత బుకింగ్ మార్చాలంటే, దాన్ని రద్దు చేసి మళ్ళీ బుక్ చేయండి.\n", "To change an old booking, cancel it and book again.\n"); return again(); }
     if (!st.k && MOVE.test(said) && UNDO.test(said) && /పెట్టండి|ఇవ్వండి|బదులు|మార్చ|\b(move|shift|reschedule)\b/i.test(said)) return moved();
     if (!st.k && UNDO.test(said)) return cancel();
     if (!st.k && MOVE.test(said)) return moved();
@@ -470,7 +493,7 @@
     const other = () => { const [d, r] = dayIn(s, me.today), t = timeIn(d ? r : s); return moves || (d && d !== st.day) || (t && !fits(st.at, t)); };
     if (st.k === "ok" || st.k === "cancelok") { if (WAIT.test(said)) return out(x("సరే, ఆగుతాను. సిద్ధమైనప్పుడు చెప్పండి.", "Okay, take your time. Tell me when you are ready."), st0.o); if ((NO.test(said) || (DONT.test(said) && (st.k === "ok" || !YES.test(said)))) && !/\d/.test(s)) return DO.no(); if (YES.test(said) && !(st.k === "ok" && other())) return DO.yes(); }
     if (OFF.test(said) && st.k !== "name" && !/ల్యాండ్ ?మార్క్|ఎలా రావ|\b(landmark|route|(close|next) to|near)\b/i.test(said)) return lost();
-    if (CANCEL.test(said) && !MED.test(said)) return st.k && !st.k.startsWith("cancel") && !ASK.mine.test(said) ? drop() : (clear(), cancel());
+    if (CANCEL.test(said) && !MED.test(said)) return st.k && !st.k.startsWith("cancel") && !(live().length && (ASK.mine.test(said) || OLD.test(said))) ? drop() : park();
     if (NO.test(said) && st.k && st.k !== "name") return /^(change|wrong|మార్చ|తప్పు)/i.test(said) && !st.k.startsWith("cancel") ? which() : drop();
     if (MED.test(said)) { pre = x("మందుల గురించి నేను చెప్పలేను. డాక్టర్‌ను అడగండి.\n", "I cannot advise on medicines. Please ask the doctor.\n"); return st.k ? again() : out("", HOME()); }
     let q = HELP.test(plain) ? "help" : asked(said); if (q === "nodata" && WANT.test(said) && !HARD.test(said)) q = undefined;
