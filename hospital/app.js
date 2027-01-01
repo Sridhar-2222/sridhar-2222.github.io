@@ -150,7 +150,7 @@
 
   const on = {
     lang() { voice.stop(); lang = 1 - lang; keep.set("hb_lang", lang ? "en" : "te"); if (st.view === "talk") return voice.start(); draw(); },
-    talk() { st.view = "talk"; top(); voice.start(); }, mic: () => voice.mic(), opt: (v) => voice.opt(v), listen: () => voice.listen(), speed: () => voice.speed(),
+    talk() { st.view = "talk"; top(); voice.start(); }, mic: () => voice.mic(), opt: (v) => voice.opt(v), retry: () => voice.retry(), listen: () => voice.listen(), speed: () => voice.speed(),
     home() { st.view = "home"; st.ask = st.form = null; st.doc = null; top(); refresh(); },
     again: () => go({ do: "me" }),
     signout: () => go({ do: "leave" }, out),

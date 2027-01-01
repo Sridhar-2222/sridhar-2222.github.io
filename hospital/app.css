@@ -40,3 +40,4 @@ select option { background: #0b3328; }
 @media (prefers-reduced-motion: no-preference) { button { transition: background .15s, border-color .15s; } }
 .sos { margin: 0 0 10px; font-size: 15px; }
 .sos a { color: inherit; font-weight: 700; }
+.call { display: flex; align-items: center; justify-content: center; min-height: 52px; margin: 10px 0; }
