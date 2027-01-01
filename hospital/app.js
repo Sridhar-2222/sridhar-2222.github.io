@@ -47,7 +47,9 @@
     busy = false; document.body.classList.remove("busy"); draw();
   }
 
-  // pieces
+  // pieces. the map and the calendar open in the phone's own apps, and only when tapped
+  window.HB_MAP = (a) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(a.filter(Boolean).join(", "));
+  const calendar = (b) => { const end = new Date(Date.parse(`${b.day}T${b.at}:00Z`) + 30 * 6e4).toISOString(), f = (x) => x.slice(0, 16).replace(/[-:]/g, "") + "00"; return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(`${w("m_appt")}: ${b.doctor}`) + `&dates=${f(b.day + "T" + b.at)}/${f(end)}&ctz=Asia/Kolkata&location=` + encodeURIComponent([b.hospital, b.place].filter(Boolean).join(", ")); };
   const dayChips = (days, on, a, extra = () => "") => `<div class="chips">${days.map((d) => btn(a, `${day(d, days[0])}<small>${date(d)}</small>${extra(d)}`, d === on ? "on" : "", d)).join("")}</div>`;
   function timeGrid(list, on, a) {
     if (!list.length) return `<p class="soft">${w("notimes")}</p>`;
@@ -63,7 +65,7 @@
         <p><b>${when(b, me.today)}</b></p>${b.was_day && b.status === "confirmed" ? `<p class="tag hot">${w("changed")} ${when({ day: b.was_day, at: b.was_at }, me.today)}</p>` : ""}
         <p><span class="tag ${k === "confirmed" ? "ok" : k === "asked" ? "" : "bad"}">${w(k)}</span></p>
         ${live && !past ? `<p class="soft">${w("fee")} ₹${b.fee}. ${w("payat")}.</p>` + (st.ask === b.id ? `<p>${w("sure")}</p><div class="acts">${btn("cancel2", w("yes"), "warn", b.id)}${btn("ask", w("no"), "", "")}</div>`
-          : `<div class="acts">${b.phone ? `<a class="btn" href="tel:${esc(b.phone)}">📞 ${w("call")}</a>` : ""}${btn("ask", w("cancel"), "", b.id)}</div>`) : ""}</section>`;
+          : `<div class="acts many">${b.phone ? `<a class="btn" href="tel:${esc(b.phone)}">📞 ${w("call")}</a>` : ""}${b.place ? `<a class="btn" target="_blank" rel="noopener" href="${esc(window.HB_MAP([b.hospital, b.place]))}">📍 ${w("m_map")}</a>` : ""}${b.status === "confirmed" ? `<a class="btn" target="_blank" rel="noopener" href="${esc(calendar(b))}">📅 ${w("m_cal")}</a>` : ""}${btn("share", "📤 " + w("m_share"), "", b.id)}${btn("ask", w("cancel"), "", b.id)}</div>`) : ""}</section>`;
     };
     const live = me.bookings.filter((b) => (b.status === "asked" || b.status === "confirmed") && !over(b)).reverse(), old = me.bookings.filter((b) => !live.includes(b)).slice(0, 5);
     const can = me.hospitals.some((h) => h.doctors.length);
@@ -150,7 +152,10 @@
 
   const on = {
     lang() { voice.stop(); lang = 1 - lang; keep.set("hb_lang", lang ? "en" : "te"); if (st.view === "talk") return voice.start(); draw(); },
-    talk() { st.view = "talk"; top(); voice.start(); }, mic: () => voice.mic(), opt: (v) => voice.opt(v), retry: () => voice.retry(), listen: () => voice.listen(), speed: () => voice.speed(),
+    talk() { st.view = "talk"; top(); voice.start(); }, mic: () => voice.mic(), opt: (v) => voice.opt(v), retry: () => voice.retry(), listen: () => voice.listen(), speed: () => voice.speed(), auto: () => voice.auto(), moreq: () => voice.more(), q: (v) => voice.q(v),
+    async share(id) { const b = me.bookings.find((x) => x.id === id); if (!b) return; const text = `${w("m_appt")} (${w(b.status)})\n${b.name}\n${b.doctor}, ${b.hospital}${b.place ? ", " + b.place : ""}\n${when(b, null)}${b.token ? `\n${w("token")} ${b.token}` : ""}${b.phone ? "\n" + b.phone : ""}`;
+      if (navigator.share) { try { await navigator.share({ text }); } catch (e) { if (e.name !== "AbortError") window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener"); } return; }
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener"); },
     home() { st.view = "home"; st.ask = st.form = null; st.doc = null; top(); refresh(); },
     again: () => go({ do: "me" }),
     signout: () => go({ do: "leave" }, out),
@@ -179,7 +184,7 @@
     edith() { const h = desk.hospital; st.form = { kind: "hospital", id: h.id, hname: h.name, place: h.place, hphone: h.phone, staff: h.staff.join("\n"), consent: !!h.consent_on, show: h.open }; top(); },
     saveh() { const f = st.form; return go({ do: "hospital", id: f.id, name: f.hname, place: f.place, phone: f.hphone, staff: f.staff.split(/[\n,]+/).map((x) => x.trim()).filter(Boolean), consent: f.consent, open: f.show }, (r) => { st.desk = r.desk.hospital.id; st.form = null; st.tab = "doc"; toast(w("saved")); }); },
   };
-  document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-a]"); if (b && !b.disabled && Object.hasOwn(on, b.dataset.a)) { if (!["mic", "opt", "listen", "speed"].includes(b.dataset.a)) voice.stop(); on[b.dataset.a](b.dataset.v); } });
+  document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-a]"); if (b && !b.disabled && Object.hasOwn(on, b.dataset.a)) { if (!["mic", "opt", "retry", "listen", "speed", "auto", "moreq", "q", "talk", "share"].includes(b.dataset.a)) voice.stop(); on[b.dataset.a](b.dataset.v); } });
   document.addEventListener("submit", (e) => { e.preventDefault(); voice.typed(); });
   document.addEventListener("input", (e) => { const t = e.target; if (t.dataset.n === "name") st.name = t.value; if (t.dataset.f && st.form) st.form[t.dataset.f] = t.type === "checkbox" ? t.checked : t.value; });
   document.addEventListener("change", (e) => { if (e.target.dataset.n === "desk") openDesk(e.target.value); });

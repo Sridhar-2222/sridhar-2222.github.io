@@ -1,8 +1,10 @@
 // Microphone and speaker for the page: the phone browser's own speech, free. What to say comes from talk.js.
-// After each spoken answer it listens again, until the person taps Stop, opens something else or says nothing.
+// One tap to speak; it stops by itself when the person stops. With the automatic microphone on, it listens again after each answer.
 window.HB_VOICE = ({ w, esc, btn, draw: paint, lang, me, api, open, toast }) => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition, S = window.speechSynthesis;
-  let st = {}, log = [], opts = [], urgent = null, mode = "", note = "", rec = null, run = 0, hands = false, thinking = false, reading = false, mute = false, last = "", call = [], retry = null, quiet = 0;
+  let st = {}, log = [], opts = [], urgent = null, mode = "", note = "", rec = null, run = 0, hands = false, thinking = false, reading = false, mute = false, last = "", call = [], retry = null, quiet = 0, heard = "", more = false, map = null, done = false;
+  // one tap to speak is the normal way. hands-free opens the microphone by itself after each answer
+  let auto = false; try { auto = localStorage.getItem("hb_auto") === "1"; } catch {}
   const RATE = [.9, 1.15, 1.4]; let pace = 1; try { pace = +(localStorage.getItem("hb_pace") ?? 1) in RATE ? +(localStorage.getItem("hb_pace") ?? 1) : 1; } catch {}
   // free times are fetched early and kept for a minute, so the answer does not wait for the internet
   const smart = () => !!window.HB.ai && !!me()?.owner; // questions to the AI: only the owner for now
@@ -34,6 +36,8 @@ window.HB_VOICE = ({ w, esc, btn, draw: paint, lang, me, api, open, toast }) => 
         queue = list.map((part) => { const u = new SpeechSynthesisUtterance(part); u.lang = code(); if (v) u.voice = v; u.rate = RATE[pace]; u.onend = u.onerror = () => { if (!--left) { clearTimeout(t); ok(); } }; return u; });
         queue.forEach((u) => S.speak(u));
       });
+      for (let i = 0; i < 10 && S.speaking && my === run; i++) await new Promise((ok) => setTimeout(ok, 100));
+      if (hands) await new Promise((ok) => setTimeout(ok, 250));
       if (my !== run) return false;
     }
     return true;
@@ -41,11 +45,11 @@ window.HB_VOICE = ({ w, esc, btn, draw: paint, lang, me, api, open, toast }) => 
   function stop() { run++; hands = false; reading = false; S?.cancel(); const r = rec; rec = null; r?.abort(); mode = ""; }
   function hear() {
     if (!SR) { note = "v_none"; hands = false; mode = ""; return draw(); }
-    const r = new SR(); let said = "", bad = "", live = false, t1, t2, t3;
-    const end = (why) => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); if (rec !== r) return; rec = null; mode = ""; if (said) return answer(said); if (why === "v_quiet" && hands && quiet < 2) return hush(); hands = false; note = why; draw(); if (why === "v_nomic") speak(w(why)); };
+    heard = ""; const r = new SR(); let said = "", bad = "", live = false, t1, t2, t3;
+    const end = (why) => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); if (rec !== r) return; rec = null; mode = ""; if (said) return answer(said); if (why === "v_quiet" && quiet < 2) return hush(); hands = false; note = why; draw(); if (why === "v_nomic") speak(w(why)); };
     rec = r; r.lang = code(); r.interimResults = true; r.maxAlternatives = 4;
     r.onaudiostart = () => { live = true; };
-    r.onresult = (e) => { const g = Array.from(e.results[e.results.length - 1], (a) => a.transcript.trim()).filter(Boolean); said = (st.k === "name" ? g[0] : window.HB_TALK.best(g, me())) || said; const m = document.getElementById("heard"); if (m) m.textContent = said; // the words show as they are heard
+    r.onresult = (e) => { const g = Array.from(e.results[e.results.length - 1], (a) => a.transcript.trim()).filter(Boolean); said = (st.k === "name" ? g[0] : window.HB_TALK.best(g, me())) || said; heard = said; const m = document.getElementById("heard"); if (m) m.textContent = said; // the words show as they are heard
       // answer as soon as the person has finished, without waiting for the phone to close the microphone
       clearTimeout(t3); t3 = setTimeout(() => { if (rec === r && said) { end(""); r.abort(); } }, e.results[e.results.length - 1].isFinal ? 50 : 1300); };
     r.onerror = (e) => { bad = e.error; };
@@ -62,31 +66,37 @@ window.HB_VOICE = ({ w, esc, btn, draw: paint, lang, me, api, open, toast }) => 
     if (thinking) return;
     const my = ++run; thinking = true; note = ""; quiet = 0;
     if (text && !again) log.push(["you", text]);
-    const had = opts; opts = []; urgent = retry = null; call = []; mode = "wait"; draw(); down();
+    const had = opts; opts = []; urgent = retry = map = null; call = []; more = done = false; mode = "wait"; draw(); down();
     let r;
     try { r = await window.HB_TALK.turn(st, text, { me: me(), api: ask, l: lang(), ai: smart() }); }
     catch (e) { kept.clear(); if (st.k === "ok") st = { ...st, tried: true }; r = { t: w(e.message === "net" ? "v_net" : "v_server"), o: had, st }; retry = [text]; } // everything chosen is kept
     thinking = false;
     if (my !== run || !open()) return;
-    st = r.st; opts = r.o; call = r.call ?? []; urgent = r.urgent ?? null; log.push(["bot", r.t]); log = log.slice(-30);
+    st = r.st; opts = r.o; call = r.call ?? []; map = r.map ?? null; done = !!r.done; urgent = r.urgent ?? null; log.push(["bot", r.t]); log = log.slice(-30);
     if (urgent || r.end) hands = false;
     last = r.say ?? r.t;
     mode = "v_say"; draw(); down();
     if (!await speak(last)) return;
     mode = ""; if (hands) hear(); else draw();
   }
+  // only questions that have an answer here: a saved detail, or a booking
+  const questions = () => { const m = me(), hs = m.hospitals.filter((h) => !st.hosp || h.id === st.hosp); return window.HB_WORDS.qs.map((q, i) => i).filter((i) => { const k = window.HB_WORDS.qs[i][1]; return !k || (k === "mine" ? m.bookings.some((b) => b.status === "asked" || b.status === "confirmed") : hs.some((h) => h.facts?.[k])); }); };
   const down = () => document.getElementById("mic")?.scrollIntoView?.({ block: "center" });
   const pause = () => { run++; S?.cancel(); const r = rec; rec = null; r?.abort(); mode = ""; };
 
   return {
     busy: () => reading, stop,
-    start() { stop(); st = {}; log = []; opts = []; call = []; retry = null; quiet = 0; note = ""; hands = !!SR; kept.clear();
+    start() { stop(); st = {}; log = []; opts = []; call = []; retry = map = null; more = done = false; quiet = 0; note = ""; hands = auto && !!SR; kept.clear();
       const ds = me().hospitals.flatMap((h) => h.doctors); if (ds.length < 7) ds.forEach((d) => ask({ do: "slots", doctor: d.id }).catch(() => {}));
       return answer(""); },
     // the next speed; the last answer is said again so the person can hear it
     async speed() { if (thinking) return; pace = (pace + 1) % RATE.length; try { localStorage.setItem("hb_pace", pace); } catch {} pause(); mode = "v_say"; draw(); if (!await speak(last)) return; mode = ""; if (hands) hear(); else draw(); },
     retry() { if (thinking || !retry) return; pause(); hands = hands && !!SR; return answer(retry[0], true); },
-    mic() { if (thinking) return; quiet = 0; if (mode === "v_hear") { stop(); return draw(); } pause(); hands = true; hear(); },
+    mic() { if (thinking) return; if (mode === "v_hear") { const t = heard; stop(); hands = auto && !!SR; return t ? answer(t) : draw(); } pause(); hands = auto && !!SR; hear(); },
+    // hands-free on or off
+    auto() { auto = !auto; try { localStorage.setItem("hb_auto", auto ? "1" : "0"); } catch {} hands = auto && !!SR; if (!auto && mode === "v_hear") stop(); if (auto && !mode && !thinking) return hear(); draw(); },
+    more() { if (thinking) return; more = !more; if (more) pause(); draw(); },
+    q(v) { if (thinking) return; pause(); hands = auto && !!SR; return answer(window.HB_WORDS.qs[+v][0][lang()]); },
     opt(v) { if (thinking) return; pause(); hands = hands && !!SR; return answer(opts[+v]); },
     typed() { const i = document.getElementById("say"), t = i?.value.trim(); if (!t || thinking) return; i.value = ""; pause(); hands = false; return answer(t); },
     // the speaker button: reads the open page aloud, or stops
@@ -96,8 +106,9 @@ window.HB_VOICE = ({ w, esc, btn, draw: paint, lang, me, api, open, toast }) => 
       reading = true; note = ""; await speak([...new Set(t)].join(".\n").replace(/[·🎤+‹]/gu, ",")); reading = false; if (mute) toast(w("v_novoice"));
     },
     view: () => btn("home", "‹ " + w("back")) + `<h2>${w("v_title")}</h2><p class="sos"><a href="tel:108">${w("v_sos")}</a></p><div id="log">${log.map(([k, t]) => `<p class="${k}">${esc(t)}</p>`).join("")}</div>`
-      + (urgent ? `<a class="btn urgent" href="tel:${urgent}">📞 ${urgent}</a>` : "") + (urgent ? "" : call.map(([n, p]) => `<a class="btn call" href="tel:${esc(p)}">📞 ${n ? esc(n) : w("v_call")}</a>`).join("")) + (retry ? btn("retry", "↻ " + w("v_retry"), "main") : "") + `<div class="opts">${opts.map((o, i) => btn("opt", esc(o), "", i)).join("")}</div>`
-      + `<div class="say"><button id="mic" type="button" data-a="mic" class="${mode === "v_hear" ? "live" : ""}" aria-label="${w(mode === "v_hear" ? "v_stop" : "v_mic")}">${mode === "v_hear" ? "⏹" : "🎤"}</button><p><b id="heard">${w(mode || "v_mic")}</b></p>${note ? `<p class="soft">${w(note)}</p>` : ""}${mute ? `<p class="soft">${w("v_novoice")}</p>` : ""}${S && !mute ? btn("speed", `🔉 ${w("v_speed")}: ${w("v_r" + pace)}`) : ""}</div>`
+      + (urgent ? `<a class="btn urgent" href="tel:${urgent}">📞 ${urgent}</a>` : "") + (urgent ? "" : call.map(([n, p]) => `<a class="btn call" href="tel:${esc(p)}">📞 ${n ? esc(n) : w("v_call")}</a>`).join("")) + (map ? `<a class="btn call" target="_blank" rel="noopener" href="${esc(window.HB_MAP(map))}">📍 ${w("m_map")}</a>` : "") + (done ? btn("home", "📋 " + w("m_see"), "wide") : "") + (retry ? btn("retry", "↻ " + w("v_retry"), "main") : "") + `<div class="opts">${opts.map((o, i) => btn("opt", esc(o), "", i)).join("")}</div>`
+      + (urgent ? "" : btn("moreq", `❓ ${w(more ? "q_hide" : "q_more")}`, "wide")) + (more ? `<div class="opts qs">${questions().map((i) => btn("q", esc(window.HB_WORDS.qs[i][0][lang()]), "", i)).join("")}${btn("talk", "↺ " + w("q_new"))}</div>` : "")
+      + `<div class="say"><button id="mic" type="button" data-a="mic" class="${mode === "v_hear" ? "live" : ""}" aria-label="${w(mode === "v_hear" ? "v_stop" : "v_mic")}">${mode === "v_hear" ? "⏹" : "🎤"}</button><p><b id="heard">${w(mode || "v_mic")}</b></p>${note ? `<p class="soft">${w(note)}</p>` : ""}${mute ? `<p class="soft">${w("v_novoice")}</p>` : ""}${S && !mute ? btn("speed", `🔉 ${w("v_speed")}: ${w("v_r" + pace)}`) : ""}${SR ? btn("auto", `🎙 ${w("v_auto")}: ${w(auto ? "v_on" : "v_off")}`) : ""}</div>`
       + `<form class="type"><input id="say" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="${w("v_type")}" aria-label="${w("v_type")}"><button>${w("v_send")}</button></form><p class="soft">${w("v_note")}${smart() ? " " + w("v_ai") : ""}</p>`,
   };
 };

@@ -370,9 +370,10 @@
         t = q === "fee" ? of.map((y) => `${full(y)}: ${w("fee")} ₹${y.fee}.`).join("\n") : q === "docs" ? `${h.name}:\n` + h.doctors.map((y) => about(y) + ".").join("\n") : q === "times" ? of.map((y) => `${full(y)}: ${hours(y)}.`).join("\n")
           : q === "where" ? (h.place ? `${h.name}, ${h.place}. ` : x("చిరునామా ఇంకా ఇవ్వలేదు. ", "The address is not given yet. ")) + reception(h) : q === "phone" ? reception(h) : q.startsWith("f:") && h.facts?.[q.slice(2)] ? `${W.facts.map((g) => g[1][q.slice(2)]).find(Boolean)[0][l]}: ${h.facts[q.slice(2)].replace(/[.\s]+$/, "")}. ` + reception(h) : q === "late" ? x("దయచేసి రిసెప్షన్‌కు కాల్ చేసి చెప్పండి. ", "Please call the reception and tell them. ") + reception(h) : ((g) => g ? x(`${g[0]}: ఆ వివరం నా దగ్గర లేదు. `, `${g[1]}: I do not have that. `) : x("ఆ వివరం నా దగ్గర లేదు. ", "I do not have that. "))(q.startsWith("f:") ? W.facts.map((g) => g[1][q.slice(2)]).find(Boolean)?.[0] : null) + reception(h);
       }
-      if (st.k && !["hosp", "cancel", "cancelok"].includes(st.k)) { pre += t + "\n"; return again(); }
+      const map = q === "where" && hosp()?.place ? [hosp().name, hosp().place] : null, pin = (r) => map ? { ...r, map } : r;
+      if (st.k && !["hosp", "cancel", "cancelok"].includes(st.k)) { pre += t + "\n"; return pin(await again()); }
       if (q.startsWith("f:") && !hosp()?.facts?.[q.slice(2)]) return dead(t);
-      st.k = null; return out(t, q === "mine" && live().length ? [[w("cancel"), "cancel"], [w("newb"), "book"]] : HOME(), { say: brief });
+      st.k = null; return pin(out(t, q === "mine" && live().length ? [[w("cancel"), "cancel"], [w("newb"), "book"]] : HOME(), { say: brief }));
     }
     const again = () => st.k && !(st.doc && st.day && st.at) ? next() : st.k === "name" ? askName() : st.k === "ok" || st.k === "which" ? confirm() : next();
     const which = () => { st.k = "which"; return out(x("ఏది మార్చాలి?", "What should I change?"), [[x("డాక్టర్", "Doctor"), "fix", "doc"], [x("రోజు", "Day"), "fix", "day"], [x("సమయం", "Time"), "fix", "at"], [x("పేరు", "Name"), "fix", "name"], [x("బుకింగ్ వద్దు", "Do not book"), "drop"]]); };
