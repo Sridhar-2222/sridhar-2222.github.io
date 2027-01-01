@@ -43,9 +43,9 @@ window.HB_VOICE = ({ w, esc, btn, draw: paint, lang, me, api, open, toast }) => 
     if (!SR) { note = "v_none"; hands = false; mode = ""; return draw(); }
     const r = new SR(); let said = "", bad = "", live = false, t1, t2, t3;
     const end = (why) => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); if (rec !== r) return; rec = null; mode = ""; if (said) return answer(said); hands = false; note = why; draw(); };
-    rec = r; r.lang = code(); r.interimResults = true; r.maxAlternatives = 1;
+    rec = r; r.lang = code(); r.interimResults = true; r.maxAlternatives = 4;
     r.onaudiostart = () => { live = true; };
-    r.onresult = (e) => { said = e.results[e.results.length - 1][0].transcript.trim() || said; const m = document.getElementById("heard"); if (m) m.textContent = said; // the words show as they are heard
+    r.onresult = (e) => { const g = Array.from(e.results[e.results.length - 1], (a) => a.transcript.trim()).filter(Boolean); said = (st.k === "name" ? g[0] : window.HB_TALK.best(g, me())) || said; const m = document.getElementById("heard"); if (m) m.textContent = said; // the words show as they are heard
       // answer as soon as the person has finished, without waiting for the phone to close the microphone
       clearTimeout(t3); t3 = setTimeout(() => { if (rec === r && said) { end(""); r.abort(); } }, e.results[e.results.length - 1].isFinal ? 50 : 1300); };
     r.onerror = (e) => { bad = e.error; };

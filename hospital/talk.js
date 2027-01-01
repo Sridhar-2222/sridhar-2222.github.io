@@ -34,6 +34,11 @@
     eye: /\beyes?\b|ophthal|కంటి|కళ్ళ|కళ్ల(?! ?తిరు)/i, dental: /dent|teeth|tooth|పంటి|పళ్ళ|పళ్ల|దంత|డెంట/i, ent: /\bent\b|\bear\b|nose|throat|చెవి|ముక్కు|గొంతు|ఈఎన్టీ/i, skin: /skin|derma|చర్మ|స్కిన్/i,
     nerves: /neuro|nerve|నరాల|న్యూరో/i, kidney: /kidney|nephro|కిడ్నీ/i, surgery: /surg|సర్జ|ఆపరేషన్/i, general: /general|physician|జనరల్|ఫిజీషియన్/i };
 
+  // A patient's name, or someone talking? Telugu or English letters only, four words at most, and no words that belong to a sentence.
+  const TALKING = /(^|\s)(లేదు|కాదు|వద్దు|అర్థం|అర్ధం|భాష|కావాలి|కావాల|చెప్ప\S*|చెబు\S*|ఏమి|ఏంటి|ఏం|ఏ|ఎందుకు|ఎలా|ఎవరు|ఎవరి|ఎప్పుడు|ఎక్కడ|ఉంది|ఉందా|ఉన్నా\S*|అవ్వడం|అవడం|అవుతు\S*|కావడం|రావడం|రావట్లేదు|చేయ\S*|చెయ్య\S*|డాక్టర్\S*|హాస్పిటల్\S*|హలో|సమయం|టైమ్|రోజు|రేపు|ఈరోజు|తెలుగు|తెలుగులో|ఇంగ్లీష్|లాంగ్వేజ్|బుక్|బుకింగ్|ఆగండి|నాకు|మీకు|మీరు|నేను)(?=\s|$)|\b(language|understand|understood|not|don'?t|what|why|how|who|when|where|is|are|was|can|could|want|need|please|doctor|hospital|hello|tomorrow|today|time|the|you|your|speak|speaking|english|telugu|book|booking|wait|yes|no)\b/i;
+  const LETTERS = /^[\p{Script=Telugu}\p{Script=Latin}][\p{Script=Telugu}\p{Script=Latin}\s.'\u200c\u200d-]*$/u;
+  const okName = (n) => typeof n === "string" && n.length > 1 && n.length <= 60 && LETTERS.test(n) && n.split(/\s+/).length < 5 && !TALKING.test(n);
+
   // ---- words to numbers, days and times
   const TE = { ఒంటి: 1, ఒకటి: 1, రెండు: 2, రెండి: 2, మూడు: 3, మూడి: 3, నాలుగు: 4, నాలుగి: 4, ఐదు: 5, ఐది: 5, అయిదు: 5, ఆరు: 6, ఆరి: 6, ఏడు: 7, ఏడి: 7, ఎనిమిది: 8, తొమ్మిది: 9, పది: 10, పదకొండు: 11, పదకొండి: 11, పన్నెండు: 12, పన్నెండి: 12, పదిహేను: 15, ముప్పై: 30, నలభై: 40 };
   const TEN = new RegExp(`^(${Object.keys(TE).sort((a, b) => b.length - a.length).join("|")})(ంటికి|ంటికే|ంటి|న్నర\\S*|ంపావు\\S*|ంబావు\\S*|కి|కు|గంట\\S*)?$`);
@@ -142,8 +147,8 @@
       }
       return out(x(`${day(f.day)}, ఏ సమయం? ${time(f.times[0])} నుంచి ${time(f.times.at(-1))} వరకు ఖాళీలు ఉన్నాయి.`, `${day(f.day)}, what time? There are free times from ${time(f.times[0])} to ${time(f.times.at(-1))}.`), pick(some(f.times)), { say: x(`${day(f.day)}, ఏ సమయం?`, `${day(f.day)}, what time?`) });
     }
-    const askName = () => { st.k = "name"; return out(x("పేషెంట్ పేరు చెప్పండి.", "What is the patient's name?"), me.name ? [[me.name, "name", me.name]] : []); };
-    const confirm = () => { st.k = "ok"; const d = doc(); return out(x(`${st.name} పేరుతో, ${d.name}, ${hosp().name}, ${day(st.day)}, ${time(st.at)}. ఫీజు ₹${d.fee}, హాస్పిటల్‌లో చెల్లించండి. మీ పేరు, ఫోన్ నంబర్ హాస్పిటల్‌కు కనిపిస్తాయి. బుక్ చేయాలా?`, `For ${st.name}: ${d.name}, ${hosp().name}, ${day(st.day)}, ${time(st.at)}. Fee ₹${d.fee}, pay at the hospital. The hospital will see the name and your phone number. Shall I book it?`), [[x("అవును, బుక్ చేయండి", "Yes, book it"), "yes"], [x("మార్చాలి", "Change"), "no"]], { say: x(`${st.name}, ${d.name}, ${day(st.day)}, ${time(st.at)}, ఫీజు ₹${d.fee}. బుక్ చేయాలా?`, `${st.name}, ${d.name}, ${day(st.day)}, ${time(st.at)}, fee ₹${d.fee}. Shall I book it?`) }); };
+    const askName = () => { st.k = "name"; return out(x("పేషెంట్ పేరు చెప్పండి.", "What is the patient's name?"), [...new Set([me.name, ...me.bookings.map((b) => b.name)])].filter(okName).slice(0, 4).map((n) => [n, "name", n])); };
+    const confirm = () => { st.k = "ok"; const d = doc(); return out(x(`${st.name} పేరుతో, ${d.name}, ${hosp().name}, ${day(st.day)}, ${time(st.at)}. ఫీజు ₹${d.fee}, హాస్పిటల్‌లో చెల్లించండి. మీ పేరు, ఫోన్ నంబర్ హాస్పిటల్‌కు కనిపిస్తాయి. బుక్ చేయాలా?`, `For ${st.name}: ${d.name}, ${hosp().name}, ${day(st.day)}, ${time(st.at)}. Fee ₹${d.fee}, pay at the hospital. The hospital will see the name and your phone number. Shall I book it?`), [[x("అవును, బుక్ చేయండి", "Yes, book it"), "yes"], [x("పేరు మార్చండి", "Change the name"), "fix", "name"], [x("మార్చాలి", "Change"), "no"]], { say: x(`${st.name}, ${d.name}, ${day(st.day)}, ${time(st.at)}, ఫీజు ₹${d.fee}. బుక్ చేయాలా?`, `${st.name}, ${d.name}, ${day(st.day)}, ${time(st.at)}, fee ₹${d.fee}. Shall I book it?`) }); };
     async function book() {
       try { const r = await api({ do: "book", doctor: st.doc, day: st.day, at: st.at, name: st.name }); me = r.me ?? me; clear(); return out(x("హాస్పిటల్‌కు పంపాను. వాళ్ళు ఖరారు చేసిన తర్వాత టోకెన్ నంబర్ నా బుకింగ్‌లో కనిపిస్తుంది.", "I have sent it to the hospital. After they confirm, the token number shows in My booking."), HOME(), { me: r.me, done: true, say: x("హాస్పిటల్‌కు పంపాను.", "Sent to the hospital.") }); }
       catch (e) {
@@ -205,7 +210,7 @@
     // answer a question from saved facts, then go back to where the booking was
     async function answer(q) {
       let t;
-      if (q === "mine") { const b = live(); t = b.length ? b.map(line).join("\n") : w("none") + "."; }
+      let brief; if (q === "mine") { const b = live(); brief = b.length > 1 ? x(`${b.length} బుకింగ్‌లు ఉన్నాయి. `, `You have ${b.length} bookings. `) + b.map((y) => `${y.name}, ${day(y.day)} ${time(y.at)}.`).join(" ") : undefined; t = b.length ? b.map(line).join("\n") : w("none") + "."; }
       else if (q === "pay") t = x("ఫీజు హాస్పిటల్‌లో చెల్లించండి. ఇక్కడ ఏమీ చెల్లించనవసరం లేదు. UPI, కార్డ్ తీసుకుంటారా అనేది రిసెప్షన్‌ను అడగండి.", "You pay the fee at the hospital, nothing here. Please ask the reception if they take UPI or card.");
       else if (q === "hosps") t = hs.map((h) => h.name + (h.place ? `, ${h.place}` : "") + ".").join("\n");
       else if (q === "help") t = help();
@@ -216,7 +221,7 @@
           : q === "where" ? (h.place ? `${h.name}, ${h.place}. ` : x("చిరునామా ఇంకా ఇవ్వలేదు. ", "The address is not given yet. ")) + reception(h) : q === "phone" ? reception(h) : x("ఆ వివరం నా దగ్గర లేదు. ", "I do not have that. ") + reception(h);
       }
       if (st.k && !["hosp", "cancel", "cancelok"].includes(st.k)) { pre += t + "\n"; return again(); }
-      st.k = null; return out(t, q === "mine" && live().length ? [[w("cancel"), "cancel"], [w("newb"), "book"]] : HOME());
+      st.k = null; return out(t, q === "mine" && live().length ? [[w("cancel"), "cancel"], [w("newb"), "book"]] : HOME(), { say: brief });
     }
     const again = () => st.k === "name" ? askName() : st.k === "ok" || st.k === "which" ? confirm() : next();
     const which = () => { st.k = "which"; return out(x("ఏది మార్చాలి?", "What should I change?"), [[x("డాక్టర్", "Doctor"), "fix", "doc"], [x("రోజు", "Day"), "fix", "day"], [x("సమయం", "Time"), "fix", "at"], [x("పేరు", "Name"), "fix", "name"], [x("బుకింగ్ వద్దు", "Do not book"), "drop"]]); };
@@ -252,16 +257,16 @@
     const isName = /^(my name is|the name is|patient'?s? name is|name is|(నా|పేషెంట్) పేరు) *(?=\S)/i.test(said) && (st.k === "ok" || st.k === "which");
     const q = HELP.test(plain) ? "help" : ["hosps", ...Object.keys(ASK)].find((k) => ASK[k].test(said));
     if ((isName || (st.k === "name" && !/\d/.test(s))) && !(q && /\?\s*$|ఎంత|ఎక్కడ|ఎప్పుడు|ఫీజు|\b(fees?|where|when|how)\b/i.test(said))) {
-      const n = YES.test(said) && me.name ? me.name : said.replace(/^(my name is|the name is|patient'?s? name is|name is|i am|it is|(నా|పేషెంట్|మా \S+) పేరు|పేరు)\s*/i, "").replace(/\s*(అండి|పేరుతో|అని)$/, "").replace(/[.,!?]+$/, "").trim();
-      if (n.length < 2 || n.length > 60 || !/^[\p{L}\p{M}][\p{L}\p{M}\s.'\u200c\u200d-]*$/u.test(n)) { pre = x("పేరు సరిగ్గా వినిపించలేదు.\n", "I did not hear the name properly.\n"); return askName(); }
-      st.name = n; return confirm();
+      const n = YES.test(said) && okName(me.name) ? me.name : said.replace(/^(my name is|the name is|patient'?s? name is|name is|i am|it is|(నా|పేషెంట్|అతని|ఆమె|వారి|అమ్మ|నాన్న|బాబు|పాప|మా \S+) పేరు|పేరు)\s*/i, "").replace(/\s*(అండి|పేరుతో|అని)$/, "").replace(/[.,!?]+$/, "").trim();
+      if (okName(n)) { st.name = n; return confirm(); }
+      if (st.k !== "name" || !TALKING.test(n)) { pre = x("పేరు సరిగ్గా వినిపించలేదు. పేరు మాత్రమే చెప్పండి.\n", "I did not hear the name properly. Please say only the name.\n"); return st.k === "name" ? askName() : again(); }
     }
 
     // fill in whatever was said: hospital, doctor, department, day, time
     let hit = false;
     const [d, rest] = dayIn(s, me.today), side = sideIn(d ? rest : s), t = timeIn(d ? rest : s, side || ["at", "ok", "name"].includes(st.k));
     if (side && t && t.h !== null) t.side = side[1];
-    const nm = /(?:^|\s)(\S{2,40}) (?:పేరుతో|పేరు మీద|పేరున)|\b(?:in the name of|(?:patient )?name is) ([\p{L} .]{2,40})$/iu.exec(plain), said1 = (nm?.[1] ?? nm?.[2] ?? "").trim(); if (said1 && /^[\p{L}\p{M}\s.'\u200c\u200d-]+$/u.test(said1) && !/^(నా|మా|ఏ|ఎవరి)$/.test(said1)) st.name = said1;
+    const nm = /(?:^|\s)(\S{2,40}) (?:పేరుతో|పేరు మీద|పేరున)|\b(?:in the name of|(?:patient )?name is) ([\p{L} .]{2,40})$/iu.exec(plain), said1 = (nm?.[1] ?? nm?.[2] ?? "").trim(); if (okName(said1) && !/^(నా|మా)$/.test(said1)) st.name = said1;
     const nh = hs.length > 1 ? named(said, hs) : []; if (nh.length === 1 && nh[0].id !== st.hosp) { st.hosp = nh[0].id; st.doc = st.at = null; hit = true; }
     const pool = hosp() && !nh.length ? hosp().doctors : hosp()?.doctors ?? hs.flatMap((h) => h.doctors), nd = named(said, pool);
     if (nd.length === 1) { if (nd[0].id !== st.doc) { st.doc = nd[0].id; st.at = null; } st.hosp = hs.find((h) => h.doctors.some((y) => y.id === st.doc)).id; hit = true; }
@@ -279,5 +284,8 @@
     return think(() => { st.k = null; const h = hosp() ?? (hs.length === 1 ? hs[0] : null);
     return out(x("ఆ వివరం నా దగ్గర లేదు. ", "I do not have that. ") + (h ? reception(h) + " " : "") + x("డాక్టర్ బుకింగ్, ఫీజు, సమయాల గురించి అడగవచ్చు.", "You can ask about booking a doctor, fees and timings."), HOME()); });
   }
-  (typeof window === "undefined" ? globalThis : window).HB_TALK = { turn, numbers, dayIn, timeIn, sound };
+  (typeof window === "undefined" ? globalThis : window).HB_TALK = { okName,
+    // of the phone's guesses at what was said, the first one that means something here
+    best(list, me) { const ds = me.hospitals.flatMap((h) => [h, ...h.doctors]), t = (v) => { const s = numbers(v); return EMERG.test(v) || SELF.test(v) || YES.test(v) || NO.test(v) || BOOK.test(v) || CANCEL.test(v) || EARLY.test(v) || FREE.test(v) || Object.values(ASK).some((r) => r.test(v)) || Object.values(DEPT).some((r) => r.test(v)) || dayIn(s, me.today)[0] || timeIn(s) || named(v, ds).length; }; return list.find(t) ?? list[0]; },
+    turn, numbers, dayIn, timeIn, sound };
 })();

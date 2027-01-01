@@ -148,7 +148,7 @@
     again: () => go({ do: "me" }),
     signout: () => go({ do: "leave" }, out),
     async desk() { st.view = "desk"; st.ask = st.form = st.doc = null; await openDesk(me.desks.includes(st.desk) ? st.desk : me.desks[0]); },
-    new() { const hs = me.hospitals.filter((h) => h.doctors.length); Object.assign(st, { view: "book", hosp: hs.length === 1 ? hs[0].id : null, doc: null, days: null, day: null, at: null, name: me.name }); top(); },
+    new() { const hs = me.hospitals.filter((h) => h.doctors.length); Object.assign(st, { view: "book", hosp: hs.length === 1 ? hs[0].id : null, doc: null, days: null, day: null, at: null, name: window.HB_TALK.okName(me.name) ? me.name : "" }); top(); },
     hosp(v) { st.hosp = v || null; st.doc = null; top(); },
     async doc(v) { st.doc = v || null; st.days = null; st.day = st.at = null; top(); if (v) { await loadDays(); draw(); } },
     day(v) { st.day = v; st.at = null; draw(); }, at(v) { st.at = v; draw(); },
