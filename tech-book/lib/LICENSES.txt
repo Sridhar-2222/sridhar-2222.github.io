@@ -1,0 +1,2 @@
+zxing.min.js: @zxing/library 0.21.3, MIT licence, https://github.com/zxing-js/library
+pdf.min.js, pdf.worker.min.js: pdf.js, Mozilla, Apache License 2.0, https://mozilla.github.io/pdf.js

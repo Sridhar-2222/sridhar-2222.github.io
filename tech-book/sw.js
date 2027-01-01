@@ -1,0 +1,5 @@
+/* newest from the network; without network, the last copy */
+const V='techbook-d245cf7483',L=["./", "tax.js?v=d245cf7483", "work.js?v=d245cf7483", "sheet.js?v=d245cf7483", "pdfread.js?v=d245cf7483", "scan.js?v=d245cf7483", "trade.js?v=d245cf7483", "books.js?v=d245cf7483", "boxes.js?v=d245cf7483", "plus.js?v=d245cf7483", "lib/zxing.min.js", "lib/pdf.min.js", "lib/pdf.worker.min.js", "icon-192.png"];
+addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(L)).then(()=>skipWaiting())));
+addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('techbook-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(V).then(x=>x.put(e.request,c))}return r}).catch(()=>caches.open(V).then(c=>c.match(e.request,{ignoreSearch:true}).then(r=>r||(e.request.mode==='navigate'?c.match('./'):Response.error())))))});
