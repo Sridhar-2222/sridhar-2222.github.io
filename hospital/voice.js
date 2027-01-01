@@ -1,0 +1,73 @@
+// Microphone and speaker for the page: the phone browser's own speech, free. What to say comes from talk.js.
+// After each spoken answer it listens again, until the person taps Stop, opens something else or says nothing.
+window.HB_VOICE = ({ w, esc, btn, draw, lang, me, api, open, toast }) => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, S = window.speechSynthesis;
+  let st = {}, log = [], opts = [], urgent = null, mode = "", note = "", rec = null, run = 0, hands = false, thinking = false, reading = false, mute = false;
+  S?.getVoices(); // Chrome fills the list a little later
+  const code = () => lang() ? "en-IN" : "te-IN";
+  const words = (t) => t.replace(/₹ ?(\d+)/g, lang() ? "$1 rupees" : "$1 రూపాయలు").replace(/\b(\d{1,2})\/(\d{1,2})\b/g, (m, d) => lang() ? "the " + d : d + " వ తేదీ").replace(/\bDr\. ?/g, lang() ? "Doctor " : "డాక్టర్ ")
+    .replace(/\b(\d{1,2}):00\b/g, "$1").replace(/\b(\d{1,2}):(\d\d)\b/g, "$1 $2").replace(/\d[\d ]{7,}\d/g, (n) => n.replace(/\D/g, "").split("").join(" ")).replace(/\b(108|14416)\b/g, (n) => n.split("").join(" "));
+
+  // One sentence at a time: some phones cut off long speech. A timer moves on if the phone never says it finished.
+  async function speak(text) {
+    const my = ++run; S?.cancel();
+    if (!S) return my === run;
+    const vs = S.getVoices(), v = vs.find((x) => x.lang.replace("_", "-").toLowerCase() === code().toLowerCase()) ?? vs.find((x) => x.lang.toLowerCase().startsWith(code().slice(0, 2)));
+    mute = vs.length > 0 && !v;
+    if (mute) return true; // the answer stays on the screen, with a line saying why it is silent
+    for (const part of words(text).split(/\n|(?<=[.?!]) (?=\D)/).map((x) => x.trim()).filter((x) => /[\p{L}\d]/u.test(x))) {
+      await new Promise((ok) => {
+        const u = new SpeechSynthesisUtterance(part), t = setTimeout(ok, 4000 + part.length * 160);
+        u.lang = code(); if (v) u.voice = v; u.rate = .95; u.onend = u.onerror = () => { clearTimeout(t); ok(); }; S.speak(u);
+      });
+      if (my !== run) return false;
+    }
+    return true;
+  }
+  function stop() { run++; hands = false; reading = false; S?.cancel(); const r = rec; rec = null; r?.abort(); mode = ""; }
+  function hear() {
+    if (!SR) { note = "v_none"; hands = false; mode = ""; return draw(); }
+    const r = new SR(); let said = "", bad = "";
+    rec = r; r.lang = code(); r.interimResults = false; r.maxAlternatives = 1;
+    r.onresult = (e) => { said = e.results[0][0].transcript; }; r.onerror = (e) => { bad = e.error; };
+    r.onend = () => { if (rec !== r) return; rec = null; mode = ""; if (said) return answer(said); hands = false; note = bad && !["no-speech", "aborted"].includes(bad) ? "v_nomic" : "v_quiet"; draw(); };
+    try { r.start(); mode = "v_hear"; note = ""; } catch { rec = null; hands = false; mode = ""; note = "v_nomic"; }
+    draw();
+  }
+  async function answer(text) {
+    if (thinking) return;
+    const my = ++run; thinking = true; note = "";
+    if (text) log.push(["you", text]);
+    opts = []; urgent = null; mode = "wait"; draw(); down();
+    let r;
+    try { r = await window.HB_TALK.turn(st, text, { me: me(), api, l: lang() }); }
+    catch (e) { r = { t: w(e.message === "net" ? "e_net" : "e_server"), o: [], st }; }
+    thinking = false;
+    if (my !== run || !open()) return;
+    st = r.st; opts = r.o; urgent = r.urgent ?? null; log.push(["bot", r.t]); log = log.slice(-30);
+    if (urgent) hands = false;
+    mode = "v_say"; draw(); down();
+    if (!await speak(r.t)) return;
+    mode = ""; if (hands) hear(); else draw();
+  }
+  const down = () => document.getElementById("mic")?.scrollIntoView?.({ block: "center" });
+  const pause = () => { run++; S?.cancel(); const r = rec; rec = null; r?.abort(); mode = ""; };
+
+  return {
+    busy: () => reading, stop,
+    start() { stop(); st = {}; log = []; opts = []; note = ""; hands = !!SR; return answer(""); },
+    mic() { if (thinking) return; if (mode === "v_hear") { stop(); return draw(); } pause(); hands = true; hear(); },
+    opt(v) { if (thinking) return; pause(); hands = hands && !!SR; return answer(opts[+v]); },
+    typed() { const i = document.getElementById("say"), t = i?.value.trim(); if (!t || thinking) return; i.value = ""; pause(); hands = false; return answer(t); },
+    // the speaker button: reads the open page aloud, or stops
+    async listen() {
+      if (reading) return stop();
+      const t = [...document.querySelectorAll("#main h2, #main h3, #main .card, #main .soft, #main .tag, #main .main, #main .wide")].filter((e) => !e.parentElement.closest(".card, .main, .wide")).map((e) => [...e.querySelectorAll("b, p, small, .token")].filter((x) => !x.querySelector("b, p, small, .token")).map((x) => x.textContent).join(". ") || e.textContent);
+      reading = true; note = ""; await speak([...new Set(t)].join(".\n").replace(/[·🎤+‹]/gu, ",")); reading = false; if (mute) toast(w("v_novoice"));
+    },
+    view: () => btn("home", "‹ " + w("back")) + `<h2>${w("v_title")}</h2><div id="log">${log.map(([k, t]) => `<p class="${k}">${esc(t)}</p>`).join("")}</div>`
+      + (urgent ? `<a class="btn urgent" href="tel:${urgent}">📞 ${urgent}</a>` : "") + `<div class="opts">${opts.map((o, i) => btn("opt", esc(o), "", i)).join("")}</div>`
+      + `<div class="say"><button id="mic" type="button" data-a="mic" class="${mode === "v_hear" ? "live" : ""}" aria-label="${w(mode === "v_hear" ? "v_stop" : "v_mic")}">${mode === "v_hear" ? "⏹" : "🎤"}</button><p><b>${w(mode || "v_mic")}</b></p>${note ? `<p class="soft">${w(note)}</p>` : ""}${mute ? `<p class="soft">${w("v_novoice")}</p>` : ""}</div>`
+      + `<form class="type"><input id="say" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="${w("v_type")}" aria-label="${w("v_type")}"><button>${w("v_send")}</button></form><p class="soft">${w("v_note")}</p>`,
+  };
+};

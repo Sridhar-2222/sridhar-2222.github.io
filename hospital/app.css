@@ -11,6 +11,13 @@ button, .btn { min-height: 52px; padding: 10px 18px; border-radius: 18px; border
 button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
 button:disabled { opacity: .5; }
 .main { width: 100%; background: var(--mint); color: #05281d; border-color: var(--mint); font-weight: 700; font-size: 20px; min-height: 60px; box-shadow: 0 0 24px rgba(125,240,192,.35); }
+.wide { width: 100%; margin-top: 12px; }
+.talk { min-height: 84px; } .talk small { display: block; font-size: 15px; font-weight: 500; line-height: 1.35; }
+#listen { min-height: 44px; min-width: 52px; padding: 6px 10px; margin-left: auto; }
+#log { display: grid; gap: 10px; margin: 12px 0; } #log p { margin: 0; padding: 11px 16px; border-radius: 20px; white-space: pre-line; overflow-wrap: anywhere; max-width: 88%; } #log .bot { background: var(--card); border: 1.5px solid var(--line); justify-self: start; border-bottom-left-radius: 6px; } #log .you { background: rgba(143,211,255,.2); border: 1.5px solid var(--sky); justify-self: end; border-bottom-right-radius: 6px; }
+.opts { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; } .opts button { min-height: 48px; padding: 8px 16px; }
+.say { text-align: center; padding: 6px 0; } #mic { width: 104px; height: 104px; border-radius: 50%; font-size: 40px; background: var(--mint); color: #05281d; border-color: var(--mint); box-shadow: 0 0 24px rgba(125,240,192,.35); } #mic.live { background: var(--peach); border-color: var(--peach); box-shadow: 0 0 0 10px rgba(255,196,155,.25); }
+.type { display: flex; gap: 10px; margin-top: 10px; } .type input { flex: 1; min-width: 0; } .urgent { width: 100%; background: var(--rose); border-color: var(--rose); color: #3b0505; font-weight: 700; font-size: 20px; }
 .warn { border-color: var(--rose); color: var(--rose); }
 #lang { min-height: 44px; padding: 6px 14px; font-size: 16px; }
 nav { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-bottom: 6px; }

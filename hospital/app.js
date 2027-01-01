@@ -64,7 +64,7 @@
     };
     const live = me.bookings.filter((b) => (b.status === "asked" || b.status === "confirmed") && !over(b)).reverse(), old = me.bookings.filter((b) => !live.includes(b)).slice(0, 5);
     const can = me.hospitals.some((h) => h.doctors.length);
-    return (can ? btn("new", "+ " + w("newb"), "main") : `<p>${w("nohosp")}</p>`) + (live.length + old.length ? live.map(card).join("") + old.map(card).join("") : can ? `<p class="soft">${w("none")}</p>` : "") + `<p>${btn("signout", w("signout"))}</p>`;
+    return (can ? btn("talk", `<span>🎤 ${w("v_open")}<small>${w("v_sub")}</small></span>`, "main talk") + btn("new", "+ " + w("newb"), "wide") : `<p>${w("nohosp")}</p>`) + (live.length + old.length ? live.map(card).join("") + old.map(card).join("") : can ? `<p class="soft">${w("none")}</p>` : "") + `<p>${btn("signout", w("signout"))}</p>`;
   }
   function book() {
     const hs = me.hospitals.filter((h) => h.doctors.length), h = hs.find((x) => x.id === st.hosp);
@@ -126,20 +126,24 @@
   }
 
   function draw() {
-    document.documentElement.lang = lang ? "en" : "te"; document.title = $("title").textContent = w("title"); $("lang").textContent = w("lang");
+    document.documentElement.lang = lang ? "en" : "te"; document.title = $("title").textContent = w("title"); $("lang").textContent = w("lang"); $("listen").setAttribute("aria-label", w("listen")); $("listen").hidden = !me || st.view === "talk" || !window.speechSynthesis;
     const staff = me && (me.owner || me.desks.length); $("tabs").hidden = !staff;
     if (staff) $("tabs").innerHTML = btn("home", w("t_mine"), st.view !== "desk" ? "on" : "") + btn("desk", w("t_desk"), st.view === "desk" ? "on" : "");
     const scroll = [...document.querySelectorAll(".chips")].map((c) => c.scrollLeft);
-    $("main").innerHTML = me ? (st.view === "desk" ? hospital() : st.view === "book" ? book() : home())
+    $("main").innerHTML = me ? (st.view === "talk" ? voice.view() : st.view === "desk" ? hospital() : st.view === "book" ? book() : home())
       : token ? `<p>${w("wait")}</p>${btn("again", w("retry"))}` : `${st.note ? `<p>${w(st.note)}</p>` : ""}<p><a class="btn main" href="${window.HB.bot}">${w("open")}</a></p><p class="soft">${w("open_note")}</p>`;
     $("sheet").hidden = !st.move; $("sheet").innerHTML = st.move ? moveSheet() : "";
     document.querySelectorAll(".chips").forEach((c, i) => { c.scrollLeft = scroll[i] ?? 0; });
   }
+  // Voice help (voice.js). Anything else the person opens stops it.
+  const voice = window.HB_VOICE({ w, esc, btn, draw: () => draw(), lang: () => lang, me: () => me, open: () => st.view === "talk", toast,
+    api: async (d) => { try { const r = await api({ ...d, token }); if (r.me) me = r.me; return r; } catch (e) { if (e.message === "enter") { out(); draw(); } throw e; } } });
   const top = () => { draw(); window.scrollTo?.(0, 0); };
   async function openDesk(id) { st.desk = id; desk = null; draw(); if (id) await go({ do: "desk", hospital: id }); }
 
   const on = {
-    lang() { lang = 1 - lang; keep.set("hb_lang", lang ? "en" : "te"); draw(); },
+    lang() { voice.stop(); lang = 1 - lang; keep.set("hb_lang", lang ? "en" : "te"); if (st.view === "talk") return voice.start(); draw(); },
+    talk() { st.view = "talk"; top(); voice.start(); }, mic: () => voice.mic(), opt: (v) => voice.opt(v), listen: () => voice.listen(),
     home() { st.view = "home"; st.ask = st.form = null; st.doc = null; top(); refresh(); },
     again: () => go({ do: "me" }),
     signout: () => go({ do: "leave" }, out),
@@ -166,7 +170,8 @@
     edith() { const h = desk.hospital; st.form = { kind: "hospital", id: h.id, hname: h.name, place: h.place, hphone: h.phone, staff: h.staff.join("\n"), consent: !!h.consent_on, show: h.open }; top(); },
     saveh() { const f = st.form; return go({ do: "hospital", id: f.id, name: f.hname, place: f.place, phone: f.hphone, staff: f.staff.split(/[\n,]+/).map((x) => x.trim()).filter(Boolean), consent: f.consent, open: f.show }, (r) => { st.desk = r.desk.hospital.id; st.form = null; st.tab = "doc"; toast(w("saved")); }); },
   };
-  document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-a]"); if (b && !b.disabled && Object.hasOwn(on, b.dataset.a)) on[b.dataset.a](b.dataset.v); });
+  document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-a]"); if (b && !b.disabled && Object.hasOwn(on, b.dataset.a)) { if (!["mic", "opt", "listen"].includes(b.dataset.a)) voice.stop(); on[b.dataset.a](b.dataset.v); } });
+  document.addEventListener("submit", (e) => { e.preventDefault(); voice.typed(); });
   document.addEventListener("input", (e) => { const t = e.target; if (t.dataset.n === "name") st.name = t.value; if (t.dataset.f && st.form) st.form[t.dataset.f] = t.type === "checkbox" ? t.checked : t.value; });
   document.addEventListener("change", (e) => { if (e.target.dataset.n === "desk") openDesk(e.target.value); });
 
@@ -175,7 +180,7 @@
     if (busy || !token || !me || document.hidden || st.form || st.move || st.ask) return;
     const d = st.view === "desk" ? (st.desk ? { do: "desk", hospital: st.desk } : null) : st.view === "home" ? { do: "me" } : null;
     if (!d) return;
-    const was = st.view + st.desk;
+    const was = st.view + st.desk; if (voice.busy()) return;
     try { const r = await api({ ...d, token }); if (busy || st.form || st.move || st.ask || was !== st.view + st.desk) return; if (r.me) me = r.me; if (r.desk) desk = r.desk; draw(); } catch (e) { if (e.message === "enter") { out(); draw(); } }
   }
   setInterval(refresh, 20000); document.addEventListener("visibilitychange", refresh);
