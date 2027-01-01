@@ -32,6 +32,7 @@
   };
   // what people ask that no hospital has filled in yet: bills, insurance, wards, tests, medicine shop, rules of the place. Checked before anything else can take it for a booking, a fee or a cancellation.
   const FACTS = new RegExp([
+    "\\b(send|deliver\\w*|bring|get|give) (us |me )?(the |my )?(medicines?|tablets?)\\b.*\\b(home|house|door)\\b",
     // bills, receipts, refunds, advance, discounts
     "బిల్ల|రసీదు|రిసిప్ట్|రిసీట్|రీఫండ్|రిఫండ్|వాపస్|డిపాజిట్|అడ్వాన్స్|డిస్కౌంట్|తిరిగి తీసుకుం|తగ్గిస్త|తగ్గింపు|ప్యాకేజ|ఎస్టిమేట్|జీఎస్టీ|డబ్బులు (కట్ అ|ఇస్త|వస్తాయా|తిరిగి)|\\b(bills?|billing|receipts?|invoice|refund\\w*|deposit|advance (amount|refund|booking)|admission advance|discount\\w*|concession|packages?|estimate|instal\\w*|part payment|interim|co-?pay|overcharged|mrp|combo)\\b|ఎక్కువ వేశా|కో-? ?పే",
     // fees other than the doctor's one fee
@@ -58,7 +59,7 @@
   ].join("|"), "i");
   // the same kind of question, where the person may also be in a hurry: 108 is said with it
   const CARE = /ఎమర్జెన్సీ|అత్యవసర|క్యాజువాలిటీ|వెంటిలేటర్|ఐసీయూ|(రాత్రి|ఇప్పుడే)\S* .*అడ్మి|\b(emergency|casualty|ventilator|icu|nicu|picu)\b|\bnight admission\b/i;
-  const CALM = /ఎమర్జెన్సీ\S*|అత్యవసర\S*|ఊపిరితిత్తు\S*|క్యాజువాలిటీ|\b(emergency|casualty)\b/gi, PLACE = /ఫీజు|ఛార్జ|చార్జ|ఎంత|ఉందా|ఉంటుందా|రావచ్చా|24|కాల్స్|పరీక్ష|టెస్ట|వస్తారా|\b(fees?|charges?|available|open|unda|entha|cost)\b/i;
+  const CALM = /ఎమర్జెన్సీ\S*|అత్యవసర\S*|ఊపిరితిత్తు\S*|క్యాజువాలిటీ|\b(emergency|casualty)\b/gi, PLACE = /ఫీజు|ఛార్జ|చార్జ|ఎంత|ఉందా|ఉంటుందా|రావచ్చా|24|కాల్స్|పరీక్ష|టెస్ట|వస్తారా|\b(fees?|charges?|available|open|unda|entha|cost|ward|department|section)\b/i;
   // on the way, late, or the turn has passed: only the reception can help
   const LATE = /\b(be|am|are|coming) late\b|(ట్రైన్|బస్సు|బండి) .*(లేట్|పాడై)|లేట్ (అవు|అయి|అయ)|ఆలస్య|దారిలో|చేరుకుంట|(టైమ్|సమయం) (దాటి|అయిపో)|(టోకెన్|నంబర్|పేరు) (వెళ్ళిపో|వెళ్లిపో|పిలిచే|దాటి)|ట్రాఫిక్|\b(stuck in|on the way|mins? late|minutes late|running late|delayed|already called|missed (my|token|the))\b/i;
   // a plain wish to book ("book me, I have old reports") stays a booking, unless the thing itself is not ours to book
@@ -221,11 +222,16 @@
   function without(text, list) { const w = new Set(list.flatMap((x) => heardIn(text, x.name)[1])); return w.size ? text.split(/([\s.,()&?!-]+)/).map((v) => w.has(v) ? "" : v).join("").replace(/\s+/g, " ").trim() : text; }
   const ORD = [/^(first|1|1st|మొదట\S*)$/i, /^(second|2|2nd|రెండ(వ|ో)\S*)$/i, /^(third|3|3rd|మూడ(వ|ో)\S*)$/i, /^(fourth|4|4th|నాలుగ(వ|ో)\S*)$/i, /^(fifth|5|5th|ఐద(వ|ో)\S*)$/i];
 
+  // the same question in nearly the same words: small words do not matter, numbers must be the same, long words may have one letter different
+  const SMALL = /^(అండి|సార్|మేడం|మేడమ్|మీ|మీకు|మాకు|నాకు|దగ్గర|ఉందా|ఉంటుందా|ఉన్నాయా|కావాలి|చెప్పండి|హాస్పిటల్లో|హాస్పిటల్|please|sir|madam|the|an?|is|are|there|do|does|you|have|hospital|in|at|your)$/;
+  const bag = (t) => { const a = norm(t).toLowerCase().split(/[\s.,?!;:"'()-]+/).filter(Boolean), b = a.filter((v) => !SMALL.test(v)); return b.length ? b : a; };
+  const alike = (p, q) => { const a = bag(p), b = bag(q); return a.length > 0 && a.length === b.length && a.every((v) => { const i = b.findIndex((z) => z === v || (!/\d/.test(v + z) && v.length > 6 && z.length > 6 && far(v, z) / Math.max(v.length, z.length) <= .15)); return i >= 0 && b.splice(i, 1); }); };
   async function turn(st0, text, { me, api, l, ai }) {
     const x = (a, b) => l ? b : a, w = (k) => W[k][l], dept = (k) => (W.depts[k] ?? W.depts.other)[l];
     const clock = (t) => `${(+t.slice(0, 2) + 11) % 12 + 1}:${t.slice(3)}`, time = (t) => l ? `${clock(t)} ${t < "12" ? "AM" : "PM"}` : `${w(partOf(t))} ${clock(t)}`;
     const day = (d) => { const g = Math.round((Date.parse(d) - Date.parse(me.today)) / 864e5); return `${g === 0 ? w("today") : g === 1 ? w("tomorrow") : W.week[l][new Date(d).getUTCDay()]} ${+d.slice(8)}/${+d.slice(5, 7)}`; };
-    const hs = me.hospitals.filter((h) => h.doctors.length), raw = String(text ?? "").trim().slice(0, 200); let said = norm(raw), s = numbers(said);
+    const hs = me.hospitals.filter((h) => h.doctors.length), raw = String(text ?? "").trim().slice(0, 200).replace(/\b(?!(?:what|who|that|it|let|where|when|how|he|she|there|here|name|today|tomorrow|patient)['’])([a-z]+)['’]s\b/gi, "$1"); // "Dr. Ravi's fee"
+    let said = norm(raw), s = numbers(said);
     let st = { ...st0, o: [] }, pre = "";
     const missed = st.miss ?? 0, unknown = st.nod, guess = st.g, asked12 = st.no; delete st.no; delete st.last; delete st.miss; delete st.nod; delete st.g;
     const hosp = () => hs.find((h) => h.id === st.hosp), doc = () => hosp()?.doctors.find((d) => d.id === st.doc);
@@ -358,6 +364,7 @@
     async function answer(q) {
       if (q === "nodata") q = "f:" + (detail(said) ?? "");
       let t;
+      if (q.startsWith("f:")) { const c = hosp() ? [hosp()] : hs, a = !c.some((h) => h.facts?.[q.slice(2)]) && own(c); if (a) return tell(a); }
       let brief; if (q === "mine") { const b = live(); brief = b.length > 1 ? x(`${b.length} బుకింగ్‌లు ఉన్నాయి. `, `You have ${b.length} bookings. `) + b.map((y) => `${y.name}, ${day(y.day)} ${time(y.at)}.`).join(" ") : undefined; t = b.length ? b.map(line).join("\n") : w("none") + "."; }
       else if (q === "pay") t = x(...(hosp() ?? (hs.length === 1 ? hs[0] : null))?.facts?.pay ? ((v) => [`ఫీజు హాస్పిటల్‌లో చెల్లించండి, ఇక్కడ ఏమీ వద్దు. తీసుకునేవి: ${v}.`, `You pay the fee at the hospital, nothing here. They take: ${v}.`])((hosp() ?? hs[0]).facts.pay.replace(/[.\s]+$/, "")) : ["ఫీజు హాస్పిటల్‌లో చెల్లించండి. ఇక్కడ ఏమీ చెల్లించనవసరం లేదు. UPI, కార్డ్ తీసుకుంటారా అనేది రిసెప్షన్‌ను అడగండి.", "You pay the fee at the hospital, nothing here. Please ask the reception if they take UPI or card."]);
       else if (q === "hosps") t = hs.map((h) => h.name + (h.place ? `, ${h.place}` : "") + ".").join("\n");
@@ -393,11 +400,14 @@
     };
 
     const AGAIN1 = () => [x("మళ్ళీ మొదటి నుంచి", "Start again"), "restart"], QUOTE = `"${raw.replace(/["“”]/g, "").slice(0, 60)}"`;
+    // an answer the hospital's own staff wrote for this very question. used only where the page has none, never for health questions
+    const own = (list) => { if (MED.test(said) || SYMPTOM.test(said) || CARE.test(said)) return null; return list.map((h) => [h, h.qa?.find(([q]) => alike(q, raw))?.[1]]).filter((a) => a[1]).map(([h, a]) => (many ? `${h.name}: ` : "") + a).join("\n") || null; };
+    function tell(a) { if (st.k && !["hosp", "cancel", "cancelok", "start"].includes(st.k)) { pre += a + "\n"; return again(); } st.k = null; return out(a, HOME(), { own: true }); }
     // the hospital has not given that detail. the second time in a row, the doctors are offered too
     function dead(t) {
-      st.k = null; st.nod = true; if (!unknown) return out(t, HOME());
+      st.k = null; st.nod = true; if (!unknown) return out(t, HOME(), { gap: true });
       const c = (hosp()?.doctors ?? every).slice(0, 6);
-      return out(t + "\n" + x("డాక్టర్ పేరు చెప్పండి, లేదా కింద ఒకటి నొక్కండి.", "Say a doctor's name, or tap one of these."), [...c.map((d) => [lab(d), "doc", d.id]), ...HOME()]);
+      return out(t + "\n" + x("డాక్టర్ పేరు చెప్పండి, లేదా కింద ఒకటి నొక్కండి.", "Say a doctor's name, or tap one of these."), [...c.map((d) => [lab(d), "doc", d.id]), ...HOME()], { gap: true });
     }
     // the closest name to what was heard, if one is clearly closest. only ever offered as a question
     function closest() {
@@ -407,23 +417,24 @@
     }
     // not understood. every miss in a row gets a different answer, always with something to tap, and the third gives the reception
     async function miss() {
-      const n = missed + 1, k = st.k === "start" ? null : st.k, head = pre; let o = HOME();
+      const n = missed + 1, MISS = { gap: !st.k || st.k === "start" }, k = st.k === "start" ? null : st.k, head = pre; let o = HOME();
       if (k) { pre = ""; await (k === "which" ? which() : k.startsWith("cancel") ? cancel() : again()); o = st.o; if (st.k !== k) st.k = k; pre = head; }
       st.miss = n; delete st.last;
       const SHORT = { hosp: ["హాస్పిటల్ పేరు చెప్పండి", "Say the hospital's name"], doc: ["డాక్టర్ పేరు చెప్పండి", "Say the doctor's name"], day: ["రోజు చెప్పండి", "Say the day"], at: ["సమయం చెప్పండి", "Say the time"], name: ["పేషెంట్ పేరు మాత్రమే చెప్పండి", "Say only the patient's name"], ok: ["అవును లేదా కాదు అని చెప్పండి", "Say yes or no"], cancelok: ["అవును లేదా కాదు అని చెప్పండి", "Say yes or no"], sug: ["అవును లేదా కాదు అని చెప్పండి", "Say yes or no"], which: ["ఏది మార్చాలో చెప్పండి", "Say what to change"], cancel: ["ఏ బుకింగో చెప్పండి", "Say which booking"] }[k] ?? ["డాక్టర్ బుకింగ్, ఫీజు, సమయాల గురించి అడగండి", "Ask about booking a doctor, fees or timings"];
       const first = (o.find((a) => !["drop", "restart"].includes(a[1])) ?? [])[0], EG = { hosp: first, doc: first, day: x("రేపు", "tomorrow"), at: first, name: x("లక్ష్మి", "Lakshmi"), ok: x("అవును", "yes"), cancelok: x("అవును", "yes"), sug: x("అవును", "yes"), which: first, cancel: first }[k] ?? x("రేపు ఉదయం పిల్లల డాక్టర్", "children's doctor tomorrow morning");
       const c = hosp() ?? (hs.length === 1 ? hs[0] : null), docs = k ? [] : (hosp()?.doctors ?? every).slice(0, 6).map((d) => [lab(d), "doc", d.id]);
-      if (n === 1) return out(x(`${QUOTE} అని వినిపించింది. ${SHORT[0]}, లేదా కింద నొక్కండి.`, `I heard ${QUOTE}. ${SHORT[1]}, or tap below.`), o);
+      if (n === 1) return out(x(`${QUOTE} అని వినిపించింది. ${SHORT[0]}, లేదా కింద నొక్కండి.`, `I heard ${QUOTE}. ${SHORT[1]}, or tap below.`), o, MISS);
       if (n === 2) {
         const d = closest(), v = d && (hs.includes(d) ? "hosp" : "doc");
-        if (d) { st.g = [v, d.id, k, st.o]; return out(x(`${v === "hosp" ? d.name : full(d) + " గారా"}?`, `Did you mean ${v === "hosp" ? d.name : full(d)}?`), [[w("yes"), "guess", true], [w("no"), "guess", false]]); }
-        return out(x(`నెమ్మదిగా చెప్పండి. ఉదాహరణకు, "${EG}".`, `Please say it slowly. For example, "${EG}".`), [...docs, ...o]);
+        if (d) { st.g = [v, d.id, k, st.o]; return out(x(`${v === "hosp" ? d.name : full(d) + " గారా"}?`, `Did you mean ${v === "hosp" ? d.name : full(d)}?`), [[w("yes"), "guess", true], [w("no"), "guess", false]], MISS); }
+        return out(x(`నెమ్మదిగా చెప్పండి. ఉదాహరణకు, "${EG}".`, `Please say it slowly. For example, "${EG}".`), [...docs, ...o], MISS);
       }
       const ring = c ? reception(c) : hs.filter((h) => h.phone).slice(0, 4).map((h) => `${h.name}: ${h.phone}.`).join(" "), [a, b] = [[x("క్షమించండి, నాకు అర్థం కాలేదు.", "Sorry, I could not understand."), x("రిసెప్షన్‌కు కాల్ చేయండి, లేదా కింద నొక్కి బుక్ చేయండి.", "Call the reception, or tap below to book.")], [x("ఇంకా అర్థం కాలేదు.", "I still could not understand."), x("కింద ఉన్న బటన్లు వాడండి, లేదా కింద రాయండి.", "Please use the buttons, or type below.")], [x("ఇది నాకు కుదరడం లేదు.", "I am not able to get this."), x("రిసెప్షన్ వాళ్ళు సహాయం చేస్తారు.", "The reception can help you.")]][n % 3];
-      return out([a, ring, b].join(" "), [...docs, ...o, AGAIN1()], { say: a + " " + b });
+      return out([a, ring, b].join(" "), [...docs, ...o, AGAIN1()], { gap: !k, say: a + " " + b });
     }
     const moved = () => out(live().length ? x("సమయం మార్చాలంటే, పాత బుకింగ్ రద్దు చేసి మళ్ళీ బుక్ చేయండి.", "To change it, cancel the old booking and book again.") : w("none") + ".", live().length ? [[w("cancel"), "cancel"], [w("newb"), "book"]] : HOME());
     const lost = () => {
+      const a = st.k !== "name" && own(hosp() ? [hosp()] : hs); if (a) return tell(a);
       if (KINW.test(said) && st.k !== "name") pre += x("అత్యవసరం అయితే 108 కి కాల్ చేయండి.\n", "If it is an emergency, call 108.\n");
       if (st.k && st.k !== "start") return think(miss);
       if (missed || !/\?\s*$|(రా|చ్చా|దా|నా)[.!]*$|ఎంత|ఎవరు|ఎప్పుడు|ఎక్కడ|ఎలా|ఎందుకు|ఏ |ఏం|చెప్ప|ఇవ్వ|కావాలి|చేస్త|ఉన్నా|ఉంద|ఉంట|\b(is|are|do|does|can|how|what|who|when|where|why|which|tell|give|need|want|have|any)\b/i.test(said) && said.split(/\s+/).length < 4) return think(miss); // not even a question

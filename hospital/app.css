@@ -43,3 +43,5 @@ select option { background: #0b3328; }
 .call { display: flex; align-items: center; justify-content: center; min-height: 52px; margin: 10px 0; }
 .many { flex-wrap: wrap; } .many > * { flex: 1 1 40%; }
 .say #speed, .say [data-a=auto] { margin: 4px; }
+main nav { display: flex; flex-wrap: wrap; } main nav button { flex: 1 1 30%; }
+textarea { font: inherit; color: inherit; }

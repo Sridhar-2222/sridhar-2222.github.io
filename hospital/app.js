@@ -1,7 +1,7 @@
 (() => {
   const W = window.HB_WORDS, $ = (id) => document.getElementById(id);
   const keep = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
-  let facts = {}, lang = keep.get("hb_lang") === "en" ? 1 : 0, token = keep.get("hb_token"), me = null, desk = null, busy = false;
+  let facts = {}, qa = {}, lang = keep.get("hb_lang") === "en" ? 1 : 0, token = keep.get("hb_token"), me = null, desk = null, busy = false;
   const st = { view: "home", tab: "book", hosp: null, doc: null, days: null, day: null, at: null, name: "", ask: null, desk: null, dday: null, form: null, move: null, note: "" };
   const w = (k) => (W[k] ?? [k, k])[lang], dept = (k) => (W.depts[k] ?? W.depts.other)[lang];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -20,24 +20,24 @@
   async function api(d) {
     if (window.HB_DEMO) return window.HB_DEMO(d);
     let r;
-    try { r = await fetch(d.do === "ask" ? window.HB.ai : d.do === "facts" ? window.HB.facts : window.HB.api, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d.do === "facts" ? { ...d, do: d.facts ? "save" : "get" } : d) }); } catch { throw new Error("net"); }
+    try { r = await fetch(d.do === "ask" ? window.HB.ai : ["facts", "marks", "mark", "unmark"].includes(d.do) ? window.HB.facts : window.HB.api, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d.do === "facts" ? { ...d, do: d.facts ? "save" : "get" } : d) }); } catch { throw new Error("net"); }
     const j = await r.json().catch(() => ({ error: "server" }));
     if (!r.ok) throw new Error(j.error || "server");
     return j;
   }
   // the details each hospital filled in, kept beside the hospitals. Without them the page still works and gives the reception number.
-  const put = (m) => { m.hospitals.forEach((h) => { h.facts = facts[h.id] ?? {}; }); return m; };
-  async function loadFacts() { if (!token || !me) return; try { facts = (await api({ do: "facts", token })).facts ?? {}; if (me) put(me); } catch {} }
+  const put = (m) => { m.hospitals.forEach((h) => { h.facts = facts[h.id] ?? {}; h.qa = qa[h.id] ?? []; }); return m; };
+  async function loadFacts() { if (!token || !me) return; try { const r = await api({ do: "facts", token }); facts = r.facts ?? {}; qa = r.qa ?? {}; if (me) put(me); } catch {} }
   let hide;
   const toast = (m) => { $("toast").textContent = m; $("toast").hidden = false; clearTimeout(hide); hide = setTimeout(() => { $("toast").hidden = true; }, 5000); };
-  function out() { token = null; facts = {}; me = desk = null; keep.set("hb_token", null); st.view = "home"; st.move = st.form = null; }
+  function out() { token = null; facts = {}; qa = {}; check.reset(); me = desk = null; keep.set("hb_token", null); st.view = "home"; st.move = st.form = null; }
   // One action at a time, so a double tap never sends twice.
   async function go(d, then) {
     if (busy) return; busy = true; document.body.classList.add("busy");
     document.querySelectorAll("main button, #sheet button").forEach((b) => { b.disabled = true; });
     try {
       const r = await api({ ...d, token });
-      if (r.facts) { facts = r.facts; if (me) put(me); } if (r.me) me = put(r.me); if (r.desk) desk = r.desk;
+      if (r.facts) { facts = r.facts; qa = r.qa ?? qa; if (me) put(me); } if (r.me) me = put(r.me); if (r.desk) desk = r.desk;
       busy = false; await then?.(r);
     } catch (e) {
       busy = false;
@@ -94,7 +94,7 @@
     if (st.form) return st.form.kind === "doctor" ? doctorForm() : st.form.kind === "facts" ? factsForm() : hospitalForm();
     const add = me.owner ? `<p>${btn("addh", "+ " + w("addh"))}</p>` : "";
     if (!desk) return (names.length ? `<p>${w("wait")}</p>` : "") + add;
-    const h = desk.hospital, tabs = `<nav>${["book", "doc", "facts", ...(me.owner ? ["hosp"] : [])].map((t) => btn("tab", w("s_" + t), st.tab === t ? "on" : "", t)).join("")}</nav>`;
+    const h = desk.hospital, tabs = `<nav>${["book", "doc", "facts", "check", ...(me.owner ? ["hosp"] : [])].map((t) => btn("tab", w("s_" + t), st.tab === t ? "on" : "", t)).join("")}</nav>`;
     let body = "";
     if (st.tab === "book") {
       if (!desk.days.includes(st.dday)) st.dday = desk.days[0];
@@ -107,6 +107,7 @@
     if (st.tab === "doc") body = desk.doctors.map((d) => `<section class="card ${d.active ? "" : "old"}"><div class="row"><div class="grow"><b>${esc(d.name)}</b><p>${dept(d.dept)} · ₹${d.fee}</p><p class="soft">${d.days.map((x) => W.week[lang][x]).join(" ")}<br>${time(d.t1_from)} - ${time(d.t1_to)}${d.t2_from ? `<br>${time(d.t2_from)} - ${time(d.t2_to)}` : ""}</p></div>${btn("editd", w("edit"), "", d.id)}</div>
         <h3>${w("leave")}</h3><div class="chips">${desk.days.map((x) => btn("off", `${day(x, desk.days[0])}<small>${date(x)}</small>`, d.off.includes(x) ? "warn on" : "", d.id + "|" + x)).join("")}</div></section>`).join("") + btn("addd", "+ " + w("addd"), "main");
     if (st.tab === "facts") { const f = facts[h.id] ?? {}; body = `<p class="soft">${w("f_note")}</p>${btn("editf", w("edit"), "main")}` + W.facts.map(([g, o]) => `<section class="card"><h3>${g[lang]}</h3>${Object.entries(o).map(([k, v]) => `<p>${v[0][lang]}<br>${f[k] ? `<b>${esc(f[k])}</b>` : `<span class="soft">${w("f_empty")}</span>`}</p>`).join("")}</section>`).join(""); }
+    if (st.tab === "check") body = check.view(h.id);
     if (st.tab === "hosp") body = `<section class="card"><div class="row"><div class="grow"><b>${esc(h.name)}</b><p class="soft">${esc(h.place)}</p></div>${btn("edith", w("edit"))}</div><p><span class="tag ${h.open ? "ok" : "hot"}">${w(h.open ? "show" : "hidden")}</span></p></section>` + add;
     return (pick || `<h2>${esc(h.name)}</h2>`) + tabs + body;
   }
@@ -122,7 +123,7 @@
   function hospitalForm() {
     const f = st.form;
     return btn("noform", "‹ " + w("back")) + field("hname", f.hname, "text", 'maxlength="80"') + field("place", f.place, "text", 'maxlength="80"') + field("hphone", f.hphone, "tel") + `<label for="f_staff">${w("staff")}</label><textarea id="f_staff" data-f="staff" rows="4" inputmode="tel">${esc(f.staff)}</textarea>`
-      + tick("consent", f.consent) + tick("show", f.show) + `<p>${btn("saveh", w("save"), "main")}</p>`;
+      + tick("consent", f.consent) + tick("show", f.show) + (f.was ? "" : `<p class="soft">${w("c_first")}</p>`) + `<p>${btn("saveh", w("save"), "main")}</p>` + (st.gate ? `<section class="card"><p>${esc(st.gate).replace(/\n/g, "<br>")}</p></section>` : "");
   }
   function factsForm() {
     return btn("noform", "‹ " + w("back")) + `<p class="soft">${w("f_note")}</p>` + W.facts.map(([g, o]) => `<section class="card"><h3>${g[lang]}</h3>${Object.entries(o).map(([k, v]) => `<label for="f_${k}">${v[0][lang]}</label><input id="f_${k}" data-f="${k}" maxlength="160" value="${esc(st.form[k])}" placeholder="${esc(v[1][lang])}">`).join("")}</section>`).join("") + `<p>${btn("savef", w("save"), "main")}</p>`;
@@ -147,6 +148,10 @@
   // Voice help (voice.js). Anything else the person opens stops it.
   const voice = window.HB_VOICE({ w, esc, btn, draw: () => draw(), lang: () => lang, me: () => me, open: () => st.view === "talk", toast,
     api: async (d) => { try { const r = await api({ ...d, token }); if (r.me) me = put(r.me); return r; } catch (e) { if (e.message === "enter") { out(); draw(); } throw e; } } });
+  const check = window.HB_CHECK({ w, esc, btn, draw: () => { if (st.view === "desk" && st.tab === "check" && !st.form) redraw(); }, lang: () => lang, me: () => me, read: (t) => voice.read(t), hush: () => voice.stop(), toast,
+    api: async (d) => { const r = await api({ ...d, token }); if (r.marks && r.facts) { facts = r.facts; qa = r.qa ?? {}; if (me) put(me); } return r; } });
+  // what is being typed stays when the screen is drawn again
+  function redraw() { const v = $("ckq")?.value; draw(); if (v && $("ckq")) $("ckq").value = v; }
   const top = () => { draw(); window.scrollTo?.(0, 0); };
   async function openDesk(id) { st.desk = id; desk = null; draw(); if (id) await go({ do: "desk", hospital: id }); }
 
@@ -167,8 +172,9 @@
     book() { if (!st.at) return toast(w("e_pick")); if (st.name.trim().length < 2) { toast(w("e_name")); return $("pname").focus(); }
       return go({ do: "book", doctor: st.doc, day: st.day, at: st.at, name: st.name }, () => { st.view = "home"; st.doc = null; toast(w("sent")); window.scrollTo?.(0, 0); }); },
     ask(v) { st.ask = v || null; draw(); }, cancel2: (v) => go({ do: "cancel", id: v }, () => { st.ask = null; }),
-    tab(v) { st.tab = v; draw(); }, dday(v) { st.dday = v; draw(); }, confirm: (v) => go({ do: "confirm", id: v }),
+    tab(v) { st.tab = v; check.reset(); draw(); }, dday(v) { st.dday = v; draw(); }, confirm: (v) => go({ do: "confirm", id: v }),
     async move(v) { st.move = desk.bookings.find((b) => b.id === v); st.ask = null; st.days = null; st.day = st.move.day; st.at = null; draw(); await loadDays(true); draw(); },
+    ck: (v) => check.act(v), ck2(v) { const [a, i] = v.split("|"); return check.act(a, i); },
     nomove() { st.move = st.ask = null; draw(); },
     move2() { if (!st.at) return toast(w("e_pick")); return go({ do: "move", id: st.move.id, day: st.day, at: st.at }, () => { st.move = null; toast(w("saved")); }); },
     refuse2: (v) => go({ do: "refuse", id: v }, () => { st.move = st.ask = null; }),
@@ -176,22 +182,25 @@
     addd() { st.form = { kind: "doctor", id: null, dname: "", dept: "general", rs: "", days: [1, 2, 3, 4, 5, 6], t1_from: "10:00", t1_to: "13:00", t2_from: null, t2_to: null, mins: 15, active: true }; top(); },
     editd(v) { const d = desk.doctors.find((x) => x.id === v); st.form = { kind: "doctor", ...d, days: [...d.days], dname: d.name, rs: d.fee }; top(); },
     wday(v) { const n = +v, f = st.form; f.days = f.days.includes(n) ? f.days.filter((x) => x !== n) : [...f.days, n]; draw(); },
-    noform() { st.form = null; top(); },
+    noform() { st.form = null; st.gate = ""; top(); },
     saved() { const f = st.form; return go({ do: "doctor", hospital: st.desk, id: f.id, doctor: { name: f.dname, dept: f.dept, fee: f.rs === "" ? null : Number(f.rs), days: f.days, mins: Number(f.mins), active: f.active, t1_from: f.t1_from, t1_to: f.t1_to, t2_from: f.t2_from || null, t2_to: f.t2_to || null } }, () => { st.form = null; toast(w("saved")); }); },
     async editf() { if (busy) return; const id = st.desk; busy = true; try { const r = await api({ do: "facts", token }); facts = r.facts; if (me) put(me); } catch (e) { busy = false; return toast(w(e.message === "net" ? "e_net" : "e_server")); } busy = false; if (st.desk !== id || st.view !== "desk") return; st.form = { ...(facts[id] ?? {}), kind: "facts" }; top(); },
     savef() { const { kind: _, ...f } = st.form; return go({ do: "facts", hospital: st.desk, facts: f }, () => { st.form = null; toast(w("saved")); window.scrollTo?.(0, 0); }); },
-    addh() { st.form = { kind: "hospital", id: null, hname: "", place: "", hphone: "", staff: "", consent: false, show: false }; top(); },
-    edith() { const h = desk.hospital; st.form = { kind: "hospital", id: h.id, hname: h.name, place: h.place, hphone: h.phone, staff: h.staff.join("\n"), consent: !!h.consent_on, show: h.open }; top(); },
-    saveh() { const f = st.form; return go({ do: "hospital", id: f.id, name: f.hname, place: f.place, phone: f.hphone, staff: f.staff.split(/[\n,]+/).map((x) => x.trim()).filter(Boolean), consent: f.consent, open: f.show }, (r) => { st.desk = r.desk.hospital.id; st.form = null; st.tab = "doc"; toast(w("saved")); }); },
+    addh() { st.gate = ""; st.form = { kind: "hospital", id: null, hname: "", place: "", hphone: "", staff: "", consent: false, show: false, was: false }; top(); },
+    edith() { st.gate = ""; const h = desk.hospital; st.form = { kind: "hospital", id: h.id, hname: h.name, place: h.place, hphone: h.phone, staff: h.staff.join("\n"), consent: !!h.consent_on, show: h.open, was: h.open }; top(); },
+    // a hospital opens to patients only after its check is complete
+    async saveh() { const f = st.form; if (busy) return;
+      if (f.show && !f.was) { let no = w("c_gate"); if (f.id) { busy = true; toast(w("c_run")); try { await loadFacts(); no = await check.gate(f.id); } catch (e) { no = w(e.message === "net" ? "e_net" : e.message === "missing" ? "c_gate" : "e_server"); } busy = false; if (st.form !== f) return; } if (no) { f.show = false; st.gate = no; draw(); return; } }
+      st.gate = ""; return go({ do: "hospital", id: f.id, name: f.hname, place: f.place, phone: f.hphone, staff: f.staff.split(/[\n,]+/).map((x) => x.trim()).filter(Boolean), consent: f.consent, open: f.show }, (r) => { st.desk = r.desk.hospital.id; st.form = null; st.tab = "doc"; toast(w("saved")); }); },
   };
-  document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-a]"); if (b && !b.disabled && Object.hasOwn(on, b.dataset.a)) { if (!["mic", "opt", "retry", "listen", "speed", "auto", "moreq", "q", "talk", "share"].includes(b.dataset.a)) voice.stop(); on[b.dataset.a](b.dataset.v); } });
-  document.addEventListener("submit", (e) => { e.preventDefault(); voice.typed(); });
-  document.addEventListener("input", (e) => { const t = e.target; if (t.dataset.n === "name") st.name = t.value; if (t.dataset.f && st.form) st.form[t.dataset.f] = t.type === "checkbox" ? t.checked : t.value; });
+  document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-a]"); if (b && !b.disabled && Object.hasOwn(on, b.dataset.a)) { if (!["mic", "opt", "retry", "listen", "speed", "auto", "moreq", "q", "talk", "share"].includes(b.dataset.a)) { voice.stop(); check.stop(); } on[b.dataset.a](b.dataset.v); } });
+  document.addEventListener("submit", (e) => { e.preventDefault(); if (e.target.id === "ckform") { voice.stop(); check.act("ask"); } else voice.typed(); });
+  document.addEventListener("input", (e) => { const t = e.target; if (t.dataset.n === "name") st.name = t.value; if (t.dataset.c) check.input(t); if (t.dataset.f && st.form) st.form[t.dataset.f] = t.type === "checkbox" ? t.checked : t.value; });
   document.addEventListener("change", (e) => { if (e.target.dataset.n === "desk") openDesk(e.target.value); });
 
   // Fresh answers while the page is open and nobody is typing or choosing.
   async function refresh() {
-    if (busy || !token || !me || document.hidden || st.form || st.move || st.ask) return;
+    if (busy || !token || !me || document.hidden || st.form || st.move || st.ask || (st.view === "desk" && st.tab === "check")) return;
     const d = st.view === "desk" ? (st.desk ? { do: "desk", hospital: st.desk } : null) : st.view === "home" ? { do: "me" } : null;
     if (!d) return;
     const was = st.view + st.desk; if (voice.busy()) return;

@@ -91,6 +91,8 @@ window.HB_VOICE = ({ w, esc, btn, draw: paint, lang, me, api, open, toast }) => 
       return answer(""); },
     // the next speed; the last answer is said again so the person can hear it
     async speed() { if (thinking) return; pace = (pace + 1) % RATE.length; try { localStorage.setItem("hb_pace", pace); } catch {} pause(); mode = "v_say"; draw(); if (!await speak(last)) return; mode = ""; if (hands) hear(); else draw(); },
+    // reads one answer aloud, for the check page
+    async read(t) { pause(); reading = true; await speak(t); reading = false; if (mute) toast(w("v_novoice")); },
     retry() { if (thinking || !retry) return; pause(); hands = hands && !!SR; return answer(retry[0], true); },
     mic() { if (thinking) return; if (mode === "v_hear") { const t = heard; stop(); hands = auto && !!SR; return t ? answer(t) : draw(); } pause(); hands = auto && !!SR; hear(); },
     // hands-free on or off
