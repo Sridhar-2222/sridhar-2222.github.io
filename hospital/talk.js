@@ -170,7 +170,7 @@
     if (tap) return DO[tap[1]](tap[2]);
     if (EMERG.test(said)) { const h = hosp(); clear(); return out(x("ఇది అత్యవసరం కావచ్చు. వెంటనే 108 కి కాల్ చేయండి.", "This may be an emergency. Call 108 now.") + (h?.phone ? " " + reception(h) : ""), [], { urgent: "108" }); }
     const num = said.split(/\s+/).length < 4 ? ORD.findIndex((r) => said.replace(/[.!]/g, "").split(/\s+/).some((y) => r.test(y))) : -1;
-    if (num >= 0 && ["hosp", "doc", "cancel"].includes(st.k) && st0.o?.[num]) return DO[st0.o[num][1]](st0.o[num][2]);
+    if (num >= 0 && ["hosp", "doc", "cancel", "ok", "cancelok", "which"].includes(st.k) && st0.o?.[num]) return DO[st0.o[num][1]](st0.o[num][2]);
     if (st.k === "ok" || st.k === "cancelok") { if (NO.test(said) && !/\d/.test(s)) return DO.no(); if (YES.test(said)) return DO.yes(); }
     if (CANCEL.test(said)) return st.k && !st.k.startsWith("cancel") && !ASK.mine.test(said) ? drop() : (clear(), cancel());
     if (NO.test(said) && st.k && st.k !== "name") return /^(change|wrong|మార్చ|తప్పు)/i.test(said) && !st.k.startsWith("cancel") ? which() : drop();
