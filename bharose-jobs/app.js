@@ -1,7 +1,10 @@
 import { API } from "./config.js";
 import { T } from "./words.js";
 import { AREAS } from "./areas.js";
-import { start, loadClub, clubRoute, clubEnter, clubDraw, clubBack, isClub, ownerForms, ownerData } from "./club.js";
+import { start, loadClub, clubRoute, clubEnter, clubDraw, clubBack, clubDoor, isClub, attIds, setAtt, strip, waitWord, ownerForms, ownerData } from "./club.js";
+import { DOOR, HINTS, big, setBig } from "./doors.js";
+import { forget } from "./kit.js";
+import { startZone, zoneHome, zoneRoute, zoneEnter, zoneDraw, zoneBack, zoneColor, zonePlain, isZone, loadZone, zoneOwner, zoneOwnerData, ownResume, zoneWord } from "./zone.js";
 import { ROLES, GROUPS, COMMON_QUESTIONS } from "./roles.js";
 
 const $ = (i) => document.getElementById(i);
@@ -30,14 +33,19 @@ let jobs = null, failed = false, extra = {}, mine = [], editing = "", view = "jo
 const t = (k) => T[k][st.l];
 
 // ---- server
-async function call(path, body, big) {
+async function call(path, body, big, who = "x-owner") {
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), big ? 90000 : 12000);
   try {
-    const r = await fetch(API + path, { signal: stop.signal, ...(body && { method: "POST", headers: { "content-type": "application/json", ...(big && { "x-owner": big }) }, body: JSON.stringify(body) }) });
+    const r = await fetch(API + path, { signal: stop.signal, ...(body && { method: "POST", headers: { "content-type": "application/json", ...(big && { [who]: big }) }, body: JSON.stringify(body) }) });
     const d = await r.json();
     if (!r.ok) throw Object.assign(new Error(d.error), { code: d.error });
     return d;
   } finally { clearTimeout(timer); }
+}
+// A person's own photo, voice note or PDF.
+async function file(body) {
+  const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error("file"); return r.blob();
 }
 async function load() {
   failed = false;
@@ -71,7 +79,7 @@ const pic = (e) => `<i class="pic" aria-hidden="true">${e}</i>`;
 const fact = (e, v, c = "") => v ? `<div class="${c}"><i aria-hidden="true">${e}</i><span>${esc(v)}</span></div>` : "";
 function card(j, full) {
   const s = st.saved.includes(j.id), tag = !j.open ? t("isfilled") : j.urgent ? "⚡ " + t("urgent") : "";
-  return `<article class="card ${j.open && j.urgent ? "hot" : ""}"><div class="head"><div><h2>${esc(title(j))}</h2><p class="emp">${esc(j.employer)}</p></div>${tag && `<span class="tag">${tag}</span>`}</div><div class="facts">${fact("📍", j.place)}${fact("💰", j.pay, "pay")}${fact("🕒", j.timing)}</div><div class="row">${applyButton(j)}${full ? "" : `<button class="wide" data-job="${esc(j.id)}">${t("details")}</button>`}<button class="icon ${s ? "on" : ""}" data-save="${esc(j.id)}" aria-pressed="${s}" aria-label="${t(s ? "unsave" : "save")}: ${esc(title(j))}">${ic("mark")}</button></div></article>`;
+  return `<article class="card ${j.open && j.urgent ? "hot" : ""}"><div class="head"><div><h2>${esc(title(j))}</h2><p class="emp">${esc(j.employer)}</p></div>${tag && `<span class="tag">${tag}</span>`}</div><div class="facts">${fact("📍", j.place)}${fact("💰", j.pay, "pay")}${fact("🕒", j.timing)}</div>${strip(j.pics)}<div class="row">${applyButton(j)}${full ? "" : `<button class="wide" data-job="${esc(j.id)}">${t("details")}</button>`}<button class="icon ${s ? "on" : ""}" data-save="${esc(j.id)}" aria-pressed="${s}" aria-label="${t(s ? "unsave" : "save")}: ${esc(title(j))}">${ic("mark")}</button></div></article>`;
 }
 const waiting = () => failed ? `<div class="card"><p>${t("neterr")}</p><button class="solid foot" data-retry>${t("retry")}</button></div>` : `<p class="spin">${t("loading")}</p>`;
 
@@ -112,6 +120,12 @@ const wanted = () => st.me.jobs.map(roleName).join(", ");
 function resumeText() {
   const m = st.me;
   return [m.name, wanted(), [m.phone, m.place].filter(Boolean).join(", "), m.edu && `${t("mEdu")}: ${m.edu}`, `${t("mExp").split(" (")[0]}: ${years()}`, m.work, skills().length && `${t("skH")}: ${skills().join(", ")}`].filter(Boolean).join("\n");
+}
+// The resume as one page: from the resume tool, or from the details the person saved.
+function cv() {
+  const m = st.me, d = me?.details || {}, name = m.name || d.name || me?.name || "", want = wanted() || (d.role_id ? d.title || roleName(d.role_id) : ""); if (!name || !want) return null;
+  const y = m.yrs || d.years || 0, w = (k, v) => v && `${t(k).split(" (")[0]}: ${v}`;
+  return { name, sub: [want, m.place || d.place].filter(Boolean).join(", "), lines: [w("mPhone", m.phone || (me ? "+" + me.phone : "")), w("mEdu", m.edu || d.edu), w("mExp", y ? `${y} ${y === 1 ? (st.l ? "year" : "సంవత్సరం") : t("yr")}` : t("fresher")), m.work || d.work, w("skH", skills().join(", "))].filter(Boolean) };
 }
 function drawResume() {
   const m = st.me, s = skills();
@@ -186,7 +200,7 @@ async function loadMe() {
   if (!key) return;
   try { me = (await call("", { do: "me", token: key })).me; draw(); } catch (e) { if (e.code === "enter") lost(); else if (view === "mine") $("merr").textContent = t("esrv"); }
 }
-function lost() { keepKey(""); me = null; pending = ""; say("ended", false); go("home"); }
+function lost() { keepKey(""); me = null; forget(); pending = ""; say("ended", false); setBig(""); go("home"); }
 // One action by the person who is logged in. The answer always holds their fresh list.
 async function act(body, box) {
   try { me = (await call("", { ...body, token: key })).me; if (box) $(box).textContent = ""; return true; } catch (e) {
@@ -218,11 +232,11 @@ let posts = null, askId = "";
 async function loadPosts() { try { posts = (await call("?posts=1")).posts; } catch { posts = posts || { bad: 1 }; } draw(); }
 const catName = (a, c) => AREAS[a].find((x) => x[0] === c)?.[1 + st.l] ?? c;
 const catPic = (a, c) => AREAS[a].find((x) => x[0] === c)?.[3] ?? "🛠️";
-const postText = (p) => `<div class="head">${pic(catPic(p.area, p.cat))}<div><h2>${esc(catName(p.area, p.cat))}</h2>${p.note ? `<p>${esc(p.note)}</p>` : ""}</div></div><div class="facts">${fact("📍", p.place)}${fact("💰", p.rate, "pay")}${fact("👤", p.name)}</div>`;
+const postText = (p) => `<div class="head">${pic(catPic(p.area, p.cat))}<div><h2>${esc(catName(p.area, p.cat))}</h2>${p.note ? `<p>${esc(p.note)}</p>` : ""}</div></div><div class="facts">${fact("📍", p.place)}${fact("💰", p.rate, "pay")}${fact("👤", p.name)}</div>${strip(p.pics)}`;
 const callBtn = (p) => p ? `<a class="a call" href="tel:${tel(esc(p))}">${tel(esc(p))}</a>` : "";
 function drawServices() {
   $("homep").textContent = me ? t("in1") + person() : key ? "" : t("homeP1"); $("leave2").hidden = !me;
-  $("doors").innerHTML = [["gJobs", "seek", "staff"], ["gBiz", "bneed", "boffer"], ["gWork", "wneed", "woffer"]].map(([h, ...two]) => `<div class="grp" data-a="${DOORS[two[0]]}"><h2>${t(h)}</h2><p>${t(h + "P")}</p><div class="two">${two.map((d) => `<button data-door="${d}">${pic(DOORPIC[d])}<span>${t("d_" + d)}</span></button>`).join("")}</div></div>`).join("");
+  zoneHome($("doors"));
   if (!svc()) return;
   const area = DOORS[door()], k = kindOf(), other = k === "need" ? "offer" : "need";
   const pickd = $("bcat").value; $("bcat").innerHTML = `<option value="">${t("allc")}</option>` + AREAS[area].map((c) => `<option value="${c[0]}">${esc(c[1 + st.l])}</option>`).join(""); $("bcat").value = AREAS[area].some((c) => c[0] === pickd) ? pickd : "";
@@ -261,7 +275,7 @@ function drawOwner() {
   $("f-role_id").innerHTML = `<option value="">${t("pickph")}</option>` + ROLES.map((r) => `<option value="${r[0]}">${esc(r[1 + st.l])}</option>`).join("");
   $("f-role_id").value = now;
   $("jfh").textContent = t(editing ? "editH" : "add"); $("jsave").textContent = t(editing ? "saveBtn" : "addBtn"); $("jcancel").hidden = !editing;
-  $("oposts").innerHTML = token ? ownerPosts() : ""; ownerForms(!!token);
+  $("oposts").innerHTML = token ? zoneOwner() + ownerPosts() : ""; ownerForms(!!token);
   $("olist").innerHTML = mine.map((j) => `<div class="card"><div class="head"><div><h2>${esc(title(j))}</h2><p class="mut">${esc(j.employer)}, ${esc(j.place)}</p></div><span class="${j.open ? "emp" : "tag"}">${t(j.open ? "isopen" : "isfilled")}</span></div>${j.member_id ? `<p class="mut">${t("byEmp")}+${esc(j.member_phone)}</p>` : peopleHtml(j)}<div class="row foot"><button class="wide" data-fill="${esc(j.id)}">${t(j.open ? "mfill" : "reopen")}</button>${j.member_id ? "" : `<button data-edit="${esc(j.id)}">${t("edit")}</button>`}<button data-job="${esc(j.id)}">${t("view")}</button></div></div>`).join("");
 }
 function ownerPosts() { return oposts.length ? `<h2 class="foot">${t("oPosts")}</h2>` + oposts.map((p) => `<div class="card">${postText(p)}<p class="mut">+${esc(p.phone)}</p><button class="foot" data-stop="${p.id}">${t("endB")}</button></div>`).join("") : ""; }
@@ -270,7 +284,7 @@ function ownerFail(e, box) {
 }
 async function loadMine() {
   if (!token) return;
-  try { const all = await call("", { do: "all", token }); mine = all.jobs; oposts = all.posts; ownerData(all); $("oerr").textContent = ""; } catch (e) { ownerFail(e, "oerr"); }
+  try { const all = await call("", { do: "all", token }); mine = all.jobs; oposts = all.posts; ownerData(all); zoneOwnerData(all); $("oerr").textContent = ""; } catch (e) { ownerFail(e, "oerr"); }
   drawOwner();
 }
 function clearForm() { editing = ""; $("jf").reset(); $("ferr").textContent = ""; drawOwner(); }
@@ -291,30 +305,36 @@ function draw() {
   document.documentElement.lang = st.l ? "en" : "te";
   document.querySelectorAll("[data-i]").forEach((e) => { e.textContent = t(e.dataset.i); });
   document.querySelectorAll("[data-ph]").forEach((e) => { e.placeholder = t(e.dataset.ph); e.setAttribute("aria-label", t(e.dataset.ph)); });
-  const plain = ["job", "details", "post", "tool", "add", "keen", "channel", "chat"].includes(view);
+  const plain = ["job", "details", "post", "tool", "add", "keen", "channel", "chat", "room", "newmeet"].includes(view) || zonePlain(view), three = view === "home" && !big();
   // Each part has its own colour.
-  document.body.classList.toggle("plain", plain); document.body.dataset.a = ["train", "channel"].includes(view) ? "business" : ["home", "owner"].includes(view) || isClub(view) ? "" : DOORS[door()]; $("bar").hidden = !plain;
+  document.body.classList.toggle("plain", plain); document.body.dataset.a = isZone(view) ? zoneColor(view) || DOOR[big() || "jobs"].a : view === "owner" || three ? "" : view === "home" || isClub(view) ? DOOR[big() || "jobs"].a : DOORS[door()];
+  document.body.classList.toggle("doors", three); document.body.classList.toggle("nohint", !HINTS); $("three").hidden = three || view === "owner"; $("three").setAttribute("aria-label", zoneWord("three")); $("appn").textContent = three || view === "owner" ? t("app") : DOOR[big() || "jobs"].n[st.l]; $("appt").textContent = three || view === "owner" ? t("tag") : zoneWord("three"); $("plusq").setAttribute("aria-label", zoneWord("plusp")); $("bar").hidden = !plain;
   document.querySelectorAll("[data-who]").forEach((e) => { e.textContent = me ? person() : ""; });
-  document.documentElement.dataset.theme = st.dark ? "dark" : "light"; $("dark").textContent = st.dark ? "☀️" : "🌙"; $("dark").setAttribute("aria-label", t(st.dark ? "lightB" : "darkB")); $("quick").hidden = view === "owner";
+  document.documentElement.dataset.theme = st.dark ? "dark" : "light"; $("dark").textContent = st.dark ? "☀️" : "🌙"; $("dark").setAttribute("aria-label", t(st.dark ? "lightB" : "darkB")); $("quick").hidden = view === "owner" || three || isZone(view); $("v-zone").hidden = !isZone(view);
   $("lang2").textContent = $("lang").textContent = st.l ? "తెలుగు" : "English"; $("go").setAttribute("aria-label", t("search"));
-  for (const s of ["jobs", "job", "tools", "saved", "owner", "mine", "details", "post", "tool", "home", "board", "add", "posts", "keen", "train", "channel", "circles", "chat", "profile"]) $("v-" + s).hidden = s !== view;
-  $("nav").hidden = view === "owner" || view === "home" || isClub(view); $("tabs").hidden = view === "owner"; $("leave3").hidden = !me; $("ask").hidden = view !== "jobs";
+  for (const s of ["jobs", "job", "tools", "saved", "owner", "mine", "details", "post", "tool", "home", "board", "add", "posts", "keen", "train", "circles", "newmeet", "profile"]) $("v-" + s).hidden = s !== view;
+  $("nav").hidden = view === "owner" || view === "home" || isClub(view) || isZone(view); $("tabs").hidden = view === "owner" || three; $("leave3").hidden = !me; $("ask").hidden = view !== "jobs";
   for (const b of $("nav").children) { const f = b.dataset.for; b.hidden = f === "svc" ? !svc() : f === "jobs" ? svc() || !me : f ? door() !== f : false; }
   for (const b of $("nav").children) b.dataset.v === (view === "job" ? "jobs" : view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
-  drawList(); drawJob(); drawSaved(); drawTools(); drawOwner(); drawMine(); drawServices(); drawSay(); clubDraw(view);
+  drawList(); drawJob(); drawSaved(); drawTools(); drawOwner(); drawMine(); drawServices(); drawSay(); clubDraw(view); zoneDraw(view); if (isZone(view)) $("say").hidden = true;
 }
-function go(name, id) { const h = name === "job" ? "job-" + id : name; if (location.hash !== "#" + h) location.hash = h; else route(); }
+function go(name, id) { if (name === "home" && big()) name = "d-" + big(); const h = name === "job" ? "job-" + id : name; if (location.hash !== "#" + h) location.hash = h; else route(); }
 function route() {
-  const h = location.hash.slice(1);
+  const h = location.hash.slice(1); let z = "";
   if (h.startsWith("job-")) { view = "job"; cur = decodeURIComponent(h.slice(4)); if (!jobs?.some((j) => j.id === cur)) { delete extra[cur]; loadOne(cur); } }
   else if (["skills", "resume", "practice"].includes(h) && st.me.jobs.length) { view = "tool"; if (tool !== h) qn = 0; tool = h; }
+  else if (h.startsWith("d-") && Object.hasOwn(DOOR, h.slice(2))) { view = "home"; setBig(h.slice(2)); }
+  else if (h === "home" || h === "") { view = "home"; setBig(""); }
   else if (clubRoute(h)) view = clubRoute(h);
+  else if ((z = zoneRoute(h))) view = z;
   else if (Object.hasOwn(DOORS, h)) { st.door = h; view = h === "staff" ? (key ? "mine" : "home") : h === "seek" ? "jobs" : "board"; }
   else if (h.startsWith("keen-")) { askId = h.slice(5); view = svc() && key ? "keen" : "home"; }
   else view = ["jobs", "tools", "saved", "owner"].includes(h) || (["mine", "details", "post"].includes(h) && key) || (svc() && (h === "board" || (["add", "posts"].includes(h) && key))) ? h : "home";
   if (["jobs", "job", "tools", "tool", "saved", "details"].includes(view) && door() !== "seek") st.door = "seek";
   if (view === "post") st.door = "staff";
   if (view === "mine" && svc()) st.door = "seek";
+  // Every page belongs to one door, also when it is opened from a link.
+  if (["jobs", "job", "tools", "tool", "saved", "details", "mine", "post"].includes(view)) setBig("jobs"); else if (["board", "add", "posts", "keen"].includes(view)) setBig(DOORS[door()] === "business" ? "biz" : "work"); else if (view !== "home" && view !== "owner" && (clubDoor(view) || !big())) setBig(clubDoor(view) || "jobs");
   if (["board", "keen"].includes(view)) loadPosts();
   if (view === "add") { $("af").reset(); $("a-name").value = me?.name || ""; $("a-place").value = me?.posts?.[0]?.place || me?.place || ""; }
   $("aerr").textContent = $("kerr").textContent = $("serr").textContent = "";
@@ -325,7 +345,7 @@ function route() {
   $("derr").textContent = $("pperr").textContent = $("merr").textContent = "";
   $("fok").textContent = $("ferr").textContent = "";
   if (view === "owner") loadMine();
-  clubEnter(view); draw(); $("main").scrollTop = 0;
+  clubEnter(view); if (view === "post" && posting) setAtt(me?.jobs.find((x) => x.id === posting)?.pics || []); zoneEnter(view); draw(); $("main").scrollTop = 0;
 }
 const refocus = (sel) => $("v-" + view).querySelector(sel)?.focus({ preventScroll: true });
 
@@ -336,7 +356,7 @@ document.addEventListener("click", async (e) => {
   if (d.v === "add" && !key || d.v === "posts" && !key) needLogin();
   else if (d.v) { go(d.v); if (["mine", "posts", "home"].includes(d.v)) loadMe(); }
   else if (b.id === "again") enter();
-  else if (["leave", "leave2", "leave3"].includes(b.id)) { const k = key; keepKey(""); me = null; call("", { do: "leave", token: k }).catch(() => {}); go("home"); }
+  else if (["leave", "leave2", "leave3"].includes(b.id)) { const k = key; keepKey(""); me = null; forget(); setBig(""); call("", { do: "leave", token: k }).catch(() => {}); go("home"); }
   else if ("new" in d) go("post");
   else if (d.edit2) { posting = d.edit2; go("post"); }
   else if (d.reply || d.close || (d.pick2 && view === "mine")) {
@@ -347,10 +367,12 @@ document.addEventListener("click", async (e) => {
   else if (d.pick2) { b.disabled = true; try { await call("", { do: "pick", token, id: d.pick2, yes: !!d.yes }); await loadMine(); } catch (x) { b.disabled = false; ownerFail(x, "oerr"); } }
   else if (d.job) go("job", d.job);
   else if (d.apply) apply(d.apply);
-  else if (b.id === "back") { if (note?.good) note = null; go(clubBack(view) || (view === "add" || view === "keen" ? "board" : view === "tool" ? "tools" : view === "post" && me?.jobs.length ? "mine" : view === "details" && me?.details && !pending ? "mine" : view === "post" ? "home" : "jobs")); }
+  else if (b.id === "back") { if (note?.good) note = null; go(zoneBack(view) || clubBack(view) || (view === "add" || view === "keen" ? "board" : view === "tool" ? "tools" : view === "post" && me?.jobs.length ? "mine" : view === "details" && me?.details && !pending ? "mine" : view === "post" ? "home" : "jobs")); }
   else if (b.id === "dark") { st.dark = !st.dark; keep(); const y = $("main").scrollTop; draw(); $("main").scrollTop = y; }
   else if (d.q) { came = false; filter = d.q === "urgent" ? "urgent" : "all"; if (d.q === "resume") go("tools"); else { openDoor(d.q === "urgent" ? "seek" : d.q); draw(); $("main").scrollTop = 0; } }
   else if (d.door) openDoor(d.door);
+  else if (d.big) { if (note?.good) note = null; setBig(d.big); go("home"); }
+  else if (b.id === "three") { setBig(""); go("home"); }
   else if ("posts" in d) loadPosts();
   else if (d.keen) { if (key) go("keen-" + d.keen); else needLogin(); }
   else if (b.id === "ksend") { b.disabled = true; const ok = await act({ do: "ask", id: askId, name: $("k-name").value }, "kerr"); b.disabled = false; if (ok) { say("keenOk", true); go("posts"); } }
@@ -413,19 +435,21 @@ $("df").addEventListener("submit", async (e) => {
 });
 $("pf").addEventListener("submit", async (e) => {
   e.preventDefault(); $("psave").disabled = true;
-  const v = (k) => $("p-" + k).value;
-  const ok = await act({ do: "post", id: posting, job: { ...roleOf(v("job")), employer: v("employer"), place: v("place"), pay: v("pay"), timing: v("timing"), urgent: $("p-urgent").checked } }, "pperr");
+  const v = (k) => $("p-" + k).value, files = attIds(); if (!files) { $("pperr").textContent = waitWord(); $("psave").disabled = false; return; }
+  const ok = await act({ do: "post", id: posting, files, job: { ...roleOf(v("job")), employer: v("employer"), place: v("place"), pay: v("pay"), timing: v("timing"), urgent: $("p-urgent").checked } }, "pperr");
   $("psave").disabled = false; if (ok) { say(posting ? "saved2" : "posted", true); load(); go("mine"); }
 });
 $("bcat").addEventListener("change", drawServices);
 $("af").addEventListener("submit", async (e) => {
   e.preventDefault(); $("asave").disabled = true;
   const v = (k) => $("a-" + k).value.trim(), area = DOORS[door()], c = AREAS[area].find((x) => x[1] === v("cat") || x[2].toLowerCase() === v("cat").toLowerCase());
+  const files = attIds(); if (!files) { $("aerr").textContent = waitWord(); $("asave").disabled = false; return; }
   // A name that is not in the list goes as "Other" with the name in the details.
-  const ok = await act({ do: "addpost", name: v("name"), post: { area, kind: kindOf(), cat: c ? c[0] : v("cat") ? "other" : "", note: c ? v("note") : [v("cat"), v("note")].filter(Boolean).join(": "), place: v("place"), rate: v("rate") } }, "aerr");
+  const ok = await act({ do: "addpost", name: v("name"), files, post: { area, kind: kindOf(), cat: c ? c[0] : v("cat") ? "other" : "", note: c ? v("note") : [v("cat"), v("note")].filter(Boolean).join(": "), place: v("place"), rate: v("rate") } }, "aerr");
   $("asave").disabled = false; if (ok) { say("postOk", true); go("posts"); }
 });
 addEventListener("hashchange", route);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && view !== "owner") { load(); loadMe(); if (view === "board") loadPosts(); if (["train", "circles", "channel"].includes(view)) loadClub(); } });
-start({ st, esc, call, keep, go, draw, act, lost, needLogin, loadMe, loadMine, loadPosts, me: () => me, key: () => key, token: () => token, view: () => view, posts: () => posts, cat: (c) => catName("work", c) });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && view !== "owner") { load(); loadMe(); if (view === "board") loadPosts(); if (isClub(view)) loadClub(); if (["home", "zone", "zmine"].includes(view)) loadZone(); } });
+const ctx = { st, esc, call, file, cv, ownResume, keep, go, draw, act, lost, needLogin, loadMe, loadMine, loadPosts, me: () => me, key: () => key, token: () => token, view: () => view, posts: () => posts, cat: (c) => catName("work", c) };
+start(ctx); startZone(ctx);
 route(); load(); wl ? enter() : loadMe();

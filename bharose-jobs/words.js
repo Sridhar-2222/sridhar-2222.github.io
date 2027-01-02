@@ -23,7 +23,7 @@ epin:['PIN తప్పు. మళ్లీ చూడండి.','Wrong PIN. Ple
 ejob:['ఉద్యోగం ఎంచుకోండి. "ఇతర" అయితే పేరు రాయండి.','Choose the job. For "Other", write a name.'],pubnum:['ఈ నంబర్ మీ కోసమే. యాప్‌లో ఎవరికీ కనిపించదు.','This number is for you. The app does not show it to anyone.'],
 iqP:['జవాబు గట్టిగా చెప్పి చూడండి. తర్వాత ముందుకు వెళ్లండి.','Say your answer aloud. Then go to the next one.'],prev:['ముందు ప్రశ్న','Previous'],next:['తర్వాతి ప్రశ్న','Next'],finish:['అయిపోయింది','Done'],
 q_urgent:['అర్జెంట్ ఉద్యోగాలు','Urgent jobs'],q_bneed:['వ్యాపార సర్వీసులు','Business services'],q_wneed:['పని చేసేవారు','Home workers'],q_resume:['రెజ్యూమ్','Resume'],darkB:['చీకటి రంగులు','Dark mode'],lightB:['వెలుతురు రంగులు','Light mode'],
-homeH:['మీకు ఏది కావాలి?','What do you need?'],homeP1:['చూడటానికి లాగిన్ అవసరం లేదు.','You can look without login.'],
+homeH:['మీరు ఎందుకు వచ్చారు?','What are you here for?'],homeP1:['చూడటానికి లాగిన్ అవసరం లేదు.','You can look without login.'],
 navHome:['మెనూ','Menu'],navList:['జాబితా','List'],navAdd:['పోస్ట్','Post'],navPosts:['నా పోస్టులు','My posts'],
 gJobs:['ఉద్యోగాలు','Jobs'],gBiz:['వ్యాపార సర్వీసులు','Business services'],gWork:['ఇంటి పని, రోజు పని','Home and daily work'],
 gBizP:['అకౌంట్స్, GST, లైసెన్స్, మార్కెటింగ్, సప్లై','Accounts, GST, licence, marketing, supply'],gWorkP:['ప్లంబర్, ఎలక్ట్రీషియన్, పనిమనిషి, వంట, డ్రైవర్','Plumber, electrician, maid, cook, driver'],gJobsP:['ఆసుపత్రి, ల్యాబ్, మెడికల్ షాప్','Hospital, lab, medical shop'],
