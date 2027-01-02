@@ -1,8 +1,7 @@
-import { API } from "./config.js";
 import { T } from "./words.js";
 import { AREAS } from "./areas.js";
 import { start, loadClub, clubRoute, clubEnter, clubDraw, clubBack, clubDoor, isClub, attIds, setAtt, strip, waitWord, ownerForms, ownerData } from "./club.js";
-import { DOOR, HINTS, big, setBig } from "./doors.js";
+import { srv, DOOR, HINTS, big, setBig } from "./doors.js";
 import { forget } from "./kit.js";
 import { startZone, zoneHome, zoneRoute, zoneEnter, zoneDraw, zoneBack, zoneColor, zonePlain, isZone, loadZone, zoneOwner, zoneOwnerData, ownResume, zoneWord } from "./zone.js";
 import { ROLES, GROUPS, COMMON_QUESTIONS } from "./roles.js";
@@ -36,7 +35,7 @@ const t = (k) => T[k][st.l];
 async function call(path, body, big, who = "x-owner") {
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), big ? 90000 : 12000);
   try {
-    const r = await fetch(API + path, { signal: stop.signal, ...(body && { method: "POST", headers: { "content-type": "application/json", ...(big && { [who]: big }) }, body: JSON.stringify(body) }) });
+    const r = await fetch(srv(path), { signal: stop.signal, ...(body && { method: "POST", headers: { "content-type": "application/json", ...(big && { [who]: big }) }, body: JSON.stringify(body) }) });
     const d = await r.json();
     if (!r.ok) throw Object.assign(new Error(d.error), { code: d.error });
     return d;
@@ -44,7 +43,7 @@ async function call(path, body, big, who = "x-owner") {
 }
 // A person's own photo, voice note or PDF.
 async function file(body) {
-  const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const r = await fetch(srv(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error("file"); return r.blob();
 }
 async function load() {

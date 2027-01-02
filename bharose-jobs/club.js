@@ -1,8 +1,7 @@
 // Training channels, live classes, polls, circles, auto timings, delivery and profile.
 // app.js gives this file its helpers once, with start().
-import { API } from "./config.js";
 import * as K from "./kit.js";
-import { DOOR, big, doorOf } from "./doors.js";
+import { srv, DOOR, big, doorOf } from "./doors.js";
 import { challenge, stars } from "./zone.js";
 const $ = (i) => document.getElementById(i);
 const TE = {
@@ -63,7 +62,7 @@ export async function loadClub() {
   C.draw();
 }
 const segs = (now, list, attr) => `<div class="seg" role="group">${list.map(([k, w]) => `<button ${attr}="${k}" aria-pressed="${k === now}">${w}</button>`).join("")}</div>`;
-const fileUrl = (id) => API + "?file=" + encodeURIComponent(id);
+const fileUrl = (id) => srv("?file=" + encodeURIComponent(id));
 const kept = (id) => (C.st.lsave || []).includes(id), keepB = (l) => `<button data-lsave="${l.id}" aria-pressed="${kept(l.id)}">🔖 ${t(kept(l.id) ? "savedl" : "savel")}</button>`;
 // The voice note, PDF or link of a lesson. A written lesson can be opened as one page and saved as PDF.
 const media = (l) => (l.mime?.startsWith("audio") ? K.voice(fileUrl(l.file), 0, l.title) : l.mime ? `<a class="pdf" href="${esc(fileUrl(l.file))}" target="_blank" rel="noopener"><i aria-hidden="true">📄</i><span>${esc(l.title)}</span><b>PDF</b></a>` : "")
@@ -159,7 +158,7 @@ const clearAtt = () => { att = []; chatErr = ""; if ($("chat-t")) $("chat-t").va
 export const waitWord = () => t("sending");
 export const attIds = () => busy ? null : att.map((a) => a.id);
 export const setAtt = (ids) => { att = ids.map((id) => ({ id, mime: "image/jpeg", src: picUrl(id) })); showAtt(); };
-export const picUrl = (id) => API + "?pic=" + encodeURIComponent(id);
+export const picUrl = (id) => srv("?pic=" + encodeURIComponent(id));
 export const strip = (ids) => ids?.length ? `<div class="more3">${ids.map((x) => `<button type="button" class="mimg" data-zoom><img src="${picUrl(x)}" alt="📷" loading="lazy"></button>`).join("")}</div>` : "";
 // Photos chosen with the plus in the bottom bar, on their way to a channel or circle.
 export const give = (l) => { gift = l; };

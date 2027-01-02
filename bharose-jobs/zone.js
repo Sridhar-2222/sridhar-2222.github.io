@@ -1,8 +1,7 @@
 // Bharose Bindaas Zone: the six choices, posts with photos, the finished picture before posting, and a poster to share with one tap.
 // Nothing is posted or shared by itself. app.js gives this file its helpers once, with startZone().
-import { API } from "./config.js";
 import * as K from "./kit.js";
-import { DOOR, big } from "./doors.js";
+import { srv, DOOR, big } from "./doors.js";
 import { lists, give, setFace } from "./club.js";
 // The name of this part. Change it only here.
 const ZONE = ["భరోసే బిందాస్ జోన్", "Bharose Bindaas Zone"];
@@ -229,7 +228,7 @@ const t = (k) => W[k][C.st.l], esc = (s) => C.esc(s ?? ""), col = (p) => GRP[p.g
 const flip = (k, v) => { const a = C.st[k] || []; C.st[k] = a.includes(v) ? a.filter((x) => x !== v) : [...a, v]; C.keep(); };
 const has = (k, v) => (C.st[k] || []).includes(v);
 const wantOf = (p) => p.kind !== "urgent" ? "w_" + p.kind : p.give ? { seek: "w_resume", want: "w_resume", serv: "w_service", biz: "w_catalog" }[p.grp] : p.grp === "biz" ? "w_give" : "w_urgent";
-const src = (x) => x.data ? "data:image/jpeg;base64," + x.data : API + "?photo=" + encodeURIComponent(x.id);
+const src = (x) => x.data ? "data:image/jpeg;base64," + x.data : srv("?photo=" + encodeURIComponent(x.id));
 const isMine = (p) => !!zone?.mine?.some((x) => x.id === p.id);
 const groups = () => big() ? DOOR[big()].g : ORDER, here = (p) => groups().includes(p.grp);
 const all = () => (zone?.posts || []).filter((p) => here(p) && !has("zhide", p.id) && !zone.reports?.includes(p.id));

@@ -1,3 +1,6 @@
+import { API } from "./config.js";
+// The server part must run next to the database (Singapore). Anywhere else, each page waits for many long trips.
+export const srv = (path) => API + (path || "?") + "&forceFunctionRegion=ap-southeast-1";
 // The three doors of the main screen. Behind a door a person sees only what belongs to it.
 // HINTS is the one switch for the small explanations on every page: make it false to take them all away at launch.
 export const HINTS = true;
